@@ -1142,6 +1142,5 @@ export function getFolderIconPath(folderName?: string, isOpen: boolean = false):
   const baseUri = getIconBaseUri();
   const path = `${baseUri}/${iconName}`;
   const finalPath = path.replace(/([^:/]\/)\/+/g, '$1');
-  // Debug log - có thể xóa sau khi fix
   return finalPath;
 }

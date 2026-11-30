@@ -13,13 +13,16 @@
  */
 
 // ─── Imports ────────────────────────────────────────────────────────────
+// ── Services ──
+import { codeApi } from '@renderer/api/code/code.api';
+
 // ── Utils ──
 import { SecurityValidator } from '../../../shared/utils/security.util';
-import { codeApi } from '../../../shared/api/code.api';
 
-// ─── Interfaces ─────────────────────────────────────────────────────────
+// ── Types ──
 import type { ReadFileParams } from '../tool.types';
 
+// ─── Interfaces ─────────────────────────────────────────────────────────
 export interface ReadFileResult {
   command: string;
   requestId?: string;

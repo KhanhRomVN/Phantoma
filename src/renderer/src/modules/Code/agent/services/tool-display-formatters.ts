@@ -6,12 +6,15 @@
  * ------------------------------------------------------------------
  */
 
-import type {
+// ─── Imports ─────────────────────────────────────────────────────────────────
+// ── Utils ──
+import { getToolLabel } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import {
   ActionDisplayFormatter,
   CompletedTooltipFormatter,
-} from '@renderer/components/Widgets/Zen/shared/tool-display';
-import { getToolLabel } from '@renderer/components/Widgets/Zen/screens/Chat/constants/tag-registry';
+} from '@renderer/modules/Code/shared/zen/zen-bridge';
 
+// ─── Functions ───────────────────────────────────────────────────────────────
 /**
  * Format action display string cho Code tools.
  */
@@ -48,14 +51,6 @@ export const formatCodeAction: ActionDisplayFormatter = (action, moduleId) => {
     case 'grep':
       return `${toolLabel}: ${action.params.search_term || ''}`;
 
-    case 'git_status': {
-      const count = action.params.items?.length || 0;
-      return `${toolLabel}: ${count} changes`;
-    }
-
-    case 'commit_message':
-    case 'git_diff':
-      return toolLabel;
 
     case 'read_skill':
       return `${toolLabel}: ${action.params.skill_id || 'unknown'}`;

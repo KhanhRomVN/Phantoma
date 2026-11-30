@@ -48,16 +48,18 @@ import { logger } from '../utils/logger';
 function runGit(
   args: string[],
   cwd: string,
+  timeoutMs?: number,
 ): Promise<{ stdout: string; stderr: string; error?: any }> {
   const ceiling = dirname(resolve(cwd));
   return new Promise((resolve) => {
     execFile(
       'git',
-      args,
+      ['-c', 'core.quotepath=false', ...args],
       {
         cwd,
         maxBuffer: 10 * 1024 * 1024,
-        env: { ...process.env, GIT_CEILING_DIRECTORIES: ceiling },
+        timeout: timeoutMs,
+        env: { ...process.env, GIT_CEILING_DIRECTORIES: ceiling, GIT_TERMINAL_PROMPT: '0' },
       },
       (err: any, stdout: string, stderr: string) => {
         if (err) resolve({ stdout: '', stderr, error: err });
@@ -65,6 +67,28 @@ function runGit(
       },
     );
   });
+}
+
+// ASSUMED: workaround an toàn nếu path vẫn đến dưới dạng C-quoted của git ("...\341\273...")
+function decodeQuotedGitPath(p: string): string {
+  if (p.length < 2 || !p.startsWith('"') || !p.endsWith('"')) return p;
+  const body = p.slice(1, -1);
+  const bytes: number[] = [];
+  for (let i = 0; i < body.length; i++) {
+    if (body[i] !== '\\') {
+      bytes.push(...Buffer.from(body[i]));
+      continue;
+    }
+    i++;
+    const oct = /^[0-7]{1,3}/.exec(body.slice(i))?.[0];
+    if (oct) {
+      bytes.push(parseInt(oct, 8));
+      i += oct.length - 1;
+    } else {
+      bytes.push(...Buffer.from(body[i] === 'n' ? '\n' : body[i] === 't' ? '\t' : body[i]));
+    }
+  }
+  return Buffer.from(bytes).toString('utf8');
 }
 
 /** Branch 'default' duy nhất của repo: origin/HEAD, fallback init.defaultBranch (phải tồn tại local). */
@@ -239,7 +263,6 @@ export function setupGitHandlers(): void {
     const root = payload?.rootPath || process.cwd();
     try {
       const repos = await scanGitRepos(root);
-      logger.info(`[scanGitRepos] root=${root} found=${repos.length}`);
       return { repos };
     } catch (e: any) {
       logger.error('[scanGitRepos] Error:', e);
@@ -448,31 +471,34 @@ export function setupGitHandlers(): void {
                   status: kindByPath.get(f.path) ?? 'modified',
                 }));
           if (name === current) {
-            const status = await runGit(['status', '--porcelain', '--untracked-files=all'], cwd);
-            status.stdout
-              .split('\n')
-              .filter((l) => l.length > 3)
-              .forEach((l) => {
-                const untracked = l[0] === '?';
-                const staged = !untracked && l[0] !== ' ';
-                const unstaged = untracked || l[1] !== ' ';
-                const code = l.slice(0, 2);
-                let path = l.slice(3).trim();
-                if (path.includes(' -> ')) path = path.split(' -> ')[1];
-                if (!path) return;
-                let file = files.find((f) => f.path === path);
-                if (!file) {
-                  const kind: FileKind =
-                    untracked || code.includes('A')
-                      ? 'added'
-                      : code.includes('D')
-                        ? 'deleted'
-                        : 'modified';
-                  file = { added: 0, deleted: 0, path, status: kind };
-                  files.push(file);
-                }
-                Object.assign(file, { staged, unstaged, untracked });
-              });
+            const status = await runGit(
+              ['status', '--porcelain', '-z', '--untracked-files=all'],
+              cwd,
+            );
+            const entries = status.stdout.split('\0');
+            for (let i = 0; i < entries.length; i++) {
+              const l = entries[i];
+              if (l.length <= 3) continue;
+              const untracked = l[0] === '?';
+              const staged = !untracked && l[0] !== ' ';
+              const unstaged = untracked || l[1] !== ' ';
+              const code = l.slice(0, 2);
+              if (code[0] === 'R' || code[0] === 'C') i++;
+              const path = l.slice(3);
+              if (!path) continue;
+              let file = files.find((f) => f.path === path);
+              if (!file) {
+                const kind: FileKind =
+                  untracked || code.includes('A')
+                    ? 'added'
+                    : code.includes('D')
+                      ? 'deleted'
+                      : 'modified';
+                file = { added: 0, deleted: 0, path, status: kind };
+                files.push(file);
+              }
+              Object.assign(file, { staged, unstaged, untracked });
+            }
           }
           return { name, files };
         }),
@@ -1159,8 +1185,13 @@ export function setupGitHandlers(): void {
     try {
       const cwd = projectPath || process.cwd();
       if (!files || files.length === 0) return { success: true };
-      const result = await runGit(['add', '--', ...files], cwd);
-      if (result.error) return { error: result.stderr || result.error.message };
+      const quoted = files.filter((f) => f.startsWith('"'));
+      const paths = files.map(decodeQuotedGitPath);
+      const result = await runGit(['add', '--', ...paths], cwd);
+      if (result.error) {
+        console.error('[DEBUG][git:stage:main] failed', result.stderr);
+        return { error: result.stderr || result.error.message };
+      }
       return { success: true };
     } catch (e: any) {
       logger.error('[git:stage] Error:', e);
@@ -2036,9 +2067,12 @@ exit 0
         const name = (branchName || '').trim();
         if (!name) return { error: 'Thiếu tên branch' };
 
+        const t0 = Date.now();
         const exists = await runGit(['show-ref', '--verify', '--quiet', `refs/heads/${name}`], cwd);
         const localExists = !exists.error;
-        if (!localExists && !deleteRemote) return { error: `Branch "${name}" không tồn tại` };
+        if (!localExists && !deleteRemote && !(branchPath || '').trim()) {
+          return { error: `Branch "${name}" không tồn tại` };
+        }
 
         const current = await runGit(['branch', '--show-current'], cwd);
         if (current.stdout.trim() === name) {
@@ -2068,9 +2102,19 @@ exit 0
           if (target === root || root.startsWith(`${target}/`) || target === dirname(target)) {
             return { error: `Từ chối xóa thư mục không an toàn: ${target}` };
           }
-          await runGit(['worktree', 'remove', '--force', target], cwd);
           try {
-            await fs.rm(target, { recursive: true, force: true });
+            const prevNoAsar = process.noAsar;
+            process.noAsar = true;
+            try {
+              await fs.rm(target, {
+                recursive: true,
+                force: true,
+                maxRetries: 10,
+                retryDelay: 300,
+              });
+            } finally {
+              process.noAsar = prevNoAsar;
+            }
           } catch (e: any) {
             return { error: `Không xóa được thư mục ${target}: ${e?.message || String(e)}` };
           }
@@ -2083,7 +2127,7 @@ exit 0
 
         let remoteError: string | undefined;
         if (deleteRemote) {
-          const pushed = await runGit(['push', 'origin', '--delete', name], cwd);
+          const pushed = await runGit(['push', 'origin', '--delete', name], cwd, 30000);
           if (pushed.error && !/remote ref does not exist/i.test(pushed.stderr || '')) {
             remoteError = pushed.stderr || pushed.error.message;
           }
@@ -2091,6 +2135,33 @@ exit 0
         return { branch: name, remoteError };
       } catch (e: any) {
         logger.error('[git:delete-branch] Error:', e);
+        return { error: e.message || String(e) };
+      }
+    },
+  );
+
+  ipcMain.handle(
+    'git:delete-remote-branch',
+    async (_event, projectPath: string, remoteRef: string) => {
+      try {
+        const cwd = projectPath || process.cwd();
+        const ref = (remoteRef || '').trim();
+        const slash = ref.indexOf('/');
+        if (slash <= 0) return { error: 'Tên remote branch không hợp lệ' };
+        const remote = ref.slice(0, slash);
+        const name = ref.slice(slash + 1);
+        if (!name || name === 'HEAD') return { error: 'Tên remote branch không hợp lệ' };
+
+        const { name: defaultBranch } = await resolveDefaultBranch(cwd);
+        if (name === defaultBranch) {
+          return { error: `Không thể xóa branch mặc định "${name}"` };
+        }
+
+        const pushed = await runGit(['push', remote, '--delete', name], cwd, 30000);
+        if (pushed.error) return { error: pushed.stderr || pushed.error.message };
+        return { branch: name };
+      } catch (e: any) {
+        logger.error('[git:delete-remote-branch] Error:', e);
         return { error: e.message || String(e) };
       }
     },
@@ -2210,7 +2281,6 @@ exit 0
       );
     }
     files.sort((a, b) => a.path.localeCompare(b.path));
-    // Debug log - có thể xóa sau khi fix
     return { files, srcWt };
   };
 
@@ -2325,7 +2395,6 @@ exit 0
         .filter(Boolean)
         .forEach((p) => ignored.add(p));
     }
-    // Debug log - có thể xóa sau khi fix
     const finalFiles = files.filter((f) => !ignored.has(f.path) && !identical.has(f.path));
     return { files: finalFiles };
   };
@@ -2413,7 +2482,10 @@ exit 0
             () => false,
           );
         const [hasMine, hasTheirs] = await Promise.all([has(mine), has(theirs)]);
-        const raw = await noIndexDiff(hasMine ? mine : '/dev/null', hasTheirs ? theirs : '/dev/null');
+        const raw = await noIndexDiff(
+          hasMine ? mine : '/dev/null',
+          hasTheirs ? theirs : '/dev/null',
+        );
         return { diff: raw.replace(/^diff --git .*$/m, `diff --git a/${filePath} b/${filePath}`) };
       } catch (e: any) {
         logger.error('[git:worktree-file-diff] Error:', e);
@@ -2482,14 +2554,6 @@ exit 0
         const wanted = new Set(paths ?? []);
         const targets = diff.files.filter((f) => wanted.has(f.path));
         const fromWt = 'srcWt' in diff ? diff.srcWt : '';
-        logger.info('[DEBUG] branch-sync-apply', {
-          pid: process.pid,
-          uptime: Math.round(process.uptime()),
-          ref,
-          count: targets.length,
-          fromWt: !!fromWt,
-          paths: targets.map((f) => f.path),
-        });
         if (fromWt) {
           for (const f of targets) {
             if (f.status === 'deleted') {
@@ -2515,10 +2579,6 @@ exit 0
         for (const f of targets.filter((t) => t.status === 'deleted')) {
           await fs.rm(resolve(cwd, f.path), { force: true });
         }
-        logger.info('[DEBUG] branch-sync-apply done', {
-          pid: process.pid,
-          applied: targets.length,
-        });
         return { applied: targets.length };
       } catch (e: any) {
         logger.error('[git:branch-sync-apply] Error:', e);

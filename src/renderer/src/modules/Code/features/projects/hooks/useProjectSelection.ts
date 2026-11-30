@@ -1,36 +1,59 @@
+// ─── Imports ─────────────────────────────────────────────────────────────────
+// ── React ──
 import { useState, useCallback } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import { codeApi } from '../../../shared/api/code.api';
+
+// ── Components ──
+import { toBranchTargetId } from '../components/ProjectPanel/modals/ProjectConflictModal';
+
+// ── Hooks ──
+import { useBusyTargetIds } from '@renderer/hooks/useTargetLock';
+
+// ── Services ──
+import { codeApi } from '@renderer/api/code/code.api';
+import { toastService } from '@renderer/components/ui/Toast';
+
+// ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';
 import { useBranchScopeStore, toScopeKey } from '../../../shared/stores/branch-scope.store';
-import { useBusyTargetIds } from '@renderer/hooks/useTargetLock';
-import { toBranchTargetId } from '../components/ProjectPanel/modals/ProjectConflictModal';
-import type { SessionInfo, BranchInfo } from '../types/session.types';
-import type { ProjectExtended } from '../types/project-panel.types';
+
+// ── Utils ──
 import { mkSum } from '../utils/session-summary.util';
 
+// ── Types ──
+import type { SessionInfo, BranchInfo } from '../types/session.types';
+import type { ProjectExtended } from '../types/project-panel.types';
+
+// ─── Hook ────────────────────────────────────────────────────────────────────
 export function useProjectSelection(
   projects: ProjectExtended[],
   setProjects: Dispatch<SetStateAction<ProjectExtended[]>>,
 ) {
+  // ── Store ──
   const updateProject = useCodeStore((s) => s.updateProject);
   const setCurrentProject = useCodeStore((s) => s.setCurrentProject);
   const setExplorerRoot = useCodeStore((s) => s.setExplorerRoot);
   const setActiveWorkspaceSessionId = useCodeStore((s) => s.setActiveWorkspaceSessionId);
   const setContentViewMode = useCodeStore((s) => s.setContentViewMode);
 
+  // ── State ──
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [activeTaskManagerProjectId, setActiveTaskManagerProjectId] = useState<string | null>(null);
   const [activeGitProjectId, setActiveGitProjectId] = useState<string | null>(null);
   const [activePullRequestProjectId, setActivePullRequestProjectId] = useState<string | null>(null);
   const [gitRepoByProject, setGitRepoByProject] = useState<Record<string, boolean>>({});
+
+  // ── Derived ──
   const busyTargetIds = useBusyTargetIds('code');
+
+  // ── State ──
   const [blockedTarget, setBlockedTarget] = useState<{
     projectId: string;
     branchName: string;
   } | null>(null);
 
+  // ── Callbacks ──
   const handleToggleProject = useCallback((projectId: string) => {
     setExpandedIds((prev) => {
       const next = new Set(prev);
@@ -78,7 +101,14 @@ export function useProjectSelection(
         if (proj.path) {
           codeApi.sessions
             .create({ id: fresh.id, projectId, worktreePath: proj.path, title: fresh.title })
-            .catch((err) => console.error('[ProjectPanel] Failed to create session:', err));
+            .catch((err) => {
+              console.error('[ProjectPanel] Failed to create session:', err);
+              toastService.show({
+                variant: 'error',
+                title: 'Create session failed',
+                description: String(err?.message ?? err).split('\n')[0],
+              });
+            });
         }
       }
       setSelectedSessionId(sessionId);
@@ -119,6 +149,7 @@ export function useProjectSelection(
       const targetBranch = parentProject.branches.find((b) =>
         b.sessions.some((s) => s.id === sessionId),
       );
+
       if (
         !force &&
         targetBranch &&

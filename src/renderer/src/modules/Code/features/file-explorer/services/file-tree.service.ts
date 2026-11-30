@@ -1,10 +1,18 @@
-import type { DirEntry } from '../../../shared/api/types/fs.types';
+// ─── Imports ─────────────────────────────────────────────────────────────────
+// ── Services ──
+import type { DirEntry } from '@renderer/api/code/types/fs.types';
+import { codeApi } from '@renderer/api/code/code.api';
+
+// ── Stores ──
 import { useCodeStore, type FileNode } from '../../../shared/stores/code.store';
-import { codeApi } from '../../../shared/api/code.api';
+
+// ── Utils ──
 import { beginScan, endScan, lazyNodeRegistry, refreshInFlight } from './file-tree.cache';
 
+// ─── Constants ───────────────────────────────────────────────────────────────
 export const nameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
+// ─── Functions ───────────────────────────────────────────────────────────────
 export const compareDirEntries = (
   a: { name: string; isDirectory: boolean },
   b: { name: string; isDirectory: boolean },

@@ -67,11 +67,13 @@ export interface SessionInfo {
 }
 
 export interface BranchInfo {
+  id?: string;
   name: string;
   visible: boolean;
   sessions: SessionInfo[];
   path?: string;
   remote?: boolean;
+  remoteGone?: boolean;
 }
 
 export type ProcessInteractHandler = (

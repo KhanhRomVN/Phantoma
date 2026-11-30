@@ -1,6 +1,17 @@
+// ─── Imports ─────────────────────────────────────────────────────────────────
+// ── React ──
 import { useCallback, useEffect, useMemo, useState } from 'react';
+
+// ── UI ──
 import { Archive, Loader2 } from 'lucide-react';
 import { Modal, ModalHeader, ModalBody } from '@renderer/components/ui/Modal';
+import { toastService } from '@renderer/components/ui/Toast';
+
+// ── Components ──
+import { TaskModal } from './TaskModal';
+import { ArchivedTaskCard } from '../ArchivedTaskCard';
+
+// ── Services ──
 import {
   taskService,
   TASKS_CHANGED_EVENT,
@@ -8,27 +19,30 @@ import {
   type CreateTaskInput,
   type UpdateTaskInput,
 } from '../../../../shared/services/task.service';
-import { TaskModal } from './TaskModal';
-import { ArchivedTaskCard } from '../ArchivedTaskCard';
 
+// ─── Interfaces ──────────────────────────────────────────────────────────────
 interface ArchivedTasksModalProps {
   isOpen: boolean;
   onClose: () => void;
   projectPath: string;
 }
 
+// ─── Component ───────────────────────────────────────────────────────────────
 export function ArchivedTasksModal({ isOpen, onClose, projectPath }: ArchivedTasksModalProps) {
+  // ── State ──
   const [all, setAll] = useState<StoredTask[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [editing, setEditing] = useState<StoredTask | null>(null);
 
+  // ── Derived ──
   const tasks = useMemo(
     () => all.filter((t) => t.archived).sort((a, b) => b.updatedAt - a.updatedAt),
     [all],
   );
 
+  // ── Callbacks ──
   const load = useCallback(
     async (showSpinner: boolean) => {
       if (!projectPath) {
@@ -48,6 +62,7 @@ export function ArchivedTasksModal({ isOpen, onClose, projectPath }: ArchivedTas
     [projectPath],
   );
 
+  // ── Effects ──
   useEffect(() => {
     if (!isOpen) {
       setEditing(null);
@@ -61,13 +76,16 @@ export function ArchivedTasksModal({ isOpen, onClose, projectPath }: ArchivedTas
     return () => window.removeEventListener(TASKS_CHANGED_EVENT, onChanged);
   }, [isOpen, projectPath, load]);
 
+  // ── Handlers ──
   const handleRestore = async (task: StoredTask) => {
     setRestoringId(task.id);
     try {
       const saved = await taskService.update(projectPath, task.id, { archived: false });
       setAll((prev) => prev.map((t) => (t.id === saved.id ? saved : t)));
+      toastService.show({ variant: 'success', title: 'Task restored', description: saved.title });
     } catch (e: any) {
       setError(e.message || 'Failed to restore task');
+      toastService.show({ variant: 'error', title: 'Restore task failed', description: e.message });
     } finally {
       setRestoringId(null);
     }
@@ -103,10 +121,11 @@ export function ArchivedTasksModal({ isOpen, onClose, projectPath }: ArchivedTas
       setAll((prev) => prev.map((t) => updated.find((u) => u.id === t.id) ?? t));
       setEditing((cur) => (cur && cur.id === target.id ? saved : cur));
     } catch (e: any) {
-      alert(`Error saving task: ${e.message}`);
+      toastService.show({ variant: 'error', title: 'Save task failed', description: e.message });
     }
   };
 
+  // ── Render ──
   return (
     <>
       <Modal isOpen={isOpen} onClose={onClose} className="w-[70vw] max-w-6xl h-[80vh]">

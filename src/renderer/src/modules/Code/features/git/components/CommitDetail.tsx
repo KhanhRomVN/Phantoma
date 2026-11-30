@@ -1,15 +1,10 @@
-/**
- * ------------------------------------------------------------------
- * Git Commit Detail
- * ------------------------------------------------------------------
- * Right panel: real avatar, subject, hash (copyable), parents, refs,
- * change summary and a filterable file list that can switch between
- * flat path view and folder tree view.
- * ------------------------------------------------------------------
- */
-
+// ─── Imports ─────────────────────────────────────────────────────────────────
+// ── React ──
 import { memo, useEffect, useMemo, useState } from 'react';
+
+// ── UI ──
 import {
+  Files,
   FolderTree,
   GitBranch,
   GitCommit,
@@ -20,10 +15,9 @@ import {
   Search,
   ShieldAlert,
 } from 'lucide-react';
-import { BranchScopeModal } from './modals/BranchScopeModal';
 
-import { cn } from '@renderer/utils/cn';
-import { codeApi } from '../../../shared/api/code.api';
+// ── Components ──
+import { BranchScopeModal } from './modals/BranchScopeModal';
 import { Avatar } from './Avatar';
 import {
   ChangesTabs,
@@ -35,7 +29,11 @@ import {
 import { ScopeFilterTabs, UNSCOPED_BRANCH } from './ScopeFilterTabs';
 import { ChangedFiles, type FileActions, type FileSelection, type FilesView } from './ChangedFiles';
 import { RefPill } from './GraphCell';
-import { formatRelative, parseRefs, type Commit, type CommitFile } from '../utils/graph.util';
+
+// ── Services ──
+import { codeApi } from '@renderer/api/code/code.api';
+
+// ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';
 import {
   useBranchScope,
@@ -43,13 +41,19 @@ import {
   isInScope,
 } from '../../../shared/stores/branch-scope.store';
 import { useScopeStats } from '../../../shared/stores/scope-stats.store';
-import { SCOPE_DOT } from './scope/scopeBadges';
 import type { ScopeCategory } from '../../../shared/stores/scope-stats.store';
 
+// ── Utils ──
+import { cn } from '@renderer/utils/cn';
+import { formatRelative, parseRefs, type Commit, type CommitFile } from '../utils/graph.util';
+import { SCOPE_DOT } from './scope/scopeBadges';
+
+// ─── Constants ───────────────────────────────────────────────────────────────
 const MIN_WIDTH = 400;
 const DEFAULT_WIDTH = 440;
 const MAX_WIDTH = 800;
 
+// ─── Interfaces ──────────────────────────────────────────────────────────────
 interface CommitDetailProps {
   commit: Commit | null;
   files: CommitFile[];
@@ -72,6 +76,7 @@ interface CommitDetailProps {
   };
 }
 
+// ─── Component ───────────────────────────────────────────────────────────────
 export const CommitDetail = memo(function CommitDetail({
   commit,
   files,
@@ -92,12 +97,18 @@ export const CommitDetail = memo(function CommitDetail({
   const [expanded, setExpanded] = useState(false);
   const [body, setBody] = useState<string | null>(null);
   const [view, setView] = useState<FilesView>('tree');
+  const [showAll, setShowAll] = useState(false);
+  const [treePaths, setTreePaths] = useState<string[] | null>(null);
   const [width, setWidth] = useState(DEFAULT_WIDTH);
 
   const startResize = (e: React.MouseEvent) => {
     e.preventDefault();
+
+    // ── Derived ──
     const startX = e.clientX;
     const startW = width;
+
+    // ── Handlers ──
     const onMove = (ev: MouseEvent) =>
       setWidth(Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, startW + (startX - ev.clientX))));
     const onUp = () => {
@@ -125,6 +136,8 @@ export const CommitDetail = memo(function CommitDetail({
       .catch(() => {
         if (!cancelled) setBody('');
       });
+
+    // ── Render ──
     return () => {
       cancelled = true;
     };
@@ -140,6 +153,7 @@ export const CommitDetail = memo(function CommitDetail({
   const scope = useBranchScope(projectId, scopeBranch);
   const setScope = useBranchScopeStore((s) => s.setScope);
   const scopeRoot = useCodeStore((s) => {
+    // ── Derived ──
     const p = s.projects.find((p) => p.id === s.currentProjectId);
     return p?.explorerRoot ?? p?.path ?? '';
   });
@@ -192,6 +206,8 @@ export const CommitDetail = memo(function CommitDetail({
       .catch(() => {
         if (!cancelled) setScopeInfo({ diff: null, other: new Set() });
       });
+
+    // ── Render ──
     return () => {
       cancelled = true;
     };
@@ -220,6 +236,7 @@ export const CommitDetail = memo(function CommitDetail({
   const isLocalView = !!(localBranch && localCommit);
   const stats = useScopeStats(projectId);
   const byCategory = useMemo(() => {
+    // ── Derived ──
     const out: Record<ScopeCategory, string[]> = { error: [], diff: [], warn: [], primary: [] };
     const bases = [
       ...new Set(
@@ -279,6 +296,41 @@ export const CommitDetail = memo(function CommitDetail({
     );
   }, [files, q, cat, byCategory, branchFilter, otherScopes, unscopedPaths]);
 
+  useEffect(() => {
+    if (!showAll || !commitHash || !projectPath) {
+      setTreePaths(null);
+      return;
+    }
+    let cancelled = false;
+    setTreePaths(null);
+    codeApi.git
+      .commitTree(projectPath, commitHash)
+      .then((res: { paths?: string[] }) => {
+        if (!cancelled) setTreePaths(res?.paths ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setTreePaths([]);
+      });
+
+    // ── Render ──
+    return () => {
+      cancelled = true;
+    };
+  }, [showAll, commitHash, projectPath]);
+
+  const sourceFiles = useMemo(() => {
+    if (!showAll || !treePaths) return null;
+
+    // ── Derived ──
+    const changed = new Map(files.map((f) => [f.path, f]));
+    const inTree = new Set(treePaths);
+    const all: CommitFile[] = [
+      ...treePaths.map((p) => changed.get(p) ?? { path: p, added: 0, deleted: 0, unchanged: true }),
+      ...files.filter((f) => !inTree.has(f.path)),
+    ];
+    return all.filter((f) => !q || f.path.toLowerCase().includes(q));
+  }, [showAll, treePaths, files, q]);
+
   const totals = useMemo(
     () =>
       visible.reduce(
@@ -302,6 +354,7 @@ export const CommitDetail = memo(function CommitDetail({
   );
 
   if (!commit && !localBranch) {
+    // ── Render ──
     return (
       <aside
         style={{ width }}
@@ -505,6 +558,20 @@ export const CommitDetail = memo(function CommitDetail({
             </button>
           ))}
         </div>
+        {!(localBranch && localCommit) && (
+          <button
+            onClick={() => setShowAll((v) => !v)}
+            title={showAll ? 'Show changed files only' : 'Show all source files at this commit'}
+            className={cn(
+              'h-9 w-9 rounded-md border border-border flex items-center justify-center transition-colors cursor-pointer',
+              showAll
+                ? 'bg-primary/15 text-primary'
+                : 'bg-card-background text-text-secondary hover:text-text-primary hover:bg-card-hover',
+            )}
+          >
+            <Files className={'w-3.5 h-3.5'} />
+          </button>
+        )}
       </div>
 
       {scopeActive &&
@@ -606,12 +673,12 @@ export const CommitDetail = memo(function CommitDetail({
           </>
         ) : (
           <ChangedFiles
-            files={visible}
+            files={sourceFiles ?? visible}
             view={view}
             selectedPath={selectedFile}
             onSelect={onSelectFile}
             actions={fileActions}
-            selection={selection}
+            selection={unpushedCommits?.some((c) => c.hash === commitHash) ? selection : undefined}
           />
         )}
       </div>

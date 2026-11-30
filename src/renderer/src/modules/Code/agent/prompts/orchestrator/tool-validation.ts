@@ -34,7 +34,7 @@ export const buildOrchestratorToolValidation = (
       ? "# TOOL VALIDATION & ERROR PREVENTION (JSON FORMAT)"
       : "# TOOL VALIDATION & ERROR PREVENTION",
     `Valid tools for the orchestrator (case-sensitive, lowercase with underscores): ${valid}.`,
-    "The orchestrator has NO read_file, write_to_file, replace_in_file, list_files, find_files, grep, run_command, git or memory tools. Never emit them; if you need code, files or command output, ask the right sub-agent through send_message.",
+    "The orchestrator has NO read_file, write_to_file, replace_in_file, list_files, find_files, grep, run_command or memory tools. Never emit them; if you need code, files or command output, ask the right sub-agent through send_message.",
     shapeRules,
     "Required parameters: send_message → agent_id, message. create_agent → agent_id (snake_case, unique), agent_type (executor|planner|reviewer), agent_name. delete_agent → agent_id (a sub-agent id from list_agents, never the orchestrator). list_agents → none. conversation_title → title. list_tasks → none (optional status). get_task, assign_task, get_workflow → task_id. create_task → title (optional description, priority, due_date). update_task → task_id plus at least one field. create_workflow → task_id, content. update_workflow → task_id, old_content, new_content. Never pass provider_id, model_id or account_id.",
     "## Common Invented-Tool Mistakes to AVOID\n```\n" + invented.join("\n") + "\n```",

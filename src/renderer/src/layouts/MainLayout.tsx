@@ -25,7 +25,7 @@ import { motion } from 'framer-motion';
 import { getModulesForQuickNav } from '@renderer/config/module-registry';
 
 // ── Hooks ──
-import { useCodeStore } from '../modules/Code/shared/stores/code.store';
+import { CODE_SHOW_EXPLORER_EVENT } from '../services/open-file.service';
 import { useActiveModule } from '../hooks/useActiveModule';
 
 import { useGlobalCopyShortcut } from '../hooks/useGlobalCopyShortcut';
@@ -111,7 +111,7 @@ const MainLayoutContent = () => {
         e.preventDefault();
         switch (activeModule) {
           case 'code':
-            useCodeStore.getState().setActivityPanelTab('explore');
+            window.dispatchEvent(new Event(CODE_SHOW_EXPLORER_EVENT));
             setActiveModule('code');
             break;
           case 'recon':

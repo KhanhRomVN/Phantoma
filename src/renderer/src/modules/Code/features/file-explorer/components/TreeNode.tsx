@@ -1,6 +1,7 @@
-import { shellIpc } from '../../../shared/ipc/shell.ipc';
+import { shellIpc } from '@renderer/ipc/shell.ipc';
 import { useState, useCallback, useMemo, useRef, useEffect, useContext, memo } from 'react';
 import { ChevronRight, Loader } from 'lucide-react';
+import { toastService } from '@renderer/components/ui/Toast';
 import { Kbd } from '@renderer/components/ui/Kbd';
 import {
   Dropdown,
@@ -193,7 +194,6 @@ export const TreeNode = memo(function TreeNode({
   useEffect(() => {
     if (isFolder && expanded && node.path && lazyChildren === null && !loading) {
       setLoading(true);
-      const t0 = performance.now();
       fetchDirChildren(node.path)
         .then((kids) => {
           setLazyChildren(kids);
@@ -209,6 +209,7 @@ export const TreeNode = memo(function TreeNode({
     (e: React.MouseEvent) => {
       const hasModifier = e.ctrlKey || e.metaKey || e.shiftKey;
       if (isFolder && !hasModifier) {
+        onNodeClick(node.id, false, false);
         toggleFolderExpand(projectId, node.id);
         return;
       }
@@ -236,14 +237,15 @@ export const TreeNode = memo(function TreeNode({
     if (selectedNodeIds.size > 0) {
       onCopyAbsolutePath();
     } else if (node.path) {
-      navigator.clipboard.writeText(node.path).catch(() => {
-        console.warn('[FileTree] Failed to copy path to clipboard');
-      });
+      navigator.clipboard.writeText(node.path).then(
+        () =>
+          toastService.show({ variant: 'success', title: 'Copied path', description: node.path }),
+        () => toastService.show({ variant: 'error', title: 'Cannot copy path' }),
+      );
     }
   }, [node.path, selectedNodeIds, onCopyAbsolutePath]);
 
   const handleCopyRelativePathLocal = useCallback(() => {
-    const dbgP = getProject();
     if (selectedNodeIds.size > 0) {
       onCopyRelativePath();
     } else if (node.path) {
@@ -254,9 +256,15 @@ export const TreeNode = memo(function TreeNode({
         const relative = node.path.startsWith(rootPath)
           ? node.path.substring(rootPath.length)
           : node.path;
-        navigator.clipboard.writeText(relative).catch(() => {
-          console.warn('[FileTree] Failed to copy relative path to clipboard');
-        });
+        navigator.clipboard.writeText(relative).then(
+          () =>
+            toastService.show({
+              variant: 'success',
+              title: 'Copied relative path',
+              description: relative,
+            }),
+          () => toastService.show({ variant: 'error', title: 'Cannot copy path' }),
+        );
       }
     }
   }, [node.path, selectedNodeIds, onCopyRelativePath]);
@@ -306,9 +314,21 @@ export const TreeNode = memo(function TreeNode({
     try {
       // shell:open-path is a system-level operation, keep IPC for now
       const err = await shellIpc.openPath(node.path); // Keep IPC: shell operation không thuộc code server
-      if (err) console.error('[FileExplorer] Cannot open folder:', err);
+      if (err) {
+        console.error('[FileExplorer] Cannot open folder:', err);
+        toastService.show({
+          variant: 'error',
+          title: 'Cannot open folder',
+          description: String(err).split('\n')[0],
+        });
+      }
     } catch (err) {
       console.error('[FileExplorer] Failed to open folder:', err);
+      toastService.show({
+        variant: 'error',
+        title: 'Open folder failed',
+        description: String((err as Error)?.message ?? err).split('\n')[0],
+      });
     }
   }, [node.path]);
 
@@ -432,7 +452,6 @@ export const TreeNode = memo(function TreeNode({
                 className="w-4 h-4 shrink-0"
                 onError={(e) => {
                   const img = e.target as HTMLImageElement;
-                  // Debug log - có thể xóa sau khi fix
                   if (img.src === fallbackIcon) {
                     img.style.display = 'none';
                   } else {
@@ -600,7 +619,9 @@ export const TreeNodeGate = memo(function TreeNodeGate(props: TreeNodeProps) {
   const branchFilterPaths = useBranchScopeStore((s) =>
     branchFilter ? s.scopes[toScopeKey(projectId, branchFilter)] : undefined,
   );
-  const allScopes = useBranchScopeStore((s) => (branchFilter === UNSCOPED_BRANCH ? s.scopes : undefined));
+  const allScopes = useBranchScopeStore((s) =>
+    branchFilter === UNSCOPED_BRANCH ? s.scopes : undefined,
+  );
   const activeBranch = useActiveBranchName(projectId);
   const stats = useScopeStats(projectId);
   const projectRoot = useCodeStore((s) => {
@@ -621,10 +642,16 @@ export const TreeNodeGate = memo(function TreeNodeGate(props: TreeNodeProps) {
       const rootPrefix = `${projectRoot.replace(/\/+$/, '')}/`;
       const keyPrefix = `${projectId}::`;
       const others = Object.entries(allScopes)
-        .filter(([k, paths]) => k.startsWith(keyPrefix) && k.slice(keyPrefix.length) !== activeBranch && paths.length > 0)
+        .filter(
+          ([k, paths]) =>
+            k.startsWith(keyPrefix) &&
+            k.slice(keyPrefix.length) !== activeBranch &&
+            paths.length > 0,
+        )
         .map(([, paths]) => paths);
       list = stats.diff.filter(
-        (p) => p.startsWith(rootPrefix) && !others.some((o) => isInScope(p.slice(rootPrefix.length), o)),
+        (p) =>
+          p.startsWith(rootPrefix) && !others.some((o) => isInScope(p.slice(rootPrefix.length), o)),
       );
     } else if (branchFilterPaths && projectRoot) {
       const prefix = `${projectRoot.replace(/\/+$/, '')}/`;
@@ -635,6 +662,18 @@ export const TreeNodeGate = memo(function TreeNodeGate(props: TreeNodeProps) {
     if (node.type !== 'folder') return list.includes(node.path);
     const prefix = `${node.path}/`;
     return list.some((p) => p.startsWith(prefix));
-  }, [filter, hideNoDot, stats, branchFilter, branchFilterPaths, allScopes, activeBranch, projectId, projectRoot, node.path, node.type]);
+  }, [
+    filter,
+    hideNoDot,
+    stats,
+    branchFilter,
+    branchFilterPaths,
+    allScopes,
+    activeBranch,
+    projectId,
+    projectRoot,
+    node.path,
+    node.type,
+  ]);
   return visible ? <TreeNode {...props} /> : null;
 });

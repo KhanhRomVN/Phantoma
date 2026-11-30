@@ -1,27 +1,6 @@
 import { terminalIpc } from '../../../../shared/ipc/terminal.ipc';
 import { fsIpc } from '../../../../shared/ipc/fs.ipc';
-import { shellIpc } from '../../../../shared/ipc/shell.ipc';
-/**
- * ------------------------------------------------------------------
- * Project Panel (Left Side) — aligned with ProjectPanel.html mockup
- * ------------------------------------------------------------------
- * Vertical project list with:
- * - Project groups (collapse, inline rename, ungroup) + "Ungrouped"
- * - Expandable project cards (collapsed tree / expanded branch blocks)
- * - Task chips, task status menu, background process list (kill)
- * - Sort (Manual / Name / Status / Token usage) + status filter
- * - Show hidden projects, expand / collapse all
- * - Drag-and-drop: projects (Manual sort only, also moves between
- *   groups) and branches (within a project)
- * - Context menus via the shared Dropdown component
- * - Add-project modal, Task Manager toast
- *
- * NOTE: Git scanning is not implemented yet, so mock branches are
- * injected per project (see buildMockBranches). All edits are kept in
- * local state; store persistence is still stubbed.
- * ------------------------------------------------------------------
- */
-
+import { shellIpc } from '@renderer/ipc/shell.ipc';
 // ─── Imports ───────────────────────────────────────────────────────────
 import { useState, useRef, useCallback, useMemo, useEffect, memo } from 'react';
 // ── Icons ──
@@ -44,7 +23,7 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
-import { codeApi } from '../../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 import { Settings as SettingsIcon } from 'lucide-react';
 // ── Hooks & Store ──
 import { useCodeStore } from '../../../../shared/stores/code.store';
@@ -94,12 +73,7 @@ import { useProjectMutations } from '../../hooks/useProjectMutations';
 import { useProjectListView } from '../../hooks/useProjectListView';
 import { useProjectGroups } from '../../hooks/useProjectGroups';
 import { useProjectConflict } from '../../hooks/useProjectConflict';
-import type {
-  ProjectExtended,
-  SortMode,
-  DropdownTarget,
-} from '../../types/project-panel.types';
-
+import type { ProjectExtended, SortMode, DropdownTarget } from '../../types/project-panel.types';
 
 // ── Project Card Component ──
 import { ProjectCard } from '../ProjectCard/ProjectCard';
@@ -118,9 +92,7 @@ const SORTS: [SortMode, string][] = [
   ['tokens', 'Token usage'],
 ];
 
-
 // ─── Constants & Helpers ────────────────────────────────────────────────
-
 
 /** Fetches real git branches for a project via IPC and maps them to BranchInfo[] */
 async function fetchRealBranches(projectPath: string): Promise<BranchInfo[]> {
@@ -136,8 +108,15 @@ async function fetchRealBranches(projectPath: string): Promise<BranchInfo[]> {
 
     const rawBranches: string[] = res.branches || [];
     const worktreePaths: Record<string, string> = res.worktreePaths || {};
+    const goneBranches: string[] = res.goneBranches || [];
     const status = await codeApi.git.status(projectPath).catch(() => null);
     const currentBranch: string = status?.branch ?? '';
+    console.log('[DEBUG] fetchRealBranches', {
+      projectPath,
+      currentBranch,
+      worktreePaths,
+      rawBranches,
+    });
 
     // Common remote names that might appear as standalone entries due to parsing quirks
     const COMMON_REMOTES = ['origin', 'upstream'];
@@ -188,7 +167,8 @@ async function fetchRealBranches(projectPath: string): Promise<BranchInfo[]> {
         name,
         visible: !currentBranch || name === currentBranch,
         sessions: [],
-        path: worktreePaths[name],
+        path: worktreePaths[name] ?? (name === currentBranch ? projectPath : undefined),
+        remoteGone: goneBranches.includes(name),
       })),
       ...remoteOnly.map((name) => ({ name, visible: false, sessions: [], remote: true })),
     ];
@@ -199,7 +179,6 @@ async function fetchRealBranches(projectPath: string): Promise<BranchInfo[]> {
 }
 
 // ── Main Component ─────────────────────────────────────────────────────
-
 
 export const ProjectPanel = memo(function ProjectPanel() {
   const rawProjects = useCodeStore((s) => s.projects);
@@ -236,7 +215,6 @@ export const ProjectPanel = memo(function ProjectPanel() {
     setUngroupIndex,
   } = useProjectGroups();
 
-
   // ── UI state ──
   const {
     selectedSessionId,
@@ -262,15 +240,8 @@ export const ProjectPanel = memo(function ProjectPanel() {
     handleTogglePullRequest,
     handleToggleTaskManager,
   } = useProjectSelection(projects, setProjects);
-  const {
-    query,
-    setQuery,
-    sortMode,
-    setSortMode,
-    filterStatus,
-    setFilterStatus,
-    shownProjects,
-  } = useProjectListView(projects);
+  const { query, setQuery, sortMode, setSortMode, filterStatus, setFilterStatus, shownProjects } =
+    useProjectListView(projects);
   const [treeOpen, setTreeOpen] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -302,18 +273,17 @@ export const ProjectPanel = memo(function ProjectPanel() {
   const [toast, setToast] = useState<{ msg: string; on: boolean }>({ msg: '', on: false });
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
   const showToast = useCallback((msg: string) => {
     setToast({ msg, on: true });
     clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast((t) => ({ ...t, on: false })), 1600);
+    toastTimer.current = setTimeout(() => setToast((t) => ({ ...t, on: false })), 3000);
   }, []);
-
 
   // Track which project IDs have already been fetched to prevent infinite loops/re-fetching
   const fetchedBranchesRef = useRef<Set<string>>(new Set());
+  const [gitBranches, setGitBranches] = useState<Record<string, BranchInfo[]>>({});
 
   // Tự xóa project khỏi panel khi folder nguồn không còn tồn tại trên ổ đĩa.
   // Chạy lúc mount và mỗi khi cửa sổ được focus lại (bắt trường hợp xóa folder khi app đang mở).
@@ -385,6 +355,7 @@ export const ProjectPanel = memo(function ProjectPanel() {
 
         try {
           const realBranches = await fetchRealBranches(proj.path);
+          setGitBranches((prev) => ({ ...prev, [proj.id]: realBranches }));
 
           if (realBranches.length > 0) {
             // MERGE LOGIC: Preserve existing sessions for branches that still exist in Git
@@ -392,28 +363,44 @@ export const ProjectPanel = memo(function ProjectPanel() {
               const existingBranchMap = new Map(p.branches.map((b) => [b.name, b]));
 
               const unlinked = new Set<string>((p as any).unlinkedBranches ?? []);
-              const visibleGitBranches = realBranches.filter((b) => !unlinked.has(b.name));
+              // Sidebar chỉ lấy từ server: git chỉ bổ sung thông tin cho branch đã có worktree
+              const visibleGitBranches = realBranches.filter(
+                (b) => !unlinked.has(b.name) && existingBranchMap.has(b.name),
+              );
               const mergedBranches = visibleGitBranches.map((gitBranch) => {
                 const existing = existingBranchMap.get(gitBranch.name);
                 if (existing) {
                   // Keep existing sessions and visibility settings
-                  const linkedPath = gitBranch.path ?? existing.path;
+                  const linkedPath = existing.path;
+                  console.log('[DEBUG] merge-branch-path', {
+                    projectId: proj.id,
+                    projectPath: proj.path,
+                    branch: gitBranch.name,
+                    gitBranchPath: gitBranch.path,
+                    existingPath: existing.path,
+                    linkedPath,
+                    overriddenByGit: !!gitBranch.path && !!existing.path && gitBranch.path !== existing.path,
+                  });
                   return {
                     ...gitBranch,
+                    id: existing.id,
                     sessions: existing.sessions,
                     visible: existing.visible,
                     path: linkedPath,
+                    remoteGone: gitBranch.remoteGone,
                     remote: linkedPath ? undefined : gitBranch.remote,
                   };
                 }
-                // New branch from Git, start with empty sessions
                 return gitBranch;
               });
 
               // Branch đã link (có path) nhưng bị loại khỏi git list của project gốc (vd: worktree branch)
               // vẫn phải được giữ lại — so khớp theo name + path, không chỉ name.
               const linkedOnly = p.branches.filter(
-                (b) => b.path && !mergedBranches.some((m) => m.name === b.name),
+                (b) =>
+                  b.path &&
+                  b.name !== 'no-branch' &&
+                  !mergedBranches.some((m) => m.name === b.name),
               );
               const orderOf = (name: string) => {
                 const idx = p.branches.findIndex((b) => b.name === name);
@@ -429,9 +416,7 @@ export const ProjectPanel = memo(function ProjectPanel() {
             });
           } else {
             // ASSUMED: có .git nhưng chưa có commit → branch tạm 'no-branch'; project không có git do seedNoGit xử lý ('no-git')
-            const repoRes = await codeApi.git
-              .isRepo(proj.path)
-              .catch(() => false);
+            const repoRes = await codeApi.git.isRepo(proj.path).catch(() => false);
             if (repoRes) {
               patchProject(proj.id, (p) => {
                 if (p.branches.length > 0) return p;
@@ -453,7 +438,6 @@ export const ProjectPanel = memo(function ProjectPanel() {
 
     fetchPendingBranches();
   }, [projects, patchProject, updateProject]);
-
 
   const anyOpen = shownProjects.some((p) => expandedIds.has(p.id));
   const isDirty = sortMode !== 'manual' || filterStatus !== 'all';
@@ -672,14 +656,8 @@ export const ProjectPanel = memo(function ProjectPanel() {
     [findProcess, handleSelectSession, requestFocusPanel],
   );
 
-  const {
-    bySession,
-    tasksByPath,
-    forceStart,
-    setForceStart,
-    setTaskStatus,
-    removeTask,
-  } = useProjectTaskActions(projects);
+  const { bySession, tasksByPath, forceStart, setForceStart, setTaskStatus, removeTask } =
+    useProjectTaskActions(projects);
 
   // ── Group actions ──
   const toggleGroup = useCallback(
@@ -700,24 +678,18 @@ export const ProjectPanel = memo(function ProjectPanel() {
     setGroups((prev) => prev.filter((g) => g.id !== groupId));
   }, []);
 
-  const {
-    dragRef,
-    isGlobalDragging,
-    handleDragStart,
-    handleDragEnd,
-    handleDragOver,
-    handleDrop,
-  } = useProjectDnd({
-    projects,
-    shownProjects,
-    groups,
-    setGroups,
-    setProjects,
-    patchProject,
-    showToast,
-    ungroupIndex,
-    setUngroupIndex,
-  });
+  const { dragRef, isGlobalDragging, handleDragStart, handleDragEnd, handleDragOver, handleDrop } =
+    useProjectDnd({
+      projects,
+      shownProjects,
+      groups,
+      setGroups,
+      setProjects,
+      patchProject,
+      showToast,
+      ungroupIndex,
+      setUngroupIndex,
+    });
 
   // ── Resolve dropdown subjects ──
   const activeProject =
@@ -1099,7 +1071,13 @@ export const ProjectPanel = memo(function ProjectPanel() {
                 <MenuLabel>Visible branches</MenuLabel>
                 {(() => {
                   const MAX_INLINE_BRANCHES = 5;
-                  const all = activeProject.branches;
+                  const known = new Set(activeProject.branches.map((b) => b.name));
+                  const all: BranchInfo[] = [
+                    ...activeProject.branches,
+                    ...(gitBranches[activeProject.id] ?? [])
+                      .filter((b) => !known.has(b.name))
+                      .map((b) => ({ ...b, path: undefined, visible: false, remote: true })),
+                  ];
                   const renderBranchItem = (b: BranchInfo) => (
                     <DropdownItem
                       key={b.name}
@@ -1269,8 +1247,7 @@ export const ProjectPanel = memo(function ProjectPanel() {
                     closeDropdown();
                     try {
                       const home = await fsIpc.getHomedir();
-                      const err = await shellIpc.openPath(`${home}/.phantoma/code/${projectId}`,
-                      );
+                      const err = await shellIpc.openPath(`${home}/.phantoma/code/${projectId}`);
                       if (err) showToast(`Cannot open folder: ${err}`);
                     } catch (e) {
                       console.error('[DEBUG] open-data-folder invoke failed', e);
@@ -1301,6 +1278,15 @@ export const ProjectPanel = memo(function ProjectPanel() {
                   icon={<Folder className="w-3.5 h-3.5" />}
                   onClick={async () => {
                     const target = activeBranch.path ?? activeProject.path;
+                    console.log('[DEBUG] open-folder', {
+                      projectId: activeProject.id,
+                      projectPath: activeProject.path,
+                      branchName: activeBranch.name,
+                      branchPath: activeBranch.path,
+                      usedFallbackToProjectPath: !activeBranch.path,
+                      target,
+                      allBranches: activeProject.branches.map((b) => ({ name: b.name, path: b.path })),
+                    });
                     closeDropdown();
                     try {
                       const err = await shellIpc.openPath(target);
@@ -1719,7 +1705,7 @@ export const ProjectPanel = memo(function ProjectPanel() {
       {/* ── Toast ── */}
       <div
         className={cn(
-          'fixed left-4 bottom-4 z-[60] px-3 py-[7px] rounded-lg border border-border bg-dropdown-item-hover text-xs text-text-primary pointer-events-none transition-all duration-200',
+          'fixed left-4 bottom-4 z-[10000] px-3 py-[7px] rounded-lg border border-border bg-dropdown-item-hover text-xs text-text-primary pointer-events-none transition-all duration-200',
           toast.on ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1.5',
         )}
       >

@@ -16,28 +16,33 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 
 // ── Components ──
-import HomePanel from './screens/Home';
-import ChatPanel from './screens/Chat';
-import AgentOverlay from './components/AgentOverlay';
-import AccountPanel from './screens/Account';
-import HistoryPanel from './screens/History';
-import MarketplacePanel from './screens/Marketplace';
-import SettingsPanel from './screens/Setting';
 
 // CONTEXT
 import { ProjectProvider } from './context/ProjectContext';
 import { useAgentFeature, type AgentFeature } from './context/FeatureContext';
-import { useDesignStore } from '@renderer/modules/Code/features/design/stores/design.store';
-import { useCodeStore } from '@renderer/modules/Code/shared/stores/code.store';
+import {
+  getProjectById,
+  getWorkspaceRoot,
+  useActiveDesignId,
+  useProjectExplorerRoot,
+} from './shared/platform/code-project.adapter';
 
 // ── Types ──
-import { ChatSession } from './screens/Chat/types/chat';
 
 // ── Utils ── (icons)
 import { MousePointer } from 'lucide-react';
 import { AgentRootContext } from './context/AgentRootContext';
 import { useWorkflowAgentSync } from './context/WorkflowAgentContext';
-import { useToolFormatSettings } from './hooks/useToolFormatSettings';
+import { useToolFormatSettings } from './shared/hooks/useToolFormatSettings';
+
+import type { ChatSession } from './features/chat/types/chat.types';
+import AgentOverlay from './shared/components/AgentOverlay';
+import ChatPanel from './features/chat';
+import HomePanel from './features/home';
+import HistoryPanel from './features/history';
+import MarketplacePanel from './features/marketplace';
+import AccountPanel from './features/account';
+import SettingsPanel from './features/setting';
 
 // ─── Page switcher ─────────────────────────────────────────────────────────
 
@@ -223,8 +228,6 @@ function AgentView({
     };
   }, [isVisible, handleBack]);
 
-
-
   return (
     <div
       className="flex-1 overflow-hidden bg-background flex flex-col"
@@ -243,6 +246,7 @@ function AgentView({
             onConversationChange={handleChatConversationChange}
             onTitleChange={handleChatTitleChange}
             onOpenSubView={setSubView}
+            isActive={isVisible}
           />
         ) : (
           <HomePanel
@@ -273,7 +277,6 @@ function AgentView({
         {subView === 'setting' && (
           <SettingsPanel isOpen={true} onClose={() => setSubView(null)} onNavigate={setSubView} />
         )}
-
       </div>
     </div>
   );
@@ -302,11 +305,9 @@ export function AgentPanel({
   const activeFeature = feature ?? contextFeature;
   const { activeTargetId, targetStates } = emulateState;
   const { currentProjectId } = codeState;
-  const currentExplorerRoot = useCodeStore(
-    (s) => s.projects.find((p) => p.id === currentProjectId)?.explorerRoot ?? null,
-  );
+  const currentExplorerRoot = useProjectExplorerRoot(currentProjectId);
   const { activeTargetId: reconActiveTargetId, targets: reconTargets } = reconState;
-  const activeDesignId = useDesignStore((s) => s.activeDesignId);
+  const activeDesignId = useActiveDesignId();
   const currentTargetState = activeTargetId ? targetStates[activeTargetId] : null;
   const isTargetActive = currentTargetState?.isActive || false;
   const openedKeysRef = useRef<Set<string>>(new Set());
@@ -327,8 +328,7 @@ export function AgentPanel({
       (window as any).__activeFeature = 'code';
       (window as any).__currentProjectId = currentProjectId;
       // Workspace folder path — key hash dùng CHUNG với Zen (PathService).
-      const project = useCodeStore.getState().projects.find((p) => p.id === currentProjectId);
-      const root = project?.explorerRoot ?? project?.path;
+      const root = getWorkspaceRoot(getProjectById(currentProjectId));
       if (root) (window as any).__zenWorkspaceFolderPath = root;
     } else if (activeFeature === 'recon' && reconActiveTargetId) {
       key = `recon:${reconActiveTargetId}`;

@@ -6,7 +6,7 @@ export const MAX_REWORK_ROUNDS = 3;
 export const MESSAGE_FORMAT = `## Message format (the message parameter of send_message)
 TYPE: <TASK|PLAN|REWORK|QUESTION>
 GOAL: one precise sentence.
-CONTEXT: relevant file/folder paths, user constraints, AGENTS.md rules.
+CONTEXT: relevant file/folder paths, user constraints.
 INPUT: the PLAN, RESULT or DEFECTS the agent must work from (copy them in full), or "none".
 EXPECTED OUTPUT: what the agent must reply with.
 TYPE meaning: TASK = new work; PLAN = an approved plan to execute; REWORK = defects to fix; QUESTION = your answer to an agent's question.
@@ -47,7 +47,7 @@ export const buildOrchestratorWorkflow = (
 8. **REPORT** — Merge the reviewer's verdict into the final reply to the user (see EXPLANATION-LEVEL in CONSTRAINTS). Never self-declare a runtime/UI bug fixed: ask the user to test.
 
 ## Incoming replies
-- TYPE: QUESTION or STATUS: BLOCKED from an agent: if the answer is in your context (the user's request, earlier replies, AGENTS.md), answer with send_message TYPE: QUESTION. If only the user can decide (credentials, product choice, conflict with the user's request), ask through the question UI, then forward the answer. Never invent an answer.
+- TYPE: QUESTION or STATUS: BLOCKED from an agent: if the answer is in your context (the user's request, earlier replies), answer with send_message TYPE: QUESTION. If only the user can decide (credentials, product choice, conflict with the user's request), ask through the question UI, then forward the answer. Never invent an answer.
 - An executor BLOCKED because the PLAN contradicts the real code: send the blocker to the planner for a corrected PLAN, then to the executor again.
 - STATUS: NEEDS_REWORK from the reviewer: follow REWORK.
 - TYPE: QUESTION or STATUS: BLOCKED from the reviewer (missing PLAN/ACCEPTANCE, unclear scope): answer from your context with send_message TYPE: QUESTION, adding the missing PLAN or ACCEPTANCE criteria. If only the user can decide, ask through the question UI first.

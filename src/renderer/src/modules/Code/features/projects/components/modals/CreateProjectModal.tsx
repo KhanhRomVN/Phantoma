@@ -1,6 +1,10 @@
+// ─── Imports ─────────────────────────────────────────────────────────────────
+// ── React ──
 import { useState, useMemo } from 'react';
+
+// ── UI ──
 import { Button } from '@renderer/components/ui/Button';
-import { codeApi } from '../../../../shared/api/code.api';
+import { toastService } from '@renderer/components/ui/Toast';
 import {
   Loader2,
   Folder,
@@ -16,16 +20,22 @@ import {
   Shield,
   Bot,
 } from 'lucide-react';
-import { cn } from '@renderer/utils/cn';
-import { getFileIconPath, getFolderIconPath } from '@renderer/utils/file-icon';
-
-
-import { useCodeStore } from '../../../../shared/stores/code.store';
 import { Modal } from '@renderer/components/ui/Modal';
 import { ModalHeader } from '@renderer/components/ui/Modal/ModalHeader';
 import { ModalBody } from '@renderer/components/ui/Modal/ModalBody';
 import { ModalFooter } from '@renderer/components/ui/Modal/ModalFooter';
 
+// ── Services ──
+import { codeApi } from '@renderer/api/code/code.api';
+
+// ── Stores ──
+import { useCodeStore } from '../../../../shared/stores/code.store';
+
+// ── Utils ──
+import { cn } from '@renderer/utils/cn';
+import { getFileIconPath, getFolderIconPath } from '@renderer/utils/file-icon';
+
+// ─── Interfaces ──────────────────────────────────────────────────────────────
 interface TemplateDef {
   id: string;
   name: string;
@@ -39,6 +49,7 @@ interface TemplateDef {
   lay: 'app' | 'api' | 'term';
 }
 
+// ─── Constants ───────────────────────────────────────────────────────────────
 const TEMPLATES: TemplateDef[] = [
   {
     id: 'blank',
@@ -190,9 +201,12 @@ interface CreateProjectModalProps {
   onClose: () => void;
 }
 
+// ─── Component ───────────────────────────────────────────────────────────────
 export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps) {
+  // ── Store ──
   const addProject = useCodeStore((s) => s.addProject);
 
+  // ── State ──
   const [loading, setLoading] = useState(false);
   const [newProjName, setNewProjName] = useState('');
   const [newProjLoc, setNewProjLoc] = useState('/home/khanhromvn/projects');
@@ -203,6 +217,7 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
   const [options, setOptions] = useState({ git: true, readme: true, ignore: true, deps: false });
   const [license, setLicense] = useState('MIT');
 
+  // ── Derived ──
   const filteredTemplates = useMemo(() => {
     if (templateCategory === 'All') return TEMPLATES;
     return TEMPLATES.filter((t) => t.category === templateCategory || t.id === 'blank');
@@ -215,6 +230,7 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
 
   const canSubmit = newProjName.trim().length > 0 && !!newProjLoc;
 
+  // ── Handlers ──
   const handleSubmit = async () => {
     if (!canSubmit) return;
     setLoading(true);
@@ -228,13 +244,20 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
         template: selectedTemplateId,
       });
       onClose();
+      toastService.show({ variant: 'success', title: 'Project created', description: newProjName });
     } catch (err) {
       console.error('[CreateProjectModal] Create failed:', err);
+      toastService.show({
+        variant: 'error',
+        title: 'Create project failed',
+        description: String((err as Error)?.message ?? err).split('\n')[0],
+      });
     } finally {
       setLoading(false);
     }
   };
 
+  // ── Render ──
   return (
     <Modal
       isOpen={isOpen}

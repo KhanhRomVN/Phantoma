@@ -1,33 +1,62 @@
+// ─── Imports ─────────────────────────────────────────────────────────────────
+// ── React ──
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { AgentRootContext } from '@renderer/components/Widgets/Zen/context/AgentRootContext';
-import { AgentPanel } from '@renderer/components/Widgets/Zen';
-import { SettingsProvider } from '@renderer/components/Widgets/Zen/context/SettingsContext';
-import { useAgentFeature } from '@renderer/components/Widgets/Zen/context/FeatureContext';
+
+// ── Components ──
+import { focusAgentPanel } from '../../../agent/services/agent-panel.service';
+import { getAgentFavicon } from '../../../shared/constants/workspace-agents.constants';
+import type { WorkflowAgentInfo } from '@renderer/modules/Code/shared/zen/zen-bridge';
+
+// ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';
-import { useDesignStore } from '../../design';
 import { EMPTY_AGENT_CONFIG, useWorkflowStore } from '../../../agent/stores/workflow.store';
-import { USER_ID } from '../../../shared/types/agents.types';
-import AgentMessageBox from '../../../agent/components/AgentMessageBox/AgentMessageBox';
-import { parseAgentMessage } from '@renderer/components/Widgets/Zen/context/WorkflowAgentContext';
+
+// ── Utils ──
+import { AgentRootContext } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import { AgentPanel } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import { SettingsProvider } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import { useAgentFeature } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import { useDesignStore } from '../../design';
+
 import { DRAG_CANCEL_EVENT } from '@renderer/utils/drag-cancel';
-import {
-  MENTION_DRAG_TYPE,
-  ZEN_MENTION_DROP_EVENT,
-  readDraggedItems,
-} from '@renderer/components/Widgets/Zen/components/MessageInput/mentionEditor';
 import {
   AccountAgentsContext,
   WorkflowAgentContext,
   type WorkflowAgentSync,
-} from '@renderer/components/Widgets/Zen/context/WorkflowAgentContext';
+} from '@renderer/modules/Code/shared/zen/zen-bridge';
 import {
   MultiAgentContext,
   type MultiAgentControl,
-} from '@renderer/components/Widgets/Zen/context/MultiAgentContext';
+} from '@renderer/modules/Code/shared/zen/zen-bridge';
+import {
+  MENTION_DRAG_TYPE,
+  readDraggedItems,
+  ZEN_MENTION_DROP_EVENT,
+} from '@renderer/modules/Code/shared/zen/zen-bridge';
 
-const renderIncomingMessage: WorkflowAgentSync['renderIncomingMessage'] = (message) =>
-  parseAgentMessage(message.content) ? <AgentMessageBox message={message} /> : null;
+// ── Types ──
+import { USER_ID } from '../../../shared/types/agents.types';
 
+// ─── Functions ───────────────────────────────────────────────────────────────
+const toAgentInfo = (
+  name: string,
+  color: string | undefined,
+  config: { model?: any; account?: any } | undefined,
+  fallback?: { providerId?: string; modelId?: string },
+): WorkflowAgentInfo => {
+  const providerId = config?.model?.providerId ?? config?.model?.provider_id ?? fallback?.providerId;
+  const modelId = config?.model?.modelId ?? config?.model?.id ?? fallback?.modelId;
+  return {
+    name,
+    color,
+    providerId,
+    modelId,
+    email: config?.account?.email ?? config?.account?.accountId ?? config?.account?.id,
+    faviconUrl: getAgentFavicon(providerId),
+  };
+};
+
+// ─── Interfaces ──────────────────────────────────────────────────────────────
 interface CodeAgentProps {
   multiAgent?: MultiAgentControl | null;
   initialConversationId?: string | null;
@@ -37,6 +66,7 @@ interface CodeAgentProps {
   workflowAgentId?: string;
 }
 
+// ─── Component ───────────────────────────────────────────────────────────────
 export const CodeAgent = memo(function CodeAgent({
   initialConversationId,
   onConversationChange,
@@ -45,15 +75,28 @@ export const CodeAgent = memo(function CodeAgent({
   multiAgent = null,
 }: CodeAgentProps) {
   const currentProjectId = useCodeStore((s) => s.currentProjectId);
+  const projectPath = useCodeStore(
+    (s) => s.projects.find((p) => p.id === s.currentProjectId)?.path ?? null,
+  );
+  const projectName = useCodeStore(
+    (s) => s.projects.find((p) => p.id === s.currentProjectId)?.name ?? null,
+  );
+  const explorerRoot = useCodeStore(
+    (s) => s.projects.find((p) => p.id === s.currentProjectId)?.explorerRoot ?? null,
+  );
   const [rootEl, setRootEl] = useState<HTMLElement | null>(null);
   const [isDropActive, setIsDropActive] = useState(false);
 
   useEffect(() => {
     if (!isDropActive) return;
+
+    // ── Derived ──
     const reset = () => setIsDropActive(false);
     document.addEventListener('dragend', reset);
     document.addEventListener('drop', reset);
     document.addEventListener(DRAG_CANCEL_EVENT, reset);
+
+    // ── Render ──
     return () => {
       document.removeEventListener('dragend', reset);
       document.removeEventListener('drop', reset);
@@ -69,6 +112,7 @@ export const CodeAgent = memo(function CodeAgent({
   const allConfigs = useWorkflowStore((s) => s.configs);
   const allAgents = useWorkflowStore((s) => s.agents);
   const accountAgents = useMemo(() => {
+    // ── Derived ──
     const map: Record<string, string[]> = {};
     for (const agent of allAgents) {
       const acc = allConfigs[agent.id]?.account;
@@ -122,6 +166,19 @@ export const CodeAgent = memo(function CodeAgent({
     const id = a.accountId ?? a.account_id;
     return id ? { ...a, id } : a;
   }, [agentConfig.account]);
+  const allMessages = useWorkflowStore((s) => s.messages);
+  const agents = useMemo(() => {
+    const map: Record<string, WorkflowAgentInfo> = {};
+    for (const m of allMessages) {
+      if (m.fromInfo) {
+        map[m.from] = toAgentInfo(m.fromInfo.name, m.fromInfo.color, undefined, m.fromInfo);
+      }
+    }
+    for (const agent of allAgents) {
+      map[agent.id] = toAgentInfo(agent.name, agent.color, allConfigs[agent.id]);
+    }
+    return map;
+  }, [allMessages, allAgents, allConfigs]);
   const workflowSync = useMemo<WorkflowAgentSync | null>(
     () =>
       workflowAgentId
@@ -136,7 +193,8 @@ export const CodeAgent = memo(function CodeAgent({
             inbox,
             shiftInbox,
             notifyUserMessage,
-            renderIncomingMessage,
+            agents,
+            focusAgent: focusAgentPanel,
           }
         : null,
     [
@@ -157,8 +215,8 @@ export const CodeAgent = memo(function CodeAgent({
   const desiredFeature = hasActiveDesign ? 'design' : 'code';
 
   useEffect(() => {
-    setCodeState({ currentProjectId });
-  }, [currentProjectId, setCodeState]);
+    setCodeState({ currentProjectId, projectPath, projectName, explorerRoot });
+  }, [currentProjectId, projectPath, projectName, explorerRoot, setCodeState]);
 
   useEffect(() => {
     if (activeFeature !== desiredFeature) setActiveFeature(desiredFeature);

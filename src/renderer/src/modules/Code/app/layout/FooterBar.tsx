@@ -1,20 +1,4 @@
 import { watchIpc } from '../../shared/ipc/watch.ipc';
-/**
- * ------------------------------------------------------------------
- * FooterBar
- * ------------------------------------------------------------------
- * Flat status bar at the bottom of the Code module (no button/badge
- * styling, only colored text and icons). Every item shows an instant
- * (no delay) rich tooltip panel defined in this file.
- *
- * Left:  project name, git branch (click opens Git view), changes
- *        overview (total + not added / added / committed segmented bar
- *        with +/- line stats), unpushed commits, refresh.
- * Right: unsaved files, open files, current view mode, clock.
- * Git data comes from the `git:status` IPC and refreshes every 15s.
- * ------------------------------------------------------------------
- */
-
 // ─── Imports ────────────────────────────────────────────────────────────
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
@@ -35,7 +19,7 @@ import {
 import { cn } from '@renderer/utils/cn';
 import { Tooltip } from '@renderer/components/ui/Tooltip';
 import { useCodeStore } from '../../shared/stores/code.store';
-import { codeApi } from '../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 import { useDebugStore } from '../../features/debug/stores/debug.store';
 import { SCOPE_DIFF_DOT, useScopeStats } from '../../shared/stores/scope-stats.store';
 import type { GitChangeKind } from '../../shared/utils/git-status-parser.util';

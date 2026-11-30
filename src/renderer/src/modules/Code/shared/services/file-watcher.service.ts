@@ -31,7 +31,7 @@ import { watchIpc } from '../ipc/watch.ipc';
 
 // ─── Imports ────────────────────────────────────────────────────────────
 
-import { codeApi } from '../api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ─── Interfaces ─────────────────────────────────────────────────────────
 interface WatchedFile {

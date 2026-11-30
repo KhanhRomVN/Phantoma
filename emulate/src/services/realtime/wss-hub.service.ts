@@ -113,7 +113,6 @@ class WssHubService {
    */
   public broadcast(message: WssMessage, excludeClientId?: string): void {
     if (!this.wss || this.clients.size === 0) {
-      // logger.warn(`[WssHub] No active clients to broadcast ${message.type}`);
       return;
     }
 

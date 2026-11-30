@@ -92,14 +92,6 @@ class EbpfCaptureService {
       try {
         const live = await resolveLivePid(pid, executablePath);
         const libssl = await resolveTlsBinary(live.exe ?? executablePath);
-        logger.debug(
-          'Attaching eBPF sniffer',
-          F('target', targetId),
-          F('launcherPid', pid),
-          F('pid', live.pid),
-          F('libssl', libssl ?? 'none'),
-          F('cmd', executablePath),
-        );
         started = await ebpfSniffer.start({ pid: live.pid, sudoPassword, libssl });
         await sleep(EARLY_EXIT_GRACE_MS);
       } finally {

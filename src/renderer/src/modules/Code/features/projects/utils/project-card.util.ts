@@ -1,7 +1,6 @@
-import { type StoredTask } from '../../../shared/services/task.service';
 import { getNewestSession, getBranchStatus } from './session.util';
 import { STATUS_ORDER } from '../constants/session.constants';
-import { type SessionStatus, type BranchInfo, type TaskStatus } from '../types/session.types';
+import { type SessionStatus, type BranchInfo } from '../types/session.types';
 import { ProjectExtended } from '../types/project-card.types';
 
 // ─── Helpers (shared with ProjectPanel) ─────────────────────────────────
@@ -27,20 +26,6 @@ export function getProjectTokens(project: ProjectExtended): number {
   );
 }
 
-/** Task counts per status across ALL branches */
-export function getTaskCounts(
-  project: ProjectExtended,
-  bySession: Record<string, StoredTask>,
-): Record<TaskStatus, number> {
-  const c: Record<TaskStatus, number> = { todo: 0, progress: 0, done: 0 };
-  project.branches?.forEach((b) =>
-    b.sessions?.forEach((s) => {
-      const t = bySession[s.id];
-      if (t) c[t.status]++;
-    }),
-  );
-  return c;
-}
 
 /** Lower rank = more urgent → shown first in the collapsed tree */
 export function rankBranch(b: BranchInfo): number {

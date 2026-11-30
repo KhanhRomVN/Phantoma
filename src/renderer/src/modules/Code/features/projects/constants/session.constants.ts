@@ -30,14 +30,6 @@ export const STATUS_COLORS: Record<SessionStatus, string> = {
   idle: 'border-[2px] [border-style:dashed] [border-spacing:2px] border-text-secondary/50 bg-transparent',
 };
 
-export const STATUS_TEXT_COLORS: Record<SessionStatus, string> = {
-  running: 'text-[#3ddc84]',
-  review: 'text-[#ffb020]',
-  blocked: 'text-[#ff4757]',
-  queued: 'text-text-secondary',
-  done: 'text-[#32c8be]',
-  idle: 'text-text-secondary/50',
-};
 
 export const TASK_STATUSES: [TaskStatus, string][] = [
   ['todo', 'To do'],

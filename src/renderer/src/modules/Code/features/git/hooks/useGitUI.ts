@@ -1,6 +1,14 @@
+// ─── Imports ─────────────────────────────────────────────────────────────────
+// ── React ──
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+// ── UI ──
+import { toastService, type ToastVariant } from '@renderer/components/ui/Toast';
+
+// ── Utils ──
 import { parseRefs, formatRelative, type Commit } from '../utils/graph.util';
 
+// ─── Types ───────────────────────────────────────────────────────────────────
 interface UseGitUIProps {
   commits: Commit[];
 }
@@ -15,24 +23,29 @@ interface HoverState {
 interface UseGitUIReturn {
   query: string;
   setQuery: (q: string) => void;
-  notice: string | null;
-  showNotice: (msg: string) => void;
+  showNotice: (title: string, variant?: ToastVariant, description?: string) => void;
   hover: HoverState | null;
   handleHover: (e: React.MouseEvent | null, commit?: Commit) => void;
   matchSet: Set<string> | null;
   searchRef: React.RefObject<HTMLInputElement | null>;
 }
 
+// ─── Hook ────────────────────────────────────────────────────────────────────
 export function useGitUI({ commits }: UseGitUIProps): UseGitUIReturn {
+  // ── State ──
   const [query, setQuery] = useState('');
-  const [notice, setNotice] = useState<string | null>(null);
   const [hover, setHover] = useState<HoverState | null>(null);
+
+  // ── Refs ──
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const showNotice = useCallback((msg: string) => {
-    setNotice(msg);
-    setTimeout(() => setNotice(null), 3500);
-  }, []);
+  // ── Callbacks ──
+  const showNotice = useCallback(
+    (title: string, variant: ToastVariant = 'info', description?: string) => {
+      toastService.show({ variant, title, description });
+    },
+    [],
+  );
 
   const handleHover = useCallback((e: React.MouseEvent | null, commit?: Commit) => {
     if (!e || !commit) {
@@ -54,6 +67,7 @@ export function useGitUI({ commits }: UseGitUIProps): UseGitUIReturn {
     });
   }, []);
 
+  // ── Derived ──
   const matchSet = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return null;
@@ -71,6 +85,7 @@ export function useGitUI({ commits }: UseGitUIProps): UseGitUIReturn {
     return set;
   }, [commits, query]);
 
+  // ── Effects ──
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
@@ -86,7 +101,6 @@ export function useGitUI({ commits }: UseGitUIProps): UseGitUIReturn {
   return {
     query,
     setQuery,
-    notice,
     showNotice,
     hover,
     handleHover,

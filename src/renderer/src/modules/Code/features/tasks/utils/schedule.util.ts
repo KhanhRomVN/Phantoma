@@ -1,8 +1,12 @@
+// ─── Imports ─────────────────────────────────────────────────────────────────
+// ── Services ──
 import type { StoredTask } from '../services/task.service';
 
+// ─── Types ───────────────────────────────────────────────────────────────────
 type Schedule = Pick<StoredTask, 'startDate' | 'startTime' | 'endDate' | 'endTime'>;
 type DependencyNode = Pick<StoredTask, 'id' | 'dependsOn'>;
 
+// ─── Functions ───────────────────────────────────────────────────────────────
 function atTime(day: number, time: string | null, endOfDay: boolean): number {
   const d = new Date(day);
   if (time) {
@@ -16,8 +20,6 @@ function atTime(day: number, time: string | null, endOfDay: boolean): number {
   return d.getTime();
 }
 
-export const getTaskStartMs = (t: Schedule): number | null =>
-  t.startDate === null ? null : atTime(t.startDate, t.startTime, false);
 
 export const getTaskEndMs = (t: Schedule): number | null =>
   t.endDate === null ? null : atTime(t.endDate, t.endTime, true);

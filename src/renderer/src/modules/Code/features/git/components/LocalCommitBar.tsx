@@ -1,19 +1,8 @@
-import { fsIpc } from '../../../shared/ipc/fs.ipc';
-import { dialogIpc } from '../../../shared/ipc/dialog.ipc';
-/**
- * ------------------------------------------------------------------
- * Local Commit Bar
- * ------------------------------------------------------------------
- * Pieces of the local-changes panel:
- *  - GroupHeader: collapsible "Staged Changes" / "Changes" title.
- *  - LocalStageBar (Changes group): git add the ticked files that are
- *    not added yet, with a confirm modal.
- *  - LocalCommitBox (Staged Changes group): commit the staged files
- *    with a message (or copy a plain-text prompt to get one from any AI).
- * ------------------------------------------------------------------
- */
-
+// ─── Imports ─────────────────────────────────────────────────────────────────
+// ── React ──
 import { memo, useEffect, useRef, useState } from 'react';
+
+// ── UI ──
 import {
   ArrowUp,
   Check,
@@ -30,26 +19,37 @@ import {
   DropdownContent,
   DropdownItem,
 } from '@renderer/components/ui/Dropdown';
-
-import { cn } from '@renderer/utils/cn';
 import { Modal } from '@renderer/components/ui/Modal';
 import { ModalBody } from '@renderer/components/ui/Modal/ModalBody';
 import { ModalFooter } from '@renderer/components/ui/Modal/ModalFooter';
 import { Button } from '@renderer/components/ui/Button';
-import { codeApi } from '../../../shared/api/code.api';
-import { getCommitMessagePlainPrompt } from '../../../agent/prompts/code/commit-message';
+
+// ── Components ──
 import { ChangedFiles, type FilesView } from './ChangedFiles';
 import { EmptyState } from './EmptyState';
+
+// ── Services ──
+import { fsIpc } from '../../../shared/ipc/fs.ipc';
+import { dialogIpc } from '@renderer/ipc/dialog.ipc';
+import { codeApi } from '@renderer/api/code/code.api';
+// ── Utils ──
+import { cn } from '@renderer/utils/cn';
+
+import { getCommitMessagePlainPrompt } from '../../../agent/prompts/code/commit-message';
 import { fileKind, formatRelative, type Commit, type CommitFile } from '../utils/graph.util';
+
+// ─── Constants ───────────────────────────────────────────────────────────────
 
 const SOFT_BUTTON =
   'h-6 shrink-0 cursor-pointer inline-flex items-center gap-1 rounded-md px-2.5 text-[11.5px] font-medium bg-card-background text-text-secondary hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50 transition-colors';
 
+const STATUS_LETTER = { added: 'A', modified: 'M', deleted: 'D' } as const;
+
 const ACTION_BUTTON =
   'w-full h-9 cursor-pointer flex items-center justify-center gap-2 rounded-lg px-3 text-[12px] font-medium transition-colors bg-primary/5 text-primary hover:bg-primary/10 active:bg-primary/20 outline-dashed outline-1 -outline-offset-1 outline-primary/50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary/5';
 
-const STATUS_LETTER = { added: 'A', modified: 'M', deleted: 'D' } as const;
 
+// ─── Interfaces ──────────────────────────────────────────────────────────────
 export type ChangesTab = 'staged' | 'changes' | 'unpushed';
 
 interface ChangesTabsProps {
@@ -60,6 +60,7 @@ interface ChangesTabsProps {
   onChange: (tab: ChangesTab) => void;
 }
 
+// ─── Component ───────────────────────────────────────────────────────────────
 export const ChangesTabs = memo(function ChangesTabs({
   tab,
   stagedCount,
@@ -108,6 +109,7 @@ const UnpushedItem = memo(function UnpushedItem({
   const [loading, setLoading] = useState(false);
 
   const toggle = () => {
+    // ── Derived ──
     const next = !open;
     setOpen(next);
     if (!next || files || loading) return;
@@ -193,6 +195,7 @@ export const UnpushedList = memo(function UnpushedList({
   const [pushWorking, setPushWorking] = useState(false);
 
   if (commits.length === 0) {
+    // ── Render ──
     return (
       <EmptyState
         icon={GitCommit}
@@ -318,6 +321,8 @@ export const LocalStageBar = memo(function LocalStageBar({
     setWorking(true);
     try {
       await onStage(checkedUnstaged.map((f) => f.path));
+    } catch (e) {
+      console.error('[DEBUG][LocalStageBar] onStage threw', e);
     } finally {
       setWorking(false);
     }
@@ -393,7 +398,11 @@ interface LocalCommitBoxProps {
   projectPath: string;
   busy: boolean;
   onCommit: (message: string) => Promise<boolean>;
-  onNotice: (message: string) => void;
+  onNotice: (
+    message: string,
+    variant?: 'info' | 'success' | 'error' | 'warning' | 'loading',
+    description?: string,
+  ) => void;
 }
 
 export const LocalCommitBox = memo(function LocalCommitBox({
@@ -407,10 +416,12 @@ export const LocalCommitBox = memo(function LocalCommitBox({
   const [working, setWorking] = useState(false);
   const [copied, setCopied] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
   const [confirmOpen, setConfirmOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
+    // ── Derived ──
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = 'auto';
@@ -432,6 +443,7 @@ export const LocalCommitBox = memo(function LocalCommitBox({
     }
   };
 
+
   const handleCopyPrompt = async () => {
     setWorking(true);
     try {
@@ -441,9 +453,9 @@ export const LocalCommitBox = memo(function LocalCommitBox({
       await navigator.clipboard.writeText(getCommitMessagePlainPrompt('en', status, undefined));
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
-      onNotice('Prompt copied — paste it to any AI and paste the reply below');
+      onNotice('Prompt copied', 'success', 'Paste it to any AI and paste the reply below');
     } catch (e: any) {
-      onNotice(e?.message ?? 'Cannot copy prompt');
+      onNotice('Cannot copy prompt', 'error', e?.message);
     } finally {
       setWorking(false);
     }
@@ -460,12 +472,14 @@ export const LocalCommitBox = memo(function LocalCommitBox({
         .join('\n');
       const diffRes = await codeApi.git.stagedDiff(projectPath).catch(() => null);
       const filePath = `${destDir}/commit-prompt-${Date.now()}.md`;
-      const wr = await fsIpc.writeFile(filePath,
+      const wr = await fsIpc.writeFile(
+        filePath,
         getCommitMessagePlainPrompt('en', status, diffRes?.diff),
       );
-      onNotice(wr?.error ? String(wr.error).split('\n')[0] : `Exported ${filePath}`);
+      if (wr?.error) onNotice('Export failed', 'error', String(wr.error).split('\n')[0]);
+      else onNotice('Exported prompt', 'success', filePath);
     } catch (e: any) {
-      onNotice(e?.message ?? 'Cannot export prompt');
+      onNotice('Cannot export prompt', 'error', e?.message);
     } finally {
       setWorking(false);
     }
@@ -501,6 +515,7 @@ export const LocalCommitBox = memo(function LocalCommitBox({
             </DropdownItem>
           </DropdownContent>
         </Dropdown>
+
       </div>
       <div className={'rounded-md border border-border bg-input-background p-3'}>
         <textarea

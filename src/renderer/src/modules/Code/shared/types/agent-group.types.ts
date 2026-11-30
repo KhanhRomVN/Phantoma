@@ -8,6 +8,7 @@
  * ------------------------------------------------------------------
  */
 
+// ─── Types ───────────────────────────────────────────────────────────────────
 export type TerminalLayout = 'single' | 'horizontal-2' | 'vertical-2' | 'grid-4';
 
 export type AgentType = 'claude-code' | 'codex' | 'cursor' | 'gemini' | 'custom';
@@ -35,11 +36,4 @@ export interface AgentGroup {
 
 export type AgentGroupInput = Omit<AgentGroup, 'id' | 'createdAt' | 'updatedAt'>;
 
-export interface AgentConfig {
-  type: AgentType;
-  label: string;
-  icon: string;
-  defaultCommand: string;
-  description: string;
-  color: string;
-}
+

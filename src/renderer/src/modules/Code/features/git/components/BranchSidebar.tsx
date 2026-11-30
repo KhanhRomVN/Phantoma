@@ -1,14 +1,9 @@
-/**
- * ------------------------------------------------------------------
- * Git Branch Sidebar
- * ------------------------------------------------------------------
- * Collapsible Local / Remote branch lists with a filter box. The
- * current branch is highlighted; clicking a branch jumps to its tip.
- * ------------------------------------------------------------------
- */
-
+// ─── Imports ─────────────────────────────────────────────────────────────────
+// ── React ──
 import { memo, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+
+// ── UI ──
 import {
   ChevronDown,
   ChevronRight,
@@ -20,8 +15,10 @@ import {
   Tag,
 } from 'lucide-react';
 
+// ── Utils ──
 import { cn } from '@renderer/utils/cn';
 
+// ─── Interfaces ──────────────────────────────────────────────────────────────
 interface BranchSidebarProps {
   local: string[];
   remote: string[];
@@ -31,9 +28,11 @@ interface BranchSidebarProps {
   busy?: string | null;
   onJump: (name: string) => void;
   onCheckout: (name: string) => void;
+  onRemoteContextMenu?: (e: React.MouseEvent, name: string) => void;
   title: string;
 }
 
+// ─── Component ───────────────────────────────────────────────────────────────
 function Section({
   title,
   icon,
@@ -45,21 +44,29 @@ function Section({
   count: number;
   children: ReactNode;
 }) {
+  // ── State ──
   const [open, setOpen] = useState(true);
+
+  // ── Render ──
   return (
-    <div className={'mb-2'}>
+    <div className={'shrink-0'}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className={'w-full flex items-center gap-1.5 px-3 h-7 text-[10.5px] font-semibold uppercase tracking-wider text-text-secondary/70 hover:text-text-primary transition-colors cursor-pointer'}
+        className={cn(
+          'w-full flex items-center gap-[7px] px-3 py-[7px] border-b border-border cursor-pointer select-none font-mono text-[14px] font-semibold text-text-secondary hover:text-text-primary transition-colors',
+          open ? 'bg-white/[0.02]' : 'bg-card-background',
+        )}
       >
-        {open ? <ChevronDown className={'w-3 h-3'} /> : <ChevronRight className={'w-3 h-3'} />}
+        {open ? (
+          <ChevronDown className={'w-[11px] h-[11px] shrink-0 text-text-secondary/50'} />
+        ) : (
+          <ChevronRight className={'w-[11px] h-[11px] shrink-0 text-text-secondary/50'} />
+        )}
         {icon}
-        {title}
-        <span className={'ml-auto font-mono text-[10px] px-1.5 rounded-full bg-card-background border border-border'}>
-          {count}
-        </span>
+        <span className={'min-w-0 truncate'}>{title}</span>
+        <span className={'ml-auto h-5 flex items-center font-medium text-text-secondary/50'}>{count}</span>
       </button>
-      {open && children}
+      {open && <div className={'border-b border-border'}>{children}</div>}
     </div>
   );
 }
@@ -73,6 +80,7 @@ export const BranchSidebar = memo(function BranchSidebar({
   busy = null,
   onJump,
   onCheckout,
+  onRemoteContextMenu,
   title,
 }: BranchSidebarProps) {
   const [query, setQuery] = useState('');
@@ -100,13 +108,17 @@ export const BranchSidebar = memo(function BranchSidebar({
   );
 
   const renderItem = (name: string, isRemote: boolean) => {
+    // ── Derived ──
     const isCurrent = !isRemote && name === current;
     const slash = name.indexOf('/');
+
+    // ── Render ──
     return (
       <button
         key={name}
         onClick={() => onJump(name)}
         onDoubleClick={() => !isCurrent && onCheckout(name)}
+        onContextMenu={isRemote && onRemoteContextMenu ? (e) => onRemoteContextMenu(e, name) : undefined}
         title={isCurrent ? name : `${name} — double-click to checkout`}
         className={cn(
           'relative w-full flex items-center gap-2 pl-6 pr-3 h-7 text-left text-[12px] font-mono transition-colors cursor-pointer',
@@ -139,6 +151,8 @@ export const BranchSidebar = memo(function BranchSidebar({
 
   useEffect(() => {
     if (!dragging) return;
+
+    // ── Handlers ──
     const onMove = (e: MouseEvent) => {
       const left = asideRef.current?.getBoundingClientRect().left ?? 0;
       setWidth(Math.max(180, Math.min(480, e.clientX - left)));
@@ -146,6 +160,8 @@ export const BranchSidebar = memo(function BranchSidebar({
     const onUp = () => setDragging(false);
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
+
+    // ── Render ──
     return () => {
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);

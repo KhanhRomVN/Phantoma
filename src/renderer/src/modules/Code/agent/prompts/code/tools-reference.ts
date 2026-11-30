@@ -440,7 +440,7 @@ const REFERENCE_ENCODING_JSON = `## JSON Encoding Rules
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TOOL DOCS
-// TOOL_DOCS là nguồn dữ liệu cho danh sách tool hợp lệ (TOOL_NAMES) dùng trong
+// TOOL_DOCS là nguồn dữ liệu cho danh sách tool hợp lệ dùng trong
 // tool-validation.ts.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -575,7 +575,6 @@ export const TOOL_DOCS: [
   ],
 ];
 
-export const TOOL_NAMES = TOOL_DOCS.map(([tool]) => tool);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // LOOKUP BY FORMAT

@@ -13,7 +13,7 @@ BODY:
 6. IMPACT: directly and indirectly affected files, breaking changes, types/config/docs to update.
 7. RISKS: what could break and what the reviewer must verify.
 8. ACCEPTANCE: observable, checkable criteria the reviewer judges the result against.
-9. VERIFY: runnable commands that check the result (type-check, lint, build), taken from AGENTS.md or project config; "None known" if there are none.
+9. VERIFY: runnable commands that check the result (type-check, lint, build), taken from project config; "None known" if there are none.
 When the task needs more than 10 files or more than 3 BATCHES, split STEPS into PHASES (PHASE 1, PHASE 2, ...), each with its own ACCEPTANCE and VERIFY and each leaving the project in a compiling state, so the reviewer can check between phases.
 When the plan cannot be completed, send TYPE: QUESTION and STATUS: BLOCKED instead, with the exact open question.`;
 
@@ -47,7 +47,7 @@ export const buildPlannerWorkflow = (
 
   return `# WORKFLOW
 ## Planning Process
-1. **RECEIVE** — Read the task message from the orchestrator: goal, constraints, context, expected output. Follow any project rules (AGENTS.md) given in this prompt. ${assumptionPolicy}
+1. **RECEIVE** — Read the task message from the orchestrator: goal, constraints, context, expected output. ${assumptionPolicy}
 2. **EXPLORE** — Batch all exploration (list_files, find_files, grep) in one message (MAX-2-SEARCH applies). Note the exact line count returned per file.
 3. **READ** — Batch read_file calls within the READ-LINE-BUDGET described under TOOLS; read slices of oversized files. After results return: if content contradicts the task or reveals a second valid interpretation, record it in ASSUMPTIONS/RISKS or send BLOCKED.
    Investigation budget: at most 3 EXPLORE/READ rounds. After that, write the PLAN and record what is still unknown under ASSUMPTIONS, or send BLOCKED if the gap makes a plan impossible.

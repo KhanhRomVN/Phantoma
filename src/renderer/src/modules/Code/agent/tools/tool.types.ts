@@ -8,6 +8,7 @@
  * ------------------------------------------------------------------
  */
 
+// ─── Types ───────────────────────────────────────────────────────────────────
 // ===== READ FILE =====
 export interface ReadFileParams {
   path?: string;
@@ -95,30 +96,7 @@ export interface RunCommandParams {
   folder_path?: string;
 }
 
-// ===== GIT STATUS =====
-export interface GitStatusItem {
-  status: string;
-  path: string;
-  staged?: boolean;
-  added?: number;
-  deleted?: number;
-  isUnpushedCommit?: boolean;
-}
 
-export interface GitStatusParams {
-  items?: GitStatusItem[] | string;
-  branch?: string;
-  raw?: string;
-}
 
-// ===== GIT DIFF =====
-export interface GitDiffParams {
-  path?: string;
-  file_path?: string;
-  filePath?: string;
-}
 
-// ===== CONVERSATION TITLE =====
-export interface ConversationTitleParams {
-  title: string;
-}
+
