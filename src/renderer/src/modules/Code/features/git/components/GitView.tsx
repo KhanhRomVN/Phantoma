@@ -11,6 +11,9 @@ import { CommitDetail } from './CommitDetail';
 import { EmptyState } from './EmptyState';
 import { DiffView } from './DiffView';
 import { ConfirmFileChangeModal } from './modals/ConfirmFileChangeModal';
+import { ConfirmDeleteRemoteBranchModal } from './modals/ConfirmDeleteRemoteBranchModal';
+import { RemoteBranchContextMenu } from './RemoteBranchContextMenu';
+import { gitIpc } from '../../../shared/ipc/git.ipc';
 import type { Commit } from '../utils/graph.util';
 import { VIRTUAL_PREFIX } from '../constants/git-view.constants';
 import { VirtualRow } from './graph/VirtualRow';
@@ -162,6 +165,26 @@ export const GitView = memo(function GitView() {
     setCommitMenu({ commit, pos: { top: e.clientY, left: e.clientX } });
   }, []);
 
+  const [remoteMenu, setRemoteMenu] = useState<{
+    name: string;
+    pos: { top: number; left: number };
+  } | null>(null);
+  const [deleteRemoteTarget, setDeleteRemoteTarget] = useState<string | null>(null);
+
+  const openRemoteMenu = useCallback((e: React.MouseEvent, name: string) => {
+    e.preventDefault();
+    setRemoteMenu({ name, pos: { top: e.clientY, left: e.clientX } });
+  }, []);
+
+  const confirmDeleteRemote = useCallback(async () => {
+    if (!deleteRemoteTarget) return {};
+    const res = await gitIpc.invoke('git:delete-remote-branch', projectPath, deleteRemoteTarget);
+    if (res?.error) return { error: res.error as string };
+    showNotice('Deleted remote branch', 'success', deleteRemoteTarget);
+    await refresh();
+    return {};
+  }, [deleteRemoteTarget, projectPath, showNotice, refresh]);
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.preventDefault();
@@ -192,6 +215,7 @@ export const GitView = memo(function GitView() {
         busy={busyBranch}
         onJump={(n) => void jumpToBranch(n)}
         onCheckout={(n) => void handleCheckout(n)}
+        onRemoteContextMenu={openRemoteMenu}
       />
 
       {diffOpen && (selected || selectedVirtual) ? (
@@ -429,6 +453,25 @@ export const GitView = memo(function GitView() {
           showNotice('Applied files', 'success', `${count} file${count === 1 ? '' : 's'} from ${source}`);
           void refresh();
         }}
+      />
+
+      {remoteMenu && (
+        <RemoteBranchContextMenu
+          key={remoteMenu.name}
+          position={remoteMenu.pos}
+          onClose={() => setRemoteMenu(null)}
+          onDelete={() => {
+            setDeleteRemoteTarget(remoteMenu.name);
+            setRemoteMenu(null);
+          }}
+        />
+      )}
+
+      <ConfirmDeleteRemoteBranchModal
+        isOpen={!!deleteRemoteTarget}
+        refName={deleteRemoteTarget ?? ''}
+        onClose={() => setDeleteRemoteTarget(null)}
+        onConfirm={confirmDeleteRemote}
       />
 
       <ConfirmFileChangeModal

@@ -40,7 +40,7 @@ import { Checkbox, Counts } from './SyncBranch/SyncBranchControls';
 
 // ── Services ──
 import { gitIpc } from '../../../../shared/ipc/git.ipc';
-import { codeApi } from '../../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Stores ──
 import {

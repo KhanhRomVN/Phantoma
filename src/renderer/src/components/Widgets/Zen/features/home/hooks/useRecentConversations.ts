@@ -39,6 +39,7 @@ function timeOf(c: ConversationItem): number {
 export function useRecentConversations() {
   // Đọc mỗi render (rẻ); effect chạy lại khi Home re-render và module đã đổi
   const moduleId = getCurrentModuleId();
+  const workspacePath = ((window as any).__zenWorkspaceFolderPath as string | undefined) || null;
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -64,7 +65,14 @@ export function useRecentConversations() {
           }
         });
         if (!cancelled) {
-          setConversations(items.filter((c): c is ConversationItem => c !== null));
+          setConversations(
+            items.filter(
+              (c): c is ConversationItem =>
+                c !== null &&
+                (!c.workflowAgentId || c.workflowAgentId === 'orchestrator') &&
+                (!c.folderPath || !workspacePath || c.folderPath === workspacePath),
+            ),
+          );
         }
       } catch (error) {
         console.error('[Home] Failed to load history:', error);
@@ -77,7 +85,7 @@ export function useRecentConversations() {
     return () => {
       cancelled = true;
     };
-  }, [moduleId]);
+  }, [moduleId, workspacePath]);
 
   const sorted = useMemo(
     () => [...conversations].sort((a, b) => timeOf(b) - timeOf(a)),

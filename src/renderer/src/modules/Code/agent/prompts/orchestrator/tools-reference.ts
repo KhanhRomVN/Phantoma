@@ -167,7 +167,7 @@ const TOOL_DEFS: Record<OrchestratorToolName, ToolDef> = {
         params: {
           agent_id: "code_writer",
           message:
-            "TYPE: PLAN\nGOAL: implement the authentication endpoints.\nCONTEXT: follow the AGENTS.md conventions.\nINPUT: [the full PLAN copied from the planner]\nEXPECTED OUTPUT: a RESULT.",
+            "TYPE: PLAN\nGOAL: implement the authentication endpoints.\nCONTEXT: follow the existing project conventions.\nINPUT: [the full PLAN copied from the planner]\nEXPECTED OUTPUT: a RESULT.",
         },
         note: "send the approved plan to 'code_writer'",
       },

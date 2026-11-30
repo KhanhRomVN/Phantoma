@@ -1,6 +1,6 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import { codeApi, type CodeTask } from '../../../shared/api/code.api';
+import { codeApi, type CodeTask } from '@renderer/api/code/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';

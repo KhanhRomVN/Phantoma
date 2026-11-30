@@ -31,7 +31,7 @@ import { ChangedFiles, type FileActions, type FileSelection, type FilesView } fr
 import { RefPill } from './GraphCell';
 
 // ── Services ──
-import { codeApi } from '../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';

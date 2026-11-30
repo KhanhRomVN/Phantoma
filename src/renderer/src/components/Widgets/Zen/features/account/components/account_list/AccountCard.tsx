@@ -143,7 +143,8 @@ const AccountCard: React.FC<AccountCardProps> = ({
     return formatInUserTimezone(d, iso);
   };
 
-  const isBrowserConnection = providerConfig?.connection_type === 'browser';
+  const isBrowserConnection =
+    providerConfig?.connection_type === 'browser' || providerConfig?.connection_type === 'mcp';
 
   // Extract JWT token and check expiry (with cookie fallback)
   const accessToken = extractAccessToken(account.credential || '');

@@ -7,6 +7,7 @@ import { injectModuleRegistries } from './tag.registry';
 import { codeModule } from '@renderer/modules/Code/code.module';
 import { emulateModule } from '@renderer/modules/Emulate/EmulateModule';
 import { reconModule } from '@renderer/modules/Recon/ReconModule';
+import { profileModule } from '@renderer/modules/Profile/ProfileModule';
 
-[codeModule, emulateModule, reconModule].forEach(registerZenModule);
+[codeModule, emulateModule, reconModule, profileModule].forEach(registerZenModule);
 injectModuleRegistries(getModuleTagRegistries(), getModuleTagRegistriesByModule());

@@ -11,7 +11,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import { dialogIpc } from '../ipc/dialog.ipc';
+import { dialogIpc } from '@renderer/ipc/dialog.ipc';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 export const dialogService = {

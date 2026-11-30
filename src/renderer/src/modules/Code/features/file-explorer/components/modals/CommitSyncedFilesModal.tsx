@@ -11,7 +11,7 @@ import { ModalFooter } from '@renderer/components/ui/Modal/ModalFooter';
 import { Button } from '@renderer/components/ui/Button';
 
 // ── Services ──
-import { codeApi } from '../../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';

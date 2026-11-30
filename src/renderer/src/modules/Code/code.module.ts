@@ -38,22 +38,18 @@ import { extractCodeRawContentDiff } from './agent/services/raw-content-diff';
 
 // ── Utils ──
 import { ZenModule } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import type { McpToolDefinition } from '@renderer/components/Widgets/Zen/features/chat/types/zen_module.types';
 import { CODE_TAG_REGISTRY } from './agent/tag-registry';
+import { getActiveMcpToolNames } from './agent/mcp-tool-sets';
 import { CAPABILITIES as CODE_CAPABILITIES } from './agent/prompts/code/config';
 import { CAPABILITIES as ORCHESTRATOR_CAPABILITIES } from './agent/prompts/orchestrator/config';
 import { CAPABILITIES as PLANNER_CAPABILITIES } from './agent/prompts/planner/config';
 import { CAPABILITIES as EXECUTOR_CAPABILITIES } from './agent/prompts/executor/config';
 import { CAPABILITIES as REVIEWER_CAPABILITIES } from './agent/prompts/reviewer/config';
 import { CAPABILITIES as TESTER_CAPABILITIES } from './agent/prompts/tester/config';
-import {
-  CommitMessageRenderer,
-  executeCommitMessage,
-  parseCommitMessage,
-} from './agent/tools/commit-message';
 import { DeleteFileRenderer, executeDeleteFile, parseDeleteFile } from './agent/tools/delete-file';
 import { FindFilesRenderer, executeFindFiles, parseFindFiles } from './agent/tools/find-files';
-import { GitDiffRenderer, executeGitDiff, parseGitDiff } from './agent/tools/git-diff';
-import { GitStatusRenderer, executeGitStatus, parseGitStatus } from './agent/tools/git-status';
+
 import { GrepRenderer, executeGrep, parseGrep } from './agent/tools/grep';
 import { ListFilesRenderer, executeListFiles, parseListFiles } from './agent/tools/list-files';
 import { ReadFileRenderer, executeReadFile, parseReadFile } from './agent/tools/read-file';
@@ -98,6 +94,13 @@ import {
 } from './agent/tools/write-to-file';
 import { SecurityValidator } from './shared/utils/security.util';
 import { useCodeStore } from './shared/stores/code.store';
+import { useDesignStore } from './features/design/stores/design.store';
+import {
+  CODE_SHOW_EXPLORER_EVENT,
+  registerOpenFileHandler,
+} from '@renderer/services/open-file.service';
+import { registerFileEditorSync } from '@renderer/services/file-editor-sync.service';
+import { fileWatcherService } from './shared/services/file-watcher.service';
 import { executeMoveFile } from './agent/tools/move-file';
 import { executeListTasks, parseListTasks, ListTasksRenderer } from './agent/tools/list-tasks';
 import { executeGetTask, parseGetTask, GetTaskRenderer } from './agent/tools/get-task';
@@ -121,6 +124,7 @@ import {
 } from './agent/tools/update-workflow';
 import {
   buildPromptForMode as buildCodePrompt,
+  combinePromptsForMode,
   buildToolFormatReminder as buildCodeToolFormatReminder,
   type ToolFormat as CodeToolFormat,
 } from './agent/prompts/code';
@@ -178,16 +182,97 @@ registerSingleLineReviewChecker(checkCodeSingleLineReview);
 registerDiffCalculator(calculateCodeDiff);
 registerRawContentDiffExtractor(extractCodeRawContentDiff);
 
+registerOpenFileHandler((path, name, position) => {
+  const state = useCodeStore.getState();
+  const sessionId = state.activeWorkspaceSessionId;
+  if (!sessionId) return false;
+  state.requestOpenFile(sessionId, path, name, position);
+  return true;
+});
+window.addEventListener(CODE_SHOW_EXPLORER_EVENT, () => {
+  useCodeStore.getState().setActivityPanelTab('explore');
+});
+registerFileEditorSync({
+  markUnsaved: (fileId, content) => useCodeStore.getState().markFileAsUnsaved(fileId, content),
+  markSaved: (fileId) => useCodeStore.getState().markFileAsSaved(fileId),
+  setOriginalContent: (fileId, content) =>
+    useCodeStore.getState().setOriginalContent(fileId, content),
+  isDirty: (fileId) => {
+    const state = useCodeStore.getState();
+    return !!state.projects.find((p) => p.id === state.currentProjectId)?.unsavedFiles.has(fileId);
+  },
+  notifyContent: (filePath, content) => fileWatcherService.updateContent(filePath, content),
+});
+
 // ─── Constants ───────────────────────────────────────────────────────────────
+// ASSUMED: mọi tool trong CODE_TAG_REGISTRY có field `mcp` đều có định nghĩa MCP; tool nào được mở tùy mode qua getMcpToolNames (git_status display-only nên không có `mcp`)
+const CODE_MCP_TOOLS: McpToolDefinition[] = Object.values(CODE_TAG_REGISTRY).flatMap((tag) =>
+  tag.mcp ? [{ name: tag.id, ...tag.mcp }] : [],
+);
+
 export const codeModule: ZenModule = {
   tagRegistry: CODE_TAG_REGISTRY,
   id: 'code',
-  // ASSUMED: projects.id trong code store == worktrees.project_id → lưu ở ~/.phantoma/code/<project_id>/conversations
+  mcpTools: CODE_MCP_TOOLS,
+  getMcpToolNames: getActiveMcpToolNames,
   getConversationScope: () => {
-    const projectId = (window as any).__currentProjectId ?? useCodeStore.getState().currentProjectId;
-    return projectId ? `code:${projectId}` : null;
+    const state = useCodeStore.getState();
+    const project = state.projects.find((p) => p.id === state.currentProjectId);
+    const sessionId = state.activeWorkspaceSessionId;
+    const worktreeId = project?.branches?.find((b) =>
+      b.sessions?.some((s) => s.id === sessionId),
+    )?.id;
+    return worktreeId ? `code:${worktreeId}` : null;
   },
-  services: {},
+  services: {
+    combinePromptsForMode,
+    useCurrentProject: () =>
+      useCodeStore((s) => s.projects.find((p) => p.id === s.currentProjectId)),
+    useProjectExplorerRoot: (projectId: string | null | undefined) =>
+      useCodeStore((s) => s.projects.find((p) => p.id === projectId)?.explorerRoot ?? null),
+    useActiveDesignId: () => useDesignStore((s) => s.activeDesignId),
+    getCurrentProject: () => {
+      const state = useCodeStore.getState();
+      return state.projects?.find((p) => p.id === state.currentProjectId);
+    },
+    getProjectById: (id: string) => useCodeStore.getState().projects.find((p) => p.id === id),
+    getWorktreeById: (id: string) => {
+      for (const project of useCodeStore.getState().projects) {
+        const branch = project.branches?.find((b) => b.id === id);
+        if (branch) return { projectId: project.id, path: branch.path, name: branch.name };
+      }
+      return undefined;
+    },
+
+    loadOrchestratorTaskContext: async () =>
+      (
+        await import('./agent/services/orchestrator-task-context.service')
+      ).loadOrchestratorTaskContext(),
+    loadBranchTasks: async () => {
+      const { taskService } = await import('./features/tasks/services/task.service');
+      const codeState = useCodeStore.getState();
+      const currentProject = codeState.projects.find((p) => p.id === codeState.currentProjectId);
+      if (!currentProject?.path || !currentProject.branches) return [];
+      const sessionId = codeState.activeWorkspaceSessionId;
+      const branchName = currentProject.branches.find((b) =>
+        b.sessions?.some((s) => s.id === sessionId),
+      )?.name;
+      if (!branchName) return [];
+      const allTasks = await taskService.list(currentProject.path);
+      return allTasks
+        .filter((t) => !t.archived && t.branchName === branchName && t.status !== 'done')
+        .map((t) => ({
+          id: t.id,
+          title: t.title,
+          status: t.status as 'todo' | 'progress' | 'review' | 'done',
+          priority: t.priority,
+          startDate: t.startDate,
+          startTime: t.startTime,
+          endDate: t.endDate,
+          endTime: t.endTime,
+        }));
+    },
+  },
   capabilities: {
     multiAgent: true,
   },
@@ -203,19 +288,9 @@ export const codeModule: ZenModule = {
     find_files: async (a) => (await executeFindFiles(a.params))?.output || null,
     delete_file: async (a) => executeDeleteFile(a.params),
     grep: async (a) => executeGrep(a.params),
-    git_diff: async (a, c) => {
-      const filePath =
-        typeof a.params === 'string' ? a.params : a.params?.path || a.params?.file_path || '';
-      return executeGitDiff(
-        filePath,
-        (a as any).actionId || 'git-diff-' + Date.now(),
-        c.folderPath ?? undefined,
-      );
-    },
     move_file: async (a) => executeMoveFile(a.params),
     run_command: async (a, ctx) => executeRunCommand(a, ctx),
-    git_status: async (a, ctx) => executeGitStatus(a.params || {}, ctx),
-    commit_message: async (a, ctx) => executeCommitMessage(a.params || {}, ctx),
+
     read_memory: async () => executeReadMemory(),
     update_memory: async (a) => executeUpdateMemory(a.params || {}),
     read_skill: async (a) => executeReadSkill(a.params || {}),
@@ -242,9 +317,7 @@ export const codeModule: ZenModule = {
     delete_file: parseDeleteFile,
 
     run_command: parseRunCommand,
-    git_status: parseGitStatus,
-    git_diff: parseGitDiff,
-    commit_message: parseCommitMessage,
+
     read_memory: parseReadMemory,
     update_memory: parseUpdateMemory,
     read_skill: parseReadSkill,
@@ -271,9 +344,7 @@ export const codeModule: ZenModule = {
     read_memory: ReadMemoryRenderer,
     update_memory: UpdateMemoryRenderer,
     read_skill: ReadSkillRenderer,
-    git_diff: GitDiffRenderer,
-    git_status: GitStatusRenderer,
-    commit_message: CommitMessageRenderer,
+
     write_to_file: WriteToFileRenderer,
     replace_in_file: ReplaceInFileRenderer,
     run_command: RunCommandRenderer,

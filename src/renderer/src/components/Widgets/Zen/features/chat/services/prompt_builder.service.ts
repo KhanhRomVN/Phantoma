@@ -24,6 +24,7 @@ import type { ToolFormatId } from '../types/tool_format.types';
 // ── Services ──
 import { electronWidgetBridge } from '@renderer/components/Widgets/Zen/shared/platform/electron-widget-bridge.service';
 import { DEFAULT_TOOL_FORMAT } from '../registries/tool_format.registry';
+import { getModuleService, getZenModule } from '../registries/module.registry';
 import { getShallowTree } from '../utils/project_tree';
 
 // ── Types ──
@@ -61,6 +62,8 @@ export interface PromptBuilderOptions {
   systemPromptMode?: 'fast' | 'balanced' | 'thorough' | 'short' | 'none';
   /** Workflow agent ID — used as promptId for the owning module (Code or Recon) */
   workflowAgentId?: WorkflowAgentId | null;
+  /** URL MCP (tunnel) khi provider gọi tool qua MCP — Code đưa vào system prompt */
+  mcpEndpoint?: { url: string; connectorName?: string };
 }
 
 export class PromptBuilder {
@@ -83,6 +86,7 @@ export class PromptBuilder {
       promptLengthMode: requestedPromptLengthMode,
       systemPromptMode: requestedSystemPromptMode,
       workflowAgentId,
+      mcpEndpoint,
     } = options;
     const caps = getPromptCapabilities(feature ?? 'code', workflowAgentId ?? undefined);
     const promptLengthMode = resolvePromptLength(caps, requestedPromptLengthMode)
@@ -110,6 +114,7 @@ export class PromptBuilder {
           promptLengthMode,
           systemPromptMode,
           workflowAgentId,
+          mcpEndpoint,
         },
         workspace,
       );
@@ -122,35 +127,12 @@ export class PromptBuilder {
           systemPrompt += memorySection;
         }
 
-        // AGENTS.md Injection (code mode only)
-        if (workspace && feature === 'code') {
-          try {
-            const api = (window as any).api;
-            if (api?.invoke) {
-              const agentsPath = `${workspace.replace(/\/$/, '')}/AGENTS.md`;
-              const exists = await api
-                .invoke('fs:stat', agentsPath)
-                .then((s: any) => s?.isFile === true)
-                .catch(() => false);
-              if (exists) {
-                const agentsContent = await api.invoke('fs:read-file', agentsPath);
-                if (typeof agentsContent === 'string') {
-                  // Import buildAgentsMdSection directly from code prompts
-                  const { buildAgentsMdSection } =
-                    await import('@renderer/modules/Code/agent/prompts/code/agents-md');
-                  systemPrompt += buildAgentsMdSection(agentsContent);
-                }
-              }
-            }
-          } catch (e) {
-            console.warn('[PromptBuilder] Failed to inject AGENTS.md:', e);
-          }
-        }
-
         if (feature === 'code' && (!workflowAgentId || workflowAgentId === 'orchestrator')) {
-          const { loadOrchestratorTaskContext } =
-            await import('@renderer/modules/Code/agent/services/orchestrator-task-context.service');
-          systemPrompt += await loadOrchestratorTaskContext();
+          const loadOrchestratorTaskContext = getModuleService(
+            'code',
+            'loadOrchestratorTaskContext',
+          );
+          if (loadOrchestratorTaskContext) systemPrompt += await loadOrchestratorTaskContext();
         }
       }
 
@@ -187,6 +169,65 @@ export class PromptBuilder {
     return promptPayload.trim();
   }
 
+  static async buildSystemPromptText(
+    options: Pick<
+      PromptBuilderOptions,
+      | 'aiLanguage'
+      | 'workspace'
+      | 'feature'
+      | 'useSkillEnabled'
+      | 'memoryEnabled'
+      | 'toolFormat'
+      | 'providerId'
+      | 'promptLengthMode'
+      | 'systemPromptMode'
+      | 'workflowAgentId'
+      | 'mcpEndpoint'
+    >,
+  ): Promise<string> {
+    const {
+      aiLanguage,
+      workspace,
+      feature,
+      useSkillEnabled = false,
+      memoryEnabled = false,
+      toolFormat = DEFAULT_TOOL_FORMAT,
+      providerId,
+      workflowAgentId,
+      mcpEndpoint,
+    } = options;
+    const caps = getPromptCapabilities(feature ?? 'code', workflowAgentId ?? undefined);
+    const promptLengthMode = resolvePromptLength(caps, options.promptLengthMode)
+      .value as NonNullable<PromptBuilderOptions['promptLengthMode']>;
+    const systemPromptMode = resolveStyleCode(caps, options.systemPromptMode)
+      .value as NonNullable<PromptBuilderOptions['systemPromptMode']>;
+
+    let systemPrompt = await this.buildSystemPrompt(
+      aiLanguage,
+      feature,
+      {
+        useSkillEnabled,
+        memoryEnabled,
+        toolFormat,
+        providerId,
+        promptLengthMode,
+        systemPromptMode,
+        workflowAgentId,
+        mcpEndpoint,
+      },
+      workspace,
+    );
+
+    if (promptLengthMode !== 'none') {
+      if (memoryEnabled) systemPrompt += await this.buildMemorySection();
+      if (feature === 'code' && (!workflowAgentId || workflowAgentId === 'orchestrator')) {
+        const loadOrchestratorTaskContext = getModuleService('code', 'loadOrchestratorTaskContext');
+        if (loadOrchestratorTaskContext) systemPrompt += await loadOrchestratorTaskContext();
+      }
+    }
+    return systemPrompt.trim();
+  }
+
   private static getToolFormatInstruction(_format: ToolFormatId): string {
     // Tool format instruction is already embedded in the system prompt (code/mode-config.ts)
     // No need to inject it again here
@@ -204,6 +245,7 @@ export class PromptBuilder {
       promptLengthMode?: 'none' | 'short' | 'medium' | 'long';
       systemPromptMode?: 'fast' | 'balanced' | 'thorough' | 'short' | 'none';
       workflowAgentId?: WorkflowAgentId | null;
+      mcpEndpoint?: { url: string; connectorName?: string };
     },
     _workspace?: string,
   ): Promise<string> {
@@ -234,40 +276,9 @@ export class PromptBuilder {
     // Load branch tasks for Code module
     if (feature === 'code' || !feature) {
       try {
-        const { useCodeStore } = await import('@renderer/modules/Code/shared/stores/code.store');
-        const { taskService } =
-          await import('@renderer/modules/Code/features/tasks/services/task.service');
-        const codeState = useCodeStore.getState();
-        const currentProject = codeState.projects.find((p) => p.id === codeState.currentProjectId);
-
-        if (currentProject?.path && currentProject.branches) {
-          const sessionId = codeState.activeWorkspaceSessionId;
-          // Find the branch that contains this session
-          const ownerBranch = currentProject.branches.find((b) =>
-            b.sessions?.some((s) => s.id === sessionId),
-          );
-          const branchName = ownerBranch?.name;
-
-          if (branchName) {
-            const allTasks = await taskService.list(currentProject.path);
-            const branchTasks = allTasks
-              .filter((t) => !t.archived && t.branchName === branchName && t.status !== 'done')
-              .map((t) => ({
-                id: t.id,
-                title: t.title,
-                status: t.status as 'todo' | 'progress' | 'review' | 'done',
-                priority: t.priority,
-                startDate: t.startDate,
-                startTime: t.startTime,
-                endDate: t.endDate,
-                endTime: t.endTime,
-              }));
-
-            if (branchTasks.length > 0) {
-              systemInfo.branchTasks = branchTasks;
-            }
-          }
-        }
+        const loadBranchTasks = getModuleService('code', 'loadBranchTasks');
+        const branchTasks = loadBranchTasks ? await loadBranchTasks() : [];
+        if (branchTasks.length > 0) systemInfo.branchTasks = branchTasks;
       } catch (e) {
         console.warn('[PromptBuilder] Failed to load branch tasks:', e);
       }
@@ -284,6 +295,11 @@ export class PromptBuilder {
       promptLengthMode: overrides?.promptLengthMode ?? 'long',
       toolFormat: overrides?.toolFormat ?? DEFAULT_TOOL_FORMAT,
       mode: overrides?.systemPromptMode ?? 'balanced',
+      mcpEndpoint: overrides?.mcpEndpoint,
+      // ASSUMED: providerId của ChatGPT MCP bắt đầu bằng 'chatgpt-mcp'
+      projectId: overrides?.providerId?.startsWith('chatgpt-mcp')
+        ? (getZenModule(feature ?? 'code')?.getConversationScope?.() ?? undefined)
+        : undefined,
     };
 
     const moduleId = feature ?? 'code';

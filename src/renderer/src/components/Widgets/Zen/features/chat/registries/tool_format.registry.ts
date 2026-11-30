@@ -17,11 +17,7 @@ const REGISTRY: Record<ToolFormatId, ToolFormatDefinition> = {
 };
 
 export const DEFAULT_TOOL_FORMAT: ToolFormatId = 'json';
-
-/** Fallback format when requested format has no parser (XML is most backward-compatible) */
-export const FALLBACK_PARSER_FORMAT: ToolFormatId = 'xml';
-
-/** Default supported formats when a prompt doesn't declare toolFormats (all available formats) */
+export const FALLBACK_PARSER_FORMAT: ToolFormatId = 'json';
 export const DEFAULT_SUPPORTED_FORMATS: readonly ToolFormatId[] = TOOL_FORMAT_IDS;
 
 export const isToolFormatId = (value: unknown): value is ToolFormatId =>

@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from 'react';
 import type { FileChangeAction } from '../components/modals/ConfirmFileChangeModal';
 
 // ── Services ──
-import { codeApi } from '../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 import { toastService } from '@renderer/components/ui/Toast';
 
 // ── Utils ──
@@ -80,11 +80,6 @@ export function useGitLocalCommit({
       onNotice: showNotice,
       onStage: async (paths: string[]) => {
         setLocalBusy(true);
-        console.log('[DEBUG][git:stage] start', {
-          localRoot,
-          count: paths.length,
-          paths: paths.slice(0, 20),
-        });
         const toastId = toastService.show({
           id: 'git-stage',
           variant: 'loading',
@@ -96,7 +91,6 @@ export function useGitLocalCommit({
             console.error('[DEBUG][git:stage] threw', e);
             return { error: e?.message || String(e) };
           });
-          console.log('[DEBUG][git:stage] result', res);
           if (res?.error) console.error('[DEBUG][git:stage] full error:\n' + String(res.error));
           toastService.show(
             res?.error
@@ -114,7 +108,6 @@ export function useGitLocalCommit({
                 },
           );
           await refresh();
-          console.log('[DEBUG][git:stage] refresh done');
         } finally {
           setLocalBusy(false);
         }

@@ -47,7 +47,11 @@ import ContinuingIndicator from './ContinuingIndicatorBox';
 import ProcessingIndicator from './ProcessingIndicator';
 import UserMessageBox from './UserMessageBox';
 import AIMessageBox from './aimessagebox/AIMessageBox';
-import { useWorkflowAgentSync } from '@renderer/components/Widgets/Zen/context/WorkflowAgentContext';
+import {
+  parseAgentMessage,
+  useWorkflowAgentSync,
+} from '@renderer/components/Widgets/Zen/context/WorkflowAgentContext';
+import ReceivedAgentMessageBox from './ReceivedAgentMessageBox';
 import {
   TERMINAL_STATUS,
   TOOL_ACTION_TYPES,
@@ -265,8 +269,9 @@ const MessageBoxComponent: React.FC<MessageBoxProps> = (props) => {
   const workflowSync = useWorkflowAgentSync();
 
   if (message.role === 'user') {
-    const incoming = workflowSync?.renderIncomingMessage?.(message);
-    if (incoming) return <>{incoming}</>;
+    if (workflowSync && parseAgentMessage(message.content)) {
+      return <ReceivedAgentMessageBox message={message} />;
+    }
     return (
       <UserMessageBox
         message={message}

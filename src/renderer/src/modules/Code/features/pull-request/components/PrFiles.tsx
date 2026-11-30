@@ -6,7 +6,7 @@ import { memo, useMemo, useState } from 'react';
 import { AlertTriangle, ExternalLink, Search, X } from 'lucide-react';
 
 // ── Services ──
-import { shellIpc } from '../../../shared/ipc/shell.ipc';
+import { shellIpc } from '@renderer/ipc/shell.ipc';
 
 // ── Utils ──
 import { getFileIconPath } from '@renderer/utils/file-icon';

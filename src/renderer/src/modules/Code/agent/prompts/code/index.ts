@@ -23,7 +23,7 @@ export { buildWorkflow } from './workflow';
 export { buildConstraints } from './constraints';
 export { buildSystemContext } from './system-context';
 export type { SystemInfo } from "./system-context";
-export { getCommitMessagePrompt } from './commit-message';
+
 // EXAMPLE used to be a plain constant; it is now mode-aware (see example.ts)
 // so it is exported as a builder function instead.
 export { buildExample } from './example';
@@ -33,33 +33,6 @@ export { getToolReference, TOOLS_REFERENCE_XML as TOOLS_REFERENCE } from './tool
 export { getToolValidation, TOOL_VALIDATION_XML as TOOL_VALIDATION } from './tool-validation';
 
 // ── Convenience helpers ──────────────────────────────────────────────────────
-import type { SystemInfo } from './system-context';
-
-interface PromptConfig {
-  language: string;
-  systemInfo: SystemInfo;
-}
-
-/** Build system prompt cho mode balanced (mặc định). */
-export const combinePrompts = (config: PromptConfig): string => {
-  return buildPromptForMode(config, 'balanced');
-};
-
-export const getDefaultPrompt = (language: string = 'English'): string => {
-  return buildPromptForMode(
-    {
-      language,
-      systemInfo: {
-        os: 'Unknown OS',
-        shell: 'unknown',
-        homeDir: '~',
-        cwd: '.',
-        language,
-      },
-    },
-    'balanced',
-  );
-};
 
 /** Build system prompt theo mode. */
 export const combinePromptsForMode = (config: PromptModeConfig, mode: SystemPromptMode): string => {

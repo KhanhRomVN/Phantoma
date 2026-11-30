@@ -16,7 +16,7 @@ import type { Message } from '../types/message.types';
 import type { RevertFileEntry, RevertGroupKey } from '../types/revert.types';
 import type { ToolAction } from '../types/tool_action.types';
 import { parseAIResponse } from '../processing/parsers/response/response.parser';
-import { FILE_MUTATING_TOOLS } from '@renderer/modules/Code/shared/constants/file-mutating-tools.constants';
+import { getFileMutationTools } from '../registries/tag.registry';
 import { checkToolMutation } from '../registries/tool_mutation.registry';
 
 /**
@@ -77,7 +77,7 @@ export function buildRevertPreview(
 
     for (const action of parsed.actions) {
       if (action.isError) continue;
-      if (!FILE_MUTATING_TOOLS.has(action.type)) continue;
+      if (!getFileMutationTools().includes(action.type)) continue;
 
       const filePath = action.params?.file_path || action.params?.path;
       if (!filePath || typeof filePath !== 'string') continue;

@@ -6,7 +6,7 @@ import { memo, useEffect, useState, useMemo, useRef } from 'react';
 import { ShieldAlert } from 'lucide-react';
 
 // ── Services ──
-import { codeApi } from '../../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../../../../shared/stores/code.store';

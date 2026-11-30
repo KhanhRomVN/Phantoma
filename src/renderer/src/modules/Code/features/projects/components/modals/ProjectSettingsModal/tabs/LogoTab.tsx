@@ -9,8 +9,8 @@ import { Check, FolderOpen, Link2, Loader2, Trash2 } from 'lucide-react';
 import { ProjectLogoImage } from '../../../ProjectLogo';
 
 // ── Services ──
-import { dialogIpc } from '../../../../../../shared/ipc/dialog.ipc';
-import { codeApi } from '../../../../../../shared/api/code.api';
+import { dialogIpc } from '@renderer/ipc/dialog.ipc';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';

@@ -20,7 +20,7 @@ import { BaseRendererProps } from '@renderer/modules/Code/shared/zen/zen-bridge'
 import { getFolderIconPath } from '@renderer/utils/file-icon';
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import TreeBlock from '@renderer/components/common/TreeBlock';
-import { buildTreeFromPaths } from '../../../shared/utils/tree-builder.util';
+import { buildTreeFromPaths } from '@renderer/utils/tree-builder.util';
 
 // ─── Component ───────────────────────────────────────────────────────────────
 export const ListFilesRenderer: React.FC<BaseRendererProps> = ({

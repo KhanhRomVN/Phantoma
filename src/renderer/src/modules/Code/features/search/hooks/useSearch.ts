@@ -3,7 +3,7 @@
 import { useEffect, useState, startTransition } from 'react';
 
 // ── Services ──
-import { codeApi } from '../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 export interface SearchMatch {

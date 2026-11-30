@@ -21,7 +21,7 @@ import {
   useBranchScopeStore,
   isInScope,
 } from '../../../shared/stores/branch-scope.store';
-import { codeApi } from '../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Utils ──
 
@@ -327,17 +327,15 @@ export function FileExplorer() {
       }
     }
     if (paths.length > 0) {
-      navigator.clipboard
-        .writeText(paths.join('\n'))
-        .then(
-          () =>
-            toastService.show({
-              variant: 'success',
-              title: 'Copied relative path',
-              description: paths.length === 1 ? paths[0] : `${paths.length} paths`,
-            }),
-          () => toastService.show({ variant: 'error', title: 'Cannot copy path' }),
-        );
+      navigator.clipboard.writeText(paths.join('\n')).then(
+        () =>
+          toastService.show({
+            variant: 'success',
+            title: 'Copied relative path',
+            description: paths.length === 1 ? paths[0] : `${paths.length} paths`,
+          }),
+        () => toastService.show({ variant: 'error', title: 'Cannot copy path' }),
+      );
     }
   }, [selectedNodeIds]);
 
@@ -513,7 +511,12 @@ export function FileExplorer() {
       }
 
       // Double-press C: Copy Relative Path
-      if (e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      if (
+        (e.code === 'KeyC' || e.key.toLowerCase() === 'c') &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.metaKey
+      ) {
         e.preventDefault();
         const now = Date.now();
         if (now - lastCKeyTimeRef.current < 300) {

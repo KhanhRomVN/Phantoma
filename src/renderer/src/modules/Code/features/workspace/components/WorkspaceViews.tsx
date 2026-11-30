@@ -1,10 +1,10 @@
 import { terminalIpc } from '../../../shared/ipc/terminal.ipc';
-import { dialogIpc } from '../../../shared/ipc/dialog.ipc';
+import { dialogIpc } from '@renderer/ipc/dialog.ipc';
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useCodeStore, type StoredWorkspacePanel } from '../../../shared/stores/code.store';
 import { useWorkflowStore } from '../../../agent/stores/workflow.store';
 import { useDebugStore } from '../../debug';
-import { codeApi, type CodeWorkspacePanel } from '../../../shared/api/code.api';
+import { codeApi, type CodeWorkspacePanel } from '@renderer/api/code/code.api';
 import {
   attachAgentToProject,
   removeAgentFromProject,
@@ -758,23 +758,6 @@ export const WorkspaceViews = memo(function WorkspaceViews({
     [workflowAgents],
   );
 
-  const [pendingHome, setPendingHome] = useState<{ proceed: () => void } | null>(null);
-
-  useEffect(() => {
-    const onGoHome = (e: Event) => {
-      const d = (e as CustomEvent<{ handled?: boolean; proceed: () => void }>).detail;
-      const hasOrchestrator = panelsRef.current.some(
-        (p) => p.type === 'agent' && p.workflowAgentId === 'orchestrator',
-      );
-      if (!hasOrchestrator) return;
-      d.handled = true;
-      const hasLinked = useWorkflowStore.getState().agents.some((a) => a.id !== 'orchestrator');
-      if (hasLinked) setPendingHome({ proceed: d.proceed });
-      else d.proceed();
-    };
-    window.addEventListener('phantoma:orchestrator-go-home', onGoHome);
-    return () => window.removeEventListener('phantoma:orchestrator-go-home', onGoHome);
-  }, []);
 
   // ─── Design panel integration ────────────────────────────────────────
 
@@ -807,11 +790,6 @@ export const WorkspaceViews = memo(function WorkspaceViews({
     return () => window.removeEventListener('workspace:open-design', handleOpenDesign);
   }, [state]);
 
-  const confirmGoHome = useCallback(() => {
-    if (!pendingHome) return;
-    pendingHome.proceed();
-    setPendingHome(null);
-  }, [pendingHome]);
 
   const closeOrchestratorWorkflow = useCallback(() => {
     if (!pendingOrchestratorCloseId) return;
@@ -1233,15 +1211,6 @@ export const WorkspaceViews = memo(function WorkspaceViews({
         />
       )}
 
-      {pendingHome && (
-        <ConfirmDeleteOrchestratorModal
-          isOpen
-          action="home"
-          linkedAgentCount={linkedAgentPanels.length}
-          onClose={() => setPendingHome(null)}
-          onConfirm={confirmGoHome}
-        />
-      )}
 
       {pendingClosePanel && (
         <ConfirmSaveFileModal

@@ -8,7 +8,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import { codeApi } from '../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Utils ──
 import { resolveWorkspacePath } from '../../../shared/utils/path-resolver.util';

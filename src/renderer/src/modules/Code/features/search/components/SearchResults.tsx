@@ -18,7 +18,7 @@ import { Kbd } from '@renderer/components/ui/Kbd';
 import type { FileResult } from '../hooks/useSearch';
 
 // ── Services ──
-import { shellIpc } from '../../../shared/ipc/shell.ipc';
+import { shellIpc } from '@renderer/ipc/shell.ipc';
 
 // ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';

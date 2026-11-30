@@ -20,8 +20,12 @@ import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 // CONTEXT
 import { ProjectProvider } from './context/ProjectContext';
 import { useAgentFeature, type AgentFeature } from './context/FeatureContext';
-import { useDesignStore } from '@renderer/modules/Code/features/design/stores/design.store';
-import { useCodeStore } from '@renderer/modules/Code/shared/stores/code.store';
+import {
+  getProjectById,
+  getWorkspaceRoot,
+  useActiveDesignId,
+  useProjectExplorerRoot,
+} from './shared/platform/code-project.adapter';
 
 // ── Types ──
 
@@ -301,11 +305,9 @@ export function AgentPanel({
   const activeFeature = feature ?? contextFeature;
   const { activeTargetId, targetStates } = emulateState;
   const { currentProjectId } = codeState;
-  const currentExplorerRoot = useCodeStore(
-    (s) => s.projects.find((p) => p.id === currentProjectId)?.explorerRoot ?? null,
-  );
+  const currentExplorerRoot = useProjectExplorerRoot(currentProjectId);
   const { activeTargetId: reconActiveTargetId, targets: reconTargets } = reconState;
-  const activeDesignId = useDesignStore((s) => s.activeDesignId);
+  const activeDesignId = useActiveDesignId();
   const currentTargetState = activeTargetId ? targetStates[activeTargetId] : null;
   const isTargetActive = currentTargetState?.isActive || false;
   const openedKeysRef = useRef<Set<string>>(new Set());
@@ -326,8 +328,7 @@ export function AgentPanel({
       (window as any).__activeFeature = 'code';
       (window as any).__currentProjectId = currentProjectId;
       // Workspace folder path — key hash dùng CHUNG với Zen (PathService).
-      const project = useCodeStore.getState().projects.find((p) => p.id === currentProjectId);
-      const root = project?.explorerRoot ?? project?.path;
+      const root = getWorkspaceRoot(getProjectById(currentProjectId));
       if (root) (window as any).__zenWorkspaceFolderPath = root;
     } else if (activeFeature === 'recon' && reconActiveTargetId) {
       key = `recon:${reconActiveTargetId}`;

@@ -140,8 +140,6 @@ export const useScopeStatsStore = create<ScopeStatsState>((set) => ({
 export const useScopeStats = (projectId: string): ScopeStats =>
   useScopeStatsStore((s) => s.statsByProject[projectId] ?? EMPTY_SCOPE_STATS);
 
-export const useScopeHideNoDot = (projectId: string): boolean =>
-  useScopeStatsStore((s) => s.hideNoDotByProject[projectId] ?? false);
 
 export const useScopeFilter = (projectId: string): ScopeFilter | null =>
   useScopeStatsStore((s) => s.filterByProject[projectId] ?? null);

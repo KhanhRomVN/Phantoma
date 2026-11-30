@@ -26,7 +26,7 @@ import { ModalBody } from '@renderer/components/ui/Modal/ModalBody';
 import { ModalFooter } from '@renderer/components/ui/Modal/ModalFooter';
 
 // ── Services ──
-import { codeApi } from '../../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../../../../shared/stores/code.store';

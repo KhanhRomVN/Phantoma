@@ -133,6 +133,9 @@ const toXml = (call: ToolCallSpec): string => {
 const toJson = (call: ToolCallSpec): string =>
   '```json\n' + JSON.stringify({ tool: call.tool, params: call.params }) + '\n```';
 
+export const formatToolCalls = (calls: ToolCallSpec[], toolFormat: ToolFormatId = 'xml'): string =>
+  calls.map((c) => (toolFormat === 'json' ? toJson(c) : toXml(c))).join('\n');
+
 export const hasDeepseekDSML = (content: string): boolean =>
   new RegExp(`${OPEN}\\s+calls\\s*>`).test(content);
 

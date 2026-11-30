@@ -13,7 +13,7 @@ import { Button } from '@renderer/components/ui/Button';
 import { ChangedFiles, type FileSelection } from '../ChangedFiles';
 
 // ── Services ──
-import { codeApi } from '../../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Utils ──
 import type { Commit, CommitFile } from '../../utils/graph.util';

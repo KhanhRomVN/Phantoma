@@ -1,7 +1,7 @@
 import { useRef, useEffect } from 'react';
 import { toastService } from '@renderer/components/ui/Toast';
 import { useCodeStore, type FileNode } from '../../../shared/stores/code.store';
-import { codeApi } from '../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 import { getFileIconPath, getFolderIconPath } from '@renderer/utils/file-icon';
 import { refreshProjectTree } from '../services/file-tree.service';
 

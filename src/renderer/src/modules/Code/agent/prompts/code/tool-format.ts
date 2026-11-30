@@ -30,13 +30,6 @@ export const xmlCall = (tool: string, params: CallParams = {}): string => {
 export const jsonCall = (tool: string, params: CallParams = {}): string =>
   `{"tool":${JSON.stringify(tool)},"params":${JSON.stringify(params)}}`;
 
-const ENCODERS: Record<ToolFormat, (tool: string, params?: CallParams) => string> = {
-  xml: xmlCall,
-  json: jsonCall,
-};
-
-export const encodeCall = (format: ToolFormat, tool: string, params: CallParams = {}): string =>
-  ENCODERS[format](tool, params);
 
 export interface QuestionRefs {
   question: string;

@@ -27,7 +27,7 @@ import { PrConversation } from './PrConversation';
 import { PrFiles } from './PrFiles';
 
 // ── Services ──
-import { shellIpc } from '../../../shared/ipc/shell.ipc';
+import { shellIpc } from '@renderer/ipc/shell.ipc';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';

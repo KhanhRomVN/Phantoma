@@ -23,7 +23,7 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Electron ──
-import { ipcMain } from 'electron';
+import { ipcMain, shell } from 'electron';
 
 // ── Internal ──
 import { ConversationStorage } from '../storage/ConversationStorage';
@@ -103,6 +103,25 @@ export function setupConversationHandlers(): void {
         event.sender.send('conversationRevertedError', { conversationId, error: error.message });
         return { success: false, error: error.message };
       }
+    },
+  );
+
+  // Open conversation folder in the OS file manager
+  ipcMain.handle(
+    'openConversationFolder',
+    async (_, { moduleId, conversationId, folderPath }) => {
+      const target = storage.resolveConversationLocation(
+        moduleId,
+        conversationId,
+        folderPath ?? null,
+      );
+      if (!target) return { success: false, error: 'Conversation folder not found' };
+      if (target.isFile) {
+        shell.showItemInFolder(target.path);
+        return { success: true };
+      }
+      const error = await shell.openPath(target.path);
+      return error ? { success: false, error } : { success: true };
     },
   );
 

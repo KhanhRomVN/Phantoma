@@ -37,7 +37,7 @@ import type { MCP, MCPInput } from '../types/mcp.types';
 // ─── Interfaces ────────────────────────────────────────────────────────
 import type { BranchInfo } from '../../features/projects/types/session.types';
 import { useBranchScopeStore } from './branch-scope.store';
-import { codeApi, type CodeProject } from '../api/code.api';
+import { codeApi, type CodeProject } from '@renderer/api/code/code.api';
 import type { PanelType } from '../utils/workspace-layout.util';
 
 // ─── Workspace Panel Types (Persisted) ────────────────────────────────
@@ -115,7 +115,10 @@ export interface Project {
   workspacePanels: StoredWorkspacePanel[];
   activeWorkspacePanelId: string | null;
   activeWorkspacePanelIds?: Record<string, string | null>;
-  workspaceLayouts?: Record<string, import('../utils/workspace-layout.util').WorkspaceLayoutSnapshot>;
+  workspaceLayouts?: Record<
+    string,
+    import('../utils/workspace-layout.util').WorkspaceLayoutSnapshot
+  >;
 }
 
 export type ProjectInput = Omit<
@@ -181,6 +184,7 @@ function fromServerProject(p: CodeProject) {
     repositoryUrl: p.repositoryUrl ?? null,
     path: p.worktrees[0]?.path ?? '',
     branches: p.worktrees.map((w) => ({
+      id: w.id,
       name: w.branch,
       visible: w.visible,
       sessions: w.session
@@ -216,9 +220,7 @@ function fromServerProject(p: CodeProject) {
       p.worktrees.filter((w) => w.session).map((w) => [w.session!.id, w.session!.activePanelId]),
     ),
     workspaceLayouts: Object.fromEntries(
-      p.worktrees
-        .filter((w) => w.session?.layout)
-        .map((w) => [w.session!.id, w.session!.layout]),
+      p.worktrees.filter((w) => w.session?.layout).map((w) => [w.session!.id, w.session!.layout]),
     ) as NonNullable<Project['workspaceLayouts']>,
   };
 }
@@ -235,6 +237,31 @@ function toWorktreeInputs(p: Project) {
   ];
 }
 
+// Worktree server đang giữ — saveAll xóa worktree vắng mặt trong payload nên phải gửi kèm để không bị mất do state client chưa đủ
+const serverWorktrees = new Map<string, Map<string, { branch: string; visible: boolean }>>();
+
+function rememberWorktrees(list: CodeProject[]) {
+  serverWorktrees.clear();
+  for (const p of list) {
+    serverWorktrees.set(
+      p.id,
+      new Map(p.worktrees.map((w) => [w.path, { branch: w.branch, visible: w.visible }])),
+    );
+  }
+}
+
+function withKnownWorktrees(p: Project) {
+  const inputs = toWorktreeInputs(p);
+  const known = serverWorktrees.get(p.id);
+  if (!known || !p.path) return inputs;
+  const have = new Set(inputs.map((w) => w.path));
+  const unlinked = new Set<string>((p as any).unlinkedBranches ?? []);
+  const extra = [...known]
+    .filter(([path, w]) => !have.has(path) && !unlinked.has(w.branch))
+    .map(([path, w]) => ({ path, branch: w.branch, visible: w.visible }));
+  return [...inputs, ...extra];
+}
+
 // ASSUMED: per-project UI state (workspace panels, open files...) is not stored by the server yet, so it is not persisted
 let lastSavedProjects: unknown = null;
 let lastPartializeIn: unknown = null;
@@ -244,6 +271,7 @@ const projectFileStorage: PersistStorage<any> = {
     try {
       const list = await codeApi.projects.list();
       projectsLoaded = true;
+      rememberWorktrees(list);
       if (list.length === 0) return null;
       return { state: { projects: list.map(fromServerProject) }, version: 0 };
     } catch (err) {
@@ -266,11 +294,14 @@ const projectFileStorage: PersistStorage<any> = {
           logo: p.logoPath ?? null,
           repositoryUrl: p.repositoryUrl ?? null,
           sortOrder: index + 1,
-          worktrees: toWorktreeInputs(p),
+          worktrees: withKnownWorktrees(p),
         }));
-        codeApi.projects.saveAll(inputs).catch((err) => {
-          console.error('[CodeStore] Failed to save projects:', err);
-        });
+        codeApi.projects
+          .saveAll(inputs)
+          .then(rememberWorktrees)
+          .catch((err) => {
+            console.error('[CodeStore] Failed to save projects:', err);
+          });
       } catch (err) {
         console.error('[CodeStore] Failed to save projects:', err);
       }

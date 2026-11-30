@@ -4,6 +4,7 @@
 
 import React, { useMemo } from 'react';
 import StatsGrid from './StatsGrid';
+import McpToolsSection from './McpToolsSection';
 import ModelDistribution from './ModelDistribution';
 import UsageChart from './UsageChart';
 import type { StatsPeriod, StatsSnapshot } from '../data/dashboard.types';
@@ -43,6 +44,7 @@ const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         totalAccounts={totalAccounts}
         percentChanges={percentChanges}
       />
+      <McpToolsSection />
       <ModelDistribution
         modelDistribution={stats.modelDistribution}
         providerFavicons={providerFavicons}

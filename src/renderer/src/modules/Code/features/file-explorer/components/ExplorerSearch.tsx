@@ -10,7 +10,7 @@ import { ScopeFilterTabs } from '../../../shared/components/ScopeFilterTabs';
 import { EmptyState } from '../../../shared/components/EmptyState';
 
 // ── Services ──
-import { codeApi } from '../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';

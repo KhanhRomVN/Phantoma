@@ -10,7 +10,7 @@ import { toBranchTargetId } from '../components/ProjectPanel/modals/ProjectConfl
 import { useBusyTargetIds } from '@renderer/hooks/useTargetLock';
 
 // ── Services ──
-import { codeApi } from '../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 import { toastService } from '@renderer/components/ui/Toast';
 
 // ── Stores ──
@@ -149,6 +149,7 @@ export function useProjectSelection(
       const targetBranch = parentProject.branches.find((b) =>
         b.sessions.some((s) => s.id === sessionId),
       );
+
       if (
         !force &&
         targetBranch &&

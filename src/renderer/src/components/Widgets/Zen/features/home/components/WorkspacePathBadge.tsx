@@ -17,7 +17,10 @@
 // ─── Imports ───────────────────────────────────────────────────────────
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Folder, Check, Copy } from 'lucide-react';
-import { useCodeStore } from '@renderer/modules/Code/shared/stores/code.store';
+import {
+  getWorkspaceRoot,
+  useCurrentProject,
+} from '../../../shared/platform/code-project.adapter';
 import { $ } from '@renderer/utils/color';
 
 // ─── Helpers ───────────────────────────────────────────────────────────
@@ -33,10 +36,7 @@ export const WorkspacePathBadge: React.FC<{ className?: string; path?: string | 
   path,
 }) => {
   // Subscribe Code store so badge updates when current project changes
-  const storePath = useCodeStore((s) => {
-    const project = s.projects.find((p) => p.id === s.currentProjectId);
-    return project?.explorerRoot ?? project?.path ?? null;
-  });
+  const storePath = getWorkspaceRoot(useCurrentProject());
 
   const fullPath = useMemo(() => {
     const injected = (window as any).__zenWorkspaceFolderPath as string | undefined;

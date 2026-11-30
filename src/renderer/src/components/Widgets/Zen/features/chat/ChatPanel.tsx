@@ -466,6 +466,18 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
     return null;
   }, [parsedMessages]);
 
+  const conversationTitle = useMemo(() => {
+    for (let i = parsedMessages.length - 1; i >= 0; i--) {
+      const msg = parsedMessages[i];
+      if (msg.isCancelled || msg.role !== 'assistant') continue;
+      const action = [...(msg.parsed?.actions ?? [])]
+        .reverse()
+        .find((a: any) => a.type === 'conversation_title' && a.params?.title);
+      if (action) return String((action as any).params.title);
+    }
+    return undefined;
+  }, [parsedMessages]);
+
   // User-typed sends are mirrored into the workflow conversation (orchestrator: as the user's
   // message; other agents: forwarded to the orchestrator). Tool/inbox sends bypass this wrapper.
   const userSendMessage = useCallback<typeof wrappedSendMessage>(
@@ -758,6 +770,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
       <ChatHeader
         displayedModel={displayedModel}
         currentAccount={currentAccount}
+        conversationTitle={conversationTitle}
         currentTaskName={currentTaskName}
         contextUsage={contextUsage}
         isSearchOpen={isSearchOpen}

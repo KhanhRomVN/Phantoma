@@ -1,4 +1,4 @@
-import { shellIpc } from '../../shared/ipc/shell.ipc';
+import { shellIpc } from '@renderer/ipc/shell.ipc';
 // ─── Imports ────────────────────────────────────────────────────────────
 
 // ── React ──
@@ -36,7 +36,7 @@ import { SettingsView } from '../../features/settings';
 
 // ── Services ─
 import { fileWatcherService } from '../../shared/services/file-watcher.service';
-import { codeApi } from '../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 

@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 
 // ── Services ──
-import { dialogIpc } from './shared/ipc/dialog.ipc';
+import { dialogIpc } from '@renderer/ipc/dialog.ipc';
 import { fsIpc } from './shared/ipc/fs.ipc';
 import './shared/services/unsaved.service';
-import { codeApi } from './shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Stores ──
 import { useCodeStore, type FileNode } from './shared/stores/code.store';

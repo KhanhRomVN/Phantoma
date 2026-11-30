@@ -111,6 +111,8 @@ export const useConversationHistory = (isOpen: boolean) => {
   const filteredConversations = useMemo(() => {
     const q = searchQuery.toLowerCase();
     return conversations
+      // ASSUMED: ẩn conversation của sub-agent, vẫn hiện chat thường (không có workflowAgentId) và orchestrator
+      .filter((item) => !item.workflowAgentId || item.workflowAgentId === 'orchestrator')
       .filter((item) => item.title.toLowerCase().includes(q) || item.preview.toLowerCase().includes(q))
       .sort((a, b) => getItemTimestamp(b) - getItemTimestamp(a));
   }, [conversations, searchQuery]);

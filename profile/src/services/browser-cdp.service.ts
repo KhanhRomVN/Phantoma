@@ -89,8 +89,14 @@ function buildInjection(fp: Footprint, languages: string[]): string {
     languages,
     cores: num(fp.cores),
     memory: num(fp.memory),
-    gpuVendor: /linux/i.test(str(fp.os)) && process.platform === 'linux' ? '' : fieldOf(fp, 'Unmasked vendor'),
-    gpuRenderer: /linux/i.test(str(fp.os)) && process.platform === 'linux' ? '' : fieldOf(fp, 'Unmasked renderer'),
+    gpuVendor:
+      /linux/i.test(str(fp.os)) && process.platform === 'linux'
+        ? ''
+        : fieldOf(fp, 'Unmasked vendor'),
+    gpuRenderer:
+      /linux/i.test(str(fp.os)) && process.platform === 'linux'
+        ? ''
+        : fieldOf(fp, 'Unmasked renderer'),
     timezone: resolveTimezone(fp),
     icuTimezone: ICU_TZ_NAMES[resolveTimezone(fp)] ?? '',
   });
@@ -119,10 +125,17 @@ function buildInjection(fp: Footprint, languages: string[]): string {
 function buildOverrides(fp: Footprint) {
   const userAgent = str(fp.userAgent);
   const lang = str(fp.lang);
-  const listed = fieldOf(fp, 'Languages').split(',').map((s) => s.trim()).filter(Boolean);
+  const listed = fieldOf(fp, 'Languages')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
   const languages = listed.length ? listed : lang ? [lang] : [];
   const uaVersion = /Chrome\/((\d+)\.[\d.]+)/.exec(userAgent);
-  const version = uaVersion && [uaVersion[0], /^\d+(\.\d+){3}$/.test(str(fp.chromeVersion)) ? str(fp.chromeVersion) : uaVersion[1], uaVersion[2]];
+  const version = uaVersion && [
+    uaVersion[0],
+    /^\d+(\.\d+){3}$/.test(str(fp.chromeVersion)) ? str(fp.chromeVersion) : uaVersion[1],
+    uaVersion[2],
+  ];
   const os = str(fp.os);
   const platform = /windows/i.test(os) ? 'Windows' : /mac/i.test(os) ? 'macOS' : 'Linux';
   const userAgentMetadata = version
@@ -238,9 +251,6 @@ export function attachFootprint(userDataDir: string, fp: Footprint): CdpHandle {
     });
 
     const o = buildOverrides(fp);
-    logger.info(
-      `[DEBUG] expected overrides: ${JSON.stringify({ ...o.userAgentOverride, timezone: o.timezone, locale: o.locale })}`,
-    );
     const configured = new Set<string>();
 
     const safe = (method: string, params: Json, sessionId: string): Promise<Json | null> =>
@@ -252,12 +262,22 @@ export function attachFootprint(userDataDir: string, fp: Footprint): CdpHandle {
     const configure = async (sessionId: string, waiting: boolean): Promise<void> => {
       if (configured.has(sessionId)) return;
       configured.add(sessionId);
-      if (o.userAgentOverride.userAgent) await safe('Emulation.setUserAgentOverride', o.userAgentOverride, sessionId);
-      if (o.timezone) await safe('Emulation.setTimezoneOverride', { timezoneId: o.timezone }, sessionId);
+      if (o.userAgentOverride.userAgent)
+        await safe('Emulation.setUserAgentOverride', o.userAgentOverride, sessionId);
+      if (o.timezone)
+        await safe('Emulation.setTimezoneOverride', { timezoneId: o.timezone }, sessionId);
       if (o.locale) await safe('Emulation.setLocaleOverride', { locale: o.locale }, sessionId);
-      await safe('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true }, sessionId);
+      await safe(
+        'Target.setAutoAttach',
+        { autoAttach: true, waitForDebuggerOnStart: true, flatten: true },
+        sessionId,
+      );
       await safe('Page.enable', {}, sessionId);
-      await safe('Page.addScriptToEvaluateOnNewDocument', { source: o.injection, runImmediately: true }, sessionId);
+      await safe(
+        'Page.addScriptToEvaluateOnNewDocument',
+        { source: o.injection, runImmediately: true },
+        sessionId,
+      );
       if (waiting) await safe('Runtime.runIfWaitingForDebugger', {}, sessionId);
     };
 
@@ -267,30 +287,42 @@ export function attachFootprint(userDataDir: string, fp: Footprint): CdpHandle {
     };
 
     const snapshot = async (sessionId: string): Promise<void> => {
-      const res = await safe('Runtime.evaluate', { expression: SNAPSHOT, awaitPromise: true, returnByValue: true }, sessionId);
+      const res = await safe(
+        'Runtime.evaluate',
+        { expression: SNAPSHOT, awaitPromise: true, returnByValue: true },
+        sessionId,
+      );
       const value = res?.result?.value;
       if (typeof value !== 'string') return;
       const parsed = JSON.parse(value) as { url?: string };
       if (!/^https?:/.test(parsed.url ?? '')) return;
-      logger.info(`[DEBUG] real browser values: ${value}`);
     };
 
     const cdp = new Cdp(ws, (method, params, sessionId) => {
       if (method === 'Target.attachedToTarget') {
         const id = String(params.sessionId);
-        if (params.targetInfo?.type === 'page') void configure(id, Boolean(params.waitingForDebugger));
-        else if (/worker/.test(String(params.targetInfo?.type))) void injectWorker(id, Boolean(params.waitingForDebugger));
+        if (params.targetInfo?.type === 'page')
+          void configure(id, Boolean(params.waitingForDebugger));
+        else if (/worker/.test(String(params.targetInfo?.type)))
+          void injectWorker(id, Boolean(params.waitingForDebugger));
         else if (params.waitingForDebugger) void safe('Runtime.runIfWaitingForDebugger', {}, id);
       } else if (method === 'Page.loadEventFired' && sessionId) {
         void snapshot(sessionId);
       }
     });
 
-    await cdp.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
+    await cdp.send('Target.setAutoAttach', {
+      autoAttach: true,
+      waitForDebuggerOnStart: true,
+      flatten: true,
+    });
     const targets = await cdp.send('Target.getTargets');
     for (const info of (targets.targetInfos ?? []) as Json[]) {
       if (info.type !== 'page') continue;
-      const attached = await cdp.send('Target.attachToTarget', { targetId: info.targetId, flatten: true });
+      const attached = await cdp.send('Target.attachToTarget', {
+        targetId: info.targetId,
+        flatten: true,
+      });
       if (attached.sessionId) void configure(String(attached.sessionId), false);
     }
   };

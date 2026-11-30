@@ -51,6 +51,15 @@ export interface Message {
   /** Real backend conversation ID for this message. */
   conversationId?: string;
   providerId?: string;
+  /** Kết quả tool call đã chạy trong sandbox chatgpt-mcp (AIWeb2API gửi qua meta.mcp_tool_calls). */
+  mcpToolCalls?: {
+    call_id: string;
+    name: string;
+    arguments?: Record<string, unknown>;
+    output?: string;
+    is_error?: boolean;
+    duration_ms?: number;
+  }[];
   modelId?: string;
   accountId?: string;
   websiteUrl?: string;

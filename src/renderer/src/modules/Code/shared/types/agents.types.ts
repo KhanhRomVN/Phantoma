@@ -66,8 +66,6 @@ export interface WorkflowMessage {
   toInfo?: ParticipantSnapshot;
 }
 
-/** Zen tabs currently linked to a workflow agent, keyed by agent id. `title` is the Zen conversation title. */
-export type WorkflowLinks = Record<string, { title: string | null }>;
 
 // Default orchestrator agent
 export const ORCHESTRATOR_AGENT: WorkflowAgent = {

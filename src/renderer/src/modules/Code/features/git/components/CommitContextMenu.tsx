@@ -22,8 +22,8 @@ import {
 } from '@renderer/components/ui/Dropdown';
 
 // ── Services ──
-import { shellIpc } from '../../../shared/ipc/shell.ipc';
-import { codeApi } from '../../../shared/api/code.api';
+import { shellIpc } from '@renderer/ipc/shell.ipc';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Utils ──
 import { parseRefs, type Commit } from '../utils/graph.util';

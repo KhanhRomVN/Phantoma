@@ -16,7 +16,7 @@
  * ------------------------------------------------------------------
  */
 
-import { useCodeStore } from '@renderer/modules/Code/shared/stores/code.store';
+import { getCurrentProject, getWorkspaceRoot } from '../platform/code-project.adapter';
 import { WorkflowAgentId } from '../../features/chat/types/workflow_agent.types';
 
 function getConversationAPI(): any {
@@ -46,9 +46,7 @@ export function getWorkspaceFolderPath(): string | null {
   // Fallback: đọc project path thật từ Code store, đảm bảo Chat và History
   // luôn hash cùng một key bất kể thời điểm gọi.
   try {
-    const state = useCodeStore.getState();
-    const project = state.projects?.find((x) => x.id === state.currentProjectId);
-    const root = project?.explorerRoot ?? project?.path;
+    const root = getWorkspaceRoot(getCurrentProject());
     if (root) {
       (window as any).__zenWorkspaceFolderPath = root;
       return root;
@@ -98,6 +96,7 @@ export interface ConversationData {
     workflowAgentId?: WorkflowAgentId | null;
   };
   workflowAgentId?: WorkflowAgentId | null;
+  folderPath?: string | null;
   createdAt: number;
   lastModified: number;
 }

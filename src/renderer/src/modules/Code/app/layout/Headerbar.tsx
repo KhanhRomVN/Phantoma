@@ -33,7 +33,7 @@ import {
 import { useAccentColors } from '@renderer/hooks/useAccentColors';
 
 import { useSessionTasks } from '../../features/projects/hooks/useSessionTasks';
-import { codeApi } from '../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 import { getTempSessionName } from '../../features/projects/utils/session.util';
 import {
   getProjectIdentity,

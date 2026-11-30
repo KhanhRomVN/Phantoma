@@ -29,8 +29,8 @@ import { LanguageBadgeIcon } from './LanguageBadgeIcon';
 import { SectionTitle, EmptyState, ProjectDetailPanel } from './ProjectDetailPanel';
 
 // ── Services ──
-import { dialogIpc } from '../../../../../shared/ipc/dialog.ipc';
-import { codeApi } from '../../../../../shared/api/code.api';
+import { dialogIpc } from '@renderer/ipc/dialog.ipc';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../../../../../shared/stores/code.store';

@@ -45,13 +45,6 @@ const MENU_WIDTH = 200;
 const MENU_HEIGHT = 140;
 const VIEWPORT_MARGIN = 8;
 
-const AGENT_BADGE_CLASS: Record<string, string> = {
-  orchestrator: 'bg-[#a78bfa]/15 text-[#a78bfa]',
-  planner: 'bg-[#38bdf8]/15 text-[#38bdf8]',
-  executor: 'bg-emerald-500/15 text-emerald-400',
-  reviewer: 'bg-amber-500/15 text-amber-400',
-};
-
 /**
  * Tính style cho tooltip theo vị trí con chuột: đặt lệch phải-dưới con trỏ,
  * tự lật lên trên / sang trái khi thiếu chỗ trong viewport.
@@ -372,16 +365,6 @@ const HistoryCard: React.FC<HistoryCardProps> = ({
               {totalMsgs} msg
             </span>
             <span className="flex-1" />
-            {item.workflowAgentId && (
-              <span
-                className={`inline-flex items-center px-[7px] py-px rounded text-[10px] font-bold uppercase shrink-0 ${
-                  AGENT_BADGE_CLASS[item.workflowAgentId] ?? AGENT_BADGE_CLASS.executor
-                }`}
-                title={`Agent: ${item.workflowAgentId}`}
-              >
-                {item.workflowAgentId}
-              </span>
-            )}
             {tokens > 0 && (
               <span
                 className={`inline-flex items-center gap-[3px] px-[7px] py-px rounded text-[10px] font-bold shrink-0 ${tone.chip}`}
@@ -431,7 +414,9 @@ const HistoryCard: React.FC<HistoryCardProps> = ({
             <div className="grid grid-cols-2 gap-1.5">
               <div className="flex flex-col gap-px px-2 py-1.5 rounded-lg bg-text-primary/5">
                 <b className="text-[13px] font-bold text-text-primary">{totalMsgs}</b>
-                <span className="text-[9px] uppercase tracking-[0.06em] text-text-secondary">msg</span>
+                <span className="text-[9px] uppercase tracking-[0.06em] text-text-secondary">
+                  msg
+                </span>
               </div>
               <div className="flex flex-col gap-px px-2 py-1.5 rounded-lg bg-text-primary/5">
                 <b
@@ -439,7 +424,9 @@ const HistoryCard: React.FC<HistoryCardProps> = ({
                 >
                   {formatTokens(tokens)}
                 </b>
-                <span className="text-[9px] uppercase tracking-[0.06em] text-text-secondary">tok</span>
+                <span className="text-[9px] uppercase tracking-[0.06em] text-text-secondary">
+                  tok
+                </span>
               </div>
             </div>
 
@@ -488,7 +475,9 @@ const HistoryCard: React.FC<HistoryCardProps> = ({
                 type="button"
                 role="menuitem"
                 className={`flex items-center gap-2 w-full px-3 py-[7px] border-none rounded-md bg-transparent text-xs text-left cursor-pointer outline-none focus-visible:bg-card-hover ${
-                  m.danger ? 'text-error hover:bg-error/10' : 'text-text-primary hover:bg-card-hover'
+                  m.danger
+                    ? 'text-error hover:bg-error/10'
+                    : 'text-text-primary hover:bg-card-hover'
                 }`}
                 onClick={(e) => {
                   e.stopPropagation();

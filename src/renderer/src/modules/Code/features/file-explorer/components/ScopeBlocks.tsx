@@ -9,7 +9,7 @@ import { GutterDot } from './ScopeGutter';
 import { useActiveBranchName } from '../hooks/useScopesBelow';
 
 // ── Services ──
-import { codeApi } from '../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 import { remoteDiffCache, remoteHashByRoot } from '../services/file-tree.cache';
 
 // ── Stores ──

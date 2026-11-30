@@ -23,7 +23,7 @@ import { getFileIconPath } from '@renderer/utils/file-icon';
 import { TagHeader } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { TreeBlock } from '@renderer/components/common/TreeBlock';
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
-import { buildTreeFromPaths } from '../../../shared/utils/tree-builder.util';
+import { buildTreeFromPaths } from '@renderer/utils/tree-builder.util';
 
 // ─── Component ───────────────────────────────────────────────────────────────
 export const FindFilesRenderer: React.FC<BaseRendererProps> = ({

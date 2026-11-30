@@ -15,7 +15,7 @@ import { DiffBlock } from '@renderer/components/common/DiffBlock';
 
 // ── Services ──
 import { gitIpc } from '../../../../shared/ipc/git.ipc';
-import { codeApi } from '../../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Stores ──
 import { useBranchScope, useBranchScopeStore, isInScope } from '../../../../shared/stores/branch-scope.store';

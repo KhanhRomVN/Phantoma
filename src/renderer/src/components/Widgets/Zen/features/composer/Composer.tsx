@@ -12,17 +12,22 @@ import {
 import { getModelEffortInfo } from './components/EffortDropdown';
 import type { EffortLevel } from './components/EffortDropdown';
 import GitRepoPickerModal from './components/GitRepoPickerModal';
-import { getCommitMessagePrompt } from '@renderer/modules/Code/agent/prompts/code';
+import { getModuleService } from '../chat/registries/module.registry';
 
 import { useServerHealth } from '@renderer/providers/ServerHealthProvider';
 import { useSettings } from '@renderer/components/Widgets/Zen/context/SettingsContext';
 import { useAgentFeature } from '@renderer/components/Widgets/Zen/context/FeatureContext';
 import { useProject } from '../../context/ProjectContext';
-import { combinePromptsForMode } from '@renderer/modules/Code/agent/prompts/code';
-import type { SystemInfo } from '@renderer/modules/Code/agent/prompts/code';
 
 import SelectModelAccountModal from './components/ModelAccountPickerModal';
-import { cacheGet, cacheSet, providersKey } from './stores/provider-model-cache.store';
+import { PromptBuilder } from '../chat/services/prompt_builder.service';
+import { toastService } from '@renderer/components/ui/Toast';
+import {
+  cacheGet,
+  cacheSet,
+  prefetchAccounts,
+  providersKey,
+} from './stores/provider-model-cache.store';
 import SkillPickerModal, { type PickedSkill } from './components/SkillPickerModal';
 import { getFaviconUrl } from '@renderer/utils/favicon';
 
@@ -221,8 +226,12 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
     onConversationMemoryToggle,
     onConversationToolFormatToggle,
     workflowAgentId,
+    isSendBlocked = false,
+    modelPickerRequest = 0,
+    onPresenceChange,
   }) => {
     const onSendMessage = () => {
+      if (isSendBlocked) return;
       const resolved = resolveMentionTokens(message);
       if (resolved.trim()) {
         savePromptToHistory(resolved);
@@ -271,9 +280,43 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
     const supportsMultiAgent = capabilities.multiAgent ?? false;
     const multiAgent = useMultiAgentControl();
 
+    const handleCopySystemPrompt = async (): Promise<boolean> => {
+      try {
+        const text = await PromptBuilder.buildSystemPromptText({
+          aiLanguage: preferredLanguage,
+          workspace: folderPath ?? '',
+          feature: activeFeature ?? 'code',
+          useSkillEnabled: conversationUseSkillEnabled,
+          memoryEnabled: conversationMemoryEnabled,
+          toolFormat: conversationToolFormat,
+          providerId: currentModel?.providerId,
+          promptLengthMode,
+          systemPromptMode,
+          workflowAgentId: resolvedWorkflowAgentId as MessageInputProps['workflowAgentId'],
+        });
+        if (!text) {
+          toastService.show({ title: 'System prompt đang trống', variant: 'warning' });
+          return false;
+        }
+        await navigator.clipboard.writeText(text);
+        toastService.show({ title: 'Đã copy system prompt', variant: 'success' });
+        return true;
+      } catch (err) {
+        toastService.show({
+          title: 'Không copy được system prompt',
+          description: err instanceof Error ? err.message : String(err),
+          variant: 'error',
+        });
+        return false;
+      }
+    };
+
     const [providers, setProviders] = React.useState<any[]>([]);
     const [isLoadingProviders, setIsLoadingProviders] = React.useState(false);
     const [showModelDrawer, setShowModelDrawer] = React.useState(false);
+    React.useEffect(() => {
+      if (modelPickerRequest > 0) setShowModelDrawer(true);
+    }, [modelPickerRequest]);
     const [showSkillPicker, setShowSkillPicker] = React.useState(false);
     const [selectedSkills, setSelectedSkills] = React.useState<PickedSkill[]>([]);
 
@@ -299,7 +342,10 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
     // ─── Presence heartbeat ──────────────────────────────────────────
     React.useEffect(() => {
       const accountId = currentAccount?.id;
-      if (!accountId) return;
+      if (!accountId) {
+        onPresenceChange?.(0);
+        return;
+      }
       const clientId = getClientId();
       const projectName =
         (folderPath || '')
@@ -313,7 +359,12 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ clientId, projectName }),
-        }).catch(() => {});
+        })
+          .then((res) => res.json())
+          .then((result) => {
+            if (!cancelled) onPresenceChange?.(Number(result?.data?.used_by_windows ?? 0));
+          })
+          .catch(() => {});
       };
       beat();
       const intervalId = setInterval(beat, 20000);
@@ -397,7 +448,6 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
       scan: refreshGitRepos,
     } = useGitRepoScanner(rootPath);
 
-    // Debug log - có thể xóa sau khi fix
     const handleGitRepoSelect = async (repo: { absPath: string; relPath: string }) => {
       setShowGitRepoPicker(false);
       try {
@@ -408,8 +458,7 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
           .join('\n')
           .trim();
         if (status?.error || !output) return;
-        // ASSUMED: ngôn ngữ commit mặc định 'vi' (Phantoma chưa có setting commit language)
-        const prompt = getCommitMessagePrompt(
+        const prompt = getModuleService('code', 'getCommitMessagePrompt')(
           'vi',
           repo.relPath && repo.relPath !== '.' ? `Repository: ${repo.relPath}\n${output}` : output,
           undefined,
@@ -533,7 +582,7 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
       // Add system prompt tokens (only for first message in conversation)
       if (!isConversationStarted) {
         try {
-          const systemPrompt = combinePromptsForMode(
+          const systemPrompt = getModuleService('code', 'combinePromptsForMode')(
             {
               language: preferredLanguage,
               systemInfo: {
@@ -543,7 +592,7 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
                 homeDir: '~',
                 cwd: folderPath || '.',
                 language: preferredLanguage,
-              } as SystemInfo,
+              },
               promptLengthMode: promptLengthResolved.value,
             } as any,
             styleResolved.value as any,
@@ -599,6 +648,7 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
             const enabled = result.data.filter((p: any) => p.is_enabled);
             cacheSet(cacheKey, enabled);
             setProviders(enabled);
+            enabled.forEach((p: any) => prefetchAccounts(apiUrl, providersScope, p.provider_id));
           }
         } catch (error) {
           console.error('Failed to fetch providers:', error);
@@ -826,7 +876,9 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
                     ? `1px dashed ${$('--warn')}`
                     : isTokenLimitExceeded
                       ? `2px dashed ${$('--error')}`
-                      : `1px solid ${$('--border')}`,
+                      : isSendBlocked
+                        ? `2px dashed ${$('--warn')}`
+                        : `1px solid ${$('--border')}`,
               transition: 'border 0.3s ease',
               backgroundColor: $('--input-background'),
             }}
@@ -1099,6 +1151,35 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
                     <span className="codicon codicon-server-process" style={{ fontSize: '12px' }} />
                     Select Model
                   </>
+                )}
+                {displayModel && (
+                  <span
+                    role="button"
+                    title="Bỏ chọn model + account"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setCurrentModel(null);
+                      setCurrentAccount(null);
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.opacity = '1';
+                      e.currentTarget.style.color = $('--error');
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.opacity = '0.5';
+                      e.currentTarget.style.color = 'inherit';
+                    }}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      marginLeft: '2px',
+                      opacity: 0.5,
+                      cursor: 'pointer',
+                      transition: 'opacity 0.2s, color 0.2s',
+                    }}
+                  >
+                    <span className="codicon codicon-close" style={{ fontSize: '12px' }} />
+                  </span>
                 )}
               </div>
             )}
@@ -1529,7 +1610,8 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
                       !isLoadingCache &&
                       !isProcessing &&
                       !isTokenLimitExceeded &&
-                      !isTimeBlocked
+                      !isTimeBlocked &&
+                      !isSendBlocked
                     ) {
                       onSendMessage();
                     }
@@ -1606,6 +1688,7 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
               messageTokenCount={messageTokenCount}
               maxInputTokens={maxInputTokens}
               onSendMessage={onSendMessage}
+              onCopySystemPrompt={handleCopySystemPrompt}
               currentModelConfig={currentModelConfig}
               supportsUpload={supportsUpload}
               supportsImageGenerator={supportsImageGenerator}
@@ -1683,7 +1766,9 @@ export default React.memo(MessageInput, (prevProps, nextProps) => {
     attachedItemsSame &&
     useSkillSame &&
     memorySame &&
-    toolFormatSame;
+    toolFormatSame &&
+    prevProps.isSendBlocked === nextProps.isSendBlocked &&
+    prevProps.modelPickerRequest === nextProps.modelPickerRequest;
 
   return shouldSkip;
 });

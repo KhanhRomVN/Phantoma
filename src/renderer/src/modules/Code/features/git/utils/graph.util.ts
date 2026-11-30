@@ -198,8 +198,3 @@ export function splitPath(path: string): { name: string; dir: string } {
   return idx >= 0 ? { name: path.slice(idx + 1), dir: path.slice(0, idx) } : { name: path, dir: '' };
 }
 
-export function fileDotColor(f: CommitFile): string {
-  if (f.added > 0 && f.deleted === 0) return '#22c55e';
-  if (f.added === 0 && f.deleted > 0) return '#ef4444';
-  return '#eab308';
-}

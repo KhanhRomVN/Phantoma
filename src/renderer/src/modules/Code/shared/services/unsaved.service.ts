@@ -19,7 +19,7 @@ import {
 } from '@renderer/providers/UnsavedProvider';
 
 // ── Services ──
-import { codeApi } from '../api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../stores/code.store';

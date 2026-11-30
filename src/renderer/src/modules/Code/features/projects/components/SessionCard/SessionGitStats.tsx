@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Row } from '../../../../app/layout/FooterBar';
 
 // ── Services ──
-import { codeApi } from '../../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Stores ──
 import { useScopeStats } from '../../../../shared/stores/scope-stats.store';

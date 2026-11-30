@@ -5,7 +5,7 @@ import {
 } from '../handler/UpdateFuzzerContentHandler';
 import { resolveFuzzer } from '../utils/fuzzer-resolver.util';
 import { runTool } from '../utils/tool-result.util';
-import { FuzzyMatcher } from '@renderer/modules/Code/shared/utils/fuzzy-matcher.util';
+import { FuzzyMatcher } from '@renderer/utils/fuzzy-matcher.util';
 
 const handler = new UpdateFuzzerContentHandler();
 const TOOL = '[update_fuzzer_content]';

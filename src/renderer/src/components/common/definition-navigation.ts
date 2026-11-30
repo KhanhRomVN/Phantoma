@@ -1,4 +1,4 @@
-import { useCodeStore } from '@renderer/modules/Code/shared/stores/code.store';
+import { requestOpenFile } from '@renderer/services/open-file.service';
 
 interface Found {
   file: string;
@@ -359,18 +359,15 @@ function openInApp(source: any, resource: any, selectionOrPosition: any): boolea
   }
   if (resource.scheme !== 'file') return false;
   if (sourceUri && sourceUri.toString() === resource.toString()) return false;
-  const state = useCodeStore.getState();
-  const sessionId = state.activeWorkspaceSessionId;
-  if (!sessionId) return false;
   const line = selectionOrPosition?.startLineNumber ?? selectionOrPosition?.lineNumber;
   const column = selectionOrPosition?.startColumn ?? selectionOrPosition?.column;
   const filePath: string = resource.path;
-  state.requestOpenFile(
-    sessionId,
+  const opened = requestOpenFile(
     filePath,
     filePath.slice(filePath.lastIndexOf('/') + 1),
     line ? { line, column } : undefined,
   );
+  if (!opened) return false;
   setTimeout(disposeTempModels, 300);
   return true;
 }

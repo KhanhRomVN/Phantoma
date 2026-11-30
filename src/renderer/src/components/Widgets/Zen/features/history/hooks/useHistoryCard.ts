@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ConversationItem, HistoryMessage } from '../types';
 import { resolveHistoryScope } from '../services/history-context.service';
+import { getWorkspaceFolderPath } from '@renderer/components/Widgets/Zen/shared/conversations/conversation-storage.service';
 import { getConversationMessages } from '../services/conversation-history.service';
 import { formatMessagesForCopy } from '../utils/history.utils';
 import { electronWidgetBridge } from '@renderer/components/Widgets/Zen/shared/platform/electron-widget-bridge.service';
@@ -118,9 +119,13 @@ export const useHistoryCard = (item: Pick<ConversationItem, 'id'>) => {
 
   const openConversationFolder = useCallback(() => {
     try {
+      const scope = resolveHistoryScope();
+      if (!scope) return;
       electronWidgetBridge.postMessage({
         command: 'openConversationFolder',
+        moduleId: scope.key,
         conversationId: item.id,
+        folderPath: getWorkspaceFolderPath(),
       });
     } catch (error) {
       console.error('[useHistoryCard] Failed to open conversation folder:', error);

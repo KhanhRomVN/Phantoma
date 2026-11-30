@@ -89,7 +89,7 @@ export const ProjectCard = memo(function ProjectCard({
   return (
     <div
       className={cn(
-        'relative shrink-0 border-y border-border overflow-hidden transition-colors',
+        'relative shrink-0 border-b border-border overflow-hidden transition-colors',
         project.hidden && 'opacity-50',
         // Selected project indicator — subtle accent strip + tinted background
         isProjectSelected && 'bg-primary/[0.04]',

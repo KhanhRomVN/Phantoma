@@ -33,6 +33,18 @@ export interface TagDefinition {
     required: string[];
     optional?: string[];
   };
+
+  /** Có field này = tool được mở cho ChatGPT qua MCP gateway (executor cùng tên phải tồn tại). */
+  mcp?: {
+    title?: string;
+    description: string;
+    inputSchema: {
+      type: 'object';
+      properties?: Record<string, unknown>;
+      required?: string[];
+    };
+    annotations?: Record<string, unknown>;
+  };
 }
 
 /**

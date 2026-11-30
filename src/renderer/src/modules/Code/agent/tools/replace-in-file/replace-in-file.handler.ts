@@ -16,11 +16,11 @@
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Services ──
 import { FileLockManager } from '../../services/file-lock.service';
-import { codeApi } from '../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Utils ──
 import { SecurityValidator } from '../../../shared/utils/security.util';
-import { FuzzyMatcher } from '../../../shared/utils/fuzzy-matcher.util';
+import { FuzzyMatcher } from '@renderer/utils/fuzzy-matcher.util';
 import { resolveWorkspacePath } from '../../../shared/utils/path-resolver.util';
 
 // ── Types ──

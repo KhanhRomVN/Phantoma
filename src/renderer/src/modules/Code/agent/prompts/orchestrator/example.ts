@@ -37,7 +37,7 @@ export const buildOrchestratorExample = (
     {
       agent_id: "task_planner",
       message:
-        "TYPE: TASK\nGOAL: add a slugify helper to src/utils and use it in the post title field.\nCONTEXT: src/utils holds one helper per file; no new dependencies; read and follow the root AGENTS.md.\nINPUT: none\nEXPECTED OUTPUT: a PLAN with FILES, STEPS, REFERENCES, RISKS and ACCEPTANCE.",
+        "TYPE: TASK\nGOAL: add a slugify helper to src/utils and use it in the post title field.\nCONTEXT: src/utils holds one helper per file; no new dependencies.\nINPUT: none\nEXPECTED OUTPUT: a PLAN with FILES, STEPS, REFERENCES, RISKS and ACCEPTANCE.",
     },
     toolFormat,
   );
@@ -46,7 +46,7 @@ export const buildOrchestratorExample = (
     {
       agent_id: "code_writer",
       message:
-        "TYPE: TASK\nGOAL: in src/utils/format.ts, change formatDate so it returns only the YYYY-MM-DD part.\nCONTEXT: single function formatDate; no other file changes; read and follow the root AGENTS.md.\nINPUT: none\nEXPECTED OUTPUT: a RESULT with DONE, FILES CHANGED, CHECKS RUN, OPEN ISSUES.",
+        "TYPE: TASK\nGOAL: in src/utils/format.ts, change formatDate so it returns only the YYYY-MM-DD part.\nCONTEXT: single function formatDate; no other file changes.\nINPUT: none\nEXPECTED OUTPUT: a RESULT with DONE, FILES CHANGED, CHECKS RUN, OPEN ISSUES.",
     },
     toolFormat,
   );

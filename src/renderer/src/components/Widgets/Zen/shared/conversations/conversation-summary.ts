@@ -11,6 +11,7 @@
  * ------------------------------------------------------------------
  */
 
+import { extractFirstUserMessage } from '@renderer/components/Widgets/Zen/features/chat/utils/message_filters';
 import type { ConversationData } from './conversation-storage.service';
 
 export interface ConversationSummary {
@@ -39,7 +40,12 @@ export function mapConversationSummary(
   const messages: any[] = Array.isArray(raw) ? raw : [];
   if (!data || messages.length === 0) return null;
 
-  const title = text(messages[0]?.content).substring(0, 100) || 'New Conversation';
+  const title =
+    text((data as any).title).trim() ||
+    extractFirstUserMessage(messages) ||
+    text(messages[0]?.content).substring(0, 100) ||
+    'New Conversation';
+
   const preview = messages
     .slice(0, 3)
     .map((m) => text(m?.content).substring(0, 50))
@@ -72,7 +78,7 @@ export function mapConversationSummary(
     providerId,
     modelId,
     workflowAgentId: data.conversationOverrides?.workflowAgentId ?? data.workflowAgentId ?? null,
-    folderPath: null,
+    folderPath: data.folderPath ?? null,
   };
 }
 

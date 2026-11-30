@@ -1,4 +1,4 @@
-import { shellIpc } from '../../../shared/ipc/shell.ipc';
+import { shellIpc } from '@renderer/ipc/shell.ipc';
 import { useState, useCallback, useMemo, useRef, useEffect, useContext, memo } from 'react';
 import { ChevronRight, Loader } from 'lucide-react';
 import { toastService } from '@renderer/components/ui/Toast';
@@ -209,6 +209,7 @@ export const TreeNode = memo(function TreeNode({
     (e: React.MouseEvent) => {
       const hasModifier = e.ctrlKey || e.metaKey || e.shiftKey;
       if (isFolder && !hasModifier) {
+        onNodeClick(node.id, false, false);
         toggleFolderExpand(projectId, node.id);
         return;
       }
@@ -237,7 +238,8 @@ export const TreeNode = memo(function TreeNode({
       onCopyAbsolutePath();
     } else if (node.path) {
       navigator.clipboard.writeText(node.path).then(
-        () => toastService.show({ variant: 'success', title: 'Copied path', description: node.path }),
+        () =>
+          toastService.show({ variant: 'success', title: 'Copied path', description: node.path }),
         () => toastService.show({ variant: 'error', title: 'Cannot copy path' }),
       );
     }
@@ -314,7 +316,11 @@ export const TreeNode = memo(function TreeNode({
       const err = await shellIpc.openPath(node.path); // Keep IPC: shell operation không thuộc code server
       if (err) {
         console.error('[FileExplorer] Cannot open folder:', err);
-        toastService.show({ variant: 'error', title: 'Cannot open folder', description: String(err).split('\n')[0] });
+        toastService.show({
+          variant: 'error',
+          title: 'Cannot open folder',
+          description: String(err).split('\n')[0],
+        });
       }
     } catch (err) {
       console.error('[FileExplorer] Failed to open folder:', err);
@@ -446,7 +452,6 @@ export const TreeNode = memo(function TreeNode({
                 className="w-4 h-4 shrink-0"
                 onError={(e) => {
                   const img = e.target as HTMLImageElement;
-                  // Debug log - có thể xóa sau khi fix
                   if (img.src === fallbackIcon) {
                     img.style.display = 'none';
                   } else {

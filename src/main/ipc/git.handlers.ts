@@ -48,6 +48,7 @@ import { logger } from '../utils/logger';
 function runGit(
   args: string[],
   cwd: string,
+  timeoutMs?: number,
 ): Promise<{ stdout: string; stderr: string; error?: any }> {
   const ceiling = dirname(resolve(cwd));
   return new Promise((resolve) => {
@@ -57,7 +58,8 @@ function runGit(
       {
         cwd,
         maxBuffer: 10 * 1024 * 1024,
-        env: { ...process.env, GIT_CEILING_DIRECTORIES: ceiling },
+        timeout: timeoutMs,
+        env: { ...process.env, GIT_CEILING_DIRECTORIES: ceiling, GIT_TERMINAL_PROMPT: '0' },
       },
       (err: any, stdout: string, stderr: string) => {
         if (err) resolve({ stdout: '', stderr, error: err });
@@ -1184,12 +1186,6 @@ export function setupGitHandlers(): void {
       const cwd = projectPath || process.cwd();
       if (!files || files.length === 0) return { success: true };
       const quoted = files.filter((f) => f.startsWith('"'));
-      console.log('[DEBUG][git:stage:main]', {
-        cwd,
-        total: files.length,
-        quotedCount: quoted.length,
-        sample: quoted.slice(0, 5),
-      });
       const paths = files.map(decodeQuotedGitPath);
       const result = await runGit(['add', '--', ...paths], cwd);
       if (result.error) {
@@ -2071,9 +2067,12 @@ exit 0
         const name = (branchName || '').trim();
         if (!name) return { error: 'Thiếu tên branch' };
 
+        const t0 = Date.now();
         const exists = await runGit(['show-ref', '--verify', '--quiet', `refs/heads/${name}`], cwd);
         const localExists = !exists.error;
-        if (!localExists && !deleteRemote) return { error: `Branch "${name}" không tồn tại` };
+        if (!localExists && !deleteRemote && !(branchPath || '').trim()) {
+          return { error: `Branch "${name}" không tồn tại` };
+        }
 
         const current = await runGit(['branch', '--show-current'], cwd);
         if (current.stdout.trim() === name) {
@@ -2103,9 +2102,19 @@ exit 0
           if (target === root || root.startsWith(`${target}/`) || target === dirname(target)) {
             return { error: `Từ chối xóa thư mục không an toàn: ${target}` };
           }
-          await runGit(['worktree', 'remove', '--force', target], cwd);
           try {
-            await fs.rm(target, { recursive: true, force: true });
+            const prevNoAsar = process.noAsar;
+            process.noAsar = true;
+            try {
+              await fs.rm(target, {
+                recursive: true,
+                force: true,
+                maxRetries: 10,
+                retryDelay: 300,
+              });
+            } finally {
+              process.noAsar = prevNoAsar;
+            }
           } catch (e: any) {
             return { error: `Không xóa được thư mục ${target}: ${e?.message || String(e)}` };
           }
@@ -2118,7 +2127,7 @@ exit 0
 
         let remoteError: string | undefined;
         if (deleteRemote) {
-          const pushed = await runGit(['push', 'origin', '--delete', name], cwd);
+          const pushed = await runGit(['push', 'origin', '--delete', name], cwd, 30000);
           if (pushed.error && !/remote ref does not exist/i.test(pushed.stderr || '')) {
             remoteError = pushed.stderr || pushed.error.message;
           }
@@ -2126,6 +2135,33 @@ exit 0
         return { branch: name, remoteError };
       } catch (e: any) {
         logger.error('[git:delete-branch] Error:', e);
+        return { error: e.message || String(e) };
+      }
+    },
+  );
+
+  ipcMain.handle(
+    'git:delete-remote-branch',
+    async (_event, projectPath: string, remoteRef: string) => {
+      try {
+        const cwd = projectPath || process.cwd();
+        const ref = (remoteRef || '').trim();
+        const slash = ref.indexOf('/');
+        if (slash <= 0) return { error: 'Tên remote branch không hợp lệ' };
+        const remote = ref.slice(0, slash);
+        const name = ref.slice(slash + 1);
+        if (!name || name === 'HEAD') return { error: 'Tên remote branch không hợp lệ' };
+
+        const { name: defaultBranch } = await resolveDefaultBranch(cwd);
+        if (name === defaultBranch) {
+          return { error: `Không thể xóa branch mặc định "${name}"` };
+        }
+
+        const pushed = await runGit(['push', remote, '--delete', name], cwd, 30000);
+        if (pushed.error) return { error: pushed.stderr || pushed.error.message };
+        return { branch: name };
+      } catch (e: any) {
+        logger.error('[git:delete-remote-branch] Error:', e);
         return { error: e.message || String(e) };
       }
     },
@@ -2245,7 +2281,6 @@ exit 0
       );
     }
     files.sort((a, b) => a.path.localeCompare(b.path));
-    // Debug log - có thể xóa sau khi fix
     return { files, srcWt };
   };
 
@@ -2360,7 +2395,6 @@ exit 0
         .filter(Boolean)
         .forEach((p) => ignored.add(p));
     }
-    // Debug log - có thể xóa sau khi fix
     const finalFiles = files.filter((f) => !ignored.has(f.path) && !identical.has(f.path));
     return { files: finalFiles };
   };

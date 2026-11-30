@@ -8,8 +8,8 @@ import { FileBreadcrumb } from './FileBreadcrumb';
 
 // ── Services ──
 import { fsIpc } from '../../../shared/ipc/fs.ipc';
-import { dialogIpc } from '../../../shared/ipc/dialog.ipc';
-import { codeApi } from '../../../shared/api/code.api';
+import { dialogIpc } from '@renderer/ipc/dialog.ipc';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';

@@ -25,8 +25,8 @@ import { TreeUIPreview } from './TreeUIPreview';
 
 // ── Services ──
 import { gitIpc } from '../../../../shared/ipc/git.ipc';
-import { dialogIpc } from '../../../../shared/ipc/dialog.ipc';
-import { codeApi } from '../../../../shared/api/code.api';
+import { dialogIpc } from '@renderer/ipc/dialog.ipc';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';
@@ -282,6 +282,30 @@ export function CreateBranchModal({
     }
   };
 
+  const handleUseExisting = async () => {
+    if (!existingBranch || !folderExists || submitting) return;
+    const path = `${worktreeFolder}${folderName}`;
+    setSubmitting(true);
+    setError('');
+    try {
+      const res: any = await codeApi.git.repoIdentity(path);
+      if (res?.error || !res?.branch) {
+        setError(res?.error || 'This folder is not a git repository');
+        return;
+      }
+      if (res.branch !== existingBranch) {
+        setError(`This folder is on branch ${res.branch}, not ${existingBranch}`);
+        return;
+      }
+      onCreated({ branch: existingBranch, path });
+      onClose();
+    } catch (e: any) {
+      setError(e?.message || String(e));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleClose = () => {
     if (!submitting) onClose();
   };
@@ -364,7 +388,7 @@ export function CreateBranchModal({
             </>
           )}
 
-          <div className="mt-5">
+          <div className={cn(!existingBranch && 'mt-5')}>
             <div className="mb-1.5 text-[12px] text-text-secondary">Folder name</div>
             <div
               className={cn(
@@ -405,9 +429,21 @@ export function CreateBranchModal({
               </button>
             </div>
             {folderExists && (
-              <p className="mt-1.5 text-[13px] text-error">
-                A folder named {folderName} already exists in this location.
-              </p>
+              <>
+                <p className="mt-1.5 text-[13px] text-error">
+                  A folder named {folderName} already exists in this location.
+                </p>
+                {existingBranch && (
+                  <button
+                    type="button"
+                    onClick={handleUseExisting}
+                    disabled={submitting}
+                    className="mt-2 h-8 cursor-pointer rounded-lg bg-primary/10 px-3 text-[12.5px] font-medium text-primary outline-none transition-colors hover:bg-primary/20 active:bg-primary/30 disabled:opacity-50"
+                  >
+                    Use existing folder
+                  </button>
+                )}
+              </>
             )}
             {existingBranch && (
               <p className="mt-2 break-all text-[13px] leading-relaxed text-text-secondary">

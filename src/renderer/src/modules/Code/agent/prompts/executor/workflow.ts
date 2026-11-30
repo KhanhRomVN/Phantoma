@@ -80,8 +80,7 @@ ${pass2Section}
    - Before running a new dev server/watch command → check if an equivalent process is already active.
    - After EXECUTE: report results clearly. Do not self-declare "fixed" for runtime bugs.
 ${verifySection}
-6. **LEARN** — Once, at the end of the task and before the handoff: if you discovered a stable project fact (build/test/lint command, convention, restriction) not yet in AGENTS.md, record it in the root AGENTS.md. Never store secrets or task state. Skip silently otherwise.
-7. **HANDOFF** — After all tool calls are finished, send the RESULT to the orchestrator with send_message (TYPE: RESULT, STATUS: OK or BLOCKED).
+6. **HANDOFF** — After all tool calls are finished, send the RESULT to the orchestrator with send_message (TYPE: RESULT, STATUS: OK or BLOCKED).
 
 ## Rework
 On a rework request fix ONLY the listed defects, re-run the checks, and report in the same RESULT format. Do not widen the change.

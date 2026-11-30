@@ -3,7 +3,7 @@ import { memo, useCallback, useEffect, useState } from 'react';
 import { ProjectIcon, getProjectIdentity } from '../../projects';
 
 import { useCodeStore } from '../../../shared/stores/code.store';
-import { codeApi } from '../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 import { PullRequestPanel } from './PullRequestPanel';
 
 // ─── Main Component ─────────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Workflow as WorkflowIcon, X } from 'lucide-react';
+import { Check as CheckIcon, Copy as CopyIcon, Plus, Workflow as WorkflowIcon, X } from 'lucide-react';
 import { $ } from '@renderer/utils/color';
 import type { useSettings } from '@renderer/components/Widgets/Zen/context/SettingsContext';
 import type { useMultiAgentControl } from '../../../context/MultiAgentContext';
@@ -201,6 +201,7 @@ export interface ComposerToolbarProps extends Pick<
   messageTokenCount: number;
   maxInputTokens: number | null;
   onSendMessage: () => void;
+  onCopySystemPrompt?: () => Promise<boolean>;
 
   // Model capabilities
   currentModelConfig: any;
@@ -266,6 +267,7 @@ const ComposerToolbar: React.FC<ComposerToolbarProps> = ({
   messageTokenCount,
   maxInputTokens,
   onSendMessage,
+  onCopySystemPrompt,
   currentModelConfig,
   supportsUpload,
   supportsImageGenerator,
@@ -297,6 +299,7 @@ const ComposerToolbar: React.FC<ComposerToolbarProps> = ({
 }) => {
   const [isPromptLengthHovered, setIsPromptLengthHovered] = React.useState(false);
   const [isPlusHovered, setIsPlusHovered] = React.useState(false);
+  const [isCopied, setIsCopied] = React.useState(false);
 
   return (
     <div
@@ -530,6 +533,39 @@ const ComposerToolbar: React.FC<ComposerToolbarProps> = ({
           alignItems: 'center',
         }}
       >
+        {onCopySystemPrompt && (
+          <SimpleTooltip content={isCopied ? 'Đã copy system prompt' : 'Copy system prompt'}>
+            <button
+              type="button"
+              onClick={async () => {
+                const ok = await onCopySystemPrompt();
+                if (!ok) return;
+                setIsCopied(true);
+                setTimeout(() => setIsCopied(false), 1500);
+              }}
+              style={{
+                width: '24px',
+                height: '24px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: '5px',
+                border: 'none',
+                padding: 0,
+                flexShrink: 0,
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+                background: isCopied
+                  ? `color-mix(in srgb, ${$('--success')} 16%, transparent)`
+                  : 'transparent',
+                color: isCopied ? $('--success') : $('--text-secondary'),
+              }}
+            >
+              {isCopied ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
+            </button>
+          </SimpleTooltip>
+        )}
+
         {/* Token Count Badge / Stop Button */}
         {isConnected && (
           <div

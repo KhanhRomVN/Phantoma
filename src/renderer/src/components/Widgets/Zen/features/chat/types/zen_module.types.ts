@@ -42,8 +42,24 @@ export interface ZenModuleCapabilities {
   multiAgent?: boolean;
 }
 
+export interface McpToolDefinition {
+  name: string;
+  title?: string;
+  description: string;
+  inputSchema: {
+    type: 'object';
+    properties?: Record<string, unknown>;
+    required?: string[];
+  };
+  annotations?: Record<string, unknown>;
+}
+
 export interface ZenModule {
   id: string;
+  /** Tool module cho phép ChatGPT gọi qua MCP gateway; mỗi tool phải có executor cùng tên. */
+  mcpTools?: McpToolDefinition[];
+  /** Tên tool thực sự được mở qua MCP theo mode hiện tại; bỏ trống = mở toàn bộ `mcpTools`. */
+  getMcpToolNames?: () => string[];
   tagRegistry?: Record<string, any>;
   executors: Record<string, ToolExecutor['execute']>;
   parsers?: Record<string, (inner: string) => Record<string, any>>;

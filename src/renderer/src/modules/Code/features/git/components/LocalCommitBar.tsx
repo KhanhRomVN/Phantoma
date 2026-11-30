@@ -30,22 +30,24 @@ import { EmptyState } from './EmptyState';
 
 // ── Services ──
 import { fsIpc } from '../../../shared/ipc/fs.ipc';
-import { dialogIpc } from '../../../shared/ipc/dialog.ipc';
-import { codeApi } from '../../../shared/api/code.api';
-
+import { dialogIpc } from '@renderer/ipc/dialog.ipc';
+import { codeApi } from '@renderer/api/code/code.api';
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';
+
 import { getCommitMessagePlainPrompt } from '../../../agent/prompts/code/commit-message';
 import { fileKind, formatRelative, type Commit, type CommitFile } from '../utils/graph.util';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
+
 const SOFT_BUTTON =
   'h-6 shrink-0 cursor-pointer inline-flex items-center gap-1 rounded-md px-2.5 text-[11.5px] font-medium bg-card-background text-text-secondary hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50 transition-colors';
+
+const STATUS_LETTER = { added: 'A', modified: 'M', deleted: 'D' } as const;
 
 const ACTION_BUTTON =
   'w-full h-9 cursor-pointer flex items-center justify-center gap-2 rounded-lg px-3 text-[12px] font-medium transition-colors bg-primary/5 text-primary hover:bg-primary/10 active:bg-primary/20 outline-dashed outline-1 -outline-offset-1 outline-primary/50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary/5';
 
-const STATUS_LETTER = { added: 'A', modified: 'M', deleted: 'D' } as const;
 
 // ─── Interfaces ──────────────────────────────────────────────────────────────
 export type ChangesTab = 'staged' | 'changes' | 'unpushed';
@@ -317,13 +319,8 @@ export const LocalStageBar = memo(function LocalStageBar({
   const handleConfirmAdd = async () => {
     setConfirmOpen(false);
     setWorking(true);
-    console.log('[DEBUG][LocalStageBar] confirm add', {
-      count: checkedUnstaged.length,
-      paths: checkedUnstaged.slice(0, 20).map((f) => f.path),
-    });
     try {
       await onStage(checkedUnstaged.map((f) => f.path));
-      console.log('[DEBUG][LocalStageBar] onStage resolved');
     } catch (e) {
       console.error('[DEBUG][LocalStageBar] onStage threw', e);
     } finally {
@@ -419,6 +416,7 @@ export const LocalCommitBox = memo(function LocalCommitBox({
   const [working, setWorking] = useState(false);
   const [copied, setCopied] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
   const [confirmOpen, setConfirmOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -444,6 +442,7 @@ export const LocalCommitBox = memo(function LocalCommitBox({
       setWorking(false);
     }
   };
+
 
   const handleCopyPrompt = async () => {
     setWorking(true);
@@ -473,7 +472,8 @@ export const LocalCommitBox = memo(function LocalCommitBox({
         .join('\n');
       const diffRes = await codeApi.git.stagedDiff(projectPath).catch(() => null);
       const filePath = `${destDir}/commit-prompt-${Date.now()}.md`;
-      const wr = await fsIpc.writeFile(filePath,
+      const wr = await fsIpc.writeFile(
+        filePath,
         getCommitMessagePlainPrompt('en', status, diffRes?.diff),
       );
       if (wr?.error) onNotice('Export failed', 'error', String(wr.error).split('\n')[0]);
@@ -515,6 +515,7 @@ export const LocalCommitBox = memo(function LocalCommitBox({
             </DropdownItem>
           </DropdownContent>
         </Dropdown>
+
       </div>
       <div className={'rounded-md border border-border bg-input-background p-3'}>
         <textarea

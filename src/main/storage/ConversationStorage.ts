@@ -33,6 +33,7 @@ import { logger } from '../utils/logger';
 export interface ConversationData {
   conversationId: string;
   title?: string;
+  folderPath?: string | null;
   backendConversationId?: string;
   messages: Array<{
     id: string;
@@ -120,6 +121,19 @@ export class ConversationStorage {
     return path.join(this.getProjectDir(moduleId, folderPath), `${conversationId}.json`);
   }
 
+  private writeQueues = new Map<string, Promise<unknown>>();
+
+  private withFileLock<T>(filePath: string, task: () => Promise<T>): Promise<T> {
+    const prev = this.writeQueues.get(filePath) ?? Promise.resolve();
+    const run = prev.catch(() => undefined).then(task);
+    const tail = run.catch(() => undefined);
+    this.writeQueues.set(filePath, tail);
+    void tail.then(() => {
+      if (this.writeQueues.get(filePath) === tail) this.writeQueues.delete(filePath);
+    });
+    return run;
+  }
+
   private ensureDir(dirPath: string): void {
     if (!fs.existsSync(dirPath)) {
       fs.mkdirSync(dirPath, { recursive: true });
@@ -137,26 +151,29 @@ export class ConversationStorage {
     return {
       conversationId,
       title: meta.title,
+      folderPath: meta.folderPath,
       backendConversationId: raw.backendConversationId,
       messages: raw.messages.map((m: any) => ({ ...m, tokenUsage: m.tokenUsage ?? m.token_usage })),
       toolOutputs: raw.toolOutputs,
       questionAnswers: raw.questionAnswers,
       singleLineReviewActions: raw.singleLineReviewActions,
       conversationFileStats: raw.conversationFileStats,
-      conversationOverrides:
-        meta.conversationOverrides ??
-        (meta.useSkillEnabled !== undefined ||
-        meta.diagnosticEnabled !== undefined ||
-        meta.toolFormat
-          ? {
-              diagnosticEnabled: meta.diagnosticEnabled,
-              useSkillEnabled: meta.useSkillEnabled,
-              toolFormat: meta.toolFormat,
-            }
-          : undefined),
+      conversationOverrides: this.readOverrides(meta),
       createdAt: meta.createdAt || meta.lastModified || Date.now(),
       lastModified: meta.lastModified || meta.createdAt || Date.now(),
     };
+  }
+
+  private readOverrides(meta: any): ConversationData['conversationOverrides'] {
+    const legacy = meta.conversationOverrides;
+    const overrides = {
+      diagnosticEnabled: meta.diagnosticEnabled ?? legacy?.diagnosticEnabled,
+      useSkillEnabled: meta.useSkillEnabled ?? legacy?.useSkillEnabled,
+      memoryEnabled: meta.memoryEnabled ?? legacy?.memoryEnabled,
+      toolFormat: meta.toolFormat ?? legacy?.toolFormat,
+      workflowAgentId: meta.workflowAgentId ?? legacy?.workflowAgentId,
+    };
+    return Object.values(overrides).some((v) => v !== undefined) ? overrides : undefined;
   }
 
   private async readRaw(filePath: string): Promise<any | null> {
@@ -167,7 +184,19 @@ export class ConversationStorage {
     }
   }
 
-  async saveConversation(
+  saveConversation(
+    moduleId: string,
+    conversationId: string,
+    data: ConversationData,
+    folderPath?: string | null,
+  ): Promise<void> {
+    const filePath = this.getConversationPath(moduleId, conversationId, folderPath);
+    return this.withFileLock(filePath, () =>
+      this.saveConversationUnlocked(moduleId, conversationId, data, folderPath),
+    );
+  }
+
+  private async saveConversationUnlocked(
     moduleId: string,
     conversationId: string,
     data: ConversationData,
@@ -183,7 +212,7 @@ export class ConversationStorage {
 
     const existing = await this.readRaw(filePath);
     const existingMeta = existing && !Array.isArray(existing) ? existing.metadata || {} : {};
-    const overrides = data.conversationOverrides ?? existingMeta.conversationOverrides;
+    const overrides = data.conversationOverrides ?? this.readOverrides(existingMeta);
     const userMessages = data.messages.filter((m) => m.role === 'user');
     const totalTokenUsage = data.messages.reduce((sum, m) => sum + (m.tokenUsage || 0), 0);
 
@@ -206,9 +235,11 @@ export class ConversationStorage {
         diagnosticEnabled: overrides?.diagnosticEnabled,
         useSkillEnabled: overrides?.useSkillEnabled,
         toolFormat: overrides?.toolFormat,
-        conversationOverrides: overrides,
+        memoryEnabled: overrides?.memoryEnabled,
+        workflowAgentId: overrides?.workflowAgentId,
       },
     };
+    delete out.metadata.conversationOverrides;
     if (data.toolOutputs && Object.keys(data.toolOutputs).length > 0) {
       out.toolOutputs = data.toolOutputs;
     }
@@ -237,6 +268,18 @@ export class ConversationStorage {
       return null;
     }
     return this.fromDisk(conversationId, raw);
+  }
+
+  resolveConversationLocation(
+    moduleId: string,
+    conversationId: string,
+    folderPath?: string | null,
+  ): { path: string; isFile: boolean } | null {
+    const dir = this.getConversationDir(moduleId, conversationId, folderPath);
+    if (fs.existsSync(dir)) return { path: dir, isFile: false };
+    const legacy = this.getLegacyConversationPath(moduleId, conversationId, folderPath);
+    if (fs.existsSync(legacy)) return { path: legacy, isFile: true };
+    return null;
   }
 
   async listConversations(moduleId: string, folderPath?: string | null): Promise<string[]> {
@@ -302,7 +345,19 @@ export class ConversationStorage {
   /**
    * Update only the title of a conversation (metadata.title, giống Zen).
    */
-  async updateConversationTitle(
+  updateConversationTitle(
+    moduleId: string,
+    conversationId: string,
+    title: string,
+    folderPath?: string | null,
+  ): Promise<boolean> {
+    const filePath = this.getConversationPath(moduleId, conversationId, folderPath);
+    return this.withFileLock(filePath, () =>
+      this.updateConversationTitleUnlocked(moduleId, conversationId, title, folderPath),
+    );
+  }
+
+  private async updateConversationTitleUnlocked(
     moduleId: string,
     conversationId: string,
     title: string,
@@ -310,15 +365,22 @@ export class ConversationStorage {
   ): Promise<boolean> {
     const filePath = this.getConversationPath(moduleId, conversationId, folderPath);
     const raw = await this.readRaw(filePath);
-    if (!raw || Array.isArray(raw)) {
+    if (Array.isArray(raw)) {
       logger.warn(
-        `[ConversationStorage] Cannot set title — conversation ${conversationId} not found in ${moduleId}`,
+        `[ConversationStorage] Cannot set title — conversation ${conversationId} in ${moduleId} uses legacy array format`,
       );
       return false;
     }
     try {
-      raw.metadata = { ...(raw.metadata || {}), title, lastModified: Date.now() };
-      await fs.promises.writeFile(filePath, JSON.stringify(raw, null, 2), 'utf-8');
+      const now = Date.now();
+      // ASSUMED: title can arrive before the first saveConversation lands, so create a stub that saveConversation later merges into.
+      const target = raw ?? {
+        messages: [],
+        metadata: { id: conversationId, createdAt: now, folderPath: folderPath ?? undefined },
+      };
+      if (!raw) this.ensureDir(path.dirname(filePath));
+      target.metadata = { ...(target.metadata || {}), title, lastModified: now };
+      await fs.promises.writeFile(filePath, JSON.stringify(target, null, 2), 'utf-8');
       return true;
     } catch (err: any) {
       logger.error('[ConversationStorage] Failed to update title:', err.message);

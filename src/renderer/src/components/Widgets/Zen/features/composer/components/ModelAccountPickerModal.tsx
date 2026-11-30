@@ -32,6 +32,7 @@ import { accountsKey, cacheGet, cacheSet } from '../stores/provider-model-cache.
 import { compareAccountsByUsage } from '../../../shared/utils/accountSort';
 import { authIconFile, splitAuthMethod } from '../../account/utils/auth-method.utils';
 import { ICON_METHODS } from '../../account/constants/auth-methods.constants';
+import ProfileAccountPicker from './ProfileAccountPicker';
 
 interface Provider {
   provider_id: string;
@@ -393,6 +394,7 @@ const SelectModelAccountModal: React.FC<SelectModelAccountModalProps> = ({
   const [providerAccounts, setProviderAccounts] = useState<Account[]>([]);
   const [isLoadingAccounts, setIsLoadingAccounts] = useState(false);
   const [accountSearchQuery, setAccountSearchQuery] = useState('');
+
   const [collapsedProviders, setCollapsedProviders] = useState<Set<string>>(new Set());
   const [tooltipModel, setTooltipModel] = useState<{ model: any; x: number; y: number } | null>(
     null,
@@ -1190,7 +1192,42 @@ const SelectModelAccountModal: React.FC<SelectModelAccountModalProps> = ({
               </div>
             )}
             <div style={{ flex: 1, overflowY: 'auto', padding: '12px' }}>
-              {isLoadingAccounts ? (
+              {selectedModel?.provider_id === 'chatgpt-mcp' ? (
+                <ProfileAccountPicker
+                  query={accountSearchQuery}
+                  currentAccountId={currentAccountId}
+                  apiUrl={apiUrl}
+                  onPick={async (profile) => {
+                    try {
+                      const res = await fetch(`${apiUrl}/v1/chatgpt-mcp/sessions`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          email: profile.email,
+                          profile_folder: profile.chromeProfile ?? undefined,
+                        }),
+                      });
+                      const result = await res.json();
+                      console.warn('[DEBUG][ChatgptMcp] start session response', result);
+                      if (!result.success || !result.data?.accountId) {
+                        throw new Error(result.message ?? 'Cannot start ChatGPT MCP session');
+                      }
+                      const bridge = await import('../../chat/registries/mcp_bridge');
+                      await bridge.startMcpBridge(apiUrl);
+                      onSelect({
+                        providerId: selectedModel.provider_id,
+                        modelId: selectedModel.id,
+                        accountId: result.data.accountId,
+                        email: profile.email,
+                        accountProviderId: selectedModel.provider_id,
+                      });
+                      onClose();
+                    } catch (err) {
+                      console.error('[DEBUG][ChatgptMcp] start session failed', err);
+                    }
+                  }}
+                />
+              ) : isLoadingAccounts ? (
                 <AccountListSkeleton />
               ) : providerAccounts.length > 0 ? (
                 (() => {

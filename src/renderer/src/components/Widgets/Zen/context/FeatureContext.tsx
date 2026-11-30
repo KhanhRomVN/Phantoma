@@ -1,16 +1,3 @@
-/**
- * ------------------------------------------------------------------
- * FeatureContext
- * ------------------------------------------------------------------
- * Quản lý feature đang active (emulate/code/recon) và state toàn cục
- * cho từng feature.
- *
- * Main features:
- * - FeatureProvider   : Provider giữ state activeFeature + các state con
- * - useAgentFeature() : Hook trả về activeFeature và các setter
- * ------------------------------------------------------------------
- */
-
 import React, { createContext, useContext, useState } from 'react';
 
 // ── Types ──
@@ -23,6 +10,9 @@ export interface EmulateState {
 
 export interface CodeState {
   currentProjectId: string | null;
+  projectPath: string | null;
+  projectName: string | null;
+  explorerRoot: string | null;
 }
 
 export interface ReconState {
@@ -47,7 +37,7 @@ const FeatureContext = createContext<FeatureContextValue>({
   setActiveFeature: () => {},
   emulateState: { activeTargetId: null, targetStates: {} },
   setEmulateState: () => {},
-  codeState: { currentProjectId: null },
+  codeState: { currentProjectId: null, projectPath: null, projectName: null, explorerRoot: null },
   setCodeState: () => {},
   reconState: { activeTargetId: null, targets: [] },
   setReconState: () => {},
@@ -65,6 +55,9 @@ export const FeatureProvider: React.FC<{ children: React.ReactNode }> = ({ child
   });
   const [codeState, setCodeState] = useState<CodeState>({
     currentProjectId: null,
+    projectPath: null,
+    projectName: null,
+    explorerRoot: null,
   });
   const [reconState, setReconState] = useState<ReconState>({
     activeTargetId: null,

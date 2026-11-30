@@ -15,7 +15,7 @@
 
 import React, { useState } from 'react';
 import { Stethoscope, Sparkles, Brain, Code2, Check, Zap } from 'lucide-react';
-import type { SystemPromptMode } from '@renderer/modules/Code/agent/prompts/code';
+import type { SystemPromptMode } from '@renderer/components/Widgets/Zen/context/SettingsContext';
 import { Dropdown, DropdownTrigger, DropdownContent } from '@renderer/components/ui/Dropdown';
 import { SimpleTooltip, TooltipHeader, TooltipRow, TooltipCard } from './SimpleTooltip';
 import { $ as resolveColor } from '@renderer/utils/color';

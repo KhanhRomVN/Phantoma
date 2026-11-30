@@ -51,8 +51,3 @@ export function parseGitStatusOutput(output: string): GitStatusEntry[] {
   return entries;
 }
 
-export function countGitStatus(entries: GitStatusEntry[]): GitStatusCounts {
-  const counts: GitStatusCounts = { added: 0, modified: 0, deleted: 0 };
-  for (const e of entries) counts[e.kind]++;
-  return counts;
-}

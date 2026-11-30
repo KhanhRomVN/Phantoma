@@ -51,14 +51,6 @@ export const formatCodeAction: ActionDisplayFormatter = (action, moduleId) => {
     case 'grep':
       return `${toolLabel}: ${action.params.search_term || ''}`;
 
-    case 'git_status': {
-      const count = action.params.items?.length || 0;
-      return `${toolLabel}: ${count} changes`;
-    }
-
-    case 'commit_message':
-    case 'git_diff':
-      return toolLabel;
 
     case 'read_skill':
       return `${toolLabel}: ${action.params.skill_id || 'unknown'}`;

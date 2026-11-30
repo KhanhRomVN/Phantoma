@@ -67,6 +67,7 @@ export interface SessionInfo {
 }
 
 export interface BranchInfo {
+  id?: string;
   name: string;
   visible: boolean;
   sessions: SessionInfo[];

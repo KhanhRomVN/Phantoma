@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 // ── Services ──
-import { codeApi } from '../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Utils ──
 import type { CommitFile } from '../utils/graph.util';

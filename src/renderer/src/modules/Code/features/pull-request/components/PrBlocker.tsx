@@ -8,8 +8,8 @@ import { Button } from '@renderer/components/ui/Button';
 import { toastService } from '@renderer/components/ui/Toast';
 
 // ── Services ──
-import { shellIpc } from '../../../shared/ipc/shell.ipc';
-import { codeApi } from '../../../shared/api/code.api';
+import { shellIpc } from '@renderer/ipc/shell.ipc';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Utils ──
 import { FIELD } from '../utils/pull-request.util';

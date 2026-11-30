@@ -7,24 +7,14 @@
  * events to the BottomPanel/Terminal component.
  *
  * Main handlers:
- * - RunCommandHandler     : Validate and forward shell command execution
- * - TerminalInputHandler  : Forward input to a specific terminal instance
- * - CloseTerminalHandler  : Close a terminal by its ID
  * - TerminalIpc           : Wrapper around terminal:* IPC (spawn/write/kill/events)
  * ------------------------------------------------------------------
  */
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Utils ──
-import { SecurityValidator } from '../../../shared/utils/security.util';
 
 // ─── Interfaces ─────────────────────────────────────────────────────────
-interface BaseResult {
-  command: string;
-  requestId?: string;
-  error?: string;
-  [key: string]: any;
-}
 
 export interface TerminalDataPayload {
   terminalId: string;
@@ -34,50 +24,6 @@ export interface TerminalDataPayload {
 export interface TerminalExitPayload {
   terminalId: string;
   exitCode?: number;
-}
-
-// ─── RunCommandHandler ──────────────────────────────────────────────────
-
-export class RunCommandHandler {
-  public handle(message: any): BaseResult {
-    const commandText = message.commandText;
-    if (!commandText) {
-      return { command: 'runCommandResult', requestId: message.requestId, error: 'commandText is required' };
-    }
-    const securityCheck = SecurityValidator.validateCommand(commandText);
-    if (!securityCheck.safe) {
-      return { command: 'runCommandResult', requestId: message.requestId, error: securityCheck.reason || 'Command validation failed' };
-    }
-    return {
-      command: 'runCommandInTerminal',
-      requestId: message.requestId,
-      actionId: message.actionId,
-      commandText,
-      folderPath: message.folderPath,
-    };
-  }
-}
-
-// ─── TerminalInputHandler ───────────────────────────────────────────────
-
-export class TerminalInputHandler {
-  public handle(message: any): BaseResult {
-    if (!message.terminalId) {
-      return { command: 'terminalInput', requestId: message.requestId, error: 'terminalId is required' };
-    }
-    return { command: 'terminalInput', requestId: message.requestId, terminalId: message.terminalId, input: message.input };
-  }
-}
-
-// ─── CloseTerminalHandler ───────────────────────────────────────────────
-
-export class CloseTerminalHandler {
-  public handle(message: any): BaseResult {
-    if (!message.terminalId) {
-      return { command: 'closeTerminal', requestId: message.requestId, error: 'terminalId is required' };
-    }
-    return { command: 'closeTerminal', requestId: message.requestId, terminalId: message.terminalId };
-  }
 }
 
 // ─── TerminalIpc ────────────────────────────────────────────────────────

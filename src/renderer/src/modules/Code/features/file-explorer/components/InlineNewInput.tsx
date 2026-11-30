@@ -1,7 +1,7 @@
 import { useRef, useEffect } from 'react';
 import { File, Folder } from 'lucide-react';
 import { toastService } from '@renderer/components/ui/Toast';
-import { codeApi } from '../../../shared/api/code.api';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ─── InlineNewInput ─────────────────────────────────────────────────────────
 export interface InlineNewInputProps {

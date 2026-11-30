@@ -188,19 +188,8 @@ export async function captureFxaLogin(
           const requestId = msg.params.requestId;
           const url = urls.get(requestId) || '';
           const mimeType = mimeTypes.get(requestId) || '';
-          // Debug log - có thể xóa sau khi fix
-          if (/firefox\.com|mozilla\.(org|com)/.test(url)) {
-            if (mimeType.includes('json')) {
-              try {
-                const dbg = await send('Network.getResponseBody', { requestId });
-                const dbgText = dbg?.base64Encoded
-                  ? Buffer.from(dbg.body, 'base64').toString()
-                  : dbg?.body;
-              } catch (e: any) {}
-            }
-          }
           if (!url.includes(FXA_API_HOST) || !mimeType.includes('application/json')) return;
-          if (!/\/(linked_)?account\/(login|create)/.test(url)) return; // ASSUMED: đăng nhập bằng Google đi qua /v1/linked_account/login, trả cùng dạng {uid, sessionToken, email}
+          if (!/\/(linked_)?account\/(login|create)/.test(url)) return;
           try {
             const body = await send('Network.getResponseBody', { requestId });
             const text = body.base64Encoded

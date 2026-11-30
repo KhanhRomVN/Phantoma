@@ -17,7 +17,6 @@ import { extractParamValue } from '@renderer/modules/Code/shared/zen/zen-bridge'
 import type { WriteToFileParams } from '../tool.types';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
-// Enable debug logs via localStorage
 const DEBUG_PARSER =
   typeof window !== 'undefined' && window.localStorage?.getItem('zen_debug_parser') === 'true';
 

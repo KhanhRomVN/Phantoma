@@ -1,4 +1,4 @@
-import { useCodeStore } from '@renderer/modules/Code/shared/stores/code.store'
+import { requestOpenFile } from '@renderer/services/open-file.service'
 import { getWorkingPath } from './workingPath'
 
 export const openFileInWorkspace = (path: string): void => {
@@ -6,8 +6,5 @@ export const openFileInWorkspace = (path: string): void => {
   const isAbsolute = path.startsWith('/') || /^[a-zA-Z]:[\\/]/.test(path)
   const filePath =
     isAbsolute || !workingPath ? path : `${workingPath}/${path.replace(/^\.\//, '')}`
-  const state = useCodeStore.getState()
-  const sessionId = state.activeWorkspaceSessionId
-  if (!sessionId) return
-  state.requestOpenFile(sessionId, filePath, filePath.split(/[\\/]/).pop() || filePath)
+  requestOpenFile(filePath, filePath.split(/[\\/]/).pop() || filePath)
 }

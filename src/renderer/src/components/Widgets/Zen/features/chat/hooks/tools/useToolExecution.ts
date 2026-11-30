@@ -446,6 +446,25 @@ export const useToolExecution = ({
           });
           window.postMessage({ command: 'markActionRejected', actionId }, '*');
           actionToToolTypeMap.current.delete(actionId); // cleanup on reject
+        } else if ((message.providerId ?? '').toLowerCase() === 'chatgpt-mcp') {
+          // ASSUMED: provider MCP đã chạy tool trong sandbox của ChatGPT, tool call trong response chỉ để hiển thị
+          console.warn('[DEBUG][useToolExecution] display-only mcp tool', {
+            actionId,
+            type: action.type,
+          });
+          const mcpRecord = message.mcpToolCalls?.[action._index];
+          if (mcpRecord && mcpRecord.name === action.type) {
+            const mcpIsError = !!mcpRecord.is_error;
+            setToolOutputs((prev) => ({
+              ...prev,
+              [actionId]: { output: mcpRecord.output ?? '', isError: mcpIsError },
+            }));
+            window.postMessage(
+              { command: mcpIsError ? 'markActionFailed' : 'markActionClicked', actionId },
+              '*',
+            );
+          }
+          result = DISPLAY_ONLY_RESULT;
         } else {
           result = await executeSingleAction({ ...action, actionId }, true);
         }

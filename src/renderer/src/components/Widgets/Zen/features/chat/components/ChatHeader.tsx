@@ -24,7 +24,7 @@ import {
 } from '@renderer/components/ui/Dropdown';
 import type { Message } from '../types/message.types';
 import { NAV_ITEMS, type NavTarget } from '../../../shared/components/AgentNavBadge';
-import { useWorkflowAgentSync } from '@renderer/components/Widgets/Zen/context/WorkflowAgentContext';
+
 import AgentTabBar from './AgentTabBar';
 
 // ─── Types ──────────────────────────────────────────────────────────────
@@ -386,16 +386,6 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   const websiteUrl = displayedModel?.website_url;
   const faviconUrl = getFaviconUrl(websiteUrl, displayedModel?.favicon);
 
-  const workflowSync = useWorkflowAgentSync();
-  const handleGoHome = () => {
-    if (workflowSync?.agentId !== 'orchestrator') {
-      onGoHome?.();
-      return;
-    }
-    const detail = { handled: false, proceed: () => onGoHome?.() };
-    window.dispatchEvent(new CustomEvent('phantoma:orchestrator-go-home', { detail }));
-    if (!detail.handled) onGoHome?.();
-  };
 
   const usageNum = currentAccount?.usage != null ? Number(currentAccount.usage) : null;
   const usageColor =
@@ -438,7 +428,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
             {derivedTitle}
           </span>
 
-          <SqButton title="Home" onClick={handleGoHome}>
+          <SqButton title="Home" onClick={() => onGoHome?.()}>
             <Home size={15} />
           </SqButton>
 

@@ -26,10 +26,10 @@ import {
   DropdownSeparator,
 } from '@renderer/components/ui/Dropdown';
 import CodeBlock from '@renderer/components/common/CodeBlock';
-import { dialogIpc } from '@renderer/modules/Code/shared/ipc/dialog.ipc';
-import { shellIpc } from '@renderer/modules/Code/shared/ipc/shell.ipc';
-import { codeApi } from '@renderer/modules/Code/shared/api/code.api';
-import type { DirEntry } from '@renderer/modules/Code/shared/api/types/fs.types';
+import { dialogIpc } from '@renderer/ipc/dialog.ipc';
+import { shellIpc } from '@renderer/ipc/shell.ipc';
+import { codeApi } from '@renderer/api/code/code.api';
+import type { DirEntry } from '@renderer/api/code/types/fs.types';
 
 interface CodeWorkspacePanelProps {
   className?: string;

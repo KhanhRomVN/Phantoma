@@ -12,7 +12,10 @@
  * ------------------------------------------------------------------
  */
 
-import { useCodeStore } from '@renderer/modules/Code/shared/stores/code.store';
+import {
+  getCurrentProject,
+  getWorkspaceRoot,
+} from '../../../shared/platform/code-project.adapter';
 import type { HistoryScope } from '../types';
 import { resolveConversationModuleId } from '../../chat/registries/module.registry';
 import { getWorkspaceFolderPath } from '@renderer/components/Widgets/Zen/shared/conversations/conversation-storage.service';
@@ -61,9 +64,7 @@ export function resolveHistoryScope(): HistoryScope | null {
   // Fallback: đọc trực tiếp từ Code store (project path thật) — đảm bảo
   // cùng key hash với Chat kể cả khi __zenWorkspaceFolderPath chưa được set.
   try {
-    const state = useCodeStore.getState();
-    const project = state.projects?.find((p) => p.id === state.currentProjectId);
-    const root = project?.explorerRoot ?? project?.path;
+    const root = getWorkspaceRoot(getCurrentProject());
     if (root) {
       getGlobals().__zenWorkspaceFolderPath = root;
       return { kind: 'workspace', key: root };

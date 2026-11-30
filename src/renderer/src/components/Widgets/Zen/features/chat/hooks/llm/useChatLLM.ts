@@ -42,6 +42,7 @@ import { StreamingService } from '../../services/chat_stream.service';
 import { cleanClaudeSandboxTools } from '../../processing/normalizers/claude_sandbox_tool.normalizer';
 
 import {
+  formatToolCalls,
   hasDeepseekDSML,
   processDeepseekContent,
 } from '../../processing/transformers/deepseek_dsml.transformer';
@@ -616,6 +617,10 @@ export const useChatLLM = ({
         setMessages((prev) => [...prev, placeholderAssistant]);
 
         const parsedContentRef = { value: '' };
+        const mcpCallsRef: { value: { tool: string; params: Record<string, unknown> }[] } = {
+          value: [],
+        };
+        const mcpResultsRef: { value: NonNullable<Message['mcpToolCalls']> } = { value: [] };
 
         // Stream the response using StreamingService
         const { message: assistantMessage, backendConversationId } =
@@ -640,6 +645,27 @@ export const useChatLLM = ({
               onMetadata: (meta) => {
                 if (meta.parent_id) {
                   qwenParentIdRef.current = meta.parent_id;
+                }
+
+                if (Array.isArray((meta as any).mcp_tool_calls)) {
+                  mcpResultsRef.value = (meta as any).mcp_tool_calls;
+                  console.warn('[DEBUG][useChatLLM] mcp_tool_calls received', {
+                    count: mcpResultsRef.value.length,
+                    errors: mcpResultsRef.value.filter((c) => c.is_error).length,
+                  });
+                }
+
+                const mcpEvent = (meta as any).mcp_tool_event;
+                if (mcpEvent) {
+                  console.warn('[DEBUG][useChatLLM] mcp_tool_event', {
+                    phase: mcpEvent.phase,
+                    name: mcpEvent.name,
+                    callId: mcpEvent.call_id,
+                    isError: mcpEvent.is_error,
+                  });
+                }
+                if (mcpEvent?.phase === 'call' && mcpEvent.name) {
+                  mcpCallsRef.value.push({ tool: mcpEvent.name, params: mcpEvent.arguments ?? {} });
                 }
 
                 if (meta.providerId || meta.modelId) {
@@ -693,6 +719,16 @@ export const useChatLLM = ({
                     content = processed.content;
                   }
                 }
+                if (
+                  (finalModel?.providerId ?? '').toLowerCase() === 'chatgpt-mcp' &&
+                  mcpCallsRef.value.length > 0
+                ) {
+                  console.warn('[DEBUG][useChatLLM] prepend mcp tool calls', {
+                    count: mcpCallsRef.value.length,
+                    format: streamToolFormat,
+                  });
+                  content = `${formatToolCalls(mcpCallsRef.value, streamToolFormat)}\n\n${content}`;
+                }
                 parsedContentRef.value = content;
                 // Update UI with parsed content (called ONCE at the end with full content)
                 setMessages((prev) => {
@@ -722,6 +758,7 @@ export const useChatLLM = ({
           );
 
         assistantMessage.id = assistantMessageId;
+        if (mcpResultsRef.value.length > 0) assistantMessage.mcpToolCalls = mcpResultsRef.value;
 
         if (parsedContentRef.value) {
           assistantMessage.content = parsedContentRef.value;

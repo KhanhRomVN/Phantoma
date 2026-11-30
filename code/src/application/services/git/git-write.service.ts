@@ -2,8 +2,8 @@ import path from 'path';
 import { type GitResult, type GitDeps } from './git-helpers';
 
 export const createGitWriteService = ({ git, fileSystem }: Pick<GitDeps, 'git' | 'fileSystem'>) => {
-  const message = (res: GitResult): string => res.stderr || res.error?.message || 'git command failed';
-
+  const message = (res: GitResult): string =>
+    res.stderr || res.error?.message || 'git command failed';
 
   return {
     checkout: async (root: string, branch: string): Promise<{ ok?: boolean; error?: string }> => {
@@ -11,26 +11,29 @@ export const createGitWriteService = ({ git, fileSystem }: Pick<GitDeps, 'git' |
       let args = ['checkout', branch];
       if (branch.startsWith('origin/')) {
         const localName = branch.slice('origin/'.length);
-        const exists = await git.run(['show-ref', '--verify', '--quiet', `refs/heads/${localName}`], root);
+        const exists = await git.run(
+          ['show-ref', '--verify', '--quiet', `refs/heads/${localName}`],
+          root,
+        );
         args = exists.error ? ['checkout', '--track', branch] : ['checkout', localName];
       }
       const res = await git.run(args, root);
       return res.error ? { error: message(res) } : { ok: true };
     },
 
-    commit: async (root: string, msg: string): Promise<{ success?: boolean; output?: string; error?: string }> => {
+    commit: async (
+      root: string,
+      msg: string,
+    ): Promise<{ success?: boolean; output?: string; error?: string }> => {
       const res = await git.run(['commit', '-m', msg], root);
       return res.error ? { error: message(res) } : { success: true, output: res.stdout };
     },
 
-    stage: async (root: string, files: string[]): Promise<{ success?: boolean; error?: string }> => {
+    stage: async (
+      root: string,
+      files: string[],
+    ): Promise<{ success?: boolean; error?: string }> => {
       if (files.length === 0) return { success: true };
-      console.log('[DEBUG][git:stage:server]', {
-        root,
-        total: files.length,
-        quoted: files.filter((f) => f.startsWith('"')).slice(0, 5),
-        sample: files.slice(0, 5),
-      });
       const res = await git.run(['add', '--', ...files], root);
       if (res.error) console.error('[DEBUG][git:stage:server] failed', res.stderr);
       return res.error ? { error: message(res) } : { success: true };
@@ -41,7 +44,10 @@ export const createGitWriteService = ({ git, fileSystem }: Pick<GitDeps, 'git' |
       return res.error ? { error: message(res) } : { success: true };
     },
 
-    unstage: async (root: string, files: string[]): Promise<{ success?: boolean; error?: string }> => {
+    unstage: async (
+      root: string,
+      files: string[],
+    ): Promise<{ success?: boolean; error?: string }> => {
       if (files.length === 0) return { success: true };
       const res = await git.run(['restore', '--staged', '--', ...files], root);
       return res.error ? { error: message(res) } : { success: true };
@@ -64,7 +70,11 @@ export const createGitWriteService = ({ git, fileSystem }: Pick<GitDeps, 'git' |
       for (const rel of rels) {
         const a = path.resolve(src, rel);
         const b = path.resolve(dst, rel);
-        if (path.isAbsolute(rel) || !a.startsWith(`${src}${path.sep}`) || !b.startsWith(`${dst}${path.sep}`)) {
+        if (
+          path.isAbsolute(rel) ||
+          !a.startsWith(`${src}${path.sep}`) ||
+          !b.startsWith(`${dst}${path.sep}`)
+        ) {
           return { error: `Invalid path: ${rel}` };
         }
       }
@@ -126,13 +136,23 @@ export const createGitWriteService = ({ git, fileSystem }: Pick<GitDeps, 'git' |
       }
       for (let i = 0; i < inHead.length; i += 200) {
         const res = await git.run(
-          ['restore', '--source=HEAD', '--staged', '--worktree', '--', ...literal(inHead.slice(i, i + 200))],
+          [
+            'restore',
+            '--source=HEAD',
+            '--staged',
+            '--worktree',
+            '--',
+            ...literal(inHead.slice(i, i + 200)),
+          ],
           src,
         );
         if (res.error) return { error: message(res) };
       }
       if (fresh.length > 0) {
-        await git.run(['rm', '-r', '--cached', '--ignore-unmatch', '-q', '--', ...literal(fresh)], src);
+        await git.run(
+          ['rm', '-r', '--cached', '--ignore-unmatch', '-q', '--', ...literal(fresh)],
+          src,
+        );
         for (const rel of fresh) await fileSystem.remove(path.resolve(src, rel));
       }
       return { transferred: rels.length };
@@ -145,14 +165,20 @@ export const createGitWriteService = ({ git, fileSystem }: Pick<GitDeps, 'git' |
       return { ok: true };
     },
 
-    checkReady: async (root: string): Promise<{ hasGit: boolean; hasStaged: boolean; reason?: string }> => {
+    checkReady: async (
+      root: string,
+    ): Promise<{ hasGit: boolean; hasStaged: boolean; reason?: string }> => {
       const inside = await git.run(['rev-parse', '--is-inside-work-tree'], root);
       if (inside.error || inside.stdout.trim() !== 'true') {
         return { hasGit: false, hasStaged: false, reason: 'Workspace is not a git repository' };
       }
       const staged = await git.run(['diff', '--cached', '--name-only'], root);
       const hasStaged = !staged.error && staged.stdout.trim().length > 0;
-      return { hasGit: true, hasStaged, reason: hasStaged ? undefined : 'No staged changes. Run git add first.' };
+      return {
+        hasGit: true,
+        hasStaged,
+        reason: hasStaged ? undefined : 'No staged changes. Run git add first.',
+      };
     },
   };
 };

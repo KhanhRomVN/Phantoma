@@ -278,9 +278,6 @@ export const browserRunService = {
         if (fs.existsSync(extDir)) args.push(`--load-extension=${extDir}`);
       }
       args.push(typeof input.url === 'string' && input.url ? input.url : 'chrome://newtab');
-      logger.info(
-        `[DEBUG] footprint applied: args=${JSON.stringify(fpLaunch.args)} env=${JSON.stringify(fpLaunch.env)}`,
-      );
       const ipRecord = (input.ip && typeof input.ip === 'object' ? input.ip : {}) as Record<
         string,
         unknown
@@ -290,14 +287,6 @@ export const browserRunService = {
       ) as Record<string, unknown>;
       const ipGeo = Object.fromEntries(
         Object.entries(ipRecord).filter(([k]) => /time|tz|lang|country|city|region|^ip$/i.test(k)),
-      );
-      logger.info(`[DEBUG] ip full=${JSON.stringify(input.ip ?? null)}`);
-      logger.info(`[DEBUG] footprint full=${JSON.stringify(input.footprint ?? null)}`);
-      logger.info(
-        `[DEBUG] compare ip-vs-footprint: ipGeo=${JSON.stringify(ipGeo)} fp={tz:${String(fpRecord.tz)},lang:${String(fpRecord.lang)},cc:${String(fpRecord.cc)},os:${String(fpRecord.os)},ua:${String(fpRecord.userAgent)}}`,
-      );
-      logger.info(
-        `[DEBUG] browser real: exe=${exe} kind=${kind} hostPlatform=${process.platform} hostTZ=${Intl.DateTimeFormat().resolvedOptions().timeZone} hostLang=${process.env.LANG ?? ''} spawnEnvTZ=${fpLaunch.env.TZ ?? '<unset>'} args=${JSON.stringify(args.map((a) => a.replace(/^(--proxy-server=.*:\/\/)[^@/]*@/, '$1***@')))}`,
       );
 
       const child = spawn(exe, args, {

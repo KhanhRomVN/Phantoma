@@ -99,6 +99,9 @@ export interface MessageInputProps {
   onConversationMemoryToggle?: () => void;
   onConversationToolFormatToggle?: (format?: 'xml' | 'json') => void;
   workflowAgentId?: WorkflowAgentId | null;
+  isSendBlocked?: boolean;
+  modelPickerRequest?: number;
+  onPresenceChange?: (otherWindows: number) => void;
 }
 
 export interface ToggleButtonProps {

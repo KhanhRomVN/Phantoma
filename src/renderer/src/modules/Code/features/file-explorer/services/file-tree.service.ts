@@ -1,7 +1,7 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import type { DirEntry } from '../../../shared/api/types/fs.types';
-import { codeApi } from '../../../shared/api/code.api';
+import type { DirEntry } from '@renderer/api/code/types/fs.types';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Stores ──
 import { useCodeStore, type FileNode } from '../../../shared/stores/code.store';

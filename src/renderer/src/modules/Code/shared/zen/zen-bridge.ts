@@ -37,7 +37,10 @@ export {
   parseAgentMessage,
   useWorkflowAgentSync,
 } from '@renderer/components/Widgets/Zen/context/WorkflowAgentContext';
-export type { WorkflowAgentSync } from '@renderer/components/Widgets/Zen/context/WorkflowAgentContext';
+export type {
+  WorkflowAgentInfo,
+  WorkflowAgentSync,
+} from '@renderer/components/Widgets/Zen/context/WorkflowAgentContext';
 
 export { TagHeader } from '@renderer/components/Widgets/Zen/features/chat/components/chatbody/aimessagebox/TagHeader';
 export { default as ErrorBlock } from '@renderer/components/Widgets/Zen/features/chat/components/chatbody/aimessagebox/ErrorBlock';

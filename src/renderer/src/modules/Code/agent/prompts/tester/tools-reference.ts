@@ -200,7 +200,7 @@ export const buildTesterToolsReference = (
       : "";
   return [
     toolFormat === "json" ? "# TOOLS (JSON FORMAT)" : "# TOOLS",
-    "The tester reads code, writes and edits TEST files only, and runs tests with run_command. It has no delete, revert, git or memory tools. The tester can only communicate with the orchestrator via send_message.",
+    "The tester reads code, writes and edits TEST files only, and runs tests with run_command. It has no delete, revert or memory tools. The tester can only communicate with the orchestrator via send_message.",
     how,
     jsonNote,
     LINE_BUDGET_NOTE,

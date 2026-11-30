@@ -25,10 +25,10 @@ import DropdownContent from '@renderer/components/ui/Dropdown/DropdownContent';
 import { DropdownItem, DropdownSeparator } from '@renderer/components/ui/Dropdown/DropdownItem';
 
 // ── Services ──
-import { fileWatcherService } from '../../modules/Code/shared/services/file-watcher.service';
+import { fileEditorSync } from '../../services/file-editor-sync.service';
 
 // ── Hooks ──
-import { useCodeStore } from '../../modules/Code/shared/stores/code.store';
+
 
 // ── Theme ──
 import { useTheme } from '../../theme/ThemeProvider';
@@ -309,9 +309,8 @@ const CodeBlock = forwardRef<CodeBlockRef, CodeBlockProps>((props, ref) => {
 
   // ── Store ──
   const { currentPreset } = useTheme();
-  const markFileAsUnsaved = useCodeStore((s) => s.markFileAsUnsaved);
-  const markFileAsSaved = useCodeStore((s) => s.markFileAsSaved);
-  const setOriginalContent = useCodeStore((s) => s.setOriginalContent);
+  const { markUnsaved: markFileAsUnsaved, markSaved: markFileAsSaved, setOriginalContent } =
+    fileEditorSync;
 
   // ── Refs ──
   const editorRef = useRef<HTMLDivElement>(null);
@@ -612,7 +611,7 @@ const CodeBlock = forwardRef<CodeBlockRef, CodeBlockProps>((props, ref) => {
 
           // Update file watcher's last known content
           if (filePath) {
-            fileWatcherService.updateContent(filePath, newContent);
+            fileEditorSync.notifyContent(filePath, newContent);
           }
         });
 
@@ -739,10 +738,7 @@ const CodeBlock = forwardRef<CodeBlockRef, CodeBlockProps>((props, ref) => {
       const editor = editorInstance.current;
       if (!el || !editor) return;
       if (getComputedStyle(el).visibility === 'hidden' || el.offsetParent === null) return;
-      const storeState = useCodeStore.getState();
-      const isDirty = storeState.projects
-        .find((p) => p.id === storeState.currentProjectId)
-        ?.unsavedFiles.has(fileId);
+      const isDirty = fileEditorSync.isDirty(fileId);
       if (!isDirty) return;
       e.preventDefault();
       e.stopPropagation();

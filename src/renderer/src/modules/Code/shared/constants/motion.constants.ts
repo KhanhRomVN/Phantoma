@@ -8,9 +8,7 @@
  * Main constants:
  * - EASE_OUT / EASE_IN_OUT : Đường cong easing
  * - DURATION / SPRING / TWEEN : Thời lượng và transition chuẩn
- * - fade, slideUp, slideDown, scaleIn, panelSwap, collapse : Variants cơ bản
- * - listContainer / listItem : Variants cho danh sách có stagger
- * - toastMotion : Variants cho toast
+ * - panelSwap : Variants chuyển panel
  * ------------------------------------------------------------------
  */
 
@@ -42,54 +40,9 @@ export const TWEEN = {
   none: { duration: 0 } as Transition,
 };
 
-export const fade: Variants = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1, transition: TWEEN.fast },
-  exit: { opacity: 0, transition: { duration: DURATION.instant } },
-};
-
-export const slideUp: Variants = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0, transition: TWEEN.base },
-  exit: { opacity: 0, y: 6, transition: { duration: DURATION.fast } },
-};
-
-export const slideDown: Variants = {
-  initial: { opacity: 0, y: -6 },
-  animate: { opacity: 1, y: 0, transition: TWEEN.base },
-  exit: { opacity: 0, y: -4, transition: { duration: DURATION.fast } },
-};
-
-export const scaleIn: Variants = {
-  initial: { opacity: 0, scale: 0.96, y: 8 },
-  animate: { opacity: 1, scale: 1, y: 0, transition: TWEEN.base },
-  exit: { opacity: 0, scale: 0.98, y: 4, transition: { duration: DURATION.fast } },
-};
-
 export const panelSwap: Variants = {
   initial: { opacity: 0, x: 6 },
   animate: { opacity: 1, x: 0, transition: TWEEN.fast },
   exit: { opacity: 0, x: -6, transition: { duration: DURATION.instant } },
 };
 
-export const collapse: Variants = {
-  initial: { opacity: 0, height: 0 },
-  animate: { opacity: 1, height: 'auto', transition: TWEEN.base },
-  exit: { opacity: 0, height: 0, transition: { duration: DURATION.fast } },
-};
-
-export const listContainer: Variants = {
-  animate: { transition: { staggerChildren: 0.025, delayChildren: 0.02 } },
-};
-
-export const listItem: Variants = {
-  initial: { opacity: 0, y: 4 },
-  animate: { opacity: 1, y: 0, transition: TWEEN.fast },
-  exit: { opacity: 0, transition: { duration: DURATION.instant } },
-};
-
-export const toastMotion: Variants = {
-  initial: { opacity: 0, y: 24, scale: 0.96 },
-  animate: { opacity: 1, y: 0, scale: 1, transition: SPRING.soft },
-  exit: { opacity: 0, x: -24, scale: 0.96, transition: { duration: DURATION.base, ease: EASE_IN_OUT } },
-};
