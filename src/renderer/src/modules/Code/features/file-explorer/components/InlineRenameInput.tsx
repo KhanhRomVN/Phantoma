@@ -35,7 +35,11 @@ export function InlineRenameInput({ node, depth, projectId, onDone }: InlineRena
     if (commit && newName && newName !== node.name && node.path && !newName.includes('/')) {
       try {
         const parentPath = node.path.substring(0, node.path.lastIndexOf('/'));
-        await codeApi.fs.rename(node.path, `${parentPath}/${newName}`);
+        const newPath = `${parentPath}/${newName}`;
+        await codeApi.fs.rename(node.path, newPath);
+        window.dispatchEvent(
+          new CustomEvent('workspace:path-changed', { detail: { from: node.path, to: newPath } }),
+        );
         const state = useCodeStore.getState();
         state.invalidateDir(projectId, parentPath);
         const p = state.projects.find((pr) => pr.id === projectId);

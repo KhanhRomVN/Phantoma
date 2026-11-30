@@ -61,6 +61,9 @@ export class MoveFileHandler {
       }
 
       await codeApi.fs.rename(source, destination);
+      window.dispatchEvent(
+        new CustomEvent('workspace:path-changed', { detail: { from: source, to: destination } }),
+      );
       return {
         command: 'moveFileResult',
         requestId: message.requestId,

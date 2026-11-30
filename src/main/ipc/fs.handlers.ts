@@ -203,6 +203,11 @@ function startWatching(projectPath: string, sender: Electron.WebContents): void 
     flush();
   });
 
+  const notifyRemoved = (removedPath: string) =>
+    sender.send('fs:path-removed', { path: removedPath, projectPath });
+  watcher.on('unlink', notifyRemoved);
+  watcher.on('unlinkDir', notifyRemoved);
+
   watcher.on('error', (err) => {
     logger.error('[fs:watcher] Error watching ' + projectPath + ':', err.message);
   });

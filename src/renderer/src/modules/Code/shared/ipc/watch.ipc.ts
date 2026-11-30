@@ -29,6 +29,7 @@ export const watchIpc = {
   watchDir: (projectPath: string): Promise<any> => api().invoke('fs:watch-dir', projectPath),
   unwatchDir: (projectPath: string): Promise<any> => api().invoke('fs:unwatch-dir', projectPath),
   onDirChanged: (listener: Listener): (() => void) => subscribe('fs:dir-changed', listener),
+  onPathRemoved: (listener: Listener): (() => void) => subscribe('fs:path-removed', listener),
   onIndexChanged: (listener: Listener): (() => void) => subscribe('git:index-changed', listener),
   watchFile: (filePath: string): Promise<any> => api().invoke('fs:watch-file', filePath),
   unwatchFile: (filePath: string): Promise<any> => api().invoke('fs:unwatch-file', filePath),

@@ -1,9 +1,9 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── React ──
-import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 // ── UI ──
-import { AlertTriangle, Check, ChevronRight, Minus, Search, X } from 'lucide-react';
+import { AlertTriangle, Check, ChevronRight, Loader2, Minus, Search, X } from 'lucide-react';
 import { Modal } from '@renderer/components/ui/Modal';
 import { ModalHeader } from '@renderer/components/ui/Modal/ModalHeader';
 import { Button } from '@renderer/components/ui/Button/Button';
@@ -315,8 +315,19 @@ export const BranchScopeModal = memo(function BranchScopeModal({
   const [matchCase, setMatchCase] = useState(false);
   const [wholeWord, setWholeWord] = useState(false);
   const [useRegex, setUseRegex] = useState(false);
-  const deferredQuery = useDeferredValue(query);
-  const q = deferredQuery.trim();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [pending, setPending] = useState(false);
+  const onSearchChange = useCallback((value: string) => {
+    clearTimeout(searchTimerRef.current);
+    setPending(true);
+    searchTimerRef.current = setTimeout(() => {
+      setQuery(value);
+      setPending(false);
+    }, 250);
+  }, []);
+  useEffect(() => () => clearTimeout(searchTimerRef.current), []);
+  const q = query.trim();
   const matcher = useMemo(() => {
     if (!q) return null;
     try {
@@ -538,8 +549,9 @@ export const BranchScopeModal = memo(function BranchScopeModal({
         <div className="relative shrink-0 rounded-lg bg-text-secondary/10">
           <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            ref={inputRef}
+            defaultValue={query}
+            onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search files and folders..."
             className={cn(
               'w-full h-9 pl-9 pr-28 text-[12.5px] bg-transparent placeholder:text-text-secondary outline-none',
@@ -573,7 +585,12 @@ export const BranchScopeModal = memo(function BranchScopeModal({
             {query && (
               <button
                 type="button"
-                onClick={() => setQuery('')}
+                onClick={() => {
+                  if (inputRef.current) inputRef.current.value = '';
+                  clearTimeout(searchTimerRef.current);
+                  setPending(false);
+                  setQuery('');
+                }}
                 className="ml-1 cursor-pointer text-text-secondary hover:text-text-primary"
               >
                 <X className="w-3.5 h-3.5" />
@@ -582,12 +599,17 @@ export const BranchScopeModal = memo(function BranchScopeModal({
           </div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto rounded-lg border border-text-secondary/20 p-1.5">
-          {rows.length === 0 && (
+          {pending && (
+            <div className="flex justify-center py-6">
+              <Loader2 className="w-4 h-4 animate-spin text-text-secondary/60" />
+            </div>
+          )}
+          {!pending && rows.length === 0 && (
             <div className="py-8 text-center text-[12px] text-text-secondary">
               {q ? 'No matches in loaded folders' : 'Empty'}
             </div>
           )}
-          {rows.map(({ rel, entry, depth, label, header, open: rowOpen }) => {
+          {(pending ? [] : rows).map(({ rel, entry, depth, label, header, open: rowOpen }) => {
             if (header) {
               return (
                 <div

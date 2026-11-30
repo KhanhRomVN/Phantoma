@@ -1,4 +1,5 @@
 import { terminalIpc } from '../../../shared/ipc/terminal.ipc';
+import { watchIpc } from '../../../shared/ipc/watch.ipc';
 import { dialogIpc } from '@renderer/ipc/dialog.ipc';
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useCodeStore, type StoredWorkspacePanel } from '../../../shared/stores/code.store';
@@ -1176,6 +1177,62 @@ export const WorkspaceViews = memo(function WorkspaceViews({
     window.addEventListener('code:temp-file-saved', onTempFileSaved);
     return () => window.removeEventListener('code:temp-file-saved', onTempFileSaved);
   }, []);
+
+  useEffect(() => {
+    const onPathChanged = (e: Event) => {
+      const { from, to } = (e as CustomEvent<{ from: string; to: string | null }>).detail;
+      const base = from.replace(/\/+$/, '');
+      for (const p of panelsRef.current) {
+        if (p.type !== 'file' || !p.filePath) continue;
+        if (p.filePath !== base && !p.filePath.startsWith(`${base}/`)) continue;
+        if (to === null) {
+          closePanel(p.id);
+          continue;
+        }
+        const next = to.replace(/\/+$/, '') + p.filePath.slice(base.length);
+        dispatch({
+          type: 'updatePanel',
+          id: p.id,
+          patch: { filePath: next, title: next.split(/[\\/]/).pop() ?? next },
+        });
+      }
+    };
+    window.addEventListener('workspace:path-changed', onPathChanged);
+    return () => window.removeEventListener('workspace:path-changed', onPathChanged);
+  }, [closePanel]);
+
+  // ASSUMED: chokidar (main) báo unlink/unlinkDir có đường dẫn chính xác, không phân biệt rename với delete -> stat lại để loại trường hợp atomic save, file không còn tồn tại thì đóng tab, tab có thay đổi chưa lưu thì giữ lại
+  useEffect(() => {
+    const removed = new Set<string>();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const flush = async () => {
+      timer = undefined;
+      const changed = Array.from(removed).map((d) => d.replace(/\/+$/, ''));
+      removed.clear();
+      const unsaved = useCodeStore
+        .getState()
+        .projects.find((p) => p.id === useCodeStore.getState().currentProjectId)?.unsavedFiles;
+      for (const p of panelsRef.current) {
+        const fp = p.filePath;
+        if (p.type !== 'file' || !fp || unsaved?.has(p.id)) continue;
+        if (!changed.some((d) => fp === d || fp.startsWith(`${d}/`))) continue;
+        try {
+          await codeApi.fs.stat(fp);
+        } catch (err) {
+          if (err instanceof TypeError) continue;
+          closePanel(p.id);
+        }
+      }
+    };
+    const off = watchIpc.onPathRemoved((_event: any, payload: { path: string }) => {
+      removed.add(payload.path);
+      if (!timer) timer = setTimeout(() => void flush(), 300);
+    });
+    return () => {
+      clearTimeout(timer);
+      off();
+    };
+  }, [closePanel]);
 
   // ─── Render ─────────────────────────────────────────────────────────
 

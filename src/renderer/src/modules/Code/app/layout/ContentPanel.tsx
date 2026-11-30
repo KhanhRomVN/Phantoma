@@ -22,12 +22,12 @@ import {
 
 // ── Hooks ──
 import { useCodeStore, type FileNode } from '../../shared/stores/code.store';
-import { useScopeStatsStore } from '../../shared/stores/scope-stats.store';
+
 
 // ── Views
 import { TaskManager } from '../../features/tasks';
 import { WorkspaceViews, EmptyState } from '../../features/workspace';
-import { ConfirmDefaultBranchModal } from '../../features/workspace/components/modals/ConfirmDefaultBranchModal';
+
 import { ContentHeaderBar } from './Headerbar';
 import { GitView } from '../../features/git';
 import { PullRequestView } from '../../features/pull-request';
@@ -417,41 +417,8 @@ const ContentPanelInner = memo(function ContentPanelInner() {
     );
   }, [activeWorkspaceSessionId, isValidWorkspaceSession]);
 
-  const setActiveWorkspaceSessionId = useCodeStore((s) => s.setActiveWorkspaceSessionId);
-  const activeSessionBranch = useCodeStore((s) => {
-    const project = s.projects.find((p) => p.id === currentProjectId);
-    return (
-      project?.branches?.find((b) => b.sessions.some((sess) => sess.id === activeWorkspaceSessionId))
-        ?.name ?? null
-    );
-  });
-  // ASSUMED: scope-stats store chỉ được set khi FileExplorer mount, nên tự lấy qua API nếu còn trống
-  const effectiveDefaultBranch = useScopeStatsStore((s) => s.defaultBranchByProject[currentProjectId ?? ''] ?? '');
-  const setDefaultBranchName = useScopeStatsStore((s) => s.setDefaultBranch);
-  const currentProjectRoot = useCodeStore(
-    (s) => s.projects.find((p) => p.id === currentProjectId)?.path ?? '',
-  );
-  useEffect(() => {
-    if (!currentProjectId || !currentProjectRoot || effectiveDefaultBranch) return;
-    let cancelled = false;
-    codeApi.git
-      .defaultBranch(currentProjectRoot)
-      .then((res) => {
-        if (!cancelled && res?.name) setDefaultBranchName(currentProjectId, res.name);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [currentProjectId, currentProjectRoot, effectiveDefaultBranch, setDefaultBranchName]);
-  const [confirmedSessionIds, setConfirmedSessionIds] = useState<string[]>([]);
-  const needsDefaultBranchConfirm =
-    contentViewMode === 'workspace' &&
-    isValidWorkspaceSession &&
-    !!activeWorkspaceSessionId &&
-    !!effectiveDefaultBranch &&
-    activeSessionBranch === effectiveDefaultBranch &&
-    !confirmedSessionIds.includes(activeWorkspaceSessionId);
+
+
 
   // ── Special Views (Tasks / Workspace) ─────────────────────────────────────
   const currentProject = useCodeStore.getState().projects.find((p) => p.id === currentProjectId);
@@ -485,15 +452,7 @@ const ContentPanelInner = memo(function ContentPanelInner() {
         {contentViewMode === 'pullrequests' && <PullRequestView />}
 
         {contentViewMode === 'settings' && <SettingsView />}
-        <ConfirmDefaultBranchModal
-          isOpen={needsDefaultBranchConfirm}
-          branchName={activeSessionBranch ?? ''}
-          onClose={() => setActiveWorkspaceSessionId(null)}
-          onContinue={() =>
-            activeWorkspaceSessionId &&
-            setConfirmedSessionIds((prev) => [...prev, activeWorkspaceSessionId])
-          }
-        />
+
       </>
     );
   }
