@@ -24,7 +24,7 @@ import {
 import { TreeUIPreview } from './TreeUIPreview';
 
 // ── Services ──
-import { gitIpc } from '../../../../shared/ipc/git.ipc';
+
 import { dialogIpc } from '@renderer/ipc/dialog.ipc';
 import { codeApi } from '@renderer/api/code/code.api';
 
@@ -204,13 +204,11 @@ export function CreateBranchModal({
   const [scanProgress, setScanProgress] = useState<ScanProgress | null>(null);
 
   // ── Refs ──
-  const scanIdRef = useRef<string | null>(null);
+  const scanIdRef = useRef<AbortController | null>(null);
 
   // ── Derived ──
   const stopScan = () => {
-    if (scanIdRef.current) {
-      gitIpc.invoke('git:worktree-preview-cancel', scanIdRef.current).catch(() => {});
-    }
+    scanIdRef.current?.abort();
   };
 
   const openConfirm = async () => {
@@ -220,26 +218,19 @@ export function CreateBranchModal({
     setScanProgress(null);
     setConfirmOpen(true);
     const requestId = `scan-${Date.now()}`;
-    scanIdRef.current = requestId;
-    const off = gitIpc.on(
-      'git:worktree-preview-progress',
-      (_e: unknown, p: ScanProgress) => {
-        if (p.requestId === requestId) setScanProgress(p);
-      },
-    );
+    const controller = new AbortController();
+    scanIdRef.current = controller;
     try {
-      const res: WorktreePreview = await gitIpc.invoke(
-        'git:worktree-preview',
+      const res = (await codeApi.git.worktreePreview(
         projectPath,
-        requestId,
-        true,
-      );
+        (p) => setScanProgress({ requestId, ...p }),
+        controller.signal,
+      )) as WorktreePreview;
       setPreview(res);
       setSelectedPaths(autoSelectIgnored(res.ignoredPaths));
     } catch {
       setPreview({ hasGitignore: false, alreadyIgnored: false, changedFiles: 0, ignoredPaths: [] });
     } finally {
-      off?.();
       scanIdRef.current = null;
       setScanProgress(null);
     }
@@ -251,23 +242,20 @@ export function CreateBranchModal({
     setSubmitting(true);
     setError('');
     setProgress({ step: 'worktree' });
-    const off = gitIpc.on(
-      'git:create-branch-progress',
-      (_e: unknown, p: BranchProgress) => setProgress(p),
-    );
     try {
-      const res = await gitIpc.invoke(
-        'git:create-branch-worktree',
+      const res = await codeApi.git.createBranch(
         projectPath,
-        trimmedName,
-        sourceRef,
-        effectiveMode,
-        selectedPaths,
-        targetDir || undefined,
-        !!existingBranch,
-        undefined,
+        {
+          newBranch: trimmedName,
+          sourceBranch: sourceRef,
+          mode: effectiveMode,
+          copyPaths: selectedPaths,
+          targetDir: targetDir || undefined,
+          useExisting: !!existingBranch,
+        },
+        (p) => setProgress(p as BranchProgress),
       );
-      if (res?.error) {
+      if (res.error !== undefined) {
         setError(res.error);
         return;
       }
@@ -276,7 +264,6 @@ export function CreateBranchModal({
     } catch (e: any) {
       setError(e?.message || String(e));
     } finally {
-      off?.();
       setProgress(null);
       setSubmitting(false);
     }

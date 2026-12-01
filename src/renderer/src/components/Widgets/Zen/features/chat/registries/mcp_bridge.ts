@@ -24,7 +24,7 @@ import { getZenModule, getZenModules } from './module.registry';
 import { electronWidgetBridge } from '../../../shared/platform/electron-widget-bridge.service';
 
 // ─── Constants ──────────────────────────────────────────────────────────
-const API_PREFIX = '/v1/chatgpt-mcp';
+const API_PREFIX = '/v1/mcp';
 const TOOL_TIMEOUT_MS = 120000;
 
 // ─── State ──────────────────────────────────────────────────────────────
@@ -71,7 +71,6 @@ const buildContext = (moduleId: string, projectId: string): ExecutorContext => {
 
 const handleCall = async (apiUrl: string, data: any): Promise<void> => {
   const { call_id: callId, scope, name, arguments: args } = data ?? {};
-  console.warn('[DEBUG][McpBridge] call', { callId, scope, name, args });
   try {
     const [moduleId, ...rest] = String(scope).split(':');
     const projectId = rest.join(':');
@@ -85,19 +84,12 @@ const handleCall = async (apiUrl: string, data: any): Promise<void> => {
       throw new Error(`tool '${name}' is not available in the current mode`);
     }
     const ctx = buildContext(moduleId, projectId);
-    console.warn('[DEBUG][McpBridge] resolved', {
-      scope,
-      moduleId,
-      projectId,
-      folderPath: ctx.folderPath,
-    });
     if (!ctx.folderPath) throw new Error(`project not found for scope: ${scope}`);
     const output = await mod.executors[name]({ type: name, params: args ?? {} }, ctx, {
       bypassIgnore: false,
     });
     await post(apiUrl, 'bridge/results', { call_id: callId, output: output ?? '' });
   } catch (err) {
-    console.warn('[DEBUG][McpBridge] call failed', { callId, name, error: errMsg(err) });
     await post(apiUrl, 'bridge/results', { call_id: callId, error: errMsg(err) });
   }
 };
@@ -107,16 +99,9 @@ export const registerMcpScopes = async (apiUrl: string): Promise<void> => {
   for (const mod of getZenModules()) {
     if (!mod.mcpTools?.length) continue;
     const scope = mod.getConversationScope?.();
-    console.warn('[DEBUG][McpBridge] register scope', { module: mod.id, scope });
     if (!scope) continue;
     const allowed = mod.getMcpToolNames?.();
     const tools = allowed ? mod.mcpTools.filter((t) => allowed.includes(t.name)) : mod.mcpTools;
-    console.warn('[DEBUG][McpBridge] tools to register', {
-      scope,
-      total: mod.mcpTools.length,
-      sent: tools.length,
-      names: tools.map((t) => t.name),
-    });
     try {
       await post(apiUrl, 'tools', {
         scope,
@@ -124,7 +109,7 @@ export const registerMcpScopes = async (apiUrl: string): Promise<void> => {
         client_id: getBridgeClientId(),
       });
     } catch (err) {
-      console.warn('[DEBUG][McpBridge] register failed', { scope, error: errMsg(err) });
+      console.error('[McpBridge]register failed', { scope, error: errMsg(err) });
     }
   }
 };
@@ -147,12 +132,11 @@ export const startMcpBridge = async (apiUrl: string): Promise<void> => {
   );
   source = es;
   es.addEventListener('open', () => {
-    console.warn('[DEBUG][McpBridge] connected');
     void registerMcpScopes(apiUrl);
   });
   es.addEventListener('call', (ev) => {
     void handleCall(apiUrl, JSON.parse((ev as MessageEvent).data));
   });
-  es.addEventListener('error', () => console.warn('[DEBUG][McpBridge] SSE error (auto-retry)'));
+  es.addEventListener('error', () => console.error('[McpBridge] SSE error (auto-retry)'));
   await registerMcpScopes(apiUrl);
 };

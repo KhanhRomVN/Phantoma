@@ -1,10 +1,12 @@
 import { Request, Response } from 'express';
 import type { GitServices } from '../../application/services/git/git-services';
+import type { GitSnapshotService } from '../../application/services/git/git-snapshot.service';
 import { found, requireString } from '../../application/validation/validation';
 import { PathAccessPort } from '../../application/ports/path-access.port';
 import { AppError } from '../../application/errors/app.error';
 import { json } from '../http/envelope';
 import { queryJson } from '../http/params';
+import { openSse, type SseChannel } from '../http/sse';
 
 
 type Action = (req: Request) => Promise<unknown> | unknown;
@@ -41,6 +43,7 @@ export class GitController {
   constructor(
     private readonly pathAccess: PathAccessPort,
     private readonly svc: GitServices,
+    private readonly snapshots: GitSnapshotService,
   ) {}
 
   private projectRoot = (value: unknown, field: string): string =>
@@ -62,6 +65,7 @@ export class GitController {
     return clones;
   };
 
+  snapshot = wrap((req) => this.snapshots.refresh(this.queryRoot(req)));
   status = wrap((req) => this.svc.status.status(this.projectRoot(req.query.gitRoot, 'gitRoot')));
   ignoredPaths = wrap((req) => this.svc.status.ignoredPaths(this.projectRoot(req.query.gitRoot, 'gitRoot')));
   explorerState = wrap((req) =>
@@ -152,4 +156,94 @@ export class GitController {
   protectEnable = wrap((req) => this.svc.protect.protectEnable(this.bodyRoot(req)));
   protectDisable = wrap((req) => this.svc.protect.protectDisable(this.bodyRoot(req)));
   checkReady = wrap((req) => this.svc.write.checkReady(this.queryRoot(req)));
+
+  remoteBranchExists = wrap((req) =>
+    this.svc.worktree.remoteBranchExists(this.queryRoot(req), text(req.query.branch, 'branch')),
+  );
+  deleteBranch = wrap((req) =>
+    this.svc.worktree.deleteBranch(this.bodyRoot(req), {
+      branch: requireString(req.body?.branch, 'branch'),
+      deleteRemote: req.body?.deleteRemote === true,
+      branchPath: req.body?.branchPath ? this.projectRoot(req.body.branchPath, 'branchPath') : undefined,
+    }),
+  );
+  deleteRemoteBranch = wrap((req) =>
+    this.svc.worktree.deleteRemoteBranch(this.bodyRoot(req), requireString(req.body?.remoteRef, 'remoteRef')),
+  );
+
+  branchSyncPreview = wrap((req) =>
+    this.svc.branchSync.preview(this.queryRoot(req), text(req.query.sourceRef, 'sourceRef')),
+  );
+  unpushedFiles = wrap((req) =>
+    this.svc.branchSync.unpushedFiles(this.queryRoot(req), text(req.query.branch, 'branch')),
+  );
+  branchSyncFileDiff = wrap((req) =>
+    this.svc.branchSync.fileDiff(
+      this.queryRoot(req),
+      text(req.query.sourceRef, 'sourceRef'),
+      text(req.query.filePath, 'filePath'),
+    ),
+  );
+  worktreeFileDiff = wrap((req) =>
+    this.svc.branchSync.worktreeFileDiff(
+      this.projectRoot(req.query.targetPath, 'targetPath'),
+      this.projectRoot(req.query.sourcePath, 'sourcePath'),
+      text(req.query.filePath, 'filePath'),
+    ),
+  );
+  branchSyncApply = wrap((req) =>
+    this.svc.branchSync.apply(this.bodyRoot(req), requireString(req.body?.sourceRef, 'sourceRef'), fileList(req.body?.paths)),
+  );
+
+  // ASSUMED: preview hủy khi client ngắt kết nối (AbortSignal); create-branch vẫn chạy đến hết để rollback/commit không bị bỏ dở
+  private stream = async (
+    res: Response,
+    cancelOnClose: boolean,
+    run: (send: SseChannel['send'], signal: AbortSignal) => Promise<unknown>,
+  ): Promise<void> => {
+    const abort = new AbortController();
+    const channel = openSse(res, { heartbeatMs: 15000 });
+    res.on('close', () => {
+      if (cancelOnClose && !res.writableFinished) abort.abort();
+    });
+    try {
+      channel.send('result', await run(channel.send, abort.signal));
+    } catch (e) {
+      channel.send('error', { error: e instanceof Error ? e.message : String(e) });
+    } finally {
+      channel.close();
+    }
+  };
+
+  worktreePreview = async (req: Request, res: Response): Promise<void> => {
+    const root = this.bodyRoot(req);
+    const withSizes = req.body?.withSizes !== false;
+    await this.stream(res, true, (send, signal) =>
+      this.svc.worktree.preview(root, {
+        withSizes,
+        signal,
+        onProgress: (p) => send('progress', p),
+      }),
+    );
+  };
+
+  createBranch = async (req: Request, res: Response): Promise<void> => {
+    const root = this.bodyRoot(req);
+    const mode = (['latest-commit', 'local', 'commit'] as const).find((m) => m === req.body?.mode);
+    if (!mode) throw new AppError('mode is invalid', 400);
+    const input = {
+      newBranch: requireString(req.body?.newBranch, 'newBranch'),
+      sourceBranch: typeof req.body?.sourceBranch === 'string' ? req.body.sourceBranch : '',
+      mode,
+      copyPaths: req.body?.copyPaths ? fileList(req.body.copyPaths) : [],
+      targetDir: req.body?.targetDir
+        ? this.pathAccess.safePath(req.body.targetDir, 'targetDir', { write: true })
+        : undefined,
+      useExisting: req.body?.useExisting === true,
+      commitSha: typeof req.body?.commitSha === 'string' ? req.body.commitSha : undefined,
+    };
+    await this.stream(res, false, (send) =>
+      this.svc.worktree.createBranch(root, input, (p) => send('progress', p)),
+    );
+  };
 }

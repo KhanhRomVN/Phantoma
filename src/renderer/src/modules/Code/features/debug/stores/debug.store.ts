@@ -1,4 +1,4 @@
-import { debugIpc } from '../../../shared/ipc/debug.ipc';
+import { debugClient } from '../../../shared/services/debug.client';
 /**
  * ------------------------------------------------------------------
  * Debug Store (DAP Client)
@@ -91,7 +91,6 @@ let startToken = 0;
 // ASSUMED: shell POSIX (Linux/macOS) nên dùng single-quote để truyền tham số an toàn
 const quote = (s: unknown) => "'" + String(s).replace(/'/g, "'\\''") + "'";
 
-const getApi = () => debugIpc.raw();
 
 // ASSUMED: activeWorkspaceSessionId có thể thuộc project khác sau khi đổi project → chọn session đầu tiên của project hiện tại
 function resolveWorkspaceSessionId(): string | null {
@@ -129,7 +128,7 @@ export const useDebugStore = create<DebugState>((set, get) => ({
       return;
     }
     projectRoot = projectPath;
-    const res = await getApi().invoke('debug:read-launch', projectPath);
+    const res = await debugClient.readLaunch(projectPath);
     const configurations: DebugConfiguration[] = res?.configurations ?? [];
     const keep = configurations.some((c) => c.name === get().selectedName);
     set({
@@ -191,12 +190,7 @@ export const useDebugStore = create<DebugState>((set, get) => ({
             'debug:task',
           );
       }
-      const task = await getApi().invoke(
-        'debug:run-task',
-        projectRoot,
-        config.preLaunchTask,
-        logFile,
-      );
+      const task = await debugClient.runTask(projectRoot, config.preLaunchTask, logFile);
       if (token !== startToken) return;
       if (!task?.ok) {
         set({
@@ -209,7 +203,7 @@ export const useDebugStore = create<DebugState>((set, get) => ({
 
     attachListeners();
 
-    const adapter = await getApi().invoke('debug:launch-adapter');
+    const adapter = await debugClient.launchAdapter();
     if (token !== startToken) return;
     if (!adapter?.ok) {
       failSession(adapter?.error ?? 'Cannot start debug adapter');
@@ -274,7 +268,7 @@ function request(session: Session, command: string, args?: unknown): Promise<any
   const seq = ++session.seq;
   return new Promise((resolve, reject) => {
     session.pending.set(seq, { resolve, reject });
-    void getApi().invoke('debug:send', session.id, {
+    debugClient.send(session.id, {
       seq,
       type: 'request',
       command,
@@ -284,7 +278,7 @@ function request(session: Session, command: string, args?: unknown): Promise<any
 }
 
 function respond(session: Session, m: any, success: boolean, message?: string): void {
-  void getApi().invoke('debug:send', session.id, {
+  debugClient.send(session.id, {
     seq: ++session.seq,
     type: 'response',
     request_seq: m.seq,
@@ -304,7 +298,7 @@ async function openSession(config: Record<string, any>, root: boolean): Promise<
   };
   sessions.set(session.id, session);
 
-  const connected = await getApi().invoke('debug:connect', { sessionId: session.id });
+  const connected = await debugClient.connect(session.id);
   if (!connected?.ok) throw new Error(connected?.error ?? 'Cannot connect to debug adapter');
 
   await request(session, 'initialize', {
@@ -327,7 +321,7 @@ function closeSession(session: Session): void {
   session.pending.forEach((p) => p.reject(new Error('Debug session ended')));
   sessions.delete(session.id);
   if (activeSessionId === session.id) activeSessionId = null;
-  void getApi().invoke('debug:stop', session.id);
+  void debugClient.stop(session.id);
 }
 
 let keepTerminals = false;
@@ -350,7 +344,7 @@ function endAll(): void {
   });
   sessions.clear();
   activeSessionId = null;
-  void getApi().invoke('debug:stop-adapter');
+  void debugClient.stopAdapter();
   useDebugStore.setState({ status: 'idle' });
 }
 
@@ -361,10 +355,9 @@ function failSession(message: string): void {
 }
 
 function attachListeners(): void {
-  const api = getApi();
   unsubscribers = [
-    api.on('debug:message', (_e: unknown, p: any) => handleMessage(p.sessionId, p.message)),
-    api.on('debug:exit', (_e: unknown, p: any) => handleSocketClosed(p.sessionId)),
+    debugClient.onMessage((p) => handleMessage(p.sessionId, p.message)),
+    debugClient.onExit((p) => handleSocketClosed(p.sessionId)),
   ];
 }
 
@@ -446,9 +439,9 @@ function handleReverseRequest(session: Session, m: any): void {
         : 'code';
     const cwd =
       typeof launchedConfig?.cwd === 'string' ? launchedConfig.cwd : (projectRoot ?? undefined);
-    void getApi()
-      .invoke('debug:spawn', { command: exe, args: vscodeArgs, cwd, env: m.arguments?.env ?? {} })
-      .then((res: { ok: boolean; error?: string }) => {
+    void debugClient
+      .spawn({ command: exe, args: vscodeArgs, cwd, env: m.arguments?.env ?? {} })
+      .then((res) => {
         if (!res?.ok) {
           useDebugStore.setState({ error: res?.error ?? 'Cannot launch VS Code' });
           return;
@@ -470,7 +463,7 @@ function handleReverseRequest(session: Session, m: any): void {
           false,
         ).catch((e: Error) => useDebugStore.setState({ error: e.message }));
       });
-    void getApi().invoke('debug:send', session.id, {
+    debugClient.send(session.id, {
       seq: ++session.seq,
       type: 'response',
       request_seq: m.seq,
@@ -495,7 +488,7 @@ function handleReverseRequest(session: Session, m: any): void {
     useCodeStore
       .getState()
       .requestOpenTerminal(sessionId, title ?? 'Debug', command, cwd, 'debug:launch');
-    void getApi().invoke('debug:send', session.id, {
+    debugClient.send(session.id, {
       seq: ++session.seq,
       type: 'response',
       request_seq: m.seq,

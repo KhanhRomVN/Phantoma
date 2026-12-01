@@ -1,0 +1,119 @@
+import type { IncomingMessage, Server } from 'http';
+import type { Duplex } from 'stream';
+import { WebSocketServer, WebSocket, type RawData } from 'ws';
+import type { DebugSessionService } from '../../application/services/debug/debug-session.service';
+import type { TerminalTicketService } from '../../application/services/terminal/terminal-ticket.service';
+import {
+  DEBUG_WS_MAX_PAYLOAD,
+  DEBUG_WS_PATH,
+  type DebugClientMessage,
+  type DebugServerMessage,
+} from '../contracts/debug.contract';
+
+const HEARTBEAT_MS = 30000;
+const MAX_BUFFERED_BYTES = 16 * 1024 * 1024;
+
+function parseMessage(raw: RawData): DebugClientMessage | null {
+  try {
+    const msg = JSON.parse(raw.toString());
+    if (msg?.type === 'send' && typeof msg.sessionId === 'string' && 'message' in msg) return msg;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export class DebugGateway {
+  private readonly wss = new WebSocketServer({ noServer: true, maxPayload: DEBUG_WS_MAX_PAYLOAD });
+  private readonly alive = new Map<WebSocket, boolean>();
+  private heartbeat: NodeJS.Timeout | null = null;
+
+  constructor(
+    private readonly sessions: DebugSessionService,
+    private readonly tickets: TerminalTicketService,
+    private readonly allowedOrigins: string[],
+  ) {}
+
+  attach(server: Server): void {
+    server.on('upgrade', (req, socket, head) => this.handleUpgrade(req, socket, head));
+    this.heartbeat = setInterval(() => this.ping(), HEARTBEAT_MS);
+    this.heartbeat.unref();
+  }
+
+  dispose(): void {
+    if (this.heartbeat) clearInterval(this.heartbeat);
+    this.heartbeat = null;
+    this.alive.forEach((_alive, ws) => ws.terminate());
+    this.alive.clear();
+    this.wss.close();
+  }
+
+  private handleUpgrade(req: IncomingMessage, socket: Duplex, head: Buffer): void {
+    const url = new URL(req.url ?? '', 'http://localhost');
+    if (url.pathname !== DEBUG_WS_PATH) return;
+    const origin = req.headers.origin;
+    if (this.allowedOrigins.length > 0 && (!origin || !this.allowedOrigins.includes(origin))) {
+      this.reject(socket, 403, 'Forbidden');
+      return;
+    }
+    const clientId = this.tickets.redeem(url.searchParams.get('ticket'));
+    if (!clientId) {
+      this.reject(socket, 401, 'Unauthorized');
+      return;
+    }
+    this.wss.handleUpgrade(req, socket, head, (ws) => this.onConnection(ws, clientId));
+  }
+
+  private reject(socket: Duplex, status: number, text: string): void {
+    socket.write(`HTTP/1.1 ${status} ${text}\r\nConnection: close\r\n\r\n`);
+    socket.destroy();
+  }
+
+  private onConnection(ws: WebSocket, clientId: string): void {
+    this.alive.set(ws, true);
+    const detach = this.sessions.attach(clientId, (event) => this.send(ws, event));
+
+    ws.on('pong', () => this.alive.set(ws, true));
+    ws.on('message', (raw) => this.onMessage(ws, clientId, raw));
+    ws.on('error', () => ws.terminate());
+    ws.on('close', () => {
+      this.alive.delete(ws);
+      detach();
+    });
+
+    this.send(ws, { type: 'ready' });
+  }
+
+  private onMessage(ws: WebSocket, clientId: string, raw: RawData): void {
+    const msg = parseMessage(raw);
+    if (!msg) {
+      this.send(ws, { type: 'error', message: 'Invalid message' });
+      return;
+    }
+    try {
+      this.sessions.send(clientId, msg.sessionId, msg.message);
+    } catch (err) {
+      this.send(ws, { type: 'error', message: err instanceof Error ? err.message : 'Debug error' });
+    }
+  }
+
+  private send(ws: WebSocket, message: DebugServerMessage): void {
+    if (ws.readyState !== WebSocket.OPEN) return;
+    if (ws.bufferedAmount > MAX_BUFFERED_BYTES) {
+      ws.close(1013, 'Backpressure');
+      return;
+    }
+    ws.send(JSON.stringify(message));
+  }
+
+  private ping(): void {
+    this.alive.forEach((isAlive, ws) => {
+      if (!isAlive) {
+        ws.terminate();
+        return;
+      }
+      this.alive.set(ws, false);
+      ws.ping();
+    });
+  }
+}

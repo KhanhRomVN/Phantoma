@@ -28,6 +28,7 @@ export interface ConversationSummary {
   totalTokenUsage: number;
   providerId?: string;
   modelId?: string;
+  connectionType?: string;
   workflowAgentId?: ConversationData['workflowAgentId'];
 }
 
@@ -77,6 +78,7 @@ export function mapConversationSummary(
     totalTokenUsage,
     providerId,
     modelId,
+    connectionType: data.connectionType,
     workflowAgentId: data.conversationOverrides?.workflowAgentId ?? data.workflowAgentId ?? null,
     folderPath: data.folderPath ?? null,
   };

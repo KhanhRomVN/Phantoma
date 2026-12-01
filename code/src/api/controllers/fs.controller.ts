@@ -3,6 +3,9 @@ import { AppError } from '../../application/errors/app.error';
 import { FsQueryService } from '../../application/services/fs/fs-query.service';
 import { FsWriteService } from '../../application/services/fs/fs-write.service';
 import { ImageService } from '../../application/services/fs/image.service';
+import { PathValidationService } from '../../application/services/fs/path-validation.service';
+import { ReplaceAllService } from '../../application/services/fs/replace-all.service';
+import { WriteGrantService } from '../../application/services/fs/write-grant.service';
 import { requireString } from '../../application/validation/validation';
 import { json } from '../http/envelope';
 import { queryBool, queryCsv } from '../http/params';
@@ -12,6 +15,9 @@ export class FsController {
     private readonly fsQuery: FsQueryService,
     private readonly fsWrite: FsWriteService,
     private readonly images: ImageService,
+    private readonly replaceAllService: ReplaceAllService,
+    private readonly pathValidation: PathValidationService,
+    private readonly writeGrants: WriteGrantService,
   ) {}
 
   listDir = async (req: Request, res: Response): Promise<void> => {
@@ -19,7 +25,20 @@ export class FsController {
   };
 
   writeFile = async (req: Request, res: Response): Promise<void> => {
-    json(res, 200, await this.fsWrite.writeFile(req.body?.path, req.body?.content ?? '', req.body?.allowSensitive === true));
+    json(
+      res,
+      200,
+      await this.fsWrite.writeFile(
+        req.body?.path,
+        req.body?.content ?? '',
+        req.body?.allowSensitive === true,
+        req.body?.grantId,
+      ),
+    );
+  };
+
+  issueWriteGrant = async (req: Request, res: Response): Promise<void> => {
+    json(res, 200, this.writeGrants.issue(req.headers['x-grant-secret'], req.body?.path));
   };
 
   mkdir = async (req: Request, res: Response): Promise<void> => {
@@ -46,11 +65,11 @@ export class FsController {
     const trusted = queryBool(req.query.trusted);
     const start = req.query.start ? Number(req.query.start) : undefined;
     const end = req.query.end ? Number(req.query.end) : undefined;
-    if (start !== undefined && end !== undefined) {
-      json(res, 200, await this.fsQuery.readLines(req.query.path, start, end, trusted));
-    } else {
-      json(res, 200, await this.fsQuery.readFile(req.query.path, trusted));
-    }
+    const data =
+      start !== undefined && end !== undefined
+        ? await this.fsQuery.readLines(req.query.path, start, end, trusted)
+        : await this.fsQuery.readFile(req.query.path, trusted);
+    json(res, 200, data);
   };
 
   readLines = async (req: Request, res: Response): Promise<void> => {
@@ -80,6 +99,7 @@ export class FsController {
       await this.fsQuery.tree(req.query.path, {
         depth: Number(req.query.depth) || 1,
         exclude,
+        excludeRoot: queryCsv(req.query.excludeRoot),
         hidden: req.query.hidden !== 'false',
       }),
     );
@@ -94,15 +114,34 @@ export class FsController {
 
   grep = async (req: Request, res: Response): Promise<void> => {
     const { searchTerm, filePath, folderPath } = req.query;
-    if (!filePath && !folderPath) throw new AppError('Either filePath or folderPath is required', 400);
-    if (filePath && folderPath) throw new AppError('Cannot specify both filePath and folderPath', 400);
+    if (!filePath && !folderPath)
+      throw new AppError('Either filePath or folderPath is required', 400);
+    if (filePath && folderPath)
+      throw new AppError('Cannot specify both filePath and folderPath', 400);
     const path = (filePath || folderPath) as string;
     const isFolder = !!folderPath;
-    json(res, 200, await this.fsQuery.grep(searchTerm as string, path, isFolder, Number(req.query.maxFiles), Number(req.query.maxFileSize), req.query.exclude as string[]));
+    json(
+      res,
+      200,
+      await this.fsQuery.grep(
+        searchTerm as string,
+        path,
+        isFolder,
+        Number(req.query.maxFiles),
+        Number(req.query.maxFileSize),
+        req.query.exclude as string[],
+      ),
+    );
   };
 
   listProjectFiles = async (req: Request, res: Response): Promise<void> => {
     json(res, 200, await this.fsQuery.listProjectFiles(req.query.root));
+  };
+
+  quickOpen = async (req: Request, res: Response): Promise<void> => {
+    const query = typeof req.query.query === 'string' ? req.query.query : '';
+    const limit = Number(req.query.limit) || undefined;
+    json(res, 200, await this.fsQuery.quickOpen(req.query.root, query, limit));
   };
 
   scanSquareImages = async (req: Request, res: Response): Promise<void> => {
@@ -111,5 +150,22 @@ export class FsController {
 
   image = async (req: Request, res: Response): Promise<void> => {
     json(res, 200, await this.images.readImageDataUrl(req.query.path));
+  };
+
+  replaceAll = async (req: Request, res: Response): Promise<void> => {
+    json(
+      res,
+      200,
+      await this.replaceAllService.replaceAll(
+        req.body?.files,
+        req.body?.query,
+        req.body?.replacement,
+        req.body?.options,
+      ),
+    );
+  };
+
+  validatePaths = async (req: Request, res: Response): Promise<void> => {
+    json(res, 200, await this.pathValidation.validate(req.body?.paths));
   };
 }

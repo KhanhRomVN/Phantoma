@@ -1,5 +1,5 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
-import { terminalIpc } from '../../../shared/ipc/terminal.ipc';
+import { terminalClient } from '../../../shared/services/terminal.client';
 import { toastService } from '@renderer/components/ui/Toast';
 import { useEffect, useRef, useState } from 'react';
 import { Terminal as XTerm } from '@xterm/xterm';
@@ -101,9 +101,9 @@ export const CodeTerminal = ({
     lastRunNonceRef.current = runNonce;
     if (!initialCommand) return;
     const terminalId = terminalIdRef.current;
-    terminalIpc.send('terminal:write', { terminalId, data: '\x03' });
+    terminalClient.write(terminalId, '\x03');
     const timer = setTimeout(() => {
-      terminalIpc.send('terminal:write', { terminalId, data: initialCommand + '\n' });
+      terminalClient.write(terminalId, initialCommand + '\n');
     }, 150);
     return () => clearTimeout(timer);
   }, [runNonce, initialCommand]);
@@ -131,10 +131,11 @@ export const CodeTerminal = ({
     const saveHistory = () => {
       if (!persistHistory || !historyReady || !term) return;
       if (term.buffer.active.type === 'alternate') return;
-      terminalIpc.send('terminal:history-save', {
-        panelId: panelIdRef.current,
-        data: serializeAddon.serialize({ scrollback: HISTORY_SCROLLBACK }),
-      });
+      if (!panelIdRef.current) return;
+      terminalClient.history.save(
+        panelIdRef.current,
+        serializeAddon.serialize({ scrollback: HISTORY_SCROLLBACK }),
+      );
     };
     const scheduleSave = () => {
       if (!persistHistory) return;
@@ -181,16 +182,8 @@ export const CodeTerminal = ({
 
       try {
         fitAddon.fit();
-        if (terminalIpc.canSend()) {
-          const { cols, rows } = term;
-          if (cols > 0 && rows > 0) {
-            terminalIpc.send('terminal:resize', {
-              terminalId: terminalIdRef.current,
-              cols,
-              rows,
-            });
-          }
-        }
+        const { cols, rows } = term;
+        if (cols > 0 && rows > 0) terminalClient.resize(terminalIdRef.current, cols, rows);
       } catch (e) {
         // Ignore transient fit errors
       }
@@ -200,8 +193,8 @@ export const CodeTerminal = ({
       if (!term || !fitAddon) return;
 
       // Setup IPC listeners
-      if (terminalIpc.canListen()) {
-        const onData = (_event: any, payload: { terminalId: string; data: string }) => {
+      if (terminalClient.isAvailable()) {
+        const onData = (payload: { terminalId: string; data: string }) => {
           if (payload.terminalId === terminalIdRef.current && term) {
             term.write(payload.data);
             scheduleSave();
@@ -266,7 +259,7 @@ export const CodeTerminal = ({
             // This prevents showing 'Running' state just because the CLI was launched.
           }
         };
-        const onExit = (_event: any, payload: { terminalId: string; exitCode: number }) => {
+        const onExit = (payload: { terminalId: string; exitCode?: number }) => {
           if (payload.terminalId === terminalIdRef.current && term) {
             term.write('\r\n\x1b[31m[Process exited]\x1b[0m\r\n');
             // Reset detection when process exits
@@ -281,12 +274,12 @@ export const CodeTerminal = ({
           }
         };
 
-        terminalIpc.listen('terminal:data', onData);
-        terminalIpc.listen('terminal:exit', onExit);
+        const offData = terminalClient.onData(onData);
+        const offExit = terminalClient.onExit(onExit);
 
         cleanupFunctions.push(() => {
-          terminalIpc.unlisten('terminal:data', onData);
-          terminalIpc.unlisten('terminal:exit', onExit);
+          offData();
+          offExit();
         });
       }
 
@@ -295,12 +288,7 @@ export const CodeTerminal = ({
       let inputBuffer = '';
 
       const inputDisposable = term.onData((data: string | number) => {
-        if (terminalIpc.canSend()) {
-          terminalIpc.send('terminal:write', {
-            terminalId: terminalIdRef.current,
-            data,
-          });
-        }
+        terminalClient.write(terminalIdRef.current, String(data));
 
         // Accumulate printable characters for command detection
         if (data === '\r' || data === '\n') {
@@ -334,34 +322,11 @@ export const CodeTerminal = ({
       });
       cleanupFunctions.push(() => inputDisposable.dispose());
 
-      // --- Strategy 2: Process Name Detection via IPC (Requires Main Process Support) ---
-      // Listen for foreground process updates from the backend
-      if (terminalIpc.canListen()) {
-        const onForegroundProcess = (
-          _event: any,
-          payload: { terminalId: string; processName: string },
-        ) => {
-          if (payload.terminalId === terminalIdRef.current) {
-            const detected = detectAgentFromCommandLine(payload.processName);
-            if (detected) {
-              setDetectedAgent(detected);
-            } else {
-              // Optional: If process name is known shell (bash/zsh), reset agent state?
-              // Currently keeping last detected agent until exit or override.
-            }
-          }
-        };
 
-        // NOTE: Ensure your Main process emits 'terminal:foreground-process' with { terminalId, processName }
-        terminalIpc.listen('terminal:foreground-process', onForegroundProcess);
-        cleanupFunctions.push(() => {
-          terminalIpc.unlisten('terminal:foreground-process', onForegroundProcess);
-        });
-      }
 
       // Spawn shell
       const spawnShell = async () => {
-        if (!terminalIpc.canInvoke() || !isMounted || hasSpawnedRef.current) {
+        if (!terminalClient.isAvailable() || !isMounted || hasSpawnedRef.current) {
           return;
         }
 
@@ -384,32 +349,32 @@ export const CodeTerminal = ({
         try {
           hasSpawnedRef.current = true;
           if (persistHistory) {
-            const saved: string = await terminalIpc.invoke('terminal:history-load', panelIdRef.current)
-              .catch(() => '');
+            const saved = panelIdRef.current
+              ? await terminalClient.history.load(panelIdRef.current)
+              : '';
             if (!isMounted || !term) return;
             term.loadAddon(serializeAddon);
             if (saved) term.write(saved + '\r\n');
           }
           historyReady = true;
-          const info: any = await terminalIpc.invoke('terminal:spawn', {
+          const info = await terminalClient.spawn({
             panelId: panelIdRef.current,
             terminalId: terminalIdRef.current,
             cwd: effectiveCwd,
+            cols: term?.cols,
+            rows: term?.rows,
           });
 
-          if (info && !info.error) {
+          if (info) {
             // Initial fit after a short delay to let shell print first prompt
             setTimeout(() => {
               if (isMounted && isOpened) {
                 safeFit();
 
-                if (initialCommand && terminalIpc.canSend()) {
+                if (initialCommand) {
                   setTimeout(() => {
                     if (isMounted && term) {
-                      terminalIpc.send('terminal:write', {
-                        terminalId: terminalIdRef.current,
-                        data: initialCommand + '\n', // Thêm newline để execute
-                      });
+                      terminalClient.write(terminalIdRef.current, initialCommand + '\n');
                     }
                   }, 300);
                 }
@@ -425,7 +390,7 @@ export const CodeTerminal = ({
               }
             }, 100);
           } else {
-            throw new Error(info?.error || 'Unknown IPC error');
+            throw new Error('Unknown terminal error');
           }
         } catch (err) {
           console.error('[CodeTerminal] Failed to spawn shell', err);
@@ -488,9 +453,7 @@ export const CodeTerminal = ({
       cleanupFunctions.forEach((fn) => fn());
       cleanupFunctions = [];
 
-      if (terminalIpc.canInvoke()) {
-        terminalIpc.invoke('terminal:kill', terminalIdRef.current).catch(() => {});
-      }
+      void terminalClient.kill(terminalIdRef.current);
 
       if (term) {
         term.dispose();
@@ -528,12 +491,7 @@ export const CodeTerminal = ({
     navigator.clipboard
       .readText()
       .then((text) => {
-        if (terminalIpc.canSend() && text) {
-          terminalIpc.send('terminal:write', {
-            terminalId: terminalIdRef.current,
-            data: text,
-          });
-        }
+        if (text) terminalClient.write(terminalIdRef.current, text);
       })
       .catch((err) => {
         console.error('[CodeTerminal] Paste failed:', err);
@@ -558,12 +516,10 @@ export const CodeTerminal = ({
   };
 
   const handleKill = async () => {
-    if (terminalIpc.canInvoke()) {
-      await terminalIpc.invoke('terminal:kill', terminalIdRef.current).catch(() => {});
-      if (xtermRef.current) {
-        xtermRef.current.dispose();
-        xtermRef.current = null;
-      }
+    await terminalClient.kill(terminalIdRef.current);
+    if (xtermRef.current) {
+      xtermRef.current.dispose();
+      xtermRef.current = null;
     }
     setContextMenuOpen(false);
   };

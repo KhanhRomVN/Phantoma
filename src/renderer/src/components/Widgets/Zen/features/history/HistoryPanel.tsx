@@ -27,7 +27,12 @@ import NavPanelHeader from '../../shared/components/NavPanelHeader';
 export interface HistoryPanelProps {
   isOpen: boolean;
   onClose: () => void;
-  onLoadConversation?: (conversationId: string, tabId: number, folderPath: string | null) => void;
+  onLoadConversation?: (
+    conversationId: string,
+    tabId: number,
+    folderPath: string | null,
+    connectionType?: string,
+  ) => void;
   onNavigate: (target: NavTarget) => void;
 }
 
@@ -177,7 +182,12 @@ const HistoryPanel: React.FC<HistoryPanelProps> = ({
                   <HistoryCard
                     item={item}
                     onClick={() => {
-                      onLoadConversation?.(item.id, item.tabId, item.folderPath);
+                      onLoadConversation?.(
+                        item.id,
+                        item.tabId,
+                        item.folderPath,
+                        item.connectionType,
+                      );
                     }}
                     onDelete={handleDeleteConversation}
                   />

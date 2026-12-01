@@ -19,7 +19,7 @@ async function run<T>(label: string, fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (err: any) {
-    throw new Error(`Failed to ${label}: ${err.message}`);
+    throw Object.assign(new Error(`Failed to ${label}: ${err.message}`), { code: err.code });
   }
 }
 

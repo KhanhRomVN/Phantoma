@@ -170,7 +170,7 @@ function ensureHighlightStyle() {
   document.head.appendChild(style);
 }
 
-// ─── Lightweight code view (highlighted, no Monaco) ────────────────────
+// ─── Lightweight code view (highlighted) ────────────────────
 type LineStatus = 'same' | 'add' | 'del';
 
 function computeLineDiff(
@@ -291,7 +291,7 @@ export interface FilePreviewModalProps {
  * Mode do caller quyết định (không có tab bar chuyển đổi trong modal).
  *
  * Lưu ý hiệu năng:
- * - Không dùng Monaco; render bằng text thuần + highlight.js core (bundle nhỏ).
+ * - Render bằng text thuần + highlight.js core (bundle nhỏ).
  * - Không đọc file/không render gì cho tới khi modal mở.
  * - Cột trái ở mode='diff' chỉ đọc đĩa khi cần thiết (không truyền oldContent).
  * - State được reset khi đóng modal để tránh RAM/CPU tăng sau nhiều lần mở.

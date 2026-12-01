@@ -1,18 +1,12 @@
-import { watchIpc } from '../../../shared/ipc/watch.ipc';
+import { codeEvents } from '../../../shared/services/code-events.client';
 // ─── Imports ────────────────────────────────────────────────────────────
 
 // ── React ──
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 
 // ── UI ──
-import {
-  ChevronsDownUp,
-  ChevronsUpDown,
-  FolderPlus,
-  FilePlus,
-  RefreshCw,
-  Folder,
-} from 'lucide-react';
+import { ChevronsDownUp, FilePlusCorner, RefreshCw, Folder } from 'lucide-react';
+import { FolderPlusCorner } from './FolderPlusCorner';
 
 // ── Hooks ──
 import { useCodeStore, type FileNode } from '../../../shared/stores/code.store';
@@ -39,7 +33,7 @@ import { useScopeStats, useScopeStatsStore } from '../../../shared/stores/scope-
 
 import { GitFileStatus, GhostIndex, CreatingState, NodeMeta } from '../types/file-explorer.types';
 
-import { gitStatusCache, ignoredPathsCache, lazyNodeRegistry } from '../services/file-tree.cache';
+import { gitStatusCache, ignoredPathsCache } from '../services/file-tree.cache';
 import { withGhosts } from '../utils/tree-ghost.util';
 
 import {
@@ -57,7 +51,7 @@ import { TreeNodeGate } from './TreeNode';
 export function FileExplorer() {
   const currentProjectId = useCodeStore((s) => s.currentProjectId);
   const project = useCodeStore((s) => s.projects.find((p) => p.id === s.currentProjectId));
-  const expandFolders = useCodeStore((s) => s.expandFolders);
+
   const collapseAllFolders = useCodeStore((s) => s.collapseAllFolders);
 
   // ── Scope: nạp scope mới từ server khi đổi project/branch ──
@@ -105,10 +99,6 @@ export function FileExplorer() {
     if (!projectPath || projectPath === projectPathRef.current) return;
     projectPathRef.current = projectPath;
 
-    // fs:watch-dir is a file system watcher, keep IPC for now (needs main process file watcher)
-    watchIpc.watchDir(projectPath).catch((err) => {
-      console.error('[FileExplorer] Failed to start watcher:', err);
-    });
 
     const normalize = (p: string) => p.replace(/\/+$/, '');
     const normalizedRoot = normalize(projectPath);
@@ -128,17 +118,24 @@ export function FileExplorer() {
       pendingDirs.clear();
       if (rootChanged) void refreshProjectTree(id, projectPath);
     };
-    const handler = (_event: any, payload: { dirPath: string }) => {
-      pendingDirs.add(payload.dirPath);
+    const schedule = () => {
       if (!flushTimer) flushTimer = setTimeout(flush, 200);
     };
-
-    const offDirChanged = watchIpc.onDirChanged(handler);
+    const offEvents = codeEvents.subscribe(projectPath, {
+      onFsChange: (event) => {
+        if (event.rescanRequired) pendingDirs.add(projectPath);
+        event.changedDirectories.forEach((dirPath) => pendingDirs.add(dirPath));
+        schedule();
+      },
+      onResync: () => {
+        pendingDirs.add(projectPath);
+        schedule();
+      },
+    });
 
     return () => {
       clearTimeout(flushTimer);
-      offDirChanged();
-      watchIpc.unwatchDir(projectPath).catch(() => {});
+      offEvents();
       projectPathRef.current = null;
     };
   }, [project?.explorerRoot, project?.path]);
@@ -250,6 +247,9 @@ export function FileExplorer() {
         } else {
           await codeApi.fs.deleteFile(item.path);
         }
+        window.dispatchEvent(
+          new CustomEvent('workspace:path-changed', { detail: { from: item.path, to: null } }),
+        );
       } catch (err) {
         console.error(`[FileExplorer] Failed to delete ${item.path}:`, err);
         errorCount++;
@@ -406,6 +406,9 @@ export function FileExplorer() {
 
         if (clipboard.operation === 'cut') {
           await codeApi.fs.rename(srcPath, destPath);
+          window.dispatchEvent(
+            new CustomEvent('workspace:path-changed', { detail: { from: srcPath, to: destPath } }),
+          );
         } else {
           await codeApi.fs.copy(srcPath, destPath);
         }
@@ -644,13 +647,15 @@ export function FileExplorer() {
       clearTimeout(timer);
       timer = setTimeout(() => void load(), 300);
     };
-    const offDirChange = watchIpc.onDirChanged(onChange);
-    const offIndexChange = watchIpc.onIndexChanged(onChange);
+    const offEvents = codeEvents.subscribe(gitRoot, {
+      onFsChange: onChange,
+      onGitChange: onChange,
+      onResync: onChange,
+    });
     return () => {
       cancelled = true;
       clearTimeout(timer);
-      offDirChange();
-      offIndexChange();
+      offEvents();
     };
   }, [gitRoot, currentProjectId, stateScope, stateActive]);
 
@@ -671,6 +676,37 @@ export function FileExplorer() {
     const onReveal = () => setRevealTick((t) => t + 1);
     window.addEventListener('workspace:reveal-file', onReveal);
     return () => window.removeEventListener('workspace:reveal-file', onReveal);
+  }, []);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onCreatedNode = (e: Event) => {
+      const { path, type } = (e as CustomEvent<{ path: string; type: 'file' | 'folder' }>).detail;
+      const id = `fs_${path}`;
+      setSelectedNodeIds(new Set([id]));
+      setLastClickedId(id);
+      if (type === 'file') {
+        const state = useCodeStore.getState();
+        const sessionId = state.activeWorkspaceSessionId;
+        if (sessionId) state.requestOpenFile(sessionId, path, path.split('/').pop() ?? path);
+      }
+      clearTimeout(timer);
+      let tries = 0;
+      const scrollToNode = () => {
+        const el = treeScrollRef.current?.querySelector<HTMLElement>(`[data-node-id="${CSS.escape(id)}"]`);
+        if (el) {
+          el.scrollIntoView({ block: 'nearest' });
+          return;
+        }
+        if (++tries < 40) timer = setTimeout(scrollToNode, 50);
+      };
+      scrollToNode();
+    };
+    window.addEventListener('explorer:created', onCreatedNode);
+    return () => {
+      window.removeEventListener('explorer:created', onCreatedNode);
+      clearTimeout(timer);
+    };
   }, []);
 
   useEffect(() => {
@@ -718,30 +754,6 @@ export function FileExplorer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeFilePath, revealTick, project?.id, project?.explorerRoot, project?.path]);
 
-  const handleExpandAll = useCallback(() => {
-    if (!project) return;
-    const ids: string[] = [];
-    const walk = (nodes: FileNode[]) => {
-      for (const n of nodes) {
-        if (n.type === 'folder' && n.name !== 'node_modules' && n.name !== '.git') {
-          ids.push(n.id);
-          if (n.children) walk(n.children);
-        }
-      }
-    };
-    walk(project.files);
-    lazyNodeRegistry.forEach((n) => {
-      if (
-        n.type === 'folder' &&
-        n.name !== 'node_modules' &&
-        n.name !== '.git' &&
-        !ids.includes(n.id)
-      ) {
-        ids.push(n.id);
-      }
-    });
-    expandFolders(project.id, ids);
-  }, [project, expandFolders]);
 
   const handleCollapseAll = useCallback(() => {
     if (currentProjectId) {
@@ -766,6 +778,13 @@ export function FileExplorer() {
         if (selectedNode && selectedNode.type === 'folder' && selectedNode.path) {
           setCreating({ nodeId: selectedNode.id, parentPath: selectedNode.path, type });
           return;
+        }
+        if (selectedNode && selectedNode.path) {
+          const parentPath = selectedNode.path.slice(0, selectedNode.path.lastIndexOf('/'));
+          if (parentPath) {
+            setCreating({ nodeId: selectedNode.id, parentPath, type });
+            return;
+          }
         }
       }
 
@@ -797,43 +816,35 @@ export function FileExplorer() {
       <span className="text-[13px] text-text-secondary truncate max-w-[50%]" title={project?.name}>
         {project?.name || 'No project'}
       </span>
-      <div className="flex items-center gap-0.5 flex-shrink-0">
+      <div className="flex items-stretch h-full flex-shrink-0">
         {project && gitRoot && (
           <ScopeWarnBell projectId={project.id} projectPath={gitRoot} onDone={handleRefresh} />
         )}
 
         <button
           onClick={handleRefresh}
-          className="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-card-hover transition-colors"
+          className="h-full px-1.5 flex items-center text-text-secondary hover:text-text-primary hover:bg-card-hover transition-colors"
           title="Refresh"
         >
           <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.5} />
         </button>
         <button
           onClick={() => handleToolbarCreate('folder')}
-          className="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-card-hover transition-colors"
+          className="h-full px-1.5 flex items-center text-text-secondary hover:text-text-primary hover:bg-card-hover transition-colors"
           title="New folder"
         >
-          <FolderPlus className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <FolderPlusCorner className="w-3.5 h-3.5" strokeWidth={1.5} />
         </button>
         <button
           onClick={() => handleToolbarCreate('file')}
-          className="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-card-hover transition-colors"
+          className="h-full px-1.5 flex items-center text-text-secondary hover:text-text-primary hover:bg-card-hover transition-colors"
           title="New file"
         >
-          <FilePlus className="w-3.5 h-3.5" strokeWidth={1.5} />
-        </button>
-
-        <button
-          onClick={handleExpandAll}
-          className="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-card-hover transition-colors"
-          title="Expand all"
-        >
-          <ChevronsUpDown className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <FilePlusCorner className="w-3.5 h-3.5" strokeWidth={1.5} />
         </button>
         <button
           onClick={handleCollapseAll}
-          className="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-card-hover transition-colors"
+          className="h-full px-1.5 flex items-center text-text-secondary hover:text-text-primary hover:bg-card-hover transition-colors"
           title="Collapse all"
         >
           <ChevronsDownUp className="w-3.5 h-3.5" strokeWidth={1.5} />

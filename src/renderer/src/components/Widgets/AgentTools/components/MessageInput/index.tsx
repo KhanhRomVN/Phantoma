@@ -7,10 +7,7 @@ import {
   DropdownContent,
   DropdownItem,
 } from '@renderer/components/ui/Dropdown';
-import {
-  countTokens,
-  formatTokenCount,
-} from '@renderer/components/Widgets/Zen/features/composer/utils/tokenizer';
+import { formatTokenCount } from '@renderer/components/Widgets/Zen/features/composer/hooks/useTokenCounts';
 import { fetchProviders } from '../../services/agentApi';
 import SelectProviderModelModal from './SelectProviderModelModal';
 import ProviderModelTrigger from './ProviderModelTrigger';
@@ -123,7 +120,8 @@ export const MessageInput = memo<MessageInputProps>(
       () => (lockedProviderId ? providers.filter((p) => p.id === lockedProviderId) : providers),
       [providers, lockedProviderId],
     );
-    const tokenCount = useMemo(() => countTokens(message), [message]);
+    // ASSUMED: AgentTools không đi qua AIWeb2API (chạy agent qua IPC) nên giữ ước lượng length / 4
+    const tokenCount = useMemo(() => Math.ceil(message.trim().length / 4), [message]);
 
     const modelMeta = selectedProvider?.modelMeta?.[selectedModel];
     const variants = modelMeta?.variants ?? [];

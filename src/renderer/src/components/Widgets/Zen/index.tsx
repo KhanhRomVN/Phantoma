@@ -198,7 +198,12 @@ function AgentView({
   }, []);
 
   const handleLoadConversation = useCallback(
-    (conversationId: string, _sessionId: number, folderPath: string | null) => {
+    (
+      conversationId: string,
+      _sessionId: number,
+      folderPath: string | null,
+      connectionType?: string,
+    ) => {
       // Clear any pending initial message data so each history load starts fresh
       setInitialMessageData(null);
       // Always generate a new sessionId to ensure useEffect in useConversationRestore triggers
@@ -207,6 +212,7 @@ function AgentView({
         folderPath: folderPath || (window as any).__zenWorkspaceFolderPath || null,
         conversationId,
         canAccept: true,
+        viewOnly: connectionType === 'mcp',
       };
       setCurrentChat(newSession);
       setSubView(null);

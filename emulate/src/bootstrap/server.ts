@@ -20,6 +20,7 @@ import { DEFAULT_HOST } from '../constants';
 import { close as closeDb, init as initDb } from '../database/sqlite.connection';
 import { wssHub } from '../services/realtime/wss-hub.service';
 import { printStarted, showWelcome } from '../startup/welcome.screen';
+import { printPortInUseGuide } from '../startup/port-guide';
 import { createLogger, logger } from '../utils/logger.util';
 import { createContainer } from './container';
 import { bridgeProxyEventsToHub } from './proxy-event-bridge';
@@ -59,6 +60,14 @@ export async function startServer(): Promise<void> {
     startupLogger.info('WebSocket Hub initialized on /ws/events');
 
     // 5. Start listening
+    server.on('error', (err: NodeJS.ErrnoException) => {
+      if (err.code === 'EADDRINUSE') {
+        printPortInUseGuide(port);
+        process.exit(1);
+      }
+      startupLogger.error('Server error:', err);
+    });
+
     server.listen(port, host, () => {
       printStarted(host, port);
     });

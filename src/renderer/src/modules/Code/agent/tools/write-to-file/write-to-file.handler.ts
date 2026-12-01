@@ -134,7 +134,7 @@ export class WriteToFileHandler {
         release();
       }
     } catch (e: any) {
-      console.error('[WriteToFileHandler][DEBUG] write failed:', {
+      console.error('[WriteToFileHandler] write failed:', {
         input: pathValue,
         error: e?.message || String(e),
       });

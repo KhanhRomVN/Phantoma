@@ -9,6 +9,8 @@ import { createGitRemoteService } from './git-remote.service';
 import { createGitRepoService } from './git-repo.service';
 import { createGitWriteService } from './git-write.service';
 import { createGitExportService } from './git-export.service';
+import { createGitWorktreeService } from './git-worktree.service';
+import { createGitBranchSyncService } from './git-branch-sync.service';
 
 export function createGitServices(deps: GitDeps) {
   const status = createGitStatusService(deps);
@@ -22,6 +24,8 @@ export function createGitServices(deps: GitDeps) {
     },
     write: createGitWriteService(deps),
     branch: createGitBranchService(deps),
+    worktree: createGitWorktreeService(deps),
+    branchSync: createGitBranchSyncService(deps),
     export: createGitExportService(deps),
     protect: createGitProtectService(deps),
     explorer: createGitExplorerService({ ...deps, status }),

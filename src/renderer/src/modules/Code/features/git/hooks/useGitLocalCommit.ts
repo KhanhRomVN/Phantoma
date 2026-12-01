@@ -88,10 +88,10 @@ export function useGitLocalCommit({
         });
         try {
           const res = await codeApi.git.stage(localRoot, paths).catch((e: any) => {
-            console.error('[DEBUG][git:stage] threw', e);
+            console.error('[git:stage] threw', e);
             return { error: e?.message || String(e) };
           });
-          if (res?.error) console.error('[DEBUG][git:stage] full error:\n' + String(res.error));
+          if (res?.error) console.error('[git:stage] full error:\n' + String(res.error));
           toastService.show(
             res?.error
               ? {

@@ -22,8 +22,11 @@ const KEEP_FLAGS = new Set(['-m', '-jar', '-c', '-e', '-p', '--eval', '--print']
 
 const clip = (s: string): string => (s.length > MAX_LENGTH ? `${s.slice(0, MAX_LENGTH - 1)}…` : s);
 
-const shortenToken = (token: string): string =>
-  token.startsWith('/') ? path.posix.basename(token) || token : token;
+const shortenToken = (token: string): string => {
+  if (token.startsWith('/')) return path.posix.basename(token) || token;
+  if (/^[a-zA-Z]:[\\/]/.test(token)) return path.win32.basename(token) || token;
+  return token;
+};
 
 const render = (name: string, rest: string[]): string =>
   [name, ...rest.map(shortenToken)].join(' ').trim();

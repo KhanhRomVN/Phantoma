@@ -149,7 +149,7 @@ export const useChatLLM = ({
   const {
     messagesRef,
     currentConversationIdRef,
-    backendConversationIdRef,
+    providerConversationIdRef,
     lastUsedModelRef,
     lastUsedAccountRef,
     abortControllerRef,
@@ -190,7 +190,7 @@ export const useChatLLM = ({
     selectedTab,
     setMessages,
     currentConversationIdRef,
-    backendConversationIdRef,
+    providerConversationIdRef,
   });
 
   const resetSession = useCallback(() => {
@@ -201,7 +201,7 @@ export const useChatLLM = ({
     }
 
     currentConversationIdRef.current = '';
-    backendConversationIdRef.current = '';
+    providerConversationIdRef.current = '';
     messagesRef.current = [];
     lastUsedModelRef.current = null;
     lastUsedAccountRef.current = null;
@@ -218,7 +218,7 @@ export const useChatLLM = ({
     try {
       const keys = Object.keys(sessionStorage);
       keys.forEach((key) => {
-        if (key.startsWith('zen-backend-conv:') || key.startsWith('zen-revert-parent:')) {
+        if (key.startsWith('zen-provider-conv:') || key.startsWith('zen-revert-parent:')) {
           sessionStorage.removeItem(key);
         }
       });
@@ -325,7 +325,7 @@ export const useChatLLM = ({
         effectiveChatUuid = crypto.randomUUID?.() || Date.now().toString();
         currentConversationIdRef.current = effectiveChatUuid;
         setCurrentConversationId(effectiveChatUuid);
-        backendConversationIdRef.current = '';
+        providerConversationIdRef.current = '';
 
         if (model) lastUsedModelRef.current = model;
         if (account) lastUsedAccountRef.current = account;
@@ -390,10 +390,10 @@ export const useChatLLM = ({
 
       if (modelSwitched || accountSwitched) {
         console.warn(`[Zen] Model/account switched — resetting backend conversationId`);
-        backendConversationIdRef.current = '';
+        providerConversationIdRef.current = '';
         qwenParentIdRef.current = undefined;
         try {
-          sessionStorage.removeItem(`zen-backend-conv:${effectiveChatUuid}`);
+          sessionStorage.removeItem(`zen-provider-conv:${effectiveChatUuid}`);
         } catch {
           console.warn('[useChatLLM] Failed to remove backend conversation from sessionStorage');
         }
@@ -404,9 +404,6 @@ export const useChatLLM = ({
         if (isNewSession) mockRequestCountRef.current = 0;
         mockRequestCountRef.current += 1;
         if (mockRequestCountRef.current > MAX_MOCK_REQUESTS) {
-          console.warn(
-            `[DEBUG][Mock] Blocked request #${mockRequestCountRef.current} (limit ${MAX_MOCK_REQUESTS}) to avoid loop while mock-response.txt has value`,
-          );
           mockRequestCountRef.current = 0;
           onTurnCompleteRef.current?.();
           return;
@@ -416,9 +413,6 @@ export const useChatLLM = ({
       // Build prompt using PromptBuilder with per-conversation overrides applied
       const promptProviderId = finalModel?.providerId ?? lastUsedModelRef.current?.providerId;
 
-      console.warn(
-        `[DEBUG][BuildPrompt] isReq1=${isReq1} skipFirstRequestLogic=${!!skipFirstRequestLogic} isNewSession=${isNewSession} filteredMessagesLen=${filteredMessages.length} uiHidden=${!!uiHidden} contentLen=${content.length}`,
-      );
       const builtPayload = await PromptBuilder.buildPrompt({
         content,
         isReq1,
@@ -450,7 +444,7 @@ export const useChatLLM = ({
         token_usage: calculateTokens(promptPayload),
         actionIds: actionIds,
         uiHidden: uiHidden,
-        conversationId: backendConversationIdRef.current || undefined,
+        conversationId: providerConversationIdRef.current || undefined,
         uploadedFiles: files
           ?.filter((f: any) => f.type?.startsWith('image/') || f.file_id)
           .map((f: any) => ({
@@ -515,7 +509,7 @@ export const useChatLLM = ({
         updatedMessages,
         effectiveChatUuid,
         false,
-        backendConversationIdRef.current,
+        providerConversationIdRef.current,
         undefined,
         undefined,
         undefined,
@@ -543,7 +537,6 @@ export const useChatLLM = ({
           ref_file_ids.push(...uploadedIds);
         }
 
-        // [DEBUG] Add file_id from screenshot if exists (Recon feature)
         const getLastScreenshotFileId = getModuleService('recon', 'getLastScreenshotFileId');
         const clearLastScreenshotFileId = getModuleService('recon', 'clearLastScreenshotFileId');
         if (getLastScreenshotFileId && clearLastScreenshotFileId) {
@@ -564,9 +557,9 @@ export const useChatLLM = ({
         const effectiveParentMessageId = qwenParentIdRef.current ?? parentMessageId;
 
         const convIdToSend =
-          backendConversationIdRef.current ||
+          providerConversationIdRef.current ||
           (effectiveChatUuid
-            ? sessionStorage.getItem(`zen-backend-conv:${effectiveChatUuid}`) || undefined
+            ? sessionStorage.getItem(`zen-provider-conv:${effectiveChatUuid}`) || undefined
             : undefined);
 
         const abortController = new AbortController();
@@ -623,7 +616,7 @@ export const useChatLLM = ({
         const mcpResultsRef: { value: NonNullable<Message['mcpToolCalls']> } = { value: [] };
 
         // Stream the response using StreamingService
-        const { message: assistantMessage, backendConversationId } =
+        const { message: assistantMessage, providerConversationId } =
           await StreamingService.streamChat(
             {
               apiUrl,
@@ -649,21 +642,9 @@ export const useChatLLM = ({
 
                 if (Array.isArray((meta as any).mcp_tool_calls)) {
                   mcpResultsRef.value = (meta as any).mcp_tool_calls;
-                  console.warn('[DEBUG][useChatLLM] mcp_tool_calls received', {
-                    count: mcpResultsRef.value.length,
-                    errors: mcpResultsRef.value.filter((c) => c.is_error).length,
-                  });
                 }
 
                 const mcpEvent = (meta as any).mcp_tool_event;
-                if (mcpEvent) {
-                  console.warn('[DEBUG][useChatLLM] mcp_tool_event', {
-                    phase: mcpEvent.phase,
-                    name: mcpEvent.name,
-                    callId: mcpEvent.call_id,
-                    isError: mcpEvent.is_error,
-                  });
-                }
                 if (mcpEvent?.phase === 'call' && mcpEvent.name) {
                   mcpCallsRef.value.push({ tool: mcpEvent.name, params: mcpEvent.arguments ?? {} });
                 }
@@ -710,11 +691,7 @@ export const useChatLLM = ({
                 } else if ((finalModel?.providerId ?? '').toLowerCase() === 'deepseek') {
                   const processed = processDeepseekContent(rawContent, streamToolFormat);
                   dsmlUnconvertedRef.current = hasDeepseekDSML(processed.content);
-                  if (dsmlUnconvertedRef.current) {
-                    console.warn(
-                      `[DEBUG][DSML] Unconverted DSML remains (converted=${processed.convertedToolCount}, format=${streamToolFormat}) → will trigger follow-up request`,
-                    );
-                  }
+
                   if (processed.convertedToolCount > 0) {
                     content = processed.content;
                   }
@@ -723,10 +700,6 @@ export const useChatLLM = ({
                   (finalModel?.providerId ?? '').toLowerCase() === 'chatgpt-mcp' &&
                   mcpCallsRef.value.length > 0
                 ) {
-                  console.warn('[DEBUG][useChatLLM] prepend mcp tool calls', {
-                    count: mcpCallsRef.value.length,
-                    format: streamToolFormat,
-                  });
                   content = `${formatToolCalls(mcpCallsRef.value, streamToolFormat)}\n\n${content}`;
                 }
                 parsedContentRef.value = content;
@@ -767,10 +740,10 @@ export const useChatLLM = ({
             : parsedContentRef.value;
         }
 
-        if (backendConversationId) {
-          backendConversationIdRef.current = backendConversationId;
+        if (providerConversationId) {
+          providerConversationIdRef.current = providerConversationId;
           try {
-            sessionStorage.setItem(`zen-backend-conv:${effectiveChatUuid}`, backendConversationId);
+            sessionStorage.setItem(`zen-provider-conv:${effectiveChatUuid}`, providerConversationId);
           } catch {
             console.warn('[useChatLLM] Failed to save backend conversation to sessionStorage');
           }
@@ -778,7 +751,7 @@ export const useChatLLM = ({
 
         try {
           const userMsgToLog = updatedMessages[updatedMessages.length - 1];
-          const finalConversationId = backendConversationId || backendConversationIdRef.current;
+          const finalConversationId = providerConversationId || providerConversationIdRef.current;
 
           userMsgToLog.providerId = assistantMessage.providerId || finalModel?.providerId;
           userMsgToLog.modelId = assistantMessage.modelId || finalModel?.id;
@@ -933,7 +906,7 @@ export const useChatLLM = ({
           [...updatedMessages, assistantMessage],
           effectiveChatUuid,
           false,
-          backendConversationId || backendConversationIdRef.current,
+          providerConversationId || providerConversationIdRef.current,
           undefined,
           undefined,
           undefined,
@@ -960,32 +933,13 @@ export const useChatLLM = ({
           return;
         }
 
-        // ─── NO-TAG FOLLOW-UP ────────────────────────────────────────────────
-        // If no tool tags detected: keep the response visible as markdown, but still
-        // send a next (follow-up) request with format reminder. The failed response is NOT re-sent.
         if (!hasParsingError && parsed) {
-          const { hasRegisteredTag } =
-            await import('../../processing/validators/response.validator');
-          const rawForCheck = assistantMessage.rawResponse || assistantMessage.content;
-          const tagMatched = hasRegisteredTag(rawForCheck);
           const dsmlUnconverted = dsmlUnconvertedRef.current;
           dsmlUnconvertedRef.current = false;
-          console.warn(
-            `[DEBUG][NoTagFollowUp][Check] tagMatched=${tagMatched} dsmlUnconverted=${dsmlUnconverted} actionsLen=${parsed.actions.length} followUpCount=${noTagFollowUpCountRef.current}/${MAX_NO_TAG_FOLLOWUP} rawLen=${(rawForCheck || '').length} rawPreview=${JSON.stringify((rawForCheck || '').slice(0, 200))}`,
-          );
           if (!dsmlUnconverted) {
             noTagFollowUpCountRef.current = 0;
           } else if (noTagFollowUpCountRef.current < MAX_NO_TAG_FOLLOWUP) {
             noTagFollowUpCountRef.current += 1;
-            console.warn(
-              `[DEBUG][NoTagFollowUp] Reason: tagMatched=${tagMatched} dsmlUnconverted=${dsmlUnconverted} → keeping response visible, sending follow-up request ${noTagFollowUpCountRef.current}/${MAX_NO_TAG_FOLLOWUP}`,
-            );
-            console.warn(
-              `[DEBUG][NoTagFollowUp][State] isReq1=${isReq1} skipFirstRequestLogic=${!!skipFirstRequestLogic} uiHidden=${!!uiHidden} filteredMessagesLen=${filteredMessages.length} messagesRefLen=${messagesRef.current.length} userRequestCount=${userRequestCountRef.current} assistantMessageId=${assistantMessageId} parentMessageId=${parentMessageId ?? 'none'} contentLen=${content.length} filesCount=${files?.length ?? 0} followUpWillBeReq1=false (hardcoded skipFirstRequestLogic=true -> isReq1=false)`,
-            );
-            console.warn(
-              `[DEBUG][NoTagFollowUp] Retrying same request (isReq1=${isReq1} skipFirstRequestLogic=${!!skipFirstRequestLogic} isNewSession=${isNewSession}) with original payload, dropping failed response`,
-            );
             if (!skipFirstRequestLogic) {
               userRequestCountRef.current = Math.max(0, userRequestCountRef.current - 1);
             }
@@ -994,7 +948,7 @@ export const useChatLLM = ({
             if (isNewSession) {
               currentConversationIdRef.current = '';
               setCurrentConversationId('');
-              backendConversationIdRef.current = '';
+              providerConversationIdRef.current = '';
               qwenParentIdRef.current = undefined;
             }
             return sendMessage(
@@ -1009,9 +963,6 @@ export const useChatLLM = ({
               extraOptions,
             );
           } else {
-            console.warn(
-              `[DEBUG][NoTagFollowUp] Follow-up limit reached (${MAX_NO_TAG_FOLLOWUP}) → giving up`,
-            );
             noTagFollowUpCountRef.current = 0;
             notifyDesktop(
               'Phantoma',
@@ -1095,7 +1046,7 @@ export const useChatLLM = ({
               messagesWithError,
               effectiveChatUuid,
               false,
-              backendConversationIdRef.current,
+              providerConversationIdRef.current,
               undefined,
               undefined,
               undefined,
@@ -1172,7 +1123,7 @@ export const useChatLLM = ({
           updatedMessages,
           convId,
           true,
-          backendConversationIdRef.current,
+          providerConversationIdRef.current,
           undefined,
           undefined,
           undefined,
@@ -1244,11 +1195,11 @@ export const useChatLLM = ({
       stopGeneration,
       resetSession,
       isProcessingRef,
-      setBackendConversationId: (
+      setProviderConversationId: (
         id: string,
         meta?: { providerId?: string; modelId?: string; accountId?: string },
       ) => {
-        backendConversationIdRef.current = id;
+        providerConversationIdRef.current = id;
         if (meta) {
           if (meta.providerId && meta.modelId) {
             lastUsedModelRef.current = {

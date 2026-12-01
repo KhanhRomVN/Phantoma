@@ -56,9 +56,10 @@ export default function ReadOnlyCodeBlock({ code, language }: Props) {
   const ext = LANGUAGE_EXT[lang.toLowerCase()] ?? lang.toLowerCase();
 
   const handleMounted = React.useCallback((editor: any) => {
-    const update = () => setHeight(Math.min(editor.getContentHeight(), MAX_HEIGHT));
-    update();
-    editor.onDidContentSizeChange(update);
+    // CodeMirror 6 API: use contentHeight from CodeBlockRef
+    if (!editor || typeof editor.contentHeight !== 'number') return;
+    const contentHeight = editor.contentHeight || (LINE_HEIGHT + PADDING * 2);
+    setHeight(Math.min(contentHeight, MAX_HEIGHT));
   }, []);
 
   // ASSUMED: icon bên phải là nút copy

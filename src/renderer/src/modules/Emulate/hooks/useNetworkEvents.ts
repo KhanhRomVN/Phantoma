@@ -180,16 +180,11 @@ export function useNetworkEvents(options: UseNetworkEventsOptions = {}) {
 
       // Skip non-network protocols (data:, blob:, etc.)
       if (fullReq.protocol === 'data' || fullReq.protocol === 'blob') {
-        if (_debugCdpReqCount <= 5) {
-          console.warn('[useNetworkEvents][DEBUG] SKIPPED data/blob URI:', fullReq.url);
-        }
         return;
       }
+
       // Skip OPTIONS preflight requests to reduce noise (they often don't complete properly in CDP)
       if (fullReq.method === 'OPTIONS') {
-        if (_debugCdpReqCount <= 5) {
-          console.warn('[useNetworkEvents][DEBUG] SKIPPED OPTIONS preflight:', fullReq.url);
-        }
         return;
       }
 

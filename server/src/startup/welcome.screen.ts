@@ -15,6 +15,7 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 import * as net from 'net';
+import { printPortInUseGuide } from '../utils/port-guide';
 import * as dns from 'dns';
 import * as os from 'os';
 import * as readline from 'readline';
@@ -96,19 +97,19 @@ const print = (lines: string[]): void => lines.forEach((l) => console.log('  ' +
 // ─── Banner ─────────────────────────────────────────────────────────────
 
 const BANNER_LINES = [
-  '██████╗ ██╗  ██╗ █████╗ ███╗   ██╗ ██████╗  █████╗ ███╗   ███╗ █████╗ ',
-  '██╔══██╗██║ ██╔╝██╔══██╗████╗  ██║██╔════╝ ██╔══██╗████╗ ████║██╔══██╗',
-  '██████╔╝█████╔╝ ███████║██╔██╗ ██║██║  ███╗███████║██╔████╔██║███████║',
-  '██╔═══╝ ██╔═██╗ ██╔══██║██║╚██╗██║██║   ██║██╔══██║██║╚██╔╝██║██╔══██║',
-  '██║     ██║  ██╗██║  ██║██║ ╚████║╚██████╝██║  ██║██║ ╚═╝ ██║██║  ██║',
-  '╚═╝     ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚═╝  ╚═╝╚═╝     ╚═╝╚═╝  ╚═╝',
+  '██████╗ ██╗  ██╗ █████╗ ███╗   ██╗████████╗ ██████╗ ███╗   ███╗ █████╗ ',
+  '██╔══██╗██║  ██║██╔══██╗████╗  ██║╚══██╔══╝██╔═══██╗████╗ ████║██╔══██╗',
+  '██████╔╝███████║███████║██╔██╗ ██║   ██║   ██║   ██║██╔████╔██║███████║',
+  '██╔═══╝ ██╔══██║██╔══██║██║╚██╗██║   ██║   ██║   ██║██║╚██╔╝██║██╔══██║',
+  '██║     ██║  ██║██║  ██║██║ ╚████║   ██║   ╚██████╔╝██║ ╚═╝ ██║██║  ██║',
+  '╚═╝     ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝   ╚═╝    ╚═════╝ ╚═╝     ╚═╝╚═╝  ╚═╝',
 ];
 
 // Gradient: orange → gold (256-color palette)
 const GRADIENT = [208, 214, 220, 226, 221, 215];
 
 const TAGLINE = 'Phantoma Core Server';
-const BANNER_WIDTH = 65;
+const BANNER_WIDTH = 71;
 
 function printBanner(): void {
   const cols = process.stdout.columns || 80;
@@ -153,12 +154,11 @@ const TOOLS: Tool[] = [
     url: 'https://github.com/KhanhRomVN/Zen',
   },
   {
-    name: 'ZenCLI',
-    summary: 'AI coding agent for the terminal',
+    name: 'Phantoma',
+    summary: 'Interconnected security and tooling suite',
     description:
-      'Terminal-native companion to Zen with a rich TUI, slash commands and persistent history.',
-    install: 'npm install -g @khanhromvn/zencli',
-    url: 'https://github.com/KhanhRomVN/ZenCLI',
+      'Proxy, recon, profile, code and emulate services working together in one suite.',
+    url: 'https://github.com/KhanhRomVN/Phantoma',
   },
 ];
 
@@ -305,6 +305,7 @@ async function checkAvailable(host: string, port: number): Promise<string | null
     srv.once('error', (err: NodeJS.ErrnoException) => {
       switch (err.code) {
         case 'EADDRINUSE':
+          printPortInUseGuide(port);
           return resolve(`Port ${port} is already in use by another process.`);
         case 'EACCES':
         case 'EPERM':

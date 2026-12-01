@@ -33,6 +33,9 @@ export class DeleteFileHandler {
       // Resolve relative path against workspace root (same as ReadFileHandler).
       const pathValue = await resolveWorkspacePath(inputPath, message.basePath);
       await codeApi.fs.deleteFile(pathValue);
+      window.dispatchEvent(
+        new CustomEvent('workspace:path-changed', { detail: { from: pathValue, to: null } }),
+      );
       return { command: 'deleteFileResult', requestId: message.requestId, success: true };
     } catch (e: any) {
       return { command: 'deleteFileResult', requestId: message.requestId, error: e.message || String(e) };

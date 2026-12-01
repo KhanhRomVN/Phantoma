@@ -15,4 +15,5 @@ export interface ChatSession {
   folderPath: string | null;  // workspace folder path
   conversationId?: string | null; // conversation ID for loading history
   canAccept: boolean;         // whether the chat can accept new messages
+  viewOnly?: boolean;         // mở từ history với connectionType = mcp: chỉ xem
 }

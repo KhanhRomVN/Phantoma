@@ -1,3 +1,4 @@
+import fs from 'fs';
 import path from 'path';
 import { AppError } from '../../application/errors/app.error';
 import { PathAccessPort, RootProvider, SafePathOptions } from '../../application/ports/path-access.port';
@@ -27,6 +28,21 @@ function isWithin(root: string, target: string): boolean {
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
 }
 
+function realpathOrSelf(target: string): string {
+  let current = target;
+  const rest: string[] = [];
+  for (;;) {
+    try {
+      return path.join(fs.realpathSync.native(current), ...rest.reverse());
+    } catch {
+      const parent = path.dirname(current);
+      if (parent === current) return target;
+      rest.push(path.basename(current));
+      current = parent;
+    }
+  }
+}
+
 export class ProjectPathAccessAdapter implements PathAccessPort {
   constructor(private readonly rootProvider: RootProvider) {}
 
@@ -47,7 +63,11 @@ export class ProjectPathAccessAdapter implements PathAccessPort {
       throw new AppError(`Writing to protected system directory is blocked: ${resolved}`, 403);
     }
     if (options.withinProject) {
-      const inside = this.rootProvider().some((p) => isWithin(path.resolve(p), resolved));
+      const target = realpathOrSelf(resolved);
+      const inside = this.rootProvider().some((p) => {
+        const root = path.resolve(p);
+        return isWithin(root, resolved) && isWithin(realpathOrSelf(root), target);
+      });
       if (!inside) throw new AppError(`${field} is outside registered projects`, 403);
     }
     return resolved;

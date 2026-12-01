@@ -42,11 +42,49 @@ function sectionTitle(label: string, width: number): string {
   return `${dim('──')} ${bold(label)} ${dim(rule)}`;
 }
 
-export function printBanner(): void {
+const BANNER_LINES = [
+  '██████╗ ██████╗  ██████╗ ███████╗██╗██╗     ███████╗',
+  '██╔══██╗██╔══██╗██╔═══██╗██╔════╝██║██║     ██╔════╝',
+  '██████╔╝██████╔╝██║   ██║█████╗  ██║██║     █████╗  ',
+  '██╔═══╝ ██╔══██╗██║   ██║██╔══╝  ██║██║     ██╔══╝  ',
+  '██║     ██║  ██║╚██████╔╝██║     ██║███████╗███████╗',
+  '╚═╝     ╚═╝  ╚═╝ ╚═════╝ ╚═╝     ╚═╝╚══════╝╚══════╝',
+];
+
+const GRADIENT = [45, 39, 33, 27, 21, 57];
+const BANNER_WIDTH = 52;
+
+const TOOLS = [
+  { name: 'Zen', summary: 'AI coding agent for VS Code', url: 'https://github.com/KhanhRomVN/Zen' },
+  { name: 'Phantoma', summary: 'Interconnected security and tooling suite', url: 'https://github.com/KhanhRomVN/Phantoma' },
+];
+
+function printIntro(): void {
+  const width = cardWidth();
+  console.log('  ' + sectionTitle('Companion tools', width));
+  for (const tool of TOOLS) {
+    console.log();
+    console.log('  ' + fg256(39)('◆') + ' ' + bold(tool.name) + '  ' + dim(tool.summary));
+    console.log('  ' + dim('│') + '  ' + cyan('↗ ') + cyan(tool.url));
+  }
   console.log();
-  console.log('  ' + fg256(45)('◆ ') + bold('Phantoma Profile Server') + '  ' + dim(`v${APP_VERSION}`));
+}
+
+export function printBanner(): void {
+  const cols = process.stdout.columns || 80;
+  console.log();
+  if (cols >= BANNER_WIDTH + 4) {
+    BANNER_LINES.forEach((line, i) => {
+      console.log('  ' + fg256(GRADIENT[i % GRADIENT.length])(line));
+    });
+    console.log();
+  } else {
+    console.log('  ' + fg256(45)('◆ ') + bold('PROFILE'));
+  }
+  console.log('  ' + bold('Phantoma Profile Server') + '  ' + dim(`v${APP_VERSION}`));
   console.log('  ' + dim('Profile sources, browser folders and saved logins'));
   console.log();
+  printIntro();
 }
 
 function lanAddress(): string | null {

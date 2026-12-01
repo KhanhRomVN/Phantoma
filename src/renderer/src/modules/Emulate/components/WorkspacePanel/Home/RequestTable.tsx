@@ -144,7 +144,6 @@ export const RequestTable = React.memo(function RequestTable({
   totalCount,
   tableApiRef,
 }: RequestTableProps) {
-  // [DEBUG] Remove after fixing scroll re-render issue
   const storeRequests = useNetworkStore((s) => s.requests);
   const requests = useMemo(() => {
     return filter ? filterRequestsByConfig(storeRequests, filter, searchTerm) : storeRequests;
@@ -804,8 +803,6 @@ export const RequestTable = React.memo(function RequestTable({
 
   const gridTemplate = getGridTemplate(table.getVisibleLeafColumns().map((c) => c.id));
 
-
-
   // Virtualization setup
   const rows = table.getRowModel().rows;
   const rowVirtualizer = useVirtualizer({
@@ -1388,7 +1385,6 @@ export const RequestTable = React.memo(function RequestTable({
           </Dropdown>
         </div>
       )}
-
     </div>
   );
 });

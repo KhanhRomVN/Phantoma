@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 // ── Services ──
 import { dialogIpc } from '@renderer/ipc/dialog.ipc';
-import { fsIpc } from './shared/ipc/fs.ipc';
+
 import './shared/services/unsaved.service';
 import { codeApi } from '@renderer/api/code/code.api';
 
@@ -21,49 +21,42 @@ import { QuickOpenModal } from './features/workspace';
 
 // ─── Interfaces ─────────────────────────────────────────────────────────
 
-interface DirEntry {
-  name: string;
-  path: string;
-  isDirectory: boolean;
-  size: number;
-  mtime: number;
+// ─── Functions ──────────────────────────────────────────────────────────
+type ServerTreeNode = Awaited<ReturnType<typeof codeApi.fs.tree>>[number];
+
+function toFileNodes(nodes: ServerTreeNode[], parentPath: string): FileNode[] {
+  const sep = parentPath.includes('\\') && !parentPath.includes('/') ? '\\' : '/';
+  return nodes.map((node) => {
+    const nodePath = parentPath.endsWith(sep)
+      ? parentPath + node.name
+      : parentPath + sep + node.name;
+    const fileNode: FileNode = {
+      id: `fs_${nodePath}`,
+      name: node.name,
+      type: node.type,
+      path: nodePath,
+    };
+    if (node.type === 'folder') fileNode.children = toFileNodes(node.children ?? [], nodePath);
+    return fileNode;
+  });
 }
 
-
-
-// ─── Functions ──────────────────────────────────────────────────────────
-/** Recursively scans a directory via IPC and builds a FileNode tree. */
-async function scanDirectory(dirPath: string, depth = 0): Promise<FileNode[]> {
-  if (depth > 8) return []; // safety cap against runaway recursion
-  let entries: DirEntry[];
+/** Builds a FileNode tree from a single /fs/tree request. */
+async function scanDirectory(dirPath: string): Promise<FileNode[]> {
   try {
-    entries = await codeApi.fs.listDir(dirPath);
+    const tree = await codeApi.fs.tree(dirPath, 9, {
+      exclude: ['node_modules'],
+      excludeRoot: ['worktrees'],
+      hidden: false,
+    });
+    return Array.isArray(tree) ? toFileNodes(tree, dirPath) : [];
   } catch {
     return [];
   }
-  if (!Array.isArray(entries)) return [];
-
-  const nodes: FileNode[] = [];
-  for (const entry of entries) {
-    if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
-    if (depth === 0 && entry.isDirectory && entry.name === 'worktrees') continue;
-    const node: FileNode = {
-      id: `fs_${entry.path}`,
-      name: entry.name,
-      type: entry.isDirectory ? 'folder' : 'file',
-      path: entry.path,
-    };
-    if (entry.isDirectory) {
-      node.children = await scanDirectory(entry.path, depth + 1);
-    }
-    nodes.push(node);
-  }
-  return nodes;
 }
 
 // ─── Component ──────────────────────────────────────────────────────────
 export function Code() {
-
   // ── Store ──
   const setProjectManagerOpen = useCodeStore((s) => s.setProjectManagerOpen);
   const setNewProjectOpen = useCodeStore((s) => s.setNewProjectOpen);
@@ -90,7 +83,7 @@ export function Code() {
           })
 
           .catch((err: unknown) => {
-            console.error(`[DEBUG][Code.hydrate] FAILED scanning project=${project.id}:`, err);
+            console.error(`[Code.hydrate] FAILED scanning project=${project.id}:`, err);
             console.error('[Code] Failed to scan directory:', err);
           });
       }
@@ -174,7 +167,7 @@ export function Code() {
 
           const result = await dialogIpc.showSave({ defaultPath });
           if (!result || result.canceled || !result.filePath) return;
-          await fsIpc.writeFile(result.filePath, content);
+          await codeApi.fs.writeFile(result.filePath, content, false, result.grantId);
         } catch (err) {
           console.error('[Code] Ctrl+Shift+S save-as failed:', err);
         }

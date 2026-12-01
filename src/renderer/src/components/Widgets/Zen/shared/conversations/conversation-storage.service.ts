@@ -60,7 +60,8 @@ export function getWorkspaceFolderPath(): string | null {
 // TYPES
 export interface ConversationData {
   conversationId: string;
-  backendConversationId?: string;
+  providerConversationId?: string;
+  connectionType?: string;
   messages: Array<{
     id: string;
     role: 'user' | 'assistant' | 'system' | 'tool';
@@ -242,7 +243,7 @@ export const ConversationService = {
     role: 'user' | 'assistant' | 'system' | 'tool',
     content: string,
     tokenUsage?: number,
-    backendConversationId?: string,
+    providerConversationId?: string,
   ): Promise<ConversationData | null> => {
     const data = await ConversationService.get(moduleId, conversationId);
     if (!data) return null;
@@ -253,7 +254,7 @@ export const ConversationService = {
       content,
       timestamp: Date.now(),
       tokenUsage,
-      conversationId: backendConversationId,
+      conversationId: providerConversationId,
     };
 
     data.messages.push(message);

@@ -11,7 +11,7 @@ import { DiffBlock } from '@renderer/components/common/DiffBlock';
 import { Counts } from './SyncBranchControls';
 
 // ── Services ──
-import { gitIpc } from '../../../../../shared/ipc/git.ipc';
+import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';
@@ -51,12 +51,10 @@ export function SyncDiffPanel({
     if (!sourceRef || !filePath) return;
     let cancelled = false;
     setState({ loading: true, error: null, diff: '' });
-    gitIpc.invoke(
-        sourcePath ? 'git:worktree-file-diff' : 'git:branch-sync-file-diff',
-        projectPath,
-        sourcePath ?? sourceRef,
-        filePath,
-      )
+    (sourcePath
+      ? codeApi.git.worktreeFileDiff(projectPath, sourcePath, filePath)
+      : codeApi.git.branchSyncFileDiff(projectPath, sourceRef, filePath)
+    )
       .then((res: { diff?: string; error?: string }) => {
         if (cancelled) return;
         setState({ loading: false, error: res?.error ?? null, diff: res?.diff ?? '' });

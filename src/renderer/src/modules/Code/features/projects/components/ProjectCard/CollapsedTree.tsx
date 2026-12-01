@@ -115,21 +115,7 @@ export function CollapsedTree({
         (projectTasks ?? []).forEach((t) => {
           if (!t.archived && t.branchName === b.name) branchTaskCounts[t.status]++;
         });
-        const wrap = (row: React.ReactNode) =>
-          n ? (
-            <SessionHoverTooltip
-              session={n}
-              projectId={project.id}
-              projectName={project.name}
-              branchName={b.name}
-              branchPath={b.path ?? ''}
-              className="block w-full"
-            >
-              {row}
-            </SessionHoverTooltip>
-          ) : (
-            row
-          );
+        const wrap = (row: React.ReactNode) => row;
 
         // Determine if this specific branch is currently expanded inline
         const isBranchExpanded = expandedBranchName === b.name;

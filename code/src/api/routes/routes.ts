@@ -6,9 +6,14 @@ import { registerScopeRoutes } from './scope.route';
 import { registerSessionRoutes } from './session.route';
 import { registerTaskRoutes } from './task.route';
 import { registerFsRoutes } from './fs.route';
+import { registerFsWatchRoutes } from './fs-watch.route';
 import { registerGitRoutes } from './git.route';
+import { registerGitEventsRoutes } from './git-events.route';
 import { registerSearchRoutes } from './search.route';
 import { registerPrRoutes } from './pull-request.route';
+import { registerTerminalRoutes } from './terminal.route';
+import { registerDebugRoutes } from './debug.route';
+import { registerDesignRoutes } from './design.route';
 
 export function registerRoutes(controllers: ApiControllers): Router {
   const router = Router();
@@ -18,8 +23,13 @@ export function registerRoutes(controllers: ApiControllers): Router {
   router.use(registerSessionRoutes(controllers.session));
   router.use(registerTaskRoutes(controllers.task));
   router.use(registerFsRoutes(controllers.fs));
+  router.use(registerFsWatchRoutes(controllers.fsWatch));
+  router.use(registerGitEventsRoutes(controllers.gitEvents));
   router.use(registerGitRoutes(controllers.git));
   router.use(registerSearchRoutes(controllers.search));
   router.use(registerPrRoutes(controllers.pullRequest));
+  router.use(registerTerminalRoutes(controllers.terminal));
+  router.use(registerDebugRoutes(controllers.debug));
+  router.use(registerDesignRoutes(controllers.design));
   return router;
 }

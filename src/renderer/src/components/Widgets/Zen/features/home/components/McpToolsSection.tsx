@@ -3,7 +3,7 @@
  * McpToolsSection
  * ------------------------------------------------------------------
  * Section kiểm tra: hiển thị projectId (scope) hiện tại và danh sách tool
- * mà AIWeb2API đang giữ (GET /v1/chatgpt-mcp/tools) để xem lấy được hay không.
+ * mà AIWeb2API đang giữ (GET /v1/mcp/tools) để xem lấy được hay không.
  *
  * Main features:
  * - Chỉ đọc danh sách tool AIWeb2API đang giữ (việc đăng ký chỉ xảy ra khi chọn account chatgpt-mcp)
@@ -17,7 +17,6 @@ import { Wrench } from 'lucide-react';
 import { $ } from '@renderer/utils/color';
 import { useSettings } from '@renderer/components/Widgets/Zen/context/SettingsContext';
 import { getZenModules } from '../../chat/registries/module.registry';
-
 
 interface ScopeTools {
   scope: string;
@@ -46,8 +45,7 @@ const McpToolsSection: React.FC = () => {
             .find(Boolean) ?? null;
         if (!cancelled) setCurrentScope(scope);
 
-        const res = await (await fetch(`${apiUrl}/v1/chatgpt-mcp/tools`)).json();
-        console.warn('[DEBUG][McpToolsSection] tools response', res);
+        const res = await (await fetch(`${apiUrl}/v1/mcp/tools`)).json();
         if (!res?.success) throw new Error(res?.message ?? 'AIWeb2API trả về lỗi');
         if (!cancelled) {
           setScopes(
@@ -56,7 +54,6 @@ const McpToolsSection: React.FC = () => {
           setError(null);
         }
       } catch (err) {
-        console.warn('[DEBUG][McpToolsSection] load failed', err);
         if (!cancelled) setError(err instanceof Error ? err.message : String(err));
       }
       if (!cancelled) timer = setTimeout(load, POLL_MS);

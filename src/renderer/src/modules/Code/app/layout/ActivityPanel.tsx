@@ -318,6 +318,8 @@ export function ActivityPanel() {
   const activityPanelTab = isAccountPanelOpen ? 'account' : isSkillPanelOpen ? 'skill' : branchTab;
   const activityPanelWidth = useCodeStore((s) => s.activityPanelWidth);
   const setActivityPanelWidth = useCodeStore((s) => s.setActivityPanelWidth);
+  const activityPanelCollapsed = useCodeStore((s) => s.activityPanelCollapsed);
+  const setActivityPanelCollapsed = useCodeStore((s) => s.setActivityPanelCollapsed);
   const contentViewMode = useCodeStore((s) => s.contentViewMode);
   const setContentViewMode = useCodeStore((s) => s.setContentViewMode);
   const hasActiveDesign = useDesignStore((s) => s.activeDesignId !== null);
@@ -327,10 +329,8 @@ export function ActivityPanel() {
   const [isResizing, setIsResizing] = useState(false);
   const [dragWidth, setDragWidth] = useState<number | null>(null);
   const [designMounted, setDesignMounted] = useState(activityPanelTab === 'design');
-  // ASSUMED: autoCollapse = chế độ thu gọn (bật thì chỉ expand khi hover, tắt thì luôn expand)
-  const [autoCollapse, setAutoCollapse] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const collapsed = autoCollapse && !hovered;
+  const collapsed = activityPanelCollapsed && !hovered;
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
@@ -441,14 +441,14 @@ export function ActivityPanel() {
     hoverTimeoutRef.current = setTimeout(() => setHovered(false), 300);
   };
 
-  const handleToggleCollapse = () => setAutoCollapse((v) => !v);
+  const handleToggleCollapse = () => setActivityPanelCollapsed(!activityPanelCollapsed);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Ctrl/Cmd + B to toggle collapse
       if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
         e.preventDefault();
-        setAutoCollapse((v) => !v);
+        setActivityPanelCollapsed(!activityPanelCollapsed);
       }
     };
 
@@ -487,7 +487,7 @@ export function ActivityPanel() {
         tabs={TABS.map((t) => (t.id === 'debug' ? { ...t, busy: debugBusy } : t))}
         collapsed={collapsed}
         onToggleCollapse={handleToggleCollapse}
-        collapseEnabled={autoCollapse}
+        collapseEnabled={activityPanelCollapsed}
 
       />
 

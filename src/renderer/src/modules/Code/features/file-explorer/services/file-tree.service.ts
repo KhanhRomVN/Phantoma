@@ -107,11 +107,9 @@ export function collectSelectedItems(
   selectedIds: Set<string>,
 ): { name: string; path: string; isFolder: boolean }[] {
   const result: { name: string; path: string; isFolder: boolean }[] = [];
-  for (const n of nodes) {
-    if (selectedIds.has(n.id)) {
-      result.push({ name: n.name, path: n.path || '', isFolder: n.type === 'folder' });
-    }
-    if (n.children) result.push(...collectSelectedItems(n.children, selectedIds));
+  for (const id of selectedIds) {
+    const n = findNodeById(nodes, id);
+    if (n) result.push({ name: n.name, path: n.path || '', isFolder: n.type === 'folder' });
   }
   return result;
 }

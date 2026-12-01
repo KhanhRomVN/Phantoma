@@ -11,6 +11,7 @@ import { warpService } from './services/warp.service';
 import { errorHandler } from './utils/http';
 import { createLogger } from './utils/logger';
 import { printBanner, printStarted } from './utils/welcome';
+import { printPortInUseGuide } from './utils/port-guide';
 
 dotenv.config();
 
@@ -59,6 +60,14 @@ function bootstrap(): void {
     const server = app.listen(cfg.port, () => {
       printStarted(cfg.port, cfg.dataDir);
       monitorService.start();
+    });
+
+    server.on('error', (err: NodeJS.ErrnoException) => {
+      if (err.code === 'EADDRINUSE') {
+        printPortInUseGuide(cfg.port);
+        process.exit(1);
+      }
+      logger.error('Server error', err);
     });
 
     const shutdown = (): void => {

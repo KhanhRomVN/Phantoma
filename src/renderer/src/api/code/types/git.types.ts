@@ -48,3 +48,48 @@ export interface GitChangedInOtherBranchesResult {
 export interface GitRemoteDiffResult {
   files: Set<string>;
 }
+
+export interface GitSyncFile {
+  path: string;
+  status: 'added' | 'modified' | 'deleted';
+  added: number;
+  deleted: number;
+}
+
+export interface GitWorktreePreview {
+  ignoredPaths: string[];
+  hasGitignore: boolean;
+  changedFiles: number;
+  sizes?: Record<string, number>;
+  cancelled?: boolean;
+}
+
+export interface GitWorktreePreviewProgress {
+  done: number;
+  total: number;
+  scanned: number;
+  label: string;
+}
+
+export interface GitCreateBranchProgress {
+  step: 'worktree' | 'local' | 'copy';
+  current?: number;
+  total?: number;
+  bytesDone?: number;
+  bytesTotal?: number;
+  label?: string;
+}
+
+export interface GitCreateBranchInput {
+  newBranch: string;
+  sourceBranch: string;
+  mode: 'latest-commit' | 'local' | 'commit';
+  copyPaths?: string[];
+  targetDir?: string;
+  useExisting?: boolean;
+  commitSha?: string;
+}
+
+export type GitCreateBranchResult =
+  | { error: string }
+  | { error?: undefined; branch: string; path: string; warning?: string };

@@ -34,10 +34,24 @@ import { ImageAdapter } from '../infrastructure/filesystem/image.adapter';
 import { FsQueryService } from '../application/services/fs/fs-query.service';
 import { FsWriteService } from '../application/services/fs/fs-write.service';
 import { ImageService } from '../application/services/fs/image.service';
+import { ReplaceAllService } from '../application/services/fs/replace-all.service';
+import { PathValidationService } from '../application/services/fs/path-validation.service';
+import { WriteGrantService } from '../application/services/fs/write-grant.service';
+import { getConfig } from '../config/server.config';
 import { PullRequestService } from '../application/services/pull-request/pull-request.service';
 import { GitCommandAdapter } from '../infrastructure/git/git-command.adapter';
 import { createGitServices } from '../application/services/git/git-services';
 import { NodeFileAdapter } from '../infrastructure/filesystem/node-file.adapter';
+import { NodeFileTreeAdapter } from '../infrastructure/filesystem/node-file-tree.adapter';
+import { ChokidarWatcherAdapter } from '../infrastructure/filesystem/chokidar-watcher.adapter';
+import { FileWatcherService } from '../application/services/fs/file-watcher.service';
+import { GitEventsController } from '../api/controllers/git-events.controller';
+import { GitSnapshotService } from '../application/services/git/git-snapshot.service';
+import { GitRefreshScheduler } from '../application/services/git/git-refresh-scheduler.service';
+import { GitSnapshotFeedService } from '../application/services/git/git-snapshot-feed.service';
+import { withGitSnapshotInvalidation } from '../application/services/git/git-snapshot-invalidation';
+import { FsWatchController } from '../api/controllers/fs-watch.controller';
+import { createLogger } from '../utils/logger.util';
 import { GitHubCommandAdapter } from '../infrastructure/github/github-command.adapter';
 import { GroupService } from '../application/services/groups/group.service';
 import { ProjectService } from '../application/services/projects/project.service';
@@ -48,10 +62,36 @@ import { WorkflowService } from '../application/services/tasks/workflow.service'
 import { WorktreeService } from '../application/services/projects/worktree.service';
 import type { StartupTask } from '../startup/startup.runner';
 import { createPurgeDefaultBranchScopesTask } from '../startup/tasks/purge-default-branch-scopes.task';
+import { randomUUID } from 'crypto';
+import type { Server } from 'http';
+import { TerminalController } from '../api/controllers/terminal.controller';
+import { TerminalGateway } from '../api/websocket/terminal.gateway';
+import { NodePtyAdapter } from '../infrastructure/process/node-pty.adapter';
+import { ProcessInspectorAdapter } from '../infrastructure/process/process-inspector.adapter';
+import { TerminalHistoryStoreAdapter } from '../infrastructure/filesystem/terminal-history-store.adapter';
+import { TerminalHistoryService } from '../application/services/terminal/terminal-history.service';
+import { TerminalSessionService } from '../application/services/terminal/terminal-session.service';
+import { TerminalTicketService } from '../application/services/terminal/terminal-ticket.service';
+import os from 'os';
+import { DebugController } from '../api/controllers/debug.controller';
+import { DebugGateway } from '../api/websocket/debug.gateway';
+import { LaunchConfigService } from '../application/services/debug/launch-config.service';
+import { DebugTaskService } from '../application/services/debug/debug-task.service';
+import { DebugSessionService } from '../application/services/debug/debug-session.service';
+import { JsDebugAdapter } from '../infrastructure/debug/js-debug.adapter';
+import { DapSocketAdapter } from '../infrastructure/debug/dap-socket.adapter';
+import { DebugProcessAdapter } from '../infrastructure/debug/debug-process.adapter';
+import { DesignController } from '../api/controllers/design.controller';
+import { DesignService } from '../application/services/design/design.service';
+import { DesignCompilerService } from '../application/services/design/design-compiler.service';
+import { DesignFileStorageAdapter } from '../infrastructure/design/design-file-storage.adapter';
+import { EsbuildPageCompilerAdapter } from '../infrastructure/design/esbuild-page-compiler.adapter';
 
 export interface Container {
   apiControllers: ApiControllers;
   startupTasks: StartupTask[];
+  attachRealtime: (server: Server) => void;
+  dispose: () => Promise<void>;
 }
 
 export function createContainer(dataDir: string): Container {
@@ -97,8 +137,72 @@ export function createContainer(dataDir: string): Container {
   const fsReadAdapter = new FsQueryAdapter(gitCommandAdapter);
   const imageAdapter = new ImageAdapter(dataDir);
   const fsQueryService = new FsQueryService(fsReadAdapter, pathAccess);
-  const fsWriteService = new FsWriteService(fsWriteAdapter, pathAccess);
+  const writeGrantService = new WriteGrantService(getConfig().grantSecret, pathAccess);
+  const fsWriteService = new FsWriteService(fsWriteAdapter, pathAccess, writeGrantService);
   const imageService = new ImageService(imageAdapter, pathAccess);
+  const fileWatcherService = new FileWatcherService(new ChokidarWatcherAdapter(), pathAccess);
+  const rawGitServices = createGitServices({
+    git: new GitCommandAdapter(),
+    branches: git,
+    fileSystem: new NodeFileAdapter(),
+    tree: new NodeFileTreeAdapter(),
+    processes: processRunner,
+  });
+  const gitSnapshots = new GitSnapshotService(rawGitServices.status);
+  const gitRefreshScheduler = new GitRefreshScheduler(
+    (root) => rawGitServices.remote.fetch(root),
+    (root, result) => gitSnapshots.markRemote(root, result),
+  );
+  const gitServices = withGitSnapshotInvalidation(rawGitServices, gitSnapshots, gitRefreshScheduler);
+  const gitSnapshotFeed = new GitSnapshotFeedService(
+    fileWatcherService,
+    gitSnapshots,
+    gitRefreshScheduler,
+    pathAccess,
+  );
+
+  const terminalConfig = getConfig();
+  const terminalSessions = new TerminalSessionService(
+    new NodePtyAdapter(),
+    new ProcessInspectorAdapter(),
+    pathAccess,
+    () => randomUUID(),
+  );
+  const terminalTickets = new TerminalTicketService(() => randomUUID());
+  const terminalHistory = new TerminalHistoryService(
+    new TerminalHistoryStoreAdapter(terminalConfig.terminalHistoryDir, terminalConfig.legacyTerminalHistoryDirs),
+  );
+  const terminalGateway = new TerminalGateway(terminalSessions, terminalTickets, terminalConfig.allowedOrigins);
+
+  const debugFiles = new NodeFileAdapter();
+  const launchConfigService = new LaunchConfigService(debugFiles, pathAccess, {
+    platformKey: process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'osx' : 'linux',
+    homeDir: os.homedir(),
+    getEnv: (name) => process.env[name],
+  });
+  const debugProcesses = new DebugProcessAdapter();
+  const debugTasks = new DebugTaskService(debugFiles, launchConfigService, debugProcesses, pathAccess, [
+    os.tmpdir(),
+    '/tmp',
+  ]);
+  const debugSessions = new DebugSessionService(
+    new JsDebugAdapter(terminalConfig.jsDebugDirs),
+    new DapSocketAdapter(),
+    debugProcesses,
+    debugTasks,
+    launchConfigService,
+    pathAccess,
+  );
+  const debugTickets = new TerminalTicketService(() => randomUUID());
+  const debugGateway = new DebugGateway(debugSessions, debugTickets, terminalConfig.allowedOrigins);
+
+  const designStorage = new DesignFileStorageAdapter(dataDir);
+  const designService = new DesignService(designStorage, pathAccess);
+  const designCompiler = new DesignCompilerService(
+    designStorage,
+    new EsbuildPageCompilerAdapter(terminalConfig.designNodePaths),
+    pathAccess,
+  );
 
   const apiControllers: ApiControllers = {
     project: new ProjectController(projectService, worktreeService, imageService),
@@ -106,19 +210,55 @@ export function createContainer(dataDir: string): Container {
     scope: new ScopeController(scopeService),
     session: new SessionController(sessionService),
     task: new TaskController(taskService, workflowService),
-    fs: new FsController(fsQueryService, fsWriteService, imageService),
-    git: new GitController(pathAccess, createGitServices({
-      git: new GitCommandAdapter(),
-      branches: git,
-      fileSystem: new NodeFileAdapter(),
-      processes: processRunner,
-    })),
+    fs: new FsController(
+      fsQueryService,
+      fsWriteService,
+      imageService,
+      new ReplaceAllService(fsReadAdapter, fsWriteAdapter, pathAccess),
+      new PathValidationService(fsReadAdapter, pathAccess),
+      writeGrantService,
+    ),
+    fsWatch: new FsWatchController(fileWatcherService),
+    git: new GitController(pathAccess, gitServices, gitSnapshots),
+    gitEvents: new GitEventsController(gitSnapshotFeed),
     pullRequest: new PullRequestController(pathAccess, prService),
     search: new SearchController(pathAccess, new SearchService(processRunner, rgPath)),
+    terminal: new TerminalController(terminalSessions, terminalHistory, terminalTickets),
+    debug: new DebugController(debugSessions, launchConfigService, debugTickets),
+    design: new DesignController(designService, designCompiler),
+  };
+
+  const logger = createLogger('Container');
+  const disposables: Array<{ name: string; dispose: () => Promise<void> | void }> = [
+    { name: 'git-snapshot-feed', dispose: () => gitSnapshotFeed.dispose() },
+    { name: 'git-refresh-scheduler', dispose: () => gitRefreshScheduler.dispose() },
+    { name: 'file-watcher', dispose: () => fileWatcherService.dispose() },
+    { name: 'terminal-gateway', dispose: () => terminalGateway.dispose() },
+    { name: 'terminal-sessions', dispose: () => terminalSessions.dispose() },
+    { name: 'debug-gateway', dispose: () => debugGateway.dispose() },
+    { name: 'debug-sessions', dispose: () => debugSessions.dispose() },
+  ];
+  let disposePromise: Promise<void> | undefined;
+  const dispose = (): Promise<void> => {
+    disposePromise ??= (async () => {
+      for (const resource of disposables) {
+        try {
+          await resource.dispose();
+        } catch (error) {
+          logger.error(`Failed to dispose ${resource.name}:`, error);
+        }
+      }
+    })();
+    return disposePromise;
   };
 
   return {
     apiControllers,
     startupTasks: [createPurgeDefaultBranchScopesTask(scopeService)],
+    attachRealtime: (server) => {
+      terminalGateway.attach(server);
+      debugGateway.attach(server);
+    },
+    dispose,
   };
 }

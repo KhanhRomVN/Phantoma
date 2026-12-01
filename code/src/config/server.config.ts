@@ -6,9 +6,14 @@ export interface AppConfig {
   host: string;
   allowedOrigins: string[];
   token: string;
+  grantSecret: string;
   env: string;
   dataDir: string;
   dbPath: string;
+  terminalHistoryDir: string;
+  legacyTerminalHistoryDirs: string[];
+  jsDebugDirs: string[];
+  designNodePaths: string[];
 }
 
 function expandHome(p: string): string {
@@ -31,9 +36,34 @@ const currentConfig: AppConfig = {
     .map((o) => o.trim())
     .filter(Boolean),
   token: getEnv('CODE_TOKEN', ''),
+  grantSecret: getEnv('CODE_GRANT_SECRET', 'phantoma-dev-grant-secret-3f9a1c7e5b2d4086'),
   env: getEnv('ENV', 'development'),
   dataDir,
   dbPath: path.join(dataDir, 'code.sql'),
+  terminalHistoryDir: path.join(dataDir, 'terminal-history'),
+  legacyTerminalHistoryDirs: getEnv('CODE_LEGACY_TERMINAL_HISTORY_DIR', '')
+    .split(',')
+    .map((d) => expandHome(d.trim()))
+    .filter(Boolean),
+  jsDebugDirs: [
+    ...getEnv('CODE_JS_DEBUG_DIR', '')
+      .split(',')
+      .map((d) => expandHome(d.trim()))
+      .filter(Boolean),
+    ...((process as { resourcesPath?: string }).resourcesPath
+      ? [path.join((process as { resourcesPath?: string }).resourcesPath as string, 'resources', 'js-debug')]
+      : []),
+    path.resolve(process.cwd(), 'resources', 'js-debug'),
+    path.resolve(process.cwd(), '..', 'resources', 'js-debug'),
+  ],
+  designNodePaths: [
+    ...getEnv('CODE_DESIGN_NODE_PATH', '')
+      .split(',')
+      .map((d) => expandHome(d.trim()))
+      .filter(Boolean),
+    path.resolve(process.cwd(), 'node_modules'),
+    path.resolve(process.cwd(), '..', 'node_modules'),
+  ],
 };
 
 if (Number.isNaN(currentConfig.port)) {

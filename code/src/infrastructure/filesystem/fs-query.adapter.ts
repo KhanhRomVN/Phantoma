@@ -3,6 +3,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { AppError } from '../../application/errors/app.error';
 import type { GitCommandPort } from '../../application/ports/git-command.port';
+import { mapWithConcurrency } from '../../utils/concurrency.util';
 
 import type {
   FileStat,
@@ -41,6 +42,7 @@ const MAX_FIND_DEPTH = 10;
 const MAX_WALK_DEPTH = 12;
 const MAX_WALK_FILES = 5000;
 const MAX_GIT_FILES = 20000;
+const TREE_CONCURRENCY = 16;
 
 async function exists(p: string): Promise<boolean> {
   try {
@@ -61,22 +63,28 @@ function nameMatcher(pattern: string): (name: string) => boolean {
   }
 }
 
-async function buildTree(dir: string, depth: number, exclude: Set<string>, hidden: boolean): Promise<TreeNode[]> {
-  const names = (await fs.readdir(dir)).filter((n) => !exclude.has(n) && (hidden || !n.startsWith('.')));
-  const nodes = await Promise.all(
-    names.map(async (name): Promise<TreeNode> => {
-      const full = path.join(dir, name);
-      try {
-        const stat = await fs.stat(full);
-        if (!stat.isDirectory()) return { name, type: 'file', size: stat.size };
-        const node: TreeNode = { name, type: 'folder', size: stat.size };
-        if (depth > 1) node.children = await buildTree(full, depth - 1, exclude, hidden).catch(() => []);
-        return node;
-      } catch {
-        return { name, type: 'file' };
-      }
-    }),
+async function buildTree(
+  dir: string,
+  depth: number,
+  exclude: Set<string>,
+  hidden: boolean,
+  skip?: Set<string>,
+): Promise<TreeNode[]> {
+  const names = (await fs.readdir(dir)).filter(
+    (n) => !exclude.has(n) && !skip?.has(n) && (hidden || !n.startsWith('.')),
   );
+  const nodes = await mapWithConcurrency(names, TREE_CONCURRENCY, async (name): Promise<TreeNode> => {
+    const full = path.join(dir, name);
+    try {
+      const stat = await fs.stat(full);
+      if (!stat.isDirectory()) return { name, type: 'file', size: stat.size };
+      const node: TreeNode = { name, type: 'folder', size: stat.size };
+      if (depth > 1) node.children = await buildTree(full, depth - 1, exclude, hidden).catch(() => []);
+      return node;
+    } catch {
+      return { name, type: 'file' };
+    }
+  });
   return nodes.sort((a, b) => {
     if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;
     return a.name.localeCompare(b.name);
@@ -145,7 +153,7 @@ export class FsQueryAdapter implements FileSystemReadPort {
   async tree(dirPath: string, options: TreeOptions): Promise<TreeNode[]> {
     const depth = Math.min(options.depth, MAX_TREE_DEPTH);
     const exclude = new Set(options.exclude);
-    return buildTree(dirPath, depth, exclude, options.hidden);
+    return buildTree(dirPath, depth, exclude, options.hidden, new Set(options.excludeRoot));
   }
 
   async findFiles(root: string, pattern: string, options?: FindFilesOptions): Promise<Array<{ path: string }>> {

@@ -48,7 +48,6 @@ const STATUS_LETTER = { added: 'A', modified: 'M', deleted: 'D' } as const;
 const ACTION_BUTTON =
   'w-full h-9 cursor-pointer flex items-center justify-center gap-2 rounded-lg px-3 text-[12px] font-medium transition-colors bg-primary/5 text-primary hover:bg-primary/10 active:bg-primary/20 outline-dashed outline-1 -outline-offset-1 outline-primary/50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary/5';
 
-
 // ─── Interfaces ──────────────────────────────────────────────────────────────
 export type ChangesTab = 'staged' | 'changes' | 'unpushed';
 
@@ -322,7 +321,7 @@ export const LocalStageBar = memo(function LocalStageBar({
     try {
       await onStage(checkedUnstaged.map((f) => f.path));
     } catch (e) {
-      console.error('[DEBUG][LocalStageBar] onStage threw', e);
+      console.error('[LocalStageBar] onStage threw', e);
     } finally {
       setWorking(false);
     }
@@ -443,7 +442,6 @@ export const LocalCommitBox = memo(function LocalCommitBox({
     }
   };
 
-
   const handleCopyPrompt = async () => {
     setWorking(true);
     try {
@@ -515,7 +513,6 @@ export const LocalCommitBox = memo(function LocalCommitBox({
             </DropdownItem>
           </DropdownContent>
         </Dropdown>
-
       </div>
       <div className={'rounded-md border border-border bg-input-background p-3'}>
         <textarea

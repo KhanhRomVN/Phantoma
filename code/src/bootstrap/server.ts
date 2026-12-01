@@ -16,21 +16,48 @@ import { getConfig } from '../config/server.config';
 import { init as initDb, close as closeDb } from '../infrastructure/persistence/sqlite/connection';
 import { runStartupTasks } from '../startup/startup.runner';
 import { createApp } from '../app';
-import { createContainer } from './container';
+import type { Server } from 'http';
+import { createContainer, Container } from './container';
 import { showWelcome, printStarted } from '../startup/welcome.screen';
+import { printPortInUseGuide } from '../startup/port-guide';
 import { DEFAULT_HOST } from '../constants';
 import { createLogger } from '../utils/logger.util';
 
 const startupLogger = createLogger('Startup');
 
-function registerShutdownHandlers(server: any): void {
-  const shutdown = () => {
-    server.close();
-    closeDb();
-    process.exit(0);
+const SHUTDOWN_TIMEOUT_MS = 10000;
+
+function closeHttpServer(server: Server): Promise<void> {
+  return new Promise((resolve) => {
+    server.close(() => resolve());
+    server.closeIdleConnections();
+  });
+}
+
+function registerShutdownHandlers(server: Server, container: Container): void {
+  let shuttingDown = false;
+  const shutdown = async () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+
+    const forceExit = setTimeout(() => {
+      startupLogger.error('Graceful shutdown timed out, forcing exit.');
+      process.exit(1);
+    }, SHUTDOWN_TIMEOUT_MS);
+    forceExit.unref();
+
+    try {
+      await container.dispose();
+      await closeHttpServer(server);
+      closeDb();
+      process.exit(0);
+    } catch (error) {
+      startupLogger.error('Graceful shutdown failed:', error);
+      process.exit(1);
+    }
   };
-  process.on('SIGTERM', shutdown);
-  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', () => void shutdown());
+  process.on('SIGINT', () => void shutdown());
 }
 
 export async function startServer(): Promise<void> {
@@ -55,7 +82,16 @@ export async function startServer(): Promise<void> {
       void runStartupTasks(container.startupTasks);
     });
 
-    registerShutdownHandlers(server);
+    server.on('error', (err: NodeJS.ErrnoException) => {
+      if (err.code === 'EADDRINUSE') {
+        printPortInUseGuide(port);
+        process.exit(1);
+      }
+      startupLogger.error('Server error:', err);
+    });
+
+    container.attachRealtime(server);
+    registerShutdownHandlers(server, container);
   } catch (error) {
     startupLogger.error('[Code Service] Failed to start service:', error);
     process.exit(1);

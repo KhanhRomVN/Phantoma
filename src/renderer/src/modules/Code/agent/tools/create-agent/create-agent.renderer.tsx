@@ -212,7 +212,6 @@ const CreateAgentRenderer: React.FC<BaseRendererProps> = ({
     email?: string;
   }) => {
     if (!model.accountId) {
-      console.warn('[DEBUG][CreateAgentRenderer] selected model has no accountId, ignoring');
       return;
     }
     const provider = providers.find((p) => p.provider_id === model.providerId);
@@ -228,7 +227,6 @@ const CreateAgentRenderer: React.FC<BaseRendererProps> = ({
 
   const handleConfirm = () => {
     if (!canConfirm || !effective) {
-      console.warn('[DEBUG][CreateAgentRenderer] confirm blocked: model/account not selected');
       return;
     }
     const updatedAction = {

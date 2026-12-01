@@ -15,6 +15,7 @@ import net from 'net';
 import { createApp } from '../app';
 import { SHUTDOWN_TIMEOUT_MS } from '../constants';
 import { createLogger, F } from '../utils/logger.util';
+import { printPortInUseGuide } from '../utils/port-guide';
 import type { AppContainer } from './container';
 
 const logger = createLogger('Bootstrap');
@@ -36,9 +37,13 @@ export async function startServer(
 ): Promise<http.Server> {
   const server = http.createServer(createApp(container));
   await new Promise<void>((resolve, reject) => {
-    server.once('error', reject);
+    const onError = (err: NodeJS.ErrnoException): void => {
+      if (err.code === 'EADDRINUSE') printPortInUseGuide(port);
+      reject(err);
+    };
+    server.once('error', onError);
     server.listen(port, host, () => {
-      server.removeListener('error', reject);
+      server.removeListener('error', onError);
       resolve();
     });
   });

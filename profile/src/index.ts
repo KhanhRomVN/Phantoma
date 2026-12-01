@@ -13,6 +13,7 @@ import { registerRoutes } from './routes/routes';
 import { errorHandler } from './utils/http';
 import { createLogger } from './utils/logger';
 import { printBanner, printStarted } from './utils/welcome';
+import { printPortInUseGuide } from './utils/port-guide';
 
 dotenv.config();
 
@@ -73,6 +74,14 @@ async function bootstrap(): Promise<void> {
       browserUpdateService
         .autoInstallIfMissing()
         .catch((err) => logger.warn('Auto-install browser failed', err));
+    });
+
+    server.on('error', (err: NodeJS.ErrnoException) => {
+      if (err.code === 'EADDRINUSE') {
+        printPortInUseGuide(cfg.port);
+        process.exit(1);
+      }
+      logger.error('Server error', err);
     });
 
     const shutdown = async () => {

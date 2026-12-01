@@ -413,7 +413,9 @@ export const TreeNode = memo(function TreeNode({
               data-node-folder={isFolder ? '1' : '0'}
               className={cn(
                 'flex items-center gap-1.5 w-full py-1 pr-2 rounded text-sm text-left transition-colors group outline-none focus:outline-none focus-visible:outline-none',
-                isActive ? 'bg-card-hover' : 'hover:bg-card-hover',
+                isActive
+                  ? 'bg-gradient-to-l from-primary/20 to-transparent'
+                  : 'hover:bg-card-hover',
                 gitStatus[node.path ?? ''] === 'added'
                   ? 'text-emerald-500'
                   : gitStatus[node.path ?? ''] === 'deleted'
@@ -573,11 +575,11 @@ export const TreeNode = memo(function TreeNode({
       )}
 
       {/* Inline create input */}
-      {isCreatingHere && isFolder && (
+      {isCreatingHere && (
         <InlineNewInput
           type={creating!.type}
           parentPath={creating!.parentPath}
-          depth={depth + 1}
+          depth={isFolder ? depth + 1 : depth}
           onCreated={handleCreated}
           onCancel={() => setCreating(null)}
         />

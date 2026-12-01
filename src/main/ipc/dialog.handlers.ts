@@ -71,7 +71,7 @@ function findChromiumExecutable(): string {
     'brave-browser',
   ]) {
     try {
-      execSync(`which ${b}`, { stdio: 'ignore' });
+      execSync(`${process.platform === 'win32' ? 'where' : 'which'} ${b}`, { stdio: 'ignore' });
       return b;
     } catch {
       continue;
@@ -166,7 +166,20 @@ export function setupDialogHandlers(): void {
       });
 
       if (!result.canceled && result.filePath) {
-        return { success: true, filePath: result.filePath };
+        let grantId: string | undefined;
+        try {
+          const { getPorts, getGrantSecret } = await import('../services/server-spawner');
+          const res = await fetch(`http://127.0.0.1:${getPorts().code}/api/v1/fs/write-grants`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Grant-Secret': getGrantSecret() },
+            body: JSON.stringify({ path: result.filePath }),
+          });
+          const payload: any = await res.json().catch(() => null);
+          if (res.ok && payload?.success) grantId = payload.data?.grantId;
+        } catch (grantError: any) {
+          logger.warn(`[dialog:show-save] Failed to issue write grant: ${grantError?.message ?? grantError}`);
+        }
+        return { success: true, filePath: result.filePath, grantId };
       }
       return { success: false, canceled: true };
     } catch (e: any) {

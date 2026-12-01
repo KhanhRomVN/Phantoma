@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, GitBranch, Loader2, Plus, Undo2 } from 'lucide-react';
 import { codeApi } from '@renderer/api/code/code.api';
-import CodeBlock, { detectLanguageId } from '@renderer/components/common/CodeBlock';
+import CodeBlock from '@renderer/components/common/CodeBlock';
 import { cn } from '@renderer/utils/cn';
 import { getFileIconPath } from '@renderer/utils/file-icon';
 import { KIND_MARK, type FileActions } from './ChangedFiles';
@@ -210,7 +210,7 @@ export const DiffView = memo(function DiffView({
           <CodeBlock
             key={`${hash}:${activePath}`}
             code={content}
-            language={detectLanguageId(activePath ?? undefined)}
+            language={activePath?.split('.').pop()}
             showLineNumbers
             hideDiagnostics
             className={'!min-h-0 h-full'}

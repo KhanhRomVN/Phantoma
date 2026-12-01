@@ -4,13 +4,18 @@ import { runProcess, type ProcessResult } from '../process/process-runner';
 export type GitResult = ProcessResult;
 export type GitError = { error: string };
 
-export function runGit(args: string[], cwd: string): Promise<GitResult> {
+export function runGit(args: string[], cwd: string, timeoutMs?: number): Promise<GitResult> {
   const resolved = path.resolve(cwd);
-  const env = { ...process.env, GIT_CEILING_DIRECTORIES: path.dirname(resolved) };
+  const env = {
+    ...process.env,
+    GIT_CEILING_DIRECTORIES: path.dirname(resolved),
+    GIT_TERMINAL_PROMPT: '0',
+  };
   return runProcess('git', ['-c', 'core.quotepath=false', ...args], {
     cwd: resolved,
     env,
     maxBuffer: 10 * 1024 * 1024,
+    timeoutMs,
   });
 }
 

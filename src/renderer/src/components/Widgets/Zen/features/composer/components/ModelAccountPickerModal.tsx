@@ -1199,7 +1199,7 @@ const SelectModelAccountModal: React.FC<SelectModelAccountModalProps> = ({
                   apiUrl={apiUrl}
                   onPick={async (profile) => {
                     try {
-                      const res = await fetch(`${apiUrl}/v1/chatgpt-mcp/sessions`, {
+                      const res = await fetch(`${apiUrl}/v1/mcp/${selectedModel.provider_id}/sessions`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
@@ -1208,7 +1208,6 @@ const SelectModelAccountModal: React.FC<SelectModelAccountModalProps> = ({
                         }),
                       });
                       const result = await res.json();
-                      console.warn('[DEBUG][ChatgptMcp] start session response', result);
                       if (!result.success || !result.data?.accountId) {
                         throw new Error(result.message ?? 'Cannot start ChatGPT MCP session');
                       }
@@ -1220,10 +1219,11 @@ const SelectModelAccountModal: React.FC<SelectModelAccountModalProps> = ({
                         accountId: result.data.accountId,
                         email: profile.email,
                         accountProviderId: selectedModel.provider_id,
+                        profile_folder: profile.chromeProfile ?? undefined,
                       });
                       onClose();
                     } catch (err) {
-                      console.error('[DEBUG][ChatgptMcp] start session failed', err);
+                      console.error('[ChatgptMcp] start session failed', err);
                     }
                   }}
                 />

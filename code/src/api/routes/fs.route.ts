@@ -7,6 +7,7 @@ export function registerFsRoutes(c: FsController): Router {
 
   router.get('/fs/list-dir', handle(c.listDir));
   router.post('/fs/write-file', handle(c.writeFile));
+  router.post('/fs/write-grants', handle(c.issueWriteGrant));
   router.post('/fs/mkdir', handle(c.mkdir));
   router.post('/fs/rename', handle(c.rename));
   router.post('/fs/copy', handle(c.copy));
@@ -17,7 +18,10 @@ export function registerFsRoutes(c: FsController): Router {
   router.get('/fs/tree', handle(c.tree));
   router.get('/fs/find-files', handle(c.findFiles));
   router.post('/fs/grep', handle(c.grep));
+  router.post('/fs/replace-all', handle(c.replaceAll));
+  router.post('/fs/validate-paths', handle(c.validatePaths));
   router.get('/fs/list-project-files', handle(c.listProjectFiles));
+  router.get('/fs/quick-open', handle(c.quickOpen));
   router.get('/fs/scan-square-images', handle(c.scanSquareImages));
   router.get('/fs/image', handle(c.image));
 

@@ -21,7 +21,6 @@ export async function executeConversationTitle(
 ): Promise<string | null> {
   const title = (params.title || '').trim();
   if (!title) {
-    console.warn('[DEBUG][HistoryTitle] executor ✗ empty title');
     return '[conversation_title] Result: Error - title is required';
   }
 
@@ -30,7 +29,6 @@ export async function executeConversationTitle(
   const folderPath = ctx.folderPath ?? null;
 
   if (!moduleId || !conversationId) {
-    console.warn('[DEBUG][HistoryTitle] executor ✗ missing context', { moduleId, conversationId });
     return '[conversation_title] Result: Error - moduleId/conversationId missing in context';
   }
 

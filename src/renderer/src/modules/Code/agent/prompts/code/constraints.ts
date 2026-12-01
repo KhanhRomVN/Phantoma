@@ -21,7 +21,6 @@ const CODEBLOCK_NOTE_JSON = `Never wrap plain prose/status messages in code fenc
 
 const MARKDOWN_NOTE_JSON = `In JSON mode this prose is emitted as a {"type":"markdown","content":"..."} UI object.`;
 
-
 // ── LOOKUP BY FORMAT ──
 interface FormatRules {
   encoding: string;
@@ -40,7 +39,6 @@ const FORMAT_RULES: Record<ToolFormat, FormatRules> = {
     codeblock: CODEBLOCK_NOTE_JSON,
     markdown: MARKDOWN_NOTE_JSON,
   },
-
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -157,7 +155,6 @@ ${commentSection}
 ## Response Language Rules
 - **RESPONSE-LANGUAGE**: All prose responses must be written in ${language}. Code, identifiers, and error messages stay in their original language — never translate code itself.
 - **NO-FULL-FILE-BY-DEFAULT**: For code changes, show only 5-15 lines of context around the change, labeled with the line range and enclosing function/class name. Show both a "before" block and an "after" block (label them in ${language}, e.g. the equivalent of "Old code" / "New code").
-- **DEBUG-TEMPLATE**: When adding temporary debug output, use a clearly marked, removable debug-log style with a \`[DEBUG]\` tag, and ask the user to test afterward.
 ${explanationSection}
 - **RESPONSE-STRUCTURE**: Do NOT restate the task or add a recap or closing line. Lead with the next action or result; if work remains, number the steps and end with ONE concrete next action. Keep small fixes to a sentence or two.`;
 };

@@ -9,149 +9,27 @@ export const PhantomNight: ThemeConfig = {
   id: 'violet_abyss',
   name: 'VioletAbyss',
   type: 'dark',
-  monaco: {
-    base: 'vs-dark',
-    inherit: true,
-    rules: [
-      {
-        foreground: '6b6b8c',
-        token: 'comment',
-      },
-      {
-        foreground: '22d3ee',
-        token: 'constant',
-      },
-      {
-        foreground: '22d3ee',
-        token: 'entity',
-      },
-      {
-        foreground: 'a78bfa',
-        token: 'keyword',
-      },
-      {
-        foreground: 'a78bfa',
-        token: 'storage',
-      },
-      {
-        foreground: '34d399',
-        token: 'string',
-      },
-      {
-        foreground: '34d399',
-        token: 'meta.verbatim',
-      },
-      {
-        foreground: '22d3ee',
-        token: 'support',
-      },
-      {
-        foreground: 'f43f5e',
-        fontStyle: 'italic',
-        token: 'invalid.deprecated',
-      },
-      {
-        foreground: 'f4f4fb',
-        background: 'f43f5e',
-        token: 'invalid.illegal',
-      },
-      {
-        foreground: '22d3ee',
-        fontStyle: 'italic',
-        token: 'entity.other.inherited-class',
-      },
-      {
-        foreground: '22d3ee',
-        token: 'string constant.other.placeholder',
-      },
-      {
-        foreground: '6b6b8c',
-        token: 'meta.tag',
-      },
-      {
-        foreground: '6b6b8c',
-        token: 'meta.tag entity',
-      },
-      {
-        foreground: 'f4f4fb',
-        token: 'entity.name.section',
-      },
-      {
-        foreground: 'f4f4fb',
-        token: 'variable',
-      },
-      {
-        foreground: 'f4f4fb',
-        token: 'variable.parameter',
-      },
-      {
-        foreground: 'f4f4fb',
-        token: 'variable.name',
-      },
-      {
-        foreground: '60a5fa',
-        token: 'entity.name.function',
-      },
-      {
-        foreground: '60a5fa',
-        token: 'meta.function-call',
-      },
-      {
-        foreground: 'f472b6',
-        token: 'entity.name.type',
-      },
-      {
-        foreground: 'f472b6',
-        token: 'entity.name.class',
-      },
-      {
-        foreground: 'f472b6',
-        token: 'support.type',
-      },
-      {
-        foreground: 'f472b6',
-        token: 'support.class',
-      },
-      {
-        foreground: 'fbbf24',
-        token: 'string.escape',
-      },
-      {
-        foreground: 'f4f4fb',
-        token: 'identifier',
-      },
-      {
-        foreground: 'fb923c',
-        token: 'number',
-      },
-      {
-        foreground: 'fb923c',
-        token: 'character',
-      },
-      {
-        foreground: 'a78bfa',
-        token: 'meta.preprocessor',
-      },
-      {
-        foreground: '8b6dff',
-        token: 'keyword.control',
-      },
-      {
-        foreground: '22d3ee',
-        token: 'keyword.operator',
-      },
-      {
-        foreground: '8b6dff',
-        token: 'storage.type',
-      },
-    ],
-    colors: {
-      'editor.foreground': '#f4f4fb',
-      'editor.background': '#0a0a12',
-      'editor.selectionBackground': '#2a2452',
-      'editor.lineHighlightBackground': '#121224',
-      'editorCursor.foreground': '#8b6dff',
-      'editorWhitespace.foreground': '#26263a',
+  codemirror: {
+    background: '#0a0a12',
+    foreground: '#f4f4fb',
+    caret: '#8b6dff',
+    selection: '#2a2452',
+    activeLine: '#121224',
+    gutterForeground: '#6b6b8c',
+    syntax: {
+      comment: '#6b6b8c',
+      keyword: '#a78bfa',
+      string: '#34d399',
+      number: '#fb923c',
+      function: '#60a5fa',
+      type: '#f472b6',
+      variable: '#f4f4fb',
+      operator: '#22d3ee',
+      constant: '#22d3ee',
+      tag: '#a78bfa',
+      attribute: '#22d3ee',
+      escape: '#fbbf24',
+      invalid: '#f43f5e',
     },
   },
   tailwind: {

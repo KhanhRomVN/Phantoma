@@ -13,7 +13,7 @@ import { DiffView } from './DiffView';
 import { ConfirmFileChangeModal } from './modals/ConfirmFileChangeModal';
 import { ConfirmDeleteRemoteBranchModal } from './modals/ConfirmDeleteRemoteBranchModal';
 import { RemoteBranchContextMenu } from './RemoteBranchContextMenu';
-import { gitIpc } from '../../../shared/ipc/git.ipc';
+import { codeApi } from '@renderer/api/code/code.api';
 import type { Commit } from '../utils/graph.util';
 import { VIRTUAL_PREFIX } from '../constants/git-view.constants';
 import { VirtualRow } from './graph/VirtualRow';
@@ -178,7 +178,7 @@ export const GitView = memo(function GitView() {
 
   const confirmDeleteRemote = useCallback(async () => {
     if (!deleteRemoteTarget) return {};
-    const res = await gitIpc.invoke('git:delete-remote-branch', projectPath, deleteRemoteTarget);
+    const res = await codeApi.git.deleteRemoteBranch(projectPath, deleteRemoteTarget);
     if (res?.error) return { error: res.error as string };
     showNotice('Deleted remote branch', 'success', deleteRemoteTarget);
     await refresh();

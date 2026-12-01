@@ -14,7 +14,7 @@ import type { EffortLevel } from './components/EffortDropdown';
 import GitRepoPickerModal from './components/GitRepoPickerModal';
 import { getModuleService } from '../chat/registries/module.registry';
 
-import { useServerHealth } from '@renderer/providers/ServerHealthProvider';
+
 import { useSettings } from '@renderer/components/Widgets/Zen/context/SettingsContext';
 import { useAgentFeature } from '@renderer/components/Widgets/Zen/context/FeatureContext';
 import { useProject } from '../../context/ProjectContext';
@@ -53,7 +53,7 @@ import {
   resolveToolFormats,
 } from '../chat/services/module_prompt.service';
 import { useGitRepoScanner } from '../chat/hooks/workspace/useGitRepoScanner';
-import { countTokens } from './utils/tokenizer';
+import { useTokenCounts } from './hooks/useTokenCounts';
 import { useAccountStats } from '../chat/hooks/api/useAccountStats';
 
 export type { UploadedFile };
@@ -227,6 +227,8 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
     onConversationToolFormatToggle,
     workflowAgentId,
     isSendBlocked = false,
+
+    sendBlockedReason,
     modelPickerRequest = 0,
     onPresenceChange,
   }) => {
@@ -242,7 +244,6 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
       handleSend(currentModel, currentAccount);
     };
 
-    const { isValid: isConnected } = useServerHealth();
     const {
       aiLanguage: preferredLanguage,
       apiUrl,
@@ -251,6 +252,29 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
       promptLengthMode,
       setPromptLengthMode,
     } = useSettings();
+    const [isConnected, setIsConnected] = React.useState(true);
+    React.useEffect(() => {
+      if (!apiUrl) return;
+      let cancelled = false;
+      let failures = 0;
+      const check = async (): Promise<void> => {
+        try {
+          const res = await fetch(`${apiUrl}/v1/accounts?page=1&limit=1`, {
+            signal: AbortSignal.timeout(3000),
+          });
+          failures = res.ok ? 0 : failures + 1;
+        } catch {
+          failures++;
+        }
+        if (!cancelled) setIsConnected(failures < 2);
+      };
+      void check();
+      const id = setInterval(check, 5000);
+      return () => {
+        cancelled = true;
+        clearInterval(id);
+      };
+    }, [apiUrl]);
     const { activeFeature } = useAgentFeature();
     const workflowSync = useWorkflowAgentSync();
     const accountAgentsMap = useAccountAgents();
@@ -567,14 +591,13 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
     ]);
 
     // Calculate token count for message input (including system prompt + text snippets)
-    const messageTokenCount = React.useMemo(() => {
-      let totalTokens = countTokens(message);
+    const tokenTexts = React.useMemo(() => {
+      const texts: string[] = [message];
 
       if (attachedItems && attachedItems.length > 0) {
         attachedItems.forEach((item: any) => {
           if (item.type === 'text-snippet' && item.content) {
-            const snippetTokens = countTokens(item.content);
-            totalTokens += snippetTokens;
+            texts.push(item.content);
           }
         });
       }
@@ -598,14 +621,13 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
             styleResolved.value as any,
           );
 
-          const systemPromptTokens = countTokens(systemPrompt);
-          totalTokens += systemPromptTokens;
+          texts.push(systemPrompt);
         } catch (e) {
           console.warn('[MessageInput] Failed to calculate system prompt tokens:', e);
         }
       }
 
-      return totalTokens;
+      return texts;
     }, [
       message,
       isConversationStarted,
@@ -622,6 +644,12 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
         })),
       ),
     ]);
+
+    const tokenCounts = useTokenCounts(tokenTexts);
+    const messageTokenCount = React.useMemo(
+      () => tokenCounts.reduce((sum, n) => sum + n, 0),
+      [tokenCounts],
+    );
 
     // Get max input tokens from model config
     const maxInputTokens = React.useMemo(() => {
@@ -902,6 +930,48 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
                 Drop here to add to message
               </div>
             )}
+            {!isDropActive &&
+              (!isConnected || isTimeBlocked || isTokenLimitExceeded || isSendBlocked) && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    zIndex: 30,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px',
+                    padding: '8px 12px',
+                    borderRadius: '6px',
+                    textAlign: 'center',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    pointerEvents:
+                      isTokenLimitExceeded && isConnected && !isTimeBlocked && !isSendBlocked
+                        ? 'none'
+                        : 'auto',
+                    backdropFilter: 'blur(4px)',
+                    WebkitBackdropFilter: 'blur(4px)',
+                    backgroundColor: `color-mix(in srgb, ${$('--input-background')} 70%, transparent)`,
+                    color: !isConnected || isTokenLimitExceeded ? $('--error') : $('--warn'),
+                  }}
+                >
+                  {!isConnected && (
+                    <span>Không kết nối được tới AIWeb2API. Hãy kiểm tra backend đang chạy.</span>
+                  )}
+                  {isTimeBlocked && timeBlockLabel && (
+                    <span>DeepSeek is blocked during {timeBlockLabel.all}</span>
+                  )}
+                  {isTokenLimitExceeded && (
+                    <span>
+                      Token limit exceeded ({messageTokenCount.toLocaleString()}/
+                      {maxInputTokens?.toLocaleString()})
+                    </span>
+                  )}
+                  {isSendBlocked && sendBlockedReason && <span>{sendBlockedReason}</span>}
+                </div>
+              )}
             {mention.isOpen && (
               <MentionPopup
                 items={mention.items}
@@ -1768,6 +1838,8 @@ export default React.memo(MessageInput, (prevProps, nextProps) => {
     memorySame &&
     toolFormatSame &&
     prevProps.isSendBlocked === nextProps.isSendBlocked &&
+
+    prevProps.sendBlockedReason === nextProps.sendBlockedReason &&
     prevProps.modelPickerRequest === nextProps.modelPickerRequest;
 
   return shouldSkip;

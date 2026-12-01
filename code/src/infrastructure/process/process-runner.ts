@@ -58,7 +58,12 @@ export function runProcess(bin: string, args: string[], options: RunProcessOptio
     const child = execFile(
       bin,
       args,
-      { cwd: options.cwd, env: options.env, maxBuffer: options.maxBuffer ?? DEFAULT_MAX_BUFFER },
+      {
+        cwd: options.cwd,
+        env: options.env,
+        maxBuffer: options.maxBuffer ?? DEFAULT_MAX_BUFFER,
+        timeout: options.timeoutMs,
+      },
       (error, stdout, stderr) => {
         resolve(
           error

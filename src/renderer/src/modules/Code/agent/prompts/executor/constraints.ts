@@ -109,7 +109,7 @@ ${askSection}
 ${commentSection}
 ## Response Language Rules
 - **RESPONSE-LANGUAGE**: All prose responses must be written in ${language}. Code, identifiers, and error messages stay in their original language — never translate code itself.
-- **DEBUG-TEMPLATE**: When adding temporary debug output, use a clearly marked, removable debug-log style with a \`[DEBUG]\` tag, and list the manual test under OPEN ISSUES.
+- **DEBUG-TEMPLATE**: When adding temporary debug output, use a clearly marked, removable debug-log style with a \`[DEBUG]\` tag, using \`console.log\`, \`console.info\` or \`console.debug\` only (these are the removable debug group). \`console.warn\` and \`console.error\` are permanent logs: use them only for real abnormal situations (warn = abnormal but execution continues, error = an operation failed, pass the error object), with a \`[ModuleName]\` prefix and NO \`[DEBUG]\` tag; never use warn/error for temporary debug output. List the manual test under OPEN ISSUES.
 - **RESPONSE-STRUCTURE**: Do not restate the task. Your only output to anyone is the final send_message to the orchestrator (see HANDOFF-REPORT).
 
 ## Workflow Overrides (executor)

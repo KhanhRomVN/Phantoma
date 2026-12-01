@@ -23,7 +23,7 @@ import {
 import { isInScope, useBranchScopeStore } from '../../../shared/stores/branch-scope.store';
 
 // ── Utils ──
-import { getFileIconPath } from '@renderer/utils/file-icon';
+import { getFileIconPath, getFolderIconPath } from '@renderer/utils/file-icon';
 import { SCOPE_DOT } from '../../../shared/utils/scope-badges.util';
 
 
@@ -182,6 +182,44 @@ export const ExplorerSearchResults = memo(function ExplorerSearchResults({
 }: ExplorerSearchResultsProps) {
   const [items, setItems] = useState<string[] | null>(null);
   const [loading, setLoading] = useState(false);
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+
+  // ASSUMED: "giữ tree" = kết quả tìm kiếm hiển thị dạng cây thư mục thay vì list phẳng
+  const rows = useMemo(() => {
+    type SearchNode = { name: string; path: string; folder: boolean; children: Map<string, SearchNode> };
+    if (!items || items.length === 0) return [];
+    const top = new Map<string, SearchNode>();
+    for (const p of items) {
+      const rel = p.startsWith(`${root}/`) ? p.slice(root.length + 1) : p;
+      const parts = rel.split('/');
+      let level = top;
+      let acc = '';
+      parts.forEach((part, i) => {
+        acc = acc ? `${acc}/${part}` : part;
+        const last = i === parts.length - 1;
+        let node = level.get(part);
+        if (!node) {
+          node = { name: part, path: acc, folder: !last, children: new Map() };
+          level.set(part, node);
+        } else if (!last) {
+          node.folder = true;
+        }
+        level = node.children;
+      });
+    }
+    const out: { node: SearchNode; depth: number }[] = [];
+    const walk = (level: Map<string, SearchNode>, depth: number) => {
+      const list = [...level.values()].sort(
+        (a, b) => Number(b.folder) - Number(a.folder) || a.name.localeCompare(b.name),
+      );
+      for (const node of list) {
+        out.push({ node, depth });
+        if (node.folder && !collapsed.has(node.path)) walk(node.children, depth + 1);
+      }
+    };
+    walk(top, 0);
+    return out;
+  }, [items, root, collapsed]);
 
   useEffect(() => {
     // ── Derived ──
@@ -239,26 +277,32 @@ export const ExplorerSearchResults = memo(function ExplorerSearchResults({
     );
   }
 
+  const toggleCollapsed = (path: string) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(path)) next.delete(path);
+      else next.add(path);
+      return next;
+    });
+
   return (
     <div className={'flex-1 overflow-y-auto py-1'}>
-      {items.map((p) => {
-        const rel = p.startsWith(`${root}/`) ? p.slice(root.length + 1) : p;
-        const idx = rel.lastIndexOf('/');
-        const name = idx >= 0 ? rel.slice(idx + 1) : rel;
-        const dir = idx >= 0 ? rel.slice(0, idx) : '';
-        return (
-          <div
-            key={p}
-            title={rel}
-            onClick={() => open(p, name)}
-            className={'flex items-center gap-2 px-3 h-7 cursor-pointer hover:bg-card-hover transition-colors'}
-          >
-            <img src={getFileIconPath(name)} alt={''} className={'w-4 h-4 shrink-0'} />
-            <span className={'text-[12px] text-text-primary truncate shrink-0 max-w-[65%]'}>{name}</span>
-            {dir && <span className={'flex-1 min-w-0 truncate text-[10.5px] text-text-secondary/50'}>{dir}</span>}
-          </div>
-        );
-      })}
+      {rows.map(({ node, depth }) => (
+        <div
+          key={node.path}
+          title={node.path}
+          onClick={() => (node.folder ? toggleCollapsed(node.path) : open(node.path, node.name))}
+          className={'flex items-center gap-2 pr-3 h-7 cursor-pointer hover:bg-card-hover transition-colors'}
+          style={{ paddingLeft: `${12 + depth * 12}px` }}
+        >
+          <img
+            src={node.folder ? getFolderIconPath(node.name, !collapsed.has(node.path)) : getFileIconPath(node.name)}
+            alt={''}
+            className={'w-4 h-4 shrink-0'}
+          />
+          <span className={'text-[12px] text-text-primary truncate'}>{node.name}</span>
+        </div>
+      ))}
     </div>
   );
 });

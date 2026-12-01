@@ -2,11 +2,12 @@
  * ------------------------------------------------------------------
  * FS IPC
  * ------------------------------------------------------------------
- * Wrapper mỏng quanh window.api cho các kênh IPC fs:* (ghi file,
- * validate đường dẫn, thay thế hàng loạt) trong Code module.
+ * Wrapper mỏng quanh window.api cho các kênh IPC fs:* còn lại ở Main
+ * (ghi file sau Save As, lấy home directory) trong Code module.
+ * Replace All và validate paths đã chuyển sang Code server (codeApi.fs).
  *
  * Main constants:
- * - fsIpc : Tập hàm writeFile/validatePaths/getHomedir/replaceAll
+ * - fsIpc : Tập hàm writeFile/getHomedir
  * ------------------------------------------------------------------
  */
 
@@ -16,8 +17,5 @@ const api = () => (window as any).api;
 // ─── Constants ───────────────────────────────────────────────────────────────
 export const fsIpc = {
   writeFile: (filePath: string, content: string): Promise<any> => api().invoke('fs:write-file', filePath, content),
-  validatePaths: (paths: string[]): Promise<any> => api().invoke('fs:validate-paths', paths),
   getHomedir: (): Promise<any> => api().invoke('fs:get-homedir'),
-  replaceAll: (files: string[], query: string, replacement: string, options: unknown): Promise<any> =>
-    api().invoke('fs:replace-all', files, query, replacement, options),
 };

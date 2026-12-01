@@ -39,7 +39,7 @@ import { SyncDiffPanel, WarningBox } from './SyncBranch/SyncDiffPanel';
 import { Checkbox, Counts } from './SyncBranch/SyncBranchControls';
 
 // ── Services ──
-import { gitIpc } from '../../../../shared/ipc/git.ipc';
+
 import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Stores ──
@@ -252,7 +252,7 @@ export function SyncBranchModal({
         }
       }
       if (cancelled) return;
-      return gitIpc.invoke('git:branch-sync-preview', targetPath, ref);
+      return codeApi.git.branchSyncPreview(targetPath, ref);
     };
     run()
       .then((res: any) => {
@@ -578,7 +578,7 @@ export function SyncBranchModal({
     if (!selected) return;
     setUnpushedLoading(true);
     try {
-      const res = await gitIpc.invoke('git:unpushed-files', targetPath, selected.name);
+      const res = await codeApi.git.unpushedFiles(targetPath, selected.name);
       if (res?.error) {
         setError(res.error);
         return;
@@ -606,8 +606,7 @@ export function SyncBranchModal({
     setApplying(true);
     setError('');
     try {
-      const res = await gitIpc.invoke(
-        'git:branch-sync-apply',
+      const res = await codeApi.git.branchSyncApply(
         targetPath,
         ref,
         chosen.map((f) => f.path),

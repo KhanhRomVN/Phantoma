@@ -3,6 +3,7 @@
  * Banner + interactive host/port picker
  */
 import * as net from 'net';
+import { printPortInUseGuide } from './port-guide';
 import * as dns from 'dns';
 import * as os from 'os';
 import * as readline from 'readline';
@@ -118,12 +119,11 @@ const TOOLS: Tool[] = [
     url: 'https://github.com/KhanhRomVN/Zen',
   },
   {
-    name: 'ZenCLI',
-    summary: 'AI coding agent for the terminal',
+    name: 'Phantoma',
+    summary: 'Interconnected security and tooling suite',
     description:
-      'Terminal-native companion to Zen with a rich TUI, slash commands and persistent history.',
-    install: 'npm install -g @khanhromvn/zencli',
-    url: 'https://github.com/KhanhRomVN/ZenCLI',
+      'Proxy, recon, profile, code and emulate services working together in one suite.',
+    url: 'https://github.com/KhanhRomVN/Phantoma',
   },
 ];
 
@@ -211,7 +211,10 @@ function getLocalIPs(): string[] {
 async function isPortFree(port: number, host: string): Promise<boolean> {
   return new Promise((resolve) => {
     const server = net.createServer();
-    server.once('error', () => resolve(false));
+    server.once('error', (err: NodeJS.ErrnoException) => {
+      if (err.code === 'EADDRINUSE') printPortInUseGuide(port);
+      resolve(false);
+    });
     server.once('listening', () => {
       server.close();
       resolve(true);

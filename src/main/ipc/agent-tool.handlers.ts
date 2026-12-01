@@ -277,7 +277,7 @@ async function discoverClaudeModels(executable: string): Promise<ModelInfo[]> {
   try {
     init = await probeClaudeInitialize(executable);
   } catch (error) {
-    console.error('[DEBUG] claude initialize probe failed, dùng danh sách tĩnh:', error);
+    console.error(' claude initialize probe failed, dùng danh sách tĩnh:', error);
     return models;
   }
   const entries: any[] = Array.isArray(init?.response?.models) ? init.response.models : [];
@@ -632,13 +632,22 @@ async function startOpencodeServer(request: RunRequest): Promise<OpencodeServer>
  * Find Claude executable on system
  */
 async function findClaudeExecutable(): Promise<string | null> {
-  const candidates = [
-    path.join(os.homedir(), '.claude', 'local', 'claude'),
-    path.join(os.homedir(), '.local', 'bin', 'claude'),
-    '/opt/homebrew/bin/claude',
-    '/usr/local/bin/claude',
-    'claude', // In PATH
-  ];
+  const candidates =
+    process.platform === 'win32'
+      ? [
+          path.join(os.homedir(), '.claude', 'local', 'claude.exe'),
+          path.join(os.homedir(), '.local', 'bin', 'claude.exe'),
+          path.join(process.env.APPDATA || '', 'npm', 'claude.cmd'),
+          'claude.exe',
+          'claude', // In PATH
+        ]
+      : [
+          path.join(os.homedir(), '.claude', 'local', 'claude'),
+          path.join(os.homedir(), '.local', 'bin', 'claude'),
+          '/opt/homebrew/bin/claude',
+          '/usr/local/bin/claude',
+          'claude', // In PATH
+        ];
 
   for (const candidate of candidates) {
     try {
@@ -736,11 +745,11 @@ export function registerAgentToolHandlers() {
   ipcMain.handle('agent-tool:probe-sessions', async () => {
     const result: Record<string, unknown> = {};
     result.claude = await probeClaude().catch((error) => {
-      console.error('[DEBUG][probe] claude failed', error);
+      console.error('[probe] claude failed', error);
       return String(error);
     });
     result.codex = await probeCodex().catch((error) => {
-      console.error('[DEBUG][probe] codex failed', error);
+      console.error('[probe] codex failed', error);
       return String(error);
     });
     try {
@@ -751,7 +760,7 @@ export function registerAgentToolHandlers() {
         server.stop();
       }
     } catch (error) {
-      console.error('[DEBUG][probe] opencode failed', error);
+      console.error('[probe] opencode failed', error);
       result.opencode = String(error);
     }
     return result;

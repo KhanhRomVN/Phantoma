@@ -22,12 +22,12 @@ import {
 
 // ── Hooks ──
 import { useCodeStore, type FileNode } from '../../shared/stores/code.store';
-import { useScopeStatsStore } from '../../shared/stores/scope-stats.store';
+
 
 // ── Views
 import { TaskManager } from '../../features/tasks';
 import { WorkspaceViews, EmptyState } from '../../features/workspace';
-import { ConfirmDefaultBranchModal } from '../../features/workspace/components/modals/ConfirmDefaultBranchModal';
+
 import { ContentHeaderBar } from './Headerbar';
 import { GitView } from '../../features/git';
 import { PullRequestView } from '../../features/pull-request';
@@ -404,66 +404,39 @@ const ContentPanelInner = memo(function ContentPanelInner() {
     return false;
   });
 
-  const [mountedSessionIds, setMountedSessionIds] = useState<string[]>([]);
+  const [mountedSessions, setMountedSessions] = useState<
+    { projectId: string; sessionId: string }[]
+  >([]);
 
   useEffect(() => {
-    setMountedSessionIds([]);
-  }, [currentProjectId]);
-
-  useEffect(() => {
-    if (!activeWorkspaceSessionId || !isValidWorkspaceSession) return;
-    setMountedSessionIds((prev) =>
-      prev.includes(activeWorkspaceSessionId) ? prev : [...prev, activeWorkspaceSessionId],
+    if (!currentProjectId || !activeWorkspaceSessionId || !isValidWorkspaceSession) return;
+    setMountedSessions((prev) =>
+      prev.some((m) => m.sessionId === activeWorkspaceSessionId)
+        ? prev
+        : [...prev, { projectId: currentProjectId, sessionId: activeWorkspaceSessionId }],
     );
-  }, [activeWorkspaceSessionId, isValidWorkspaceSession]);
+  }, [currentProjectId, activeWorkspaceSessionId, isValidWorkspaceSession]);
 
-  const setActiveWorkspaceSessionId = useCodeStore((s) => s.setActiveWorkspaceSessionId);
-  const activeSessionBranch = useCodeStore((s) => {
-    const project = s.projects.find((p) => p.id === currentProjectId);
-    return (
-      project?.branches?.find((b) => b.sessions.some((sess) => sess.id === activeWorkspaceSessionId))
-        ?.name ?? null
-    );
-  });
-  // ASSUMED: scope-stats store chỉ được set khi FileExplorer mount, nên tự lấy qua API nếu còn trống
-  const effectiveDefaultBranch = useScopeStatsStore((s) => s.defaultBranchByProject[currentProjectId ?? ''] ?? '');
-  const setDefaultBranchName = useScopeStatsStore((s) => s.setDefaultBranch);
-  const currentProjectRoot = useCodeStore(
-    (s) => s.projects.find((p) => p.id === currentProjectId)?.path ?? '',
-  );
-  useEffect(() => {
-    if (!currentProjectId || !currentProjectRoot || effectiveDefaultBranch) return;
-    let cancelled = false;
-    codeApi.git
-      .defaultBranch(currentProjectRoot)
-      .then((res) => {
-        if (!cancelled && res?.name) setDefaultBranchName(currentProjectId, res.name);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [currentProjectId, currentProjectRoot, effectiveDefaultBranch, setDefaultBranchName]);
-  const [confirmedSessionIds, setConfirmedSessionIds] = useState<string[]>([]);
-  const needsDefaultBranchConfirm =
-    contentViewMode === 'workspace' &&
-    isValidWorkspaceSession &&
-    !!activeWorkspaceSessionId &&
-    !!effectiveDefaultBranch &&
-    activeSessionBranch === effectiveDefaultBranch &&
-    !confirmedSessionIds.includes(activeWorkspaceSessionId);
+
+
 
   // ── Special Views (Tasks / Workspace) ─────────────────────────────────────
-  const currentProject = useCodeStore.getState().projects.find((p) => p.id === currentProjectId);
-  const existingSessionIds = new Set(
-    (currentProject?.branches ?? []).flatMap((b) => b.sessions.map((s) => s.id)),
+
+  const allProjects = useCodeStore.getState().projects;
+  const workspaceEntries = [
+    ...mountedSessions,
+    ...(currentProjectId && isValidWorkspaceSession && activeWorkspaceSessionId
+      ? [{ projectId: currentProjectId, sessionId: activeWorkspaceSessionId }]
+      : []),
+  ].filter(
+    (m, i, arr) =>
+      arr.findIndex((x) => x.sessionId === m.sessionId) === i &&
+      !!allProjects
+        .find((p) => p.id === m.projectId)
+        ?.branches?.some((b) => b.sessions.some((s) => s.id === m.sessionId)),
   );
-  const workspaceSessionIds = [
-    ...mountedSessionIds,
-    ...(isValidWorkspaceSession && activeWorkspaceSessionId ? [activeWorkspaceSessionId] : []),
-  ].filter((id, i, arr) => arr.indexOf(id) === i && existingSessionIds.has(id));
-  const workspaceViews = workspaceSessionIds.map((id) => (
-    <WorkspaceViews key={id} sessionId={id} />
+  const workspaceViews = workspaceEntries.map((m) => (
+    <WorkspaceViews key={m.sessionId} sessionId={m.sessionId} projectId={m.projectId} />
   ));
 
   const isWorkspaceMode = contentViewMode === 'workspace' && isValidWorkspaceSession;
@@ -485,15 +458,7 @@ const ContentPanelInner = memo(function ContentPanelInner() {
         {contentViewMode === 'pullrequests' && <PullRequestView />}
 
         {contentViewMode === 'settings' && <SettingsView />}
-        <ConfirmDefaultBranchModal
-          isOpen={needsDefaultBranchConfirm}
-          branchName={activeSessionBranch ?? ''}
-          onClose={() => setActiveWorkspaceSessionId(null)}
-          onContinue={() =>
-            activeWorkspaceSessionId &&
-            setConfirmedSessionIds((prev) => [...prev, activeWorkspaceSessionId])
-          }
-        />
+
       </>
     );
   }

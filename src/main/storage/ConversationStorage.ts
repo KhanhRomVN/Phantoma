@@ -7,7 +7,7 @@
  * Cấu trúc lưu trữ (giống Zen PathService):
  *   ~/.khanhromvn-zen/projects/{md5(folderPath)}/{conversationId}/{conversationId}.json
  *
- * Định dạng file JSON giống Zen: { messages, backendConversationId, metadata, ... }
+ * Định dạng file JSON giống Zen: { messages, metadata (gồm providerConversationId), ... }
  * Key hash = folderPath (đường dẫn project); nếu không có thì dùng moduleId.
  *
  * Hàm chính:
@@ -34,7 +34,8 @@ export interface ConversationData {
   conversationId: string;
   title?: string;
   folderPath?: string | null;
-  backendConversationId?: string;
+  providerConversationId?: string;
+  connectionType?: string;
   messages: Array<{
     id: string;
     role: 'user' | 'assistant' | 'system' | 'tool';
@@ -152,8 +153,27 @@ export class ConversationStorage {
       conversationId,
       title: meta.title,
       folderPath: meta.folderPath,
-      backendConversationId: raw.backendConversationId,
-      messages: raw.messages.map((m: any) => ({ ...m, tokenUsage: m.tokenUsage ?? m.token_usage })),
+      connectionType: meta.connectionType,
+      providerConversationId:
+        meta.providerConversationId ?? raw.providerConversationId ?? raw.backendConversationId,
+      messages: raw.messages.map((m: any) => ({
+        ...m,
+        tokenUsage: m.tokenUsage ?? m.token_usage,
+        ...(m.role === 'user' || m.role === 'assistant'
+          ? {
+              providerId: m.providerId ?? meta.providerId,
+              modelId: m.modelId ?? meta.modelId,
+              accountId: m.accountId ?? (meta.account_id || undefined),
+              websiteUrl: m.websiteUrl ?? meta.websiteUrl,
+              email: m.email ?? meta.email,
+              conversationId:
+                m.conversationId ??
+                meta.providerConversationId ??
+                raw.providerConversationId ??
+                raw.backendConversationId,
+            }
+          : {}),
+      })),
       toolOutputs: raw.toolOutputs,
       questionAnswers: raw.questionAnswers,
       singleLineReviewActions: raw.singleLineReviewActions,
@@ -215,22 +235,45 @@ export class ConversationStorage {
     const overrides = data.conversationOverrides ?? this.readOverrides(existingMeta);
     const userMessages = data.messages.filter((m) => m.role === 'user');
     const totalTokenUsage = data.messages.reduce((sum, m) => sum + (m.tokenUsage || 0), 0);
+    const lastOf = (key: string): any =>
+      ([...data.messages].reverse().find((m: any) => m[key]) as any)?.[key];
+    const accountId: string = lastOf('accountId') ?? existingMeta.account_id ?? '';
+    const email: string | undefined = lastOf('email') ?? existingMeta.email;
+    const providerId: string | undefined = lastOf('providerId') ?? existingMeta.providerId;
+    const modelId: string | undefined = lastOf('modelId') ?? existingMeta.modelId;
+    const websiteUrl: string | undefined = lastOf('websiteUrl') ?? existingMeta.websiteUrl;
+    const providerConversationId: string | undefined =
+      data.providerConversationId ?? lastOf('conversationId') ?? existingMeta.providerConversationId;
 
     const out: any = {
-      messages: data.messages.map((m) => ({
-        ...m,
-        token_usage: m.tokenUsage ?? (m as any).token_usage,
-      })),
-      backendConversationId: data.backendConversationId,
+      messages: data.messages.map((m) => {
+        const {
+          providerId: _providerId,
+          modelId: _modelId,
+          accountId: _accountId,
+          websiteUrl: _websiteUrl,
+          email: _email,
+          conversationId: _conversationId,
+          ...rest
+        } = m as any;
+        return { ...rest, token_usage: m.tokenUsage ?? (m as any).token_usage };
+      }),
       metadata: {
         ...existingMeta,
         id: conversationId,
+        providerConversationId,
+        providerId,
+        connectionType: data.connectionType ?? existingMeta.connectionType,
+        modelId,
+        websiteUrl,
         title: data.title ?? existingMeta.title,
         createdAt: data.createdAt,
         lastModified: data.lastModified,
         messageCount: data.messages.length,
         totalRequests: userMessages.length,
         totalTokenUsage,
+        account_id: accountId,
+        email,
         folderPath: folderPath ?? existingMeta.folderPath,
         diagnosticEnabled: overrides?.diagnosticEnabled,
         useSkillEnabled: overrides?.useSkillEnabled,
@@ -376,7 +419,12 @@ export class ConversationStorage {
       // ASSUMED: title can arrive before the first saveConversation lands, so create a stub that saveConversation later merges into.
       const target = raw ?? {
         messages: [],
-        metadata: { id: conversationId, createdAt: now, folderPath: folderPath ?? undefined },
+        metadata: {
+          id: conversationId,
+          createdAt: now,
+          account_id: '',
+          folderPath: folderPath ?? undefined,
+        },
       };
       if (!raw) this.ensureDir(path.dirname(filePath));
       target.metadata = { ...(target.metadata || {}), title, lastModified: now };

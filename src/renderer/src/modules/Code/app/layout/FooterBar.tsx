@@ -1,4 +1,4 @@
-import { watchIpc } from '../../shared/ipc/watch.ipc';
+
 // ─── Imports ────────────────────────────────────────────────────────────
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
@@ -20,6 +20,7 @@ import { cn } from '@renderer/utils/cn';
 import { Tooltip } from '@renderer/components/ui/Tooltip';
 import { useCodeStore } from '../../shared/stores/code.store';
 import { codeApi } from '@renderer/api/code/code.api';
+import { gitSnapshots } from '../../shared/services/git-snapshot.client';
 import { useDebugStore } from '../../features/debug/stores/debug.store';
 import { SCOPE_DIFF_DOT, useScopeStats } from '../../shared/stores/scope-stats.store';
 import type { GitChangeKind } from '../../shared/utils/git-status-parser.util';
@@ -359,15 +360,7 @@ function UnpushedTooltip({ unpushed, files }: { unpushed: number; files: number 
   );
 }
 
-function RefreshTooltip({
-  lastSync,
-  everySec,
-  loading,
-}: {
-  lastSync: Date | null;
-  everySec: number;
-  loading: boolean;
-}) {
+function RefreshTooltip({ lastSync, loading }: { lastSync: Date | null; loading: boolean }) {
   return (
     <Panel width={210} title="Git status sync">
       <Row
@@ -376,7 +369,7 @@ function RefreshTooltip({
         value={lastSync ? lastSync.toLocaleTimeString() : '—'}
         valueClass="text-text-primary"
       />
-      <Row label="Auto refresh" value={`${everySec}s`} valueClass="text-text-secondary" />
+      <Row label="Auto refresh" value="Realtime" valueClass="text-text-secondary" />
       <Hint>Click to refresh now</Hint>
     </Panel>
   );
@@ -556,7 +549,6 @@ interface GitInfo {
   unpushed: number;
 }
 
-const REFRESH_MS = 15000;
 
 const VIEW_LABELS: Record<string, string> = {
   files: 'Files',
@@ -633,88 +625,40 @@ export function FooterBar({ className }: FooterBarProps) {
   const [lastSync, setLastSync] = useState<Date | null>(null);
   const [now, setNow] = useState(() => new Date());
 
-  const loadGit = useCallback(async () => {
+  useEffect(() => {
     if (!projectPath) {
       setGit(null);
       return;
     }
     setLoading(true);
-    try {
-      const res = await codeApi.git.status(projectPath).catch(() => null);
-      if (!res) {
+    return gitSnapshots.subscribe(projectPath, (snapshot) => {
+      setLoading(false);
+      if (!snapshot) {
         setGit(null);
         return;
       }
-      const diffs = Object.entries(res.diffStats ?? {}).map(([path, s]) => ({
-        path,
-        added: (s as { added: number }).added,
-        deleted: (s as { deleted: number }).deleted,
-      })) as DiffEntry[];
-      const unstaged: GitFile[] = [];
-      const staged: GitFile[] = [];
-      for (const line of String(res.output ?? '').split('\n')) {
-        if (line.length < 4) continue;
-        const x = line[0];
-        const y = line[1];
-        let p = line.slice(3).trim();
-        const arrow = p.indexOf(' -> ');
-        if (arrow >= 0) p = p.slice(arrow + 4);
-        p = p.replace(/^"|"$/g, '').replace(/\/$/, '');
-        if (!p) continue;
-        const code = x + y;
-        const kind: GitChangeKind = code.includes('D')
-          ? 'deleted'
-          : code === '??' || code.includes('A')
-            ? 'added'
-            : 'modified';
-        const untracked = x === '?';
-        if (untracked || y !== ' ') unstaged.push({ path: p, kind });
-        else if (x !== ' ') staged.push({ path: p, kind });
-      }
       setGit({
-        branch: res.branch || 'detached',
-        unstaged,
-        staged,
-        committed: Array.isArray(res.committedFiles) ? (res.committedFiles as string[]) : [],
-        added: diffs.reduce((n, d) => n + d.added, 0),
-        deleted: diffs.reduce((n, d) => n + d.deleted, 0),
-        topDiffs: [...diffs]
-          .sort((a, b) => b.added + b.deleted - (a.added + a.deleted))
-          .slice(0, 5),
-        unpushed: (res.unpushedCommits ?? []).length,
+        branch: snapshot.branch || 'detached',
+        unstaged: snapshot.unstaged,
+        staged: snapshot.staged,
+        committed: snapshot.committedFiles,
+        added: snapshot.diffTotals.added,
+        deleted: snapshot.diffTotals.deleted,
+        topDiffs: snapshot.topDiffs,
+        unpushed: snapshot.unpushedCount,
       });
-      setLastSync(new Date());
-    } catch {
-      setGit(null);
-    } finally {
-      setLoading(false);
-    }
+      setLastSync(new Date(snapshot.generatedAt));
+    });
   }, [projectPath]);
 
-  useEffect(() => {
-    void loadGit();
-    const t = setInterval(() => void loadGit(), REFRESH_MS);
-    return () => clearInterval(t);
-  }, [loadGit]);
-
-  useEffect(() => {
+  const refreshGit = useCallback(() => {
     if (!projectPath) return;
-    void watchIpc.watchDir(projectPath).catch(() => undefined);
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const onChange = (_event: any, payload?: { projectPath?: string }) => {
-      if (payload?.projectPath && payload.projectPath !== projectPath) return;
-      clearTimeout(timer);
-      timer = setTimeout(() => void loadGit(), 300);
-    };
-    const offDir = watchIpc.onDirChanged(onChange);
-    const offIndex = watchIpc.onIndexChanged(onChange);
-    return () => {
-      clearTimeout(timer);
-      offDir();
-      offIndex();
-      void watchIpc.unwatchDir(projectPath).catch(() => undefined);
-    };
-  }, [projectPath, loadGit]);
+    setLoading(true);
+    void codeApi.git
+      .snapshot(projectPath)
+      .catch(() => null)
+      .finally(() => setLoading(false));
+  }, [projectPath]);
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 30000);
@@ -836,11 +780,8 @@ export function FooterBar({ className }: FooterBarProps) {
         )}
 
         {projectPath && (
-          <Tip content={<RefreshTooltip lastSync={lastSync} everySec={REFRESH_MS / 1000} loading={loading} />}>
-            <span
-              className={cn(item, 'text-text-secondary', clickable)}
-              onClick={() => void loadGit()}
-            >
+          <Tip content={<RefreshTooltip lastSync={lastSync} loading={loading} />}>
+            <span className={cn(item, 'text-text-secondary', clickable)} onClick={refreshGit}>
               {loading ? (
                 <Loader2 className="w-3 h-3 animate-spin" />
               ) : (

@@ -27,7 +27,6 @@ export interface Model {
   };
 }
 
-
 // Danh sách cấp 1 giống wu: mỗi agent (Claude Code / Codex / OpenCode) là một "provider",
 // models lấy từ discovery riêng của agent đó
 const AGENT_PROVIDERS: Array<{ kind: AgentKind; id: string; name: string; url: string }> = [
@@ -51,7 +50,7 @@ export async function fetchProviders(): Promise<Provider[]> {
     }
 
     const discovered: any[] = r.status === 'fulfilled' ? r.value.providers : [];
-    const agents: string[] = r.status === "fulfilled" ? (r.value.agents ?? []) : [];
+    const agents: string[] = r.status === 'fulfilled' ? (r.value.agents ?? []) : [];
     const models: Model[] = discovered.flatMap((p) =>
       p.models.map((m: any) => ({
         id: m.id,
@@ -97,7 +96,7 @@ export async function discoverProvider(id: string): Promise<Provider> {
       id: m.id,
       name: m.name,
       contextWindow: m.contextWindow,
-        variants: m.variants ?? [],
+      variants: m.variants ?? [],
       capabilities: { streaming: true, toolUse: true, imageUpload: false },
     })),
   );
@@ -145,7 +144,7 @@ export async function fetchAgentSessions(): Promise<AgentSessionItem[]> {
   const items = settled.flatMap((r, i): AgentSessionItem[] => {
     const agent = AGENT_PROVIDERS[i];
     if (r.status === 'rejected') {
-      console.error(`[DEBUG] list sessions ${agent.name} failed:`, r.reason);
+      console.error(` list sessions ${agent.name} failed:`, r.reason);
       return [];
     }
     return r.value.map((s) => ({
@@ -157,7 +156,6 @@ export async function fetchAgentSessions(): Promise<AgentSessionItem[]> {
   });
   return items.sort((a, b) => b.updatedAt - a.updatedAt);
 }
-
 
 export interface AgentRunHandle {
   runId: string;
@@ -211,5 +209,3 @@ export function startAgentRun(request: Omit<RunRequest, 'runId'>): AgentRunHandl
 export function interruptAgentRun(runId: string): Promise<void> {
   return agentToolIpc.interrupt(runId);
 }
-
-

@@ -100,6 +100,8 @@ export interface MessageInputProps {
   onConversationToolFormatToggle?: (format?: 'xml' | 'json') => void;
   workflowAgentId?: WorkflowAgentId | null;
   isSendBlocked?: boolean;
+
+  sendBlockedReason?: string;
   modelPickerRequest?: number;
   onPresenceChange?: (otherWindows: number) => void;
 }

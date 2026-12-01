@@ -7,7 +7,7 @@
  * Main features:
  * - messagesRef               : Ref for messages list
  * - currentConversationIdRef  : Ref for current conversation ID
- * - backendConversationIdRef  : Ref cho backend conversation ID
+ * - providerConversationIdRef  : Ref cho backend conversation ID
  * - abortControllerRef        : Ref cho AbortController
  * ------------------------------------------------------------------
  */
@@ -23,7 +23,7 @@ import { Message } from '../../types/message.types';
 export const useConversationRefs = () => {
   const messagesRef = useRef<Message[]>([]);
   const currentConversationIdRef = useRef<string>('');
-  const backendConversationIdRef = useRef<string>('');
+  const providerConversationIdRef = useRef<string>('');
   const lastUsedModelRef = useRef<any>(null);
   const lastUsedAccountRef = useRef<any>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -35,7 +35,7 @@ export const useConversationRefs = () => {
   return {
     messagesRef,
     currentConversationIdRef,
-    backendConversationIdRef,
+    providerConversationIdRef,
     lastUsedModelRef,
     lastUsedAccountRef,
     abortControllerRef,

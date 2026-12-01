@@ -96,12 +96,16 @@ interface ChatFooterProps {
   workflowAgentId?: WorkflowAgentId | null;
   autoScrollPaused?: boolean;
   scrollToBottom?: () => void;
+  isSendBlocked?: boolean;
+  sendBlockedReason?: string;
 }
 
 const ChatFooter: React.FC<ChatFooterProps> = ({
   message,
   setMessage,
   isHistoryMode,
+  isSendBlocked,
+  sendBlockedReason,
   uploadedFiles,
   attachedItems,
   textareaRef,
@@ -342,6 +346,8 @@ const ChatFooter: React.FC<ChatFooterProps> = ({
           workflowAgentId={workflowAgentId}
           autoScrollPaused={autoScrollPaused}
           scrollToBottom={scrollToBottom}
+          isSendBlocked={isSendBlocked}
+          sendBlockedReason={sendBlockedReason}
         />
       </div>
     </div>
