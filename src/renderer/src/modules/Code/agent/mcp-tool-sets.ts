@@ -77,7 +77,6 @@ const getModeMcpToolNames = (): string[] => {
     .filter((p) => p.sessionId === sessionId && p.workflowAgentId)
     .map((p) => p.workflowAgentId as string);
   if (agentIds.length === 0) {
-    console.warn('[DEBUG][McpToolSets] mode=single-agent', { sessionId, tools: SINGLE_AGENT_TOOLS });
     return SINGLE_AGENT_TOOLS;
   }
 
@@ -88,6 +87,5 @@ const getModeMcpToolNames = (): string[] => {
     (ROLE_TOOLS[role] ?? []).forEach((name) => names.add(name));
   }
   const result = names.size > 0 ? Array.from(names) : SINGLE_AGENT_TOOLS;
-  console.warn('[DEBUG][McpToolSets] mode=multi-agent', { sessionId, agentIds, tools: result });
   return result;
 };

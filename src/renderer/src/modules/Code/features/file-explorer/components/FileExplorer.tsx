@@ -1,4 +1,4 @@
-import { watchIpc } from '../../../shared/ipc/watch.ipc';
+import { codeEvents } from '../../../shared/services/code-events.client';
 // ─── Imports ────────────────────────────────────────────────────────────
 
 // ── React ──
@@ -99,10 +99,6 @@ export function FileExplorer() {
     if (!projectPath || projectPath === projectPathRef.current) return;
     projectPathRef.current = projectPath;
 
-    // fs:watch-dir is a file system watcher, keep IPC for now (needs main process file watcher)
-    watchIpc.watchDir(projectPath).catch((err) => {
-      console.error('[FileExplorer] Failed to start watcher:', err);
-    });
 
     const normalize = (p: string) => p.replace(/\/+$/, '');
     const normalizedRoot = normalize(projectPath);
@@ -122,17 +118,24 @@ export function FileExplorer() {
       pendingDirs.clear();
       if (rootChanged) void refreshProjectTree(id, projectPath);
     };
-    const handler = (_event: any, payload: { dirPath: string }) => {
-      pendingDirs.add(payload.dirPath);
+    const schedule = () => {
       if (!flushTimer) flushTimer = setTimeout(flush, 200);
     };
-
-    const offDirChanged = watchIpc.onDirChanged(handler);
+    const offEvents = codeEvents.subscribe(projectPath, {
+      onFsChange: (event) => {
+        if (event.rescanRequired) pendingDirs.add(projectPath);
+        event.changedDirectories.forEach((dirPath) => pendingDirs.add(dirPath));
+        schedule();
+      },
+      onResync: () => {
+        pendingDirs.add(projectPath);
+        schedule();
+      },
+    });
 
     return () => {
       clearTimeout(flushTimer);
-      offDirChanged();
-      watchIpc.unwatchDir(projectPath).catch(() => {});
+      offEvents();
       projectPathRef.current = null;
     };
   }, [project?.explorerRoot, project?.path]);
@@ -644,13 +647,15 @@ export function FileExplorer() {
       clearTimeout(timer);
       timer = setTimeout(() => void load(), 300);
     };
-    const offDirChange = watchIpc.onDirChanged(onChange);
-    const offIndexChange = watchIpc.onIndexChanged(onChange);
+    const offEvents = codeEvents.subscribe(gitRoot, {
+      onFsChange: onChange,
+      onGitChange: onChange,
+      onResync: onChange,
+    });
     return () => {
       cancelled = true;
       clearTimeout(timer);
-      offDirChange();
-      offIndexChange();
+      offEvents();
     };
   }, [gitRoot, currentProjectId, stateScope, stateActive]);
 

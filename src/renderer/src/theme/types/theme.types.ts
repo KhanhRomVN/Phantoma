@@ -7,12 +7,28 @@ export interface ThemeColors {
   [key: string]: string;
 }
 
-export interface MonacoTheme {
-  base: 'vs' | 'vs-dark' | 'hc-black';
-  inherit: boolean;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  rules: any[];
-  colors: Record<string, string>;
+export interface CodeMirrorTheme {
+  background: string;
+  foreground: string;
+  caret: string;
+  selection: string;
+  activeLine: string;
+  gutterForeground: string;
+  syntax: {
+    comment: string;
+    keyword: string;
+    string: string;
+    number: string;
+    function: string;
+    type: string;
+    variable: string;
+    operator: string;
+    constant: string;
+    tag: string;
+    attribute: string;
+    escape: string;
+    invalid: string;
+  };
 }
 
 export type ThemeType = 'light' | 'dark';
@@ -21,7 +37,7 @@ export interface ThemeConfig {
   id: string;
   name: string;
   type: ThemeType;
-  monaco: MonacoTheme;
+  codemirror: CodeMirrorTheme;
   tailwind: ThemeColors;
   accentColors: string[];
   typography?: {

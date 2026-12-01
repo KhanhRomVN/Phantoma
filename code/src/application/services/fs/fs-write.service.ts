@@ -1,10 +1,12 @@
 import type { FileSystemWritePort, DirEntry, FsOk } from '../../ports/filesystem.port';
 import type { PathAccessPort } from '../../ports/path-access.port';
+import type { WriteGrantService } from './write-grant.service';
 
 export class FsWriteService {
   constructor(
     private readonly fsWrite: FileSystemWritePort,
     private readonly pathAccess: PathAccessPort,
+    private readonly grants: WriteGrantService,
   ) {}
 
   async listDir(rawPath: unknown): Promise<DirEntry[]> {
@@ -12,12 +14,14 @@ export class FsWriteService {
     return this.fsWrite.listDir(dirPath);
   }
 
-  async writeFile(rawPath: unknown, content: string, allowSensitive: boolean): Promise<FsOk> {
+  async writeFile(rawPath: unknown, content: string, allowSensitive: boolean, grantId?: unknown): Promise<FsOk> {
+    const granted = typeof grantId === 'string' && grantId !== '';
     const filePath = this.pathAccess.safePath(rawPath, 'path', {
       write: true,
-      withinProject: true,
+      withinProject: !granted,
       allowSensitive,
     });
+    if (granted) this.grants.consume(grantId, filePath);
     return this.fsWrite.writeFile(filePath, content);
   }
 

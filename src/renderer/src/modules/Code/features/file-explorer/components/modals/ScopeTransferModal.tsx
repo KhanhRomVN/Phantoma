@@ -29,7 +29,7 @@ import {
 import { Button } from '@renderer/components/ui/Button/Button';
 
 // ── Services ──
-import { gitIpc } from '../../../../shared/ipc/git.ipc';
+
 import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Utils ──
@@ -110,7 +110,7 @@ export function ScopeTransferModal({
     setDiffPath(null);
     setError('');
     setConflicts([]);
-    gitIpc.invoke('git:branch-sync-preview', targetPath, sourceBranch)
+    codeApi.git.branchSyncPreview(targetPath, sourceBranch)
       .then((res: { files?: SyncFile[] }) => {
         if (cancelled) return;
         const byPath = new Map<string, SyncFile>((res?.files ?? []).map((f) => [f.path, f]));

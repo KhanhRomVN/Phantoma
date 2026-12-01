@@ -8,12 +8,17 @@ import type {
   GrepOptions,
 } from '../../ports/filesystem.port';
 import type { PathAccessPort } from '../../ports/path-access.port';
+import { QuickOpenService } from './quick-open.service';
 
 export class FsQueryService {
+  private readonly quickOpenService: QuickOpenService;
+
   constructor(
     private readonly fsRead: FileSystemReadPort,
     private readonly pathAccess: PathAccessPort,
-  ) {}
+  ) {
+    this.quickOpenService = new QuickOpenService(fsRead);
+  }
 
   async readFile(rawPath: unknown, trusted: boolean): Promise<string> {
     const filePath = this.pathAccess.safePath(rawPath, 'path', {
@@ -72,5 +77,10 @@ export class FsQueryService {
   async listProjectFiles(rawRoot: unknown): Promise<{ files: string[] }> {
     const root = this.pathAccess.safePath(rawRoot, 'root', { withinProject: true });
     return this.fsRead.listProjectFiles(root);
+  }
+
+  async quickOpen(rawRoot: unknown, query: string, limit?: number): Promise<{ files: string[] }> {
+    const root = this.pathAccess.safePath(rawRoot, 'root', { withinProject: true });
+    return this.quickOpenService.search(root, query, limit);
   }
 }

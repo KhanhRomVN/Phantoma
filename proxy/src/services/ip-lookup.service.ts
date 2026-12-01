@@ -432,7 +432,6 @@ export async function lookupIp(target: string | null, force = false): Promise<Ip
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'failed';
         errors.push(`${provider.id}: ${msg}`);
-        logger.warn(`[DEBUG] lookup ${key} failed on ${provider.id}: ${msg}`);
       }
     }),
   );

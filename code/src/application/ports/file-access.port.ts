@@ -7,6 +7,7 @@ export interface FileStatLike {
 export interface FilePort {
   readText(filePath: string): Promise<string>;
   writeFile(filePath: string, content: string, mode?: number): Promise<void>;
+  appendText(filePath: string, content: string): Promise<void>;
   mkdirp(dirPath: string): Promise<void>;
   realpath(targetPath: string): Promise<string>;
   exists(targetPath: string): Promise<boolean>;

@@ -7,7 +7,7 @@
  * (via chokidar), thực thi shell command và quản lý chứng chỉ TLS hệ thống.
  *
  * Constants:
- * - watchers      : Map quản lý các FSWatcher cấp thư mục đang hoạt động
+
  * - fileWatchers  : Map quản lý các FSWatcher cấp file đơn lẻ đang hoạt động
  *
  * Channels:
@@ -24,8 +24,7 @@
  * - fs:search           : Tìm kiếm nâng cao với option case/word/regex/include/exclude
  * - fs:replace-all      : Thay thế hàng loạt chuỗi khớp trong nhiều file
  * - shell:open-path     : Mở path mặc định bằng ứng dụng hệ thống (xdg-open/open)
- * - fs:watch-dir        : Bắt đầu giám sát thay đổi trong thư mục
- * - fs:unwatch-dir      : Ngừng giám sát thư mục
+
  * - fs:watch-file       : Giám sát thay đổi của một file cụ thể
  * - fs:get-homedir      : Lấy đường dẫn home directory hiện tại
  * - fs:validate-paths   : Kiểm tra sự tồn tại và tính hợp lệ của danh sách paths
@@ -38,8 +37,7 @@
  * - matchPattern()      : Helper so khớp glob pattern đơn giản
  * - globToRegex()       : Converter Glob -> RegExp
  * - buildSearchRegex()  : Builder RegExp cho search feature
- * - startWatching()     : Lifecycle manager cho directory watchers
- * - stopWatching()      : Cleanup cho directory watchers
+
  * - startWatchingFile() : Lifecycle manager cho file watchers
  * - stopWatchingFile()  : Cleanup cho file watchers
  * ------------------------------------------------------------------
@@ -57,7 +55,6 @@ import { exec as execCallback, spawn, ChildProcess } from 'child_process';
 
 // ── External ──
 import chokidar, { FSWatcher } from 'chokidar';
-import debounce from 'lodash.debounce';
 
 // ── Internal ──
 import { writeLogFromRenderer } from '../utils/logger';
@@ -155,104 +152,6 @@ function buildRgArgs(query: string, options: RgSearchOptions, searchPath: string
   for (const glob of splitGlobs(options.excludePattern)) args.push('--glob', `!${glob}`);
   args.push('--regexp', query, '--', searchPath);
   return args;
-}
-
-// ─── Watcher Manager ─────────────────────────────────────────────────────────
-
-const watchers = new Map<string, FSWatcher>();
-const gitWatchers = new Map<string, FSWatcher>();
-const watcherRefs = new Map<string, number>();
-
-function resolveGitDir(projectPath: string): string | null {
-  const dotGit = path.join(projectPath, '.git');
-  try {
-    if (fs.statSync(dotGit).isDirectory()) return dotGit;
-    const m = fs.readFileSync(dotGit, 'utf-8').match(/^gitdir:\s*(.+)$/m);
-    return m ? path.resolve(projectPath, m[1].trim()) : null;
-  } catch {
-    return null;
-  }
-}
-
-function startWatching(projectPath: string, sender: Electron.WebContents): void {
-  if (watchers.has(projectPath)) return;
-
-  const changedDirs = new Set<string>();
-
-  const flush = debounce(
-    () => {
-      changedDirs.forEach((dirPath) => {
-        sender.send('fs:dir-changed', { dirPath, projectPath });
-      });
-      changedDirs.clear();
-    },
-    300,
-    { maxWait: 1000 },
-  );
-
-  const watcher = chokidar.watch(projectPath, {
-    ignored: [/[\/\\](node_modules|\.git)[\/\\]./, '**/log.log'],
-    persistent: true,
-    ignoreInitial: true,
-    depth: 99,
-  });
-
-  watcher.on('all', (_eventName, filePath) => {
-    const dir = path.dirname(filePath);
-    changedDirs.add(dir);
-    flush();
-  });
-
-  const notifyRemoved = (removedPath: string) =>
-    sender.send('fs:path-removed', { path: removedPath, projectPath });
-  watcher.on('unlink', notifyRemoved);
-  watcher.on('unlinkDir', notifyRemoved);
-
-  watcher.on('error', (err) => {
-    logger.error('[fs:watcher] Error watching ' + projectPath + ':', err.message);
-  });
-
-  watchers.set(projectPath, watcher);
-
-  const gitDir = resolveGitDir(projectPath);
-  if (gitDir) {
-    const notify = debounce(() => sender.send('git:index-changed', { projectPath }), 200, {
-      maxWait: 600,
-    });
-    const gitWatcher = chokidar.watch(gitDir, {
-      ignored: (p: string) => {
-        const rel = path.relative(gitDir, p);
-        return (
-          rel !== '' &&
-          rel !== 'index' &&
-          rel !== 'HEAD' &&
-          rel !== 'refs' &&
-          !rel.startsWith('refs' + path.sep)
-        );
-      },
-      persistent: true,
-      ignoreInitial: true,
-      depth: 6,
-    });
-    gitWatcher.on('all', notify);
-    gitWatcher.on('error', (err) => {
-      logger.error('[fs:git-watcher] Error watching ' + gitDir + ':', err.message);
-    });
-    gitWatchers.set(projectPath, gitWatcher);
-  }
-}
-
-function stopWatching(projectPath: string): void {
-  const watcher = watchers.get(projectPath);
-  if (watcher) {
-    watcher.close();
-    watchers.delete(projectPath);
-  }
-  const gitWatcher = gitWatchers.get(projectPath);
-  if (gitWatcher) {
-    gitWatcher.close();
-    gitWatchers.delete(projectPath);
-  }
 }
 
 // ─── Per-file Watcher ────────────────────────────────────────────────────────
@@ -360,7 +259,7 @@ export function setupFSHandlers() {
       const stats = fs.statSync(fullPath);
       return {
         name: file,
-        path: fullPath,
+        path: fullPath.replace(/\\/g, '/'),
         isDirectory: stats.isDirectory(),
         size: stats.size,
         mtime: stats.mtimeMs,
@@ -448,7 +347,7 @@ export function setupFSHandlers() {
     }
     fs.mkdirSync(dir, { recursive: true });
     fs.cpSync(src, target, { recursive: true, errorOnExist: true });
-    return target;
+    return target.replace(/\\/g, '/');
   });
 
   // Find files by pattern
@@ -474,7 +373,7 @@ export function setupFSHandlers() {
       }
     };
     walk(dirPath, 0);
-    return results.map((p) => ({ path: p }));
+    return results.map((p) => ({ path: p.replace(/\\/g, '/') }));
   });
 
   // Streaming content search powered by ripgrep (results pushed via fs:search-chunk / fs:search-done)
@@ -659,23 +558,6 @@ export function setupFSHandlers() {
     return { ok: true };
   });
 
-  // File watcher
-  ipcMain.handle('fs:watch-dir', async (event, projectPath: string) => {
-    startWatching(projectPath, event.sender);
-    watcherRefs.set(projectPath, (watcherRefs.get(projectPath) ?? 0) + 1);
-    return true;
-  });
-
-  ipcMain.handle('fs:unwatch-dir', async (_, projectPath: string) => {
-    const left = (watcherRefs.get(projectPath) ?? 1) - 1;
-    if (left > 0) {
-      watcherRefs.set(projectPath, left);
-      return true;
-    }
-    watcherRefs.delete(projectPath);
-    stopWatching(projectPath);
-    return true;
-  });
 
   // Per-file watcher
   ipcMain.handle('fs:watch-file', async (event, filePath: string) => {

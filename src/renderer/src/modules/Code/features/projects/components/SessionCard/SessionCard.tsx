@@ -5,8 +5,7 @@ import { memo, useState } from 'react';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';
-import { Tooltip } from '@renderer/components/ui/Tooltip';
-import { TOOLTIP_CLASS } from '../../../../app/layout/FooterBar';
+
 // ── Task link ──
 import { useCodeStore } from '../../../../shared/stores/code.store';
 import { useSessionTasks } from '../../hooks/useSessionTasks';
@@ -16,7 +15,6 @@ import { TASK_DRAG_TYPE } from '../../../../shared/constants/dnd.constants';
 import { MenuPosition, SessionInfo, ProcessInteractHandler } from '../../types/session.types';
 
 import { getTempSessionName } from '../../utils/session.util';
-import { SessionTooltipContent } from './SessionHoverTooltip';
 
 import { AgentChip, ZenBadge, ProcessList, TaskIconButton } from './SessionBadges';
 export const SessionCard = memo(function SessionCard({
@@ -30,7 +28,6 @@ export const SessionCard = memo(function SessionCard({
   projectName = '',
   branchName = '',
   projectId = '',
-  branchPath = '',
   onDropTask,
 }: {
   branchPath?: string;
@@ -67,27 +64,6 @@ export const SessionCard = memo(function SessionCard({
   };
 
   return (
-    <Tooltip
-      side="right"
-      align="start"
-      sideOffset={10}
-      followMouse
-      className="block w-full"
-      contentClassName={TOOLTIP_CLASS}
-      content={
-        <SessionTooltipContent
-          session={session}
-          displayName={displayName}
-          task={task}
-          projectName={projectName}
-          branchName={branchName}
-          subTasks={subTasks}
-          zenChatCount={zenChatCount}
-          branchPath={branchPath || projectPath || ''}
-          projectId={projectId}
-        />
-      }
-    >
       <div
         className={cn(
           'bg-card-background border rounded-lg px-3 py-2.5 flex flex-col gap-[3px] cursor-pointer transition-colors',
@@ -178,10 +154,8 @@ export const SessionCard = memo(function SessionCard({
           />
         )}
       </div>
-    </Tooltip>
   );
 });
-
 function SelectedDashedFrame() {
   return (
     <span className="absolute -inset-px rounded-lg border-2 border-dashed border-primary pointer-events-none" />

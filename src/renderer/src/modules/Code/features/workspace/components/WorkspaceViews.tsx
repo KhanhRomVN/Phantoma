@@ -1,5 +1,5 @@
 import { terminalIpc } from '../../../shared/ipc/terminal.ipc';
-import { watchIpc } from '../../../shared/ipc/watch.ipc';
+import { codeEvents } from '../../../shared/services/code-events.client';
 import { dialogIpc } from '@renderer/ipc/dialog.ipc';
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useCodeStore, type StoredWorkspacePanel } from '../../../shared/stores/code.store';
@@ -47,6 +47,7 @@ export type { PanelType, WorkspacePanel } from '../../../shared/utils/workspace-
 interface WorkspaceViewsProps {
   initialPanels?: WorkspacePanel[];
   sessionId: string;
+  projectId?: string;
 }
 
 // Stable reference so the zustand selectors below don't return a fresh [] every call
@@ -69,34 +70,38 @@ const createPanelId = (type: PanelType) =>
 export const WorkspaceViews = memo(function WorkspaceViews({
   initialPanels = [],
   sessionId,
+  projectId,
 }: WorkspaceViewsProps) {
-  const currentProjectId = useCodeStore((s) => s.currentProjectId);
+  const storeProjectId = useCodeStore((s) => s.currentProjectId);
+  const currentProjectId = projectId ?? storeProjectId;
   const updateProject = useCodeStore((s) => s.updateProject);
   const updatePanelZenCliBinding = useCodeStore((s) => s.updatePanelZenCliBinding);
 
   // Persisted state from the store
   const allStoredPanels = useCodeStore(
-    (s) => s.projects.find((p) => p.id === s.currentProjectId)?.workspacePanels ?? NO_PANELS,
+    (s) => s.projects.find((p) => p.id === currentProjectId)?.workspacePanels ?? NO_PANELS,
   );
   const storedActiveId = useCodeStore((s) => {
-    const p = s.projects.find((x) => x.id === s.currentProjectId);
+    const p = s.projects.find((x) => x.id === currentProjectId);
     const perSession = p?.activeWorkspacePanelIds?.[sessionId];
     if (perSession !== undefined) return perSession;
     return s.activeWorkspaceSessionId === sessionId ? (p?.activeWorkspacePanelId ?? null) : null;
   });
   const storedLayouts = useCodeStore(
-    (s) => s.projects.find((p) => p.id === s.currentProjectId)?.workspaceLayouts ?? NO_LAYOUTS,
+    (s) => s.projects.find((p) => p.id === currentProjectId)?.workspaceLayouts ?? NO_LAYOUTS,
   );
   const storedLayout = storedLayouts[sessionId];
   const currentProjectPath = useCodeStore((s) => {
-    const project = s.projects.find((p) => p.id === s.currentProjectId);
+    const project = s.projects.find((p) => p.id === currentProjectId);
     const branch = (project as any)?.branches?.find((b: any) =>
       b.sessions?.some((sess: any) => sess.id === sessionId),
     );
     return branch?.path ?? project?.path;
   });
 
-  const isActive = useCodeStore((s) => s.activeWorkspaceSessionId === sessionId);
+  const isActive = useCodeStore(
+    (s) => s.activeWorkspaceSessionId === sessionId && s.currentProjectId === currentProjectId,
+  );
   const isViewVisible = useCodeStore((s) => s.contentViewMode === 'workspace');
 
   const belongsToSession = (p: StoredWorkspacePanel) =>
@@ -293,7 +298,7 @@ export const WorkspaceViews = memo(function WorkspaceViews({
           activePanelId: focusedActiveId,
         })
 
-        .catch((err) => console.error('[DEBUG] saveWorkspace FAILED', sessionId, err));
+        .catch((err) => console.error(' saveWorkspace FAILED', sessionId, err));
     }, 500);
     return () => clearTimeout(timer);
   }, [sessionId, panels, paneTabs, paneActive, focusedPane, sizes, focusedActiveId]);
@@ -322,7 +327,7 @@ export const WorkspaceViews = memo(function WorkspaceViews({
     } else {
       const codeState = useCodeStore.getState();
       const unsaved = codeState.projects.find(
-        (p) => p.id === codeState.currentProjectId,
+        (p) => p.id === currentProjectId,
       )?.unsavedFiles;
       const previewPanel = useWorkspaceSettings.getState().reusePreviewTab
         ? panels.find((p) => p.type === 'file' && p.preview && !unsaved?.has(p.id))
@@ -452,7 +457,7 @@ export const WorkspaceViews = memo(function WorkspaceViews({
   }, [closeTerminalRequest, sessionId, panels, clearCloseTerminalRequest]);
 
   const unsavedFileIds = useCodeStore(
-    (s) => s.projects.find((p) => p.id === s.currentProjectId)?.unsavedFiles,
+    (s) => s.projects.find((p) => p.id === currentProjectId)?.unsavedFiles,
   );
 
   useEffect(() => {
@@ -473,17 +478,14 @@ export const WorkspaceViews = memo(function WorkspaceViews({
 
   useEffect(() => {
     if (!currentProjectId) return;
-    const onProcessInfo = (
-      _event: unknown,
-      payload: {
-        terminalId: string;
-        panelId?: string;
-        command: string;
-        displayCommand?: string;
-        ports: number[];
-        alive: boolean;
-      },
-    ) => {
+    const onProcessInfo = (payload: {
+      terminalId: string;
+      panelId?: string;
+      command: string;
+      displayCommand?: string;
+      ports: number[];
+      alive: boolean;
+    }) => {
       const { panelId } = payload;
       const panel = panelsRef.current.find((p) => p.id === panelId);
       if (!panelId || !panel) return;
@@ -759,7 +761,6 @@ export const WorkspaceViews = memo(function WorkspaceViews({
     [workflowAgents],
   );
 
-
   // ─── Design panel integration ────────────────────────────────────────
 
   useEffect(() => {
@@ -791,7 +792,6 @@ export const WorkspaceViews = memo(function WorkspaceViews({
     return () => window.removeEventListener('workspace:open-design', handleOpenDesign);
   }, [state]);
 
-
   const closeOrchestratorWorkflow = useCallback(() => {
     if (!pendingOrchestratorCloseId) return;
     const workflow = useWorkflowStore.getState();
@@ -807,7 +807,7 @@ export const WorkspaceViews = memo(function WorkspaceViews({
     (id: string) => {
       const state = useCodeStore.getState();
       const isDirty = state.projects
-        .find((p) => p.id === state.currentProjectId)
+        .find((p) => p.id === currentProjectId)
         ?.unsavedFiles.has(id);
       const panel = panels.find((p) => p.id === id);
       if (
@@ -837,7 +837,7 @@ export const WorkspaceViews = memo(function WorkspaceViews({
   const requestClosePanels = useCallback(
     (ids: string[]) => {
       const state = useCodeStore.getState();
-      const unsaved = state.projects.find((p) => p.id === state.currentProjectId)?.unsavedFiles;
+      const unsaved = state.projects.find((p) => p.id === currentProjectId)?.unsavedFiles;
       ids.forEach((id) => {
         const panel = panelsRef.current.find((p) => p.id === id);
         if (!panel || panel.pinned) return;
@@ -1211,7 +1211,7 @@ export const WorkspaceViews = memo(function WorkspaceViews({
       removed.clear();
       const unsaved = useCodeStore
         .getState()
-        .projects.find((p) => p.id === useCodeStore.getState().currentProjectId)?.unsavedFiles;
+        .projects.find((p) => p.id === currentProjectId)?.unsavedFiles;
       for (const p of panelsRef.current) {
         const fp = p.filePath;
         if (p.type !== 'file' || !fp || unsaved?.has(p.id)) continue;
@@ -1224,15 +1224,19 @@ export const WorkspaceViews = memo(function WorkspaceViews({
         }
       }
     };
-    const off = watchIpc.onPathRemoved((_event: any, payload: { path: string }) => {
-      removed.add(payload.path);
-      if (!timer) timer = setTimeout(() => void flush(), 300);
+    if (!currentProjectPath) return;
+    const off = codeEvents.subscribe(currentProjectPath, {
+      onFsChange: (event) => {
+        if (event.rescanRequired) removed.add(currentProjectPath);
+        event.removedPaths.forEach((p) => removed.add(p));
+        if (removed.size > 0 && !timer) timer = setTimeout(() => void flush(), 300);
+      },
     });
     return () => {
       clearTimeout(timer);
       off();
     };
-  }, [closePanel]);
+  }, [closePanel, currentProjectPath]);
 
   // ─── Render ─────────────────────────────────────────────────────────
 
@@ -1267,7 +1271,6 @@ export const WorkspaceViews = memo(function WorkspaceViews({
           onConfirm={closeOrchestratorWorkflow}
         />
       )}
-
 
       {pendingClosePanel && (
         <ConfirmSaveFileModal

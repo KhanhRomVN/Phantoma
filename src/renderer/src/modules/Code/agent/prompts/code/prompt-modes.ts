@@ -4,6 +4,7 @@ import type { SystemInfo } from './system-context';
 import { buildIdentityPrompt } from './identity';
 import { buildWorkflow } from './workflow';
 import { buildConstraints } from './constraints';
+import { buildLoggingRules } from './logging';
 import { buildExample } from './example';
 import { getToolReference } from './tools-reference';
 import { getToolValidation } from './tool-validation';
@@ -45,6 +46,7 @@ type SectionKey =
   | 'identity'
   | 'workflow'
   | 'constraints'
+  | 'logging'
   | 'mcpConnector'
   | 'systemContext';
 
@@ -55,6 +57,7 @@ const SECTION_BUILDERS: Record<SectionKey, (ctx: BuildContext) => string> = {
   identity: ({ language, mode, toolFormat }) => buildIdentityPrompt(language, mode, toolFormat),
   workflow: ({ mode, toolFormat }) => buildWorkflow(mode, toolFormat),
   constraints: ({ mode, language, toolFormat }) => buildConstraints(mode, language, toolFormat),
+  logging: ({ toolFormat }) => buildLoggingRules(toolFormat),
   mcpConnector: ({ mcpEndpoint, projectId }) => buildMcpConnectorSection(mcpEndpoint, projectId),
   systemContext: ({ systemInfo, mode }) => buildSystemContext(systemInfo, mode),
 };
@@ -68,6 +71,7 @@ const LENGTH_PLANS: Record<Exclude<PromptLengthMode, 'none'>, readonly SectionKe
     'identity',
     'workflow',
     'constraints',
+    'logging',
     'mcpConnector',
     'systemContext',
   ],
@@ -79,6 +83,7 @@ const LENGTH_PLANS: Record<Exclude<PromptLengthMode, 'none'>, readonly SectionKe
     'identity',
     'workflow',
     'constraints',
+    'logging',
     'mcpConnector',
     'systemContext',
   ],

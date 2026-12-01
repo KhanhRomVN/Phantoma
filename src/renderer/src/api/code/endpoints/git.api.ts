@@ -1,12 +1,27 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Utils ──
 import { request } from '../client';
+import { streamRequest } from '../stream';
 
 // ── Types ──
-import type { GitStatusResult, GitErr, GitLogResult, GitChangedInOtherBranchesResult, GitRemoteDiffResult } from '../types/git.types';
+import type {
+  GitStatusResult,
+  GitErr,
+  GitLogResult,
+  GitChangedInOtherBranchesResult,
+  GitRemoteDiffResult,
+  GitSyncFile,
+  GitWorktreePreview,
+  GitWorktreePreviewProgress,
+  GitCreateBranchInput,
+  GitCreateBranchProgress,
+  GitCreateBranchResult,
+} from '../types/git.types';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 export const gitApi = {
+  snapshot: (root: string) =>
+    request<unknown>('GET', `/git/snapshot?root=${encodeURIComponent(root)}`),
   status: (gitRoot: string) =>
     request<GitStatusResult>('GET', `/git/status?gitRoot=${encodeURIComponent(gitRoot)}`),
   ignoredPaths: (gitRoot: string) =>
@@ -193,4 +208,72 @@ export const gitApi = {
       contributors: Array<{ username: string }>;
       branches: Array<{ name: string; lastCommitDate: number; commitCount: number; isCurrent: boolean }>;
     } | null>('GET', `/git/repo-info?root=${encodeURIComponent(root)}`),
+  remoteBranchExists: (root: string, branch: string) =>
+    request<{ exists: boolean }>(
+      'GET',
+      `/git/remote-branch-exists?root=${encodeURIComponent(root)}&branch=${encodeURIComponent(branch)}`,
+    ),
+  deleteBranch: (root: string, branch: string, deleteRemote?: boolean, branchPath?: string) =>
+    request<{ branch?: string; remoteError?: string } & GitErr>('POST', '/git/delete-branch', {
+      root,
+      branch,
+      deleteRemote,
+      branchPath,
+    }),
+  deleteRemoteBranch: (root: string, remoteRef: string) =>
+    request<{ branch?: string } & GitErr>('POST', '/git/delete-remote-branch', { root, remoteRef }),
+  branchSyncPreview: (root: string, sourceRef: string) =>
+    request<{ files?: GitSyncFile[]; srcWt?: string } & GitErr>(
+      'GET',
+      `/git/branch-sync-preview?root=${encodeURIComponent(root)}&sourceRef=${encodeURIComponent(sourceRef)}`,
+    ),
+  unpushedFiles: (root: string, branch: string) =>
+    request<{ files?: string[] } & GitErr>(
+      'GET',
+      `/git/unpushed-files?root=${encodeURIComponent(root)}&branch=${encodeURIComponent(branch)}`,
+    ),
+  branchSyncFileDiff: (root: string, sourceRef: string, filePath: string) =>
+    request<{ diff?: string } & GitErr>(
+      'GET',
+      `/git/branch-sync-file-diff?root=${encodeURIComponent(root)}&sourceRef=${encodeURIComponent(sourceRef)}&filePath=${encodeURIComponent(filePath)}`,
+    ),
+  worktreeFileDiff: (targetPath: string, sourcePath: string, filePath: string) =>
+    request<{ diff?: string } & GitErr>(
+      'GET',
+      `/git/worktree-file-diff?targetPath=${encodeURIComponent(targetPath)}&sourcePath=${encodeURIComponent(sourcePath)}&filePath=${encodeURIComponent(filePath)}`,
+    ),
+  branchSyncApply: (root: string, sourceRef: string, paths: string[]) =>
+    request<{ applied?: number } & GitErr>('POST', '/git/branch-sync-apply', { root, sourceRef, paths }),
+  worktreePreview: async (
+    root: string,
+    onProgress?: (progress: GitWorktreePreviewProgress) => void,
+    signal?: AbortSignal,
+  ): Promise<GitWorktreePreview> => {
+    const holder: { meta?: GitWorktreePreview } = {};
+    try {
+      return await streamRequest<GitWorktreePreview>(
+        '/git/worktree-preview',
+        { root, withSizes: true },
+        (p: GitWorktreePreviewProgress & Partial<GitWorktreePreview>) => {
+          if (p.ignoredPaths) {
+            holder.meta = {
+              ignoredPaths: p.ignoredPaths,
+              hasGitignore: !!p.hasGitignore,
+              changedFiles: p.changedFiles ?? 0,
+            };
+          }
+          onProgress?.(p);
+        },
+        signal,
+      );
+    } catch (e) {
+      if (signal?.aborted && holder.meta) return { ...holder.meta, cancelled: true };
+      throw e;
+    }
+  },
+  createBranch: (
+    root: string,
+    input: GitCreateBranchInput,
+    onProgress?: (progress: GitCreateBranchProgress) => void,
+  ) => streamRequest<GitCreateBranchResult>('/git/create-branch', { root, ...input }, onProgress),
 };

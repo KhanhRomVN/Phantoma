@@ -11,6 +11,7 @@ export interface RunProcessOptions {
   env?: Record<string, string>;
   maxBuffer?: number;
   stdin?: string;
+  timeoutMs?: number;
 }
 
 export interface StreamWritable {

@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 
 // ── Services ──
-import { gitIpc } from '../../../shared/ipc/git.ipc';
+
 import { codeApi } from '@renderer/api/code/code.api';
 import { toastService } from '@renderer/components/ui/Toast';
 
@@ -72,8 +72,7 @@ export function useBranchActions({
     async ({ deleteRemote }: { deleteRemote: boolean }) => {
       if (!confirmDeleteBranchTarget) return {};
       const { project, branchName } = confirmDeleteBranchTarget;
-      const res = await gitIpc.invoke(
-        'git:delete-branch',
+      const res = await codeApi.git.deleteBranch(
         project.path,
         branchName,
         deleteRemote,
@@ -108,9 +107,8 @@ export function useBranchActions({
       return;
     }
     let cancelled = false;
-    gitIpc
-      .invoke(
-        'git:remote-branch-exists',
+    codeApi.git
+      .remoteBranchExists(
         confirmDeleteBranchTarget.project.path,
         confirmDeleteBranchTarget.branchName,
       )

@@ -59,9 +59,6 @@ async function executeSendMessageImpl(
               p.workflowAgentId === agent_id && p.sessionId === codeState.activeWorkspaceSessionId,
           )
       : isAgentInCurrentWorkflow(targetAgent);
-  console.warn(
-    `[DEBUG][SendMessage][TabCheck] from=${from} target=${agent_id} targetTabOpen=${targetTabOpen} storeAgents=${JSON.stringify(store.agents.map((a) => a.id))} currentProjectId=${codeState.currentProjectId} activeSessionId=${codeState.activeWorkspaceSessionId}`,
-  );
   if (!targetTabOpen) {
     return `[send_message] Result: Error - The Zen tab of agent '${agent_id}' is not open, so the message was not delivered. Ask the user to reopen it${agent_id === 'orchestrator' ? '' : ' or create the agent again with create_agent'}.`;
   }
@@ -84,16 +81,11 @@ async function executeSendMessageImpl(
 export async function executeSendMessage(
   ...args: Parameters<typeof executeSendMessageImpl>
 ): Promise<string | null> {
-  const [params, ctx] = args;
-  console.warn(
-    `[DEBUG][SendMessage] called from=${ctx?.workflowAgentId ?? 'orchestrator(default)'} agent_id=${params.agent_id} messageLen=${params.message?.length ?? 0} validationError=${params._validationError ?? 'none'}`,
-  );
   try {
     const result = await executeSendMessageImpl(...args);
-    console.warn(`[DEBUG][SendMessage] result=${result}`);
     return result;
   } catch (error) {
-    console.error('[DEBUG][SendMessage] threw', error);
+    console.error('[SendMessage] threw', error);
     throw error;
   }
 }

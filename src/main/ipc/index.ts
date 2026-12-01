@@ -18,7 +18,7 @@ export { setupDialogHandlers } from './dialog.handlers';
 export { setupConversationHandlers } from './conversation.handlers';
 export { setupWindowHandlers } from './window.handlers';
 export { setupTargetLockHandlers } from './target-lock.handlers';
-export { setupTerminalHandlers } from './terminal.handlers';
+
 export { setupGitHandlers } from './git.handlers';
 export { setupBackupHandlers } from './backup.handlers';
 export { setupSqlViewerHandlers } from './sql-viewer.handlers';
@@ -34,4 +34,4 @@ export { setupTitleHandlers } from './title.handlers';
 
 export { setupDesignHandlers } from './design.handlers';
 export { setupRuntimeHandlers } from './runtime.handlers';
-export { setupDebugHandlers } from './debug.handlers';
+

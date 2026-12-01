@@ -32,6 +32,7 @@ import { useSettings } from '../../context/SettingsContext';
 
 // New modular hooks
 import { useApiConfiguration } from './hooks/api/useApiConfiguration';
+import { ProviderConnectionStore } from './stores/provider_connection.store';
 import { useUIState } from './hooks/ui/useUIState';
 import { useMessageParsing } from './hooks/messages/useMessageParsing';
 import { useContextUsage } from './hooks/messages/useContextUsage';
@@ -125,6 +126,10 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
 
   // --- API & Configuration ---
   const { apiUrl, isApiUrlReady, providers } = useApiConfiguration();
+  const isViewOnly = !!currentChat?.viewOnly;
+  useEffect(() => {
+    ProviderConnectionStore.sync(providers as any[]);
+  }, [providers]);
 
   // --- Model & Account Selection ---
   const { currentModel, setCurrentModel, currentAccount, setCurrentAccount } = useModelAccount(
@@ -225,7 +230,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
     sendMessage,
     stopGeneration,
     resetSession,
-    setBackendConversationId,
+    setProviderConversationId,
     conversationToolOverrides,
     handleSelectOption,
     isProcessingRef,
@@ -431,7 +436,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
       setMessages,
       setIsProcessing,
       setToolOutputs,
-      setBackendConversationId,
+      setProviderConversationId,
       setCurrentConversationId,
       setCurrentModel,
       setCurrentAccount,
@@ -804,11 +809,11 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
         firstRequestMessageId={firstRequestMessage?.id}
         onLoadConversation={onLoadConversation}
         conversationId={currentConversationId}
-        onSelectOption={handleSelectOption}
-        isRestored={isRestored}
-        onContinue={() => setIsRestored(false)}
+        onSelectOption={isViewOnly ? undefined : handleSelectOption}
+        isRestored={isRestored || isViewOnly}
+        onContinue={isViewOnly ? undefined : () => setIsRestored(false)}
         hasInitialMessage={!!initialMessageData}
-        onRevertConversation={handleRevertConversation}
+        onRevertConversation={isViewOnly ? undefined : handleRevertConversation}
         onAutoScrollPausedChange={setAutoScrollPaused}
         scrollToBottomRef={scrollToBottomRef}
         singleLineReviewActions={singleLineReviewActions}
@@ -839,6 +844,10 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
         message={message}
         setMessage={setMessage}
         isHistoryMode={isHistoryMode}
+        isSendBlocked={isViewOnly}
+        sendBlockedReason={
+          isViewOnly ? 'Conversation MCP chỉ để xem — không thể gửi tin nhắn hay revert.' : undefined
+        }
         uploadedFiles={uploadedFiles}
         attachedItems={attachedItems}
         textareaRef={textareaRef}

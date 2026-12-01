@@ -111,12 +111,6 @@ async function fetchRealBranches(projectPath: string): Promise<BranchInfo[]> {
     const goneBranches: string[] = res.goneBranches || [];
     const status = await codeApi.git.status(projectPath).catch(() => null);
     const currentBranch: string = status?.branch ?? '';
-    console.log('[DEBUG] fetchRealBranches', {
-      projectPath,
-      currentBranch,
-      worktreePaths,
-      rawBranches,
-    });
 
     // Common remote names that might appear as standalone entries due to parsing quirks
     const COMMON_REMOTES = ['origin', 'upstream'];
@@ -303,7 +297,7 @@ export const ProjectPanel = memo(function ProjectPanel() {
 
     let invalid: string[] = [];
     try {
-      const res = await fsIpc.validatePaths(Array.from(pathSet));
+      const res = await codeApi.fs.validatePaths(Array.from(pathSet));
       invalid = res?.invalidPaths ?? [];
     } catch {
       return;
@@ -372,15 +366,6 @@ export const ProjectPanel = memo(function ProjectPanel() {
                 if (existing) {
                   // Keep existing sessions and visibility settings
                   const linkedPath = existing.path;
-                  console.log('[DEBUG] merge-branch-path', {
-                    projectId: proj.id,
-                    projectPath: proj.path,
-                    branch: gitBranch.name,
-                    gitBranchPath: gitBranch.path,
-                    existingPath: existing.path,
-                    linkedPath,
-                    overriddenByGit: !!gitBranch.path && !!existing.path && gitBranch.path !== existing.path,
-                  });
                   return {
                     ...gitBranch,
                     id: existing.id,
@@ -1250,7 +1235,7 @@ export const ProjectPanel = memo(function ProjectPanel() {
                       const err = await shellIpc.openPath(`${home}/.phantoma/code/${projectId}`);
                       if (err) showToast(`Cannot open folder: ${err}`);
                     } catch (e) {
-                      console.error('[DEBUG] open-data-folder invoke failed', e);
+                      console.error(' open-data-folder invoke failed', e);
                     }
                   }}
                 >
@@ -1278,21 +1263,12 @@ export const ProjectPanel = memo(function ProjectPanel() {
                   icon={<Folder className="w-3.5 h-3.5" />}
                   onClick={async () => {
                     const target = activeBranch.path ?? activeProject.path;
-                    console.log('[DEBUG] open-folder', {
-                      projectId: activeProject.id,
-                      projectPath: activeProject.path,
-                      branchName: activeBranch.name,
-                      branchPath: activeBranch.path,
-                      usedFallbackToProjectPath: !activeBranch.path,
-                      target,
-                      allBranches: activeProject.branches.map((b) => ({ name: b.name, path: b.path })),
-                    });
                     closeDropdown();
                     try {
                       const err = await shellIpc.openPath(target);
                       if (err) showToast(`Cannot open folder: ${err}`);
                     } catch (e) {
-                      console.error('[DEBUG] open-folder invoke failed', e);
+                      console.error(' open-folder invoke failed', e);
                     }
                   }}
                 >
@@ -1680,11 +1656,19 @@ export const ProjectPanel = memo(function ProjectPanel() {
                           sessions: b.sessions.filter((s) => s.id !== sessionId),
                         }));
 
-                        updateProject(p.id, { branches: newBranches });
                         return { ...p, branches: newBranches };
                       });
                       return updatedProjects;
                     });
+                    const deletedFrom = projects.find((p) => p.id === dropdownTarget.projectId);
+                    if (deletedFrom) {
+                      updateProject(deletedFrom.id, {
+                        branches: deletedFrom.branches.map((b) => ({
+                          ...b,
+                          sessions: b.sessions.filter((s) => s.id !== sessionId),
+                        })),
+                      });
+                    }
 
                     // Clear selection if the deleted session was selected
                     if (selectedSessionId === sessionId) {

@@ -1,4 +1,4 @@
-import { fsIpc } from '../../../shared/ipc/fs.ipc';
+import { codeApi } from '@renderer/api/code/code.api';
 // ─── Imports ────────────────────────────────────────────────────────────
 import {
   ListTree,
@@ -345,7 +345,7 @@ export function Search() {
   const handleReplaceFile = useCallback(
     async (file: string) => {
       try {
-        await fsIpc.replaceAll(
+        await codeApi.fs.replaceAll(
           [file],
           query.trim(),
           replaceQuery,
@@ -367,7 +367,7 @@ export function Search() {
   const handleConfirmReplaceAll = async () => {
     if (!projectPath || visible.length === 0) return;
     try {
-      await fsIpc.replaceAll(
+      await codeApi.fs.replaceAll(
         visible.map((r) => r.file),
         query.trim(),
         replaceQuery,

@@ -2,17 +2,17 @@
  * ------------------------------------------------------------------
  * Terminal Handlers
  * ------------------------------------------------------------------
- * IPC message handlers for terminal operations within the Code module.
- * Adapted from Zen's TerminalManager — spawns processes and emits
- * events to the BottomPanel/Terminal component.
+ * Adapter mỏng cho run_command: spawn/write/kill PTY và nhận event
+ * data/exit từ Terminal runtime của Code server.
  *
  * Main handlers:
- * - TerminalIpc           : Wrapper around terminal:* IPC (spawn/write/kill/events)
+ * - TerminalIpc           : Wrapper quanh terminalClient (spawn/write/kill/events)
  * ------------------------------------------------------------------
  */
 
 // ─── Imports ────────────────────────────────────────────────────────────
-// ── Utils ──
+// ── Services ──
+import { terminalClient } from '../../../shared/services/terminal.client';
 
 // ─── Interfaces ─────────────────────────────────────────────────────────
 
@@ -29,35 +29,28 @@ export interface TerminalExitPayload {
 // ─── TerminalIpc ────────────────────────────────────────────────────────
 
 export class TerminalIpc {
-  private get api(): any {
-    return (window as any).api;
-  }
-
   public isAvailable(): boolean {
-    return !!(this.api?.invoke && this.api?.on);
+    return terminalClient.isAvailable();
   }
 
   public spawn(terminalId: string, cwd?: string): Promise<unknown> {
-    return this.api.invoke('terminal:spawn', { terminalId, cwd });
+    if (!cwd) return Promise.reject(new Error('cwd is required to run a command'));
+    return terminalClient.spawn({ terminalId, cwd });
   }
 
   public write(terminalId: string, data: string): void {
-    this.api?.send?.('terminal:write', { terminalId, data });
+    terminalClient.write(terminalId, data);
   }
 
   public kill(terminalId: string): void {
-    Promise.resolve(this.api.invoke('terminal:kill', terminalId)).catch(() => {});
+    void terminalClient.kill(terminalId);
   }
 
   public onData(listener: (payload: TerminalDataPayload) => void): () => void {
-    return this.api.on('terminal:data', (_event: unknown, payload: TerminalDataPayload) =>
-      listener(payload),
-    );
+    return terminalClient.onData(listener);
   }
 
   public onExit(listener: (payload: TerminalExitPayload) => void): () => void {
-    return this.api.on('terminal:exit', (_event: unknown, payload: TerminalExitPayload) =>
-      listener(payload),
-    );
+    return terminalClient.onExit(listener);
   }
 }

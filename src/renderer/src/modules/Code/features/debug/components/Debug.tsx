@@ -1,5 +1,5 @@
-import { watchIpc } from '../../../shared/ipc/watch.ipc';
-import { debugIpc } from '../../../shared/ipc/debug.ipc';
+import { codeEvents } from '../../../shared/services/code-events.client';
+import { debugClient } from '../../../shared/services/debug.client';
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── React ──
 import { useCallback, useEffect, useState } from 'react';
@@ -269,20 +269,23 @@ export function Debug() {
   useEffect(() => {
     if (!projectPath) return;
     const root = projectPath.replace(/\\/g, '/');
-    void watchIpc.watchDir(projectPath).catch(() => undefined);
-    const off = watchIpc.onDirChanged(
-      (_e: unknown, p: { dirPath: string; projectPath: string }) => {
-        if (p.projectPath !== projectPath) return;
-        const dir = p.dirPath.replace(/\\/g, '/');
-        if (dir !== root && !dir.endsWith('/.vscode')) return;
-        if (useDebugStore.getState().status !== 'idle') return;
-        void useDebugStore.getState().loadConfigurations(projectPath);
-      },
-    );
-    return () => {
-      off?.();
-      void watchIpc.unwatchDir(projectPath).catch(() => undefined);
+    const reloadIfIdle = () => {
+      if (useDebugStore.getState().status !== 'idle') return;
+      void useDebugStore.getState().loadConfigurations(projectPath);
     };
+    const off = codeEvents.subscribe(projectPath, {
+      onFsChange: (event) => {
+        const relevant =
+          event.rescanRequired ||
+          event.changedDirectories.some((dirPath) => {
+            const dir = dirPath.replace(/\\/g, '/');
+            return dir === root || dir.endsWith('/.vscode');
+          });
+        if (relevant) reloadIfIdle();
+      },
+      onResync: reloadIfIdle,
+    });
+    return off;
   }, [projectPath]);
 
   // ── Handlers ──
@@ -290,7 +293,7 @@ export function Debug() {
     if (!projectPath) return;
     setNotice(null);
     if (!useDebugStore.getState().launchExists) {
-      const res = await debugIpc.createLaunch(projectPath);
+      const res = await debugClient.createLaunch(projectPath);
       if (!res?.ok) {
         setNotice(res?.error ?? 'Cannot create launch.json');
         return;

@@ -8,6 +8,7 @@ export interface TreeOptions {
   depth: number;
   exclude: string[];
   hidden: boolean;
+  excludeRoot?: string[];
 }
 
 export interface FindFilesOptions {

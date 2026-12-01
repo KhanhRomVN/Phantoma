@@ -447,11 +447,6 @@ export const useToolExecution = ({
           window.postMessage({ command: 'markActionRejected', actionId }, '*');
           actionToToolTypeMap.current.delete(actionId); // cleanup on reject
         } else if ((message.providerId ?? '').toLowerCase() === 'chatgpt-mcp') {
-          // ASSUMED: provider MCP đã chạy tool trong sandbox của ChatGPT, tool call trong response chỉ để hiển thị
-          console.warn('[DEBUG][useToolExecution] display-only mcp tool', {
-            actionId,
-            type: action.type,
-          });
           const mcpRecord = message.mcpToolCalls?.[action._index];
           if (mcpRecord && mcpRecord.name === action.type) {
             const mcpIsError = !!mcpRecord.is_error;
@@ -558,10 +553,6 @@ export const useToolExecution = ({
           const partialKey = `${message.id}::${textActionIds.join('|')}::${finalContent}`;
           toolResultsBufferRef.current[message.id] = [];
           if (partialFlushedKeysRef.current.has(partialKey)) {
-            console.warn('[DEBUG][handleToolRequest] duplicate partial flush blocked', {
-              messageId: message.id,
-              textActionIds,
-            });
             return;
           }
           partialFlushedKeysRef.current.add(partialKey);

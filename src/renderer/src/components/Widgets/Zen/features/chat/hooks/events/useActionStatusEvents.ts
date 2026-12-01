@@ -26,14 +26,14 @@ interface UseActionStatusEventsProps {
   selectedTab: ChatSession | null;
   setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
   currentConversationIdRef: React.MutableRefObject<string>;
-  backendConversationIdRef: React.MutableRefObject<string>;
+  providerConversationIdRef: React.MutableRefObject<string>;
 }
 
 export const useActionStatusEvents = ({
   selectedTab,
   setMessages,
   currentConversationIdRef,
-  backendConversationIdRef,
+  providerConversationIdRef,
 }: UseActionStatusEventsProps) => {
   useEffect(() => {
     let handlerCallCount = 0;
@@ -68,7 +68,7 @@ export const useActionStatusEvents = ({
               updated,
               currentConversationIdRef.current,
               true,
-              backendConversationIdRef.current,
+              providerConversationIdRef.current,
             );
 
             return updated;
@@ -101,7 +101,7 @@ export const useActionStatusEvents = ({
               updated,
               currentConversationIdRef.current,
               true,
-              backendConversationIdRef.current,
+              providerConversationIdRef.current,
             );
 
             return updated;
@@ -115,5 +115,5 @@ export const useActionStatusEvents = ({
     return () => {
       window.removeEventListener('message', handleMessage);
     };
-  }, [selectedTab, setMessages, currentConversationIdRef, backendConversationIdRef]);
+  }, [selectedTab, setMessages, currentConversationIdRef, providerConversationIdRef]);
 };

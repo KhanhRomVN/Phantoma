@@ -44,7 +44,7 @@ export interface UseConversationReturn {
     role: 'user' | 'assistant' | 'system' | 'tool',
     content: string,
     tokenUsage?: number,
-    backendConversationId?: string
+    providerConversationId?: string
   ) => Promise<ConversationData | null>;
   updateToolOutputs: (toolOutputs: Record<string, {
     output: string;
@@ -209,7 +209,7 @@ export function useConversation({
     role: 'user' | 'assistant' | 'system' | 'tool',
     content: string,
     tokenUsage?: number,
-    backendConversationId?: string
+    providerConversationId?: string
   ) => {
     if (!moduleId || !currentConversationId) {
       throw new Error('No active conversation');
@@ -223,7 +223,7 @@ export function useConversation({
         role,
         content,
         tokenUsage,
-        backendConversationId
+        providerConversationId
       );
       if (isMounted.current) {
         setCurrentConversation(data);

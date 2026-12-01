@@ -35,7 +35,7 @@ export const createGitWriteService = ({ git, fileSystem }: Pick<GitDeps, 'git' |
     ): Promise<{ success?: boolean; error?: string }> => {
       if (files.length === 0) return { success: true };
       const res = await git.run(['add', '--', ...files], root);
-      if (res.error) console.error('[DEBUG][git:stage:server] failed', res.stderr);
+      if (res.error) console.error('[git:stage:server] failed', res.stderr);
       return res.error ? { error: message(res) } : { success: true };
     },
 

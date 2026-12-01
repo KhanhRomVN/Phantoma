@@ -404,33 +404,39 @@ const ContentPanelInner = memo(function ContentPanelInner() {
     return false;
   });
 
-  const [mountedSessionIds, setMountedSessionIds] = useState<string[]>([]);
+  const [mountedSessions, setMountedSessions] = useState<
+    { projectId: string; sessionId: string }[]
+  >([]);
 
   useEffect(() => {
-    setMountedSessionIds([]);
-  }, [currentProjectId]);
-
-  useEffect(() => {
-    if (!activeWorkspaceSessionId || !isValidWorkspaceSession) return;
-    setMountedSessionIds((prev) =>
-      prev.includes(activeWorkspaceSessionId) ? prev : [...prev, activeWorkspaceSessionId],
+    if (!currentProjectId || !activeWorkspaceSessionId || !isValidWorkspaceSession) return;
+    setMountedSessions((prev) =>
+      prev.some((m) => m.sessionId === activeWorkspaceSessionId)
+        ? prev
+        : [...prev, { projectId: currentProjectId, sessionId: activeWorkspaceSessionId }],
     );
-  }, [activeWorkspaceSessionId, isValidWorkspaceSession]);
+  }, [currentProjectId, activeWorkspaceSessionId, isValidWorkspaceSession]);
 
 
 
 
   // ── Special Views (Tasks / Workspace) ─────────────────────────────────────
-  const currentProject = useCodeStore.getState().projects.find((p) => p.id === currentProjectId);
-  const existingSessionIds = new Set(
-    (currentProject?.branches ?? []).flatMap((b) => b.sessions.map((s) => s.id)),
+
+  const allProjects = useCodeStore.getState().projects;
+  const workspaceEntries = [
+    ...mountedSessions,
+    ...(currentProjectId && isValidWorkspaceSession && activeWorkspaceSessionId
+      ? [{ projectId: currentProjectId, sessionId: activeWorkspaceSessionId }]
+      : []),
+  ].filter(
+    (m, i, arr) =>
+      arr.findIndex((x) => x.sessionId === m.sessionId) === i &&
+      !!allProjects
+        .find((p) => p.id === m.projectId)
+        ?.branches?.some((b) => b.sessions.some((s) => s.id === m.sessionId)),
   );
-  const workspaceSessionIds = [
-    ...mountedSessionIds,
-    ...(isValidWorkspaceSession && activeWorkspaceSessionId ? [activeWorkspaceSessionId] : []),
-  ].filter((id, i, arr) => arr.indexOf(id) === i && existingSessionIds.has(id));
-  const workspaceViews = workspaceSessionIds.map((id) => (
-    <WorkspaceViews key={id} sessionId={id} />
+  const workspaceViews = workspaceEntries.map((m) => (
+    <WorkspaceViews key={m.sessionId} sessionId={m.sessionId} projectId={m.projectId} />
   ));
 
   const isWorkspaceMode = contentViewMode === 'workspace' && isValidWorkspaceSession;

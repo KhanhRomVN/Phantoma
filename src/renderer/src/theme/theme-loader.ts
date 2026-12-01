@@ -1,20 +1,9 @@
+import type { CodeMirrorTheme } from './types/theme.types';
+
 export interface ThemeConfig {
   id: string;
   name: string;
   type: 'light' | 'dark';
-  monaco: {
-    base: string;
-    inherit: boolean;
-    rules: Array<{
-      foreground?: string;
-      background?: string;
-      fontStyle?: string;
-      token: string;
-    }>;
-    colors: {
-      [key: string]: string;
-    };
-  };
   tailwind: {
     primary: string;
     success: string;
@@ -45,6 +34,7 @@ export interface ThemeConfig {
     tableRowHover: string;
 
   };
+  codemirror: CodeMirrorTheme;
   accentColors: string[];
   typography?: {
     fontFamily: string;
@@ -66,7 +56,7 @@ function extractThemeFromTsModule(module: any): ThemeConfig | null {
     if (
       module[key] &&
       typeof module[key] === 'object' &&
-      module[key].monaco &&
+      module[key].codemirror &&
       module[key].tailwind
     ) {
       return module[key] as ThemeConfig;

@@ -119,7 +119,8 @@ export const AgentGroup = memo(function AgentGroup({
   useEffect(() => {
     const handleCacheUpdate = () => setCacheVersion((v) => v + 1);
     window.addEventListener('phantoma:conversation-cache-updated', handleCacheUpdate);
-    return () => window.removeEventListener('phantoma:conversation-cache-updated', handleCacheUpdate);
+    return () =>
+      window.removeEventListener('phantoma:conversation-cache-updated', handleCacheUpdate);
   }, []);
 
   const ordered = useMemo(() => {
@@ -169,34 +170,28 @@ export const AgentGroup = memo(function AgentGroup({
 
   const tabs = useMemo<AgentTabsControl>(
     () => ({
-      tabs: ordered.map(
-        (a): AgentTab => {
-          const isOrchestrator = a.id === ORCHESTRATOR_ID;
-          let disabled = false;
-          if (!isOrchestrator) {
-            const convId = a.conversationId;
-            if (convId) {
-              // Check if conversation has messages from cache
-              const cached = ConversationCache.get(convId);
-              const hasMessages = !!cached?.messages?.length;
-              console.warn(
-                `[DEBUG][AgentTabs] agent=${a.id} convId=${convId} cached=${!!cached} messages=${cached?.messages?.length ?? 0} disabled=${!hasMessages}`,
-              );
-              disabled = !hasMessages;
-            } else {
-              // No conversation ID → definitely no messages
-              disabled = true;
-            }
+      tabs: ordered.map((a): AgentTab => {
+        const isOrchestrator = a.id === ORCHESTRATOR_ID;
+        let disabled = false;
+        if (!isOrchestrator) {
+          const convId = a.conversationId;
+          if (convId) {
+            // Check if conversation has messages from cache
+            const cached = ConversationCache.get(convId);
+            const hasMessages = !!cached?.messages?.length;
+            disabled = !hasMessages;
+          } else {
+            disabled = true;
           }
-          return {
-            id: a.id,
-            label: isOrchestrator ? 'Orchestrator' : `${capitalize(a.type)} - ${a.name}`,
-            color: a.color,
-            closable: !isOrchestrator,
-            disabled,
-          };
-        },
-      ),
+        }
+        return {
+          id: a.id,
+          label: isOrchestrator ? 'Orchestrator' : `${capitalize(a.type)} - ${a.name}`,
+          color: a.color,
+          closable: !isOrchestrator,
+          disabled,
+        };
+      }),
       activeId: effectiveActiveId,
       onSelect: setActiveId,
       onClose: closeAgent,

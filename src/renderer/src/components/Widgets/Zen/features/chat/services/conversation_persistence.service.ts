@@ -27,6 +27,7 @@ import type { ToolFormatId } from '../types/tool_format.types';
 
 // ── Local ──
 import { ConversationCache } from '../stores/conversation_cache.store';
+import { ProviderConnectionStore } from '../stores/provider_connection.store';
 import { getModuleIdFromContext } from './conversation_context.service';
 
 // ── Utils ──
@@ -60,7 +61,7 @@ export const saveConversation = async (
   messages: Message[],
   conversationId?: string,
   skipTimestampUpdate?: boolean,
-  backendConversationId?: string,
+  providerConversationId?: string,
   toolOutputs?: Record<string, { output: string; isError: boolean; terminalId?: string }>,
   singleLineReviewActions?: Record<string, { action: any; actionId: string; messageId: string }>,
   conversationFileStats?: {
@@ -92,7 +93,7 @@ export const saveConversation = async (
     if (cached && !existingData) {
       existingData = {
         conversationId: convId,
-        backendConversationId: cached.backendConversationId,
+        providerConversationId: cached.providerConversationId,
         messages: cached.messages || [],
         toolOutputs: cached.toolOutputs,
         singleLineReviewActions: cached.singleLineReviewActions,
@@ -123,7 +124,10 @@ export const saveConversation = async (
     // Prepare data for new system
     const newData: NewConversationData = {
       conversationId: convId,
-      backendConversationId: backendConversationId || existingData?.backendConversationId,
+      providerConversationId: providerConversationId || existingData?.providerConversationId,
+      connectionType:
+        ProviderConnectionStore.get([...messages].reverse().find((m) => m.providerId)?.providerId) ??
+        existingData?.connectionType,
       messages: convertedMessages,
       toolOutputs: mergedToolOutputs,
       questionAnswers: existingData?.questionAnswers,
@@ -141,7 +145,7 @@ export const saveConversation = async (
     ConversationCache.set(convId, {
       messages: convertedMessages as Message[],
       conversationId: convId,
-      backendConversationId: newData.backendConversationId,
+      providerConversationId: newData.providerConversationId,
       toolOutputs: mergedToolOutputs,
       singleLineReviewActions: mergedSingleLineReviewActions,
       conversationFileStats: conversationFileStats,

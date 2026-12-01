@@ -431,15 +431,11 @@ export async function lookupIp(
 
   await Promise.all(
     providers.map(async (provider, i) => {
-      const t0 = performance.now();
       try {
         results[i] = await provider.fetch(target ?? '');
       } catch (e) {
         const msg = e instanceof Error ? e.message : 'failed';
         errors.push(`${provider.id}: ${msg}`);
-        console.warn(
-          `[DEBUG][ip-lookup] FAIL ${provider.id} (${Math.round(performance.now() - t0)}ms): ${msg}`,
-        );
         return;
       }
       onUpdate?.(mergeInfos(results.filter((r): r is IpInfo => r !== null)));

@@ -1859,7 +1859,7 @@ export const FONT_DATABASE: Record<OsFamily, { base: number; fonts: string[] }> 
       'Marker Felt',
       'Menlo',
       'Microsoft Sans Serif',
-      'Monaco',
+      
       'Noteworthy',
       'Optima',
       'Palatino',

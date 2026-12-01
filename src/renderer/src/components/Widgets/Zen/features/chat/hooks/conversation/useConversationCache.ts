@@ -121,7 +121,7 @@ export const useConversationCache = ({
     ConversationCache.set(currentConversationId, {
       messages,
       conversationId: currentConversationId,
-      backendConversationId: existing?.backendConversationId,
+      providerConversationId: existing?.providerConversationId,
       currentModel: currentModel || existing?.currentModel,
       currentAccount: currentAccount || existing?.currentAccount,
       toolOutputs: hasToolOutputs ? toolOutputs : existing?.toolOutputs,

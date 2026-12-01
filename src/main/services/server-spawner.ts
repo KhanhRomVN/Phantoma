@@ -11,10 +11,23 @@
  */
 
 import { app, utilityProcess, UtilityProcess } from 'electron';
+import crypto from 'crypto';
 import net from 'net';
 import path from 'path';
 
 import { RuntimePorts, DEV_PORTS } from '../../renderer/src/config/ports';
+
+const DEV_GRANT_SECRET = 'phantoma-dev-grant-secret-3f9a1c7e5b2d4086';
+
+// ASSUMED: Lazy initialization để tránh lỗi khi app chưa ready
+let grantSecret: string | null = null;
+const initGrantSecret = (): string => {
+  if (!grantSecret) {
+    grantSecret = process.env.CODE_GRANT_SECRET || (app.isPackaged ? crypto.randomBytes(32).toString('hex') : DEV_GRANT_SECRET);
+  }
+  return grantSecret;
+};
+export const getGrantSecret = (): string => initGrantSecret();
 
 let currentPorts: RuntimePorts = { ...DEV_PORTS };
 let serverProc: UtilityProcess | null = null;
@@ -151,7 +164,18 @@ export function startCodeServer(): Promise<RuntimePorts> {
     currentPorts = { ...currentPorts, code: codePort };
 
     const codeEntry = resolveServerEntry(path.join(resourcesRoot(), 'code'));
-    codeProc = fork(codeEntry, { CODE_PORT: String(codePort), ENV: 'production' }, 'code');
+    codeProc = fork(
+      codeEntry,
+      {
+        CODE_PORT: String(codePort),
+        CODE_GRANT_SECRET: initGrantSecret(),
+        CODE_LEGACY_TERMINAL_HISTORY_DIR: path.join(app.getPath('userData'), 'terminal-history'),
+        CODE_JS_DEBUG_DIR: path.join(resourcesRoot(), 'resources', 'js-debug'),
+        CODE_DESIGN_NODE_PATH: path.join(app.getAppPath(), 'node_modules'),
+        ENV: 'production',
+      },
+      'code',
+    );
     await waitHealthy(`http://127.0.0.1:${codePort}`);
     return currentPorts;
   })();

@@ -26,13 +26,15 @@ import * as fs from 'fs';
 import { setupLogger, logger } from './utils/logger';
 setupLogger();
 
+import { printWelcome } from './startup/welcome';
+printWelcome();
+
 // Import core modules
 import { windowManager } from './core/window/WindowManager';
 import { startShellServer, stopServers } from './services/server-spawner';
-import { killAllTerminals } from './ipc/terminal.handlers';
+
 import { migrateModuleDirs } from './storage/migrateModuleDirs';
 
-import { stopAllDebug } from './ipc/debug.handlers';
 
 // Import IPC handlers
 import {
@@ -41,7 +43,7 @@ import {
   setupDialogHandlers,
   setupWindowHandlers,
   setupTargetLockHandlers,
-  setupTerminalHandlers,
+
   setupGitHandlers,
   setupBackupHandlers,
   setupPullRequestHandlers,
@@ -54,12 +56,15 @@ import {
   setupDesignHandlers,
   setupConversationHandlers,
   setupRuntimeHandlers,
-  setupDebugHandlers,
   setupSqlViewerHandlers,
 } from './ipc';
+import { registerCustomSchemes } from './ipc/design.handlers';
 import { registerAgentToolHandlers } from './ipc/agent-tool.handlers';
 
 import { createHash } from 'crypto';
+
+// Register custom schemes BEFORE app.ready
+registerCustomSchemes();
 
 if (!app.isPackaged) {
   const projectHash = createHash('md5').update(process.cwd()).digest('hex').slice(0, 8);
@@ -89,7 +94,7 @@ app.whenReady().then(() => {
   setupDialogHandlers();
   setupWindowHandlers();
   setupTargetLockHandlers();
-  setupTerminalHandlers();
+
   setupGitHandlers();
   setupBackupHandlers();
   setupSqlViewerHandlers();
@@ -102,7 +107,7 @@ app.whenReady().then(() => {
   setupDesignHandlers();
   setupConversationHandlers();
   setupRuntimeHandlers();
-  setupDebugHandlers();
+
   registerAgentToolHandlers();
 
   // Packaged build: spawn shell server (emulate starts on-demand)
@@ -115,11 +120,9 @@ app.whenReady().then(() => {
     if (cleanedUp) return;
     cleanedUp = true;
     event.preventDefault();
-    stopAllDebug();
+
     stopServers();
-    killAllTerminals()
-      .catch((err) => logger.error('[Main] killAllTerminals failed:', err))
-      .finally(() => app.quit());
+    app.quit();
   });
 
   // Lifecycle: Quit behavior

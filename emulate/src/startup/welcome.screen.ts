@@ -15,6 +15,7 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 import * as net from 'net';
+import { printPortInUseGuide } from './port-guide';
 import * as dns from 'dns';
 import * as os from 'os';
 import * as readline from 'readline';
@@ -159,12 +160,11 @@ const TOOLS: Tool[] = [
     url: 'https://github.com/KhanhRomVN/Zen',
   },
   {
-    name: 'ZenCLI',
-    summary: 'AI coding agent for the terminal',
+    name: 'Phantoma',
+    summary: 'Interconnected security and tooling suite',
     description:
-      'Terminal-native companion to Zen with a rich TUI, slash commands and persistent history.',
-    install: 'npm install -g @khanhromvn/zencli',
-    url: 'https://github.com/KhanhRomVN/ZenCLI',
+      'Proxy, recon, profile, code and emulate services working together in one suite.',
+    url: 'https://github.com/KhanhRomVN/Phantoma',
   },
 ];
 
@@ -322,6 +322,7 @@ async function checkAvailable(
     srv.once('error', (err: NodeJS.ErrnoException) => {
       switch (err.code) {
         case 'EADDRINUSE':
+          printPortInUseGuide(port);
           return resolve(`Port ${port} is already in use by another process.`);
         case 'EACCES':
         case 'EPERM':

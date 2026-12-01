@@ -125,6 +125,7 @@ export function QuickOpenModal({ isOpen, onClose }: QuickOpenModalProps) {
   // ── State ──
   const [query, setQuery] = useState('');
   const [files, setFiles] = useState<string[]>([]);
+  const [matched, setMatched] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [active, setActive] = useState(0);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -135,6 +136,7 @@ export function QuickOpenModal({ isOpen, onClose }: QuickOpenModalProps) {
 
   // ── Refs ──
   const listRef = useRef<HTMLDivElement>(null);
+  const searchSeqRef = useRef(0);
 
   // ── Derived ──
   const gitStatus = useGitFileStatus(isOpen ? projectPath : undefined);
@@ -144,6 +146,7 @@ export function QuickOpenModal({ isOpen, onClose }: QuickOpenModalProps) {
     if (!isOpen) return;
     setQuery('');
     setActive(0);
+    setMatched([]);
     if (!projectPath) {
       setFiles([]);
       return;
@@ -166,6 +169,27 @@ export function QuickOpenModal({ isOpen, onClose }: QuickOpenModalProps) {
       cancelled = true;
     };
   }, [isOpen, projectPath]);
+
+  useEffect(() => {
+    const q = query.trim();
+    const seq = ++searchSeqRef.current;
+    if (!isOpen || !projectPath || !q) {
+      setMatched([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      codeApi.fs
+        .quickOpen(projectPath, q, MAX_RESULTS)
+        .then((res) => {
+          if (seq === searchSeqRef.current) setMatched(res?.files ?? []);
+        })
+        .catch((err: unknown) => {
+          console.error('[QuickOpenModal] Quick open failed:', err);
+          if (seq === searchSeqRef.current) setMatched([]);
+        });
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [isOpen, projectPath, query]);
 
   // ── Store ──
   const sessionId = useCodeStore((s) => s.activeWorkspaceSessionId);
@@ -195,15 +219,9 @@ export function QuickOpenModal({ isOpen, onClose }: QuickOpenModalProps) {
       return [...tabs, ...flattenTree(tree, expanded, false)];
     }
     // ASSUMED: khi tìm kiếm, tree chỉ gồm file khớp và mở sẵn mọi folder — upgrade path: giữ thứ tự theo điểm khớp
-    const matched = files
-      .map((f) => ({ f, s: scoreMatch(f, q) }))
-      .filter((x) => x.s >= 0)
-      .sort((a, b) => b.s - a.s)
-      .slice(0, MAX_RESULTS)
-      .map((x) => x.f);
     if (viewMode === 'list') return [...tabs, ...toFileRows(matched)];
     return [...tabs, ...flattenTree(buildTree(matched), expanded, true)];
-  }, [files, tree, expanded, viewMode, query, storedPanels, sessionId]);
+  }, [files, matched, tree, expanded, viewMode, query, storedPanels, sessionId]);
 
   // ── Effects ──
   useEffect(() => {

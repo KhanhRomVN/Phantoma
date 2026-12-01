@@ -275,7 +275,7 @@ const projectFileStorage: PersistStorage<any> = {
       if (list.length === 0) return null;
       return { state: { projects: list.map(fromServerProject) }, version: 0 };
     } catch (err) {
-      console.error('[DEBUG][CodeStore] getItem failed (projectsLoaded stays false):', err);
+      console.error('[CodeStore] getItem failed (projectsLoaded stays false):', err);
       return null;
     }
   },
@@ -348,6 +348,7 @@ interface CodeState {
   isProjectManagerOpen: boolean;
   isNewProjectOpen: boolean;
   activityPanelWidth: number;
+  activityPanelCollapsed: boolean;
   /** Account tab độc lập với project (không lưu theo project) */
   isAccountPanelOpen: boolean;
   isSkillPanelOpen: boolean;
@@ -392,6 +393,7 @@ interface CodeState {
   setNewProjectOpen: (open: boolean) => void;
   setProjectFiles: (projectId: string, files: FileNode[]) => void;
   setActivityPanelWidth: (width: number) => void;
+  setActivityPanelCollapsed: (collapsed: boolean) => void;
   setAccountPanelOpen: (open: boolean) => void;
   setSkillPanelOpen: (open: boolean) => void;
   setForceShowLSPOverlay: (show: boolean) => void;
@@ -559,6 +561,7 @@ export const useCodeStore = create<CodeState>()(
         isProjectManagerOpen: false,
         isNewProjectOpen: false,
         activityPanelWidth: 380,
+        activityPanelCollapsed: false,
         isAccountPanelOpen: false,
         isSkillPanelOpen: false,
         forceShowLSPOverlay: false,
@@ -788,6 +791,10 @@ export const useCodeStore = create<CodeState>()(
 
         setActivityPanelWidth: (width) => {
           set({ activityPanelWidth: width });
+        },
+
+        setActivityPanelCollapsed: (collapsed) => {
+          set({ activityPanelCollapsed: collapsed });
         },
 
         setForceShowLSPOverlay: (show) => {

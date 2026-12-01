@@ -5,6 +5,7 @@ import { handle } from '../middleware/async-handler.middleware';
 export function registerGitRoutes(c: GitController): Router {
   const router = express.Router();
 
+  router.get('/git/snapshot', handle(c.snapshot));
   router.get('/git/status', handle(c.status));
   router.get('/git/ignored-paths', handle(c.ignoredPaths));
   router.get('/git/explorer-state', handle(c.explorerState));
@@ -52,6 +53,17 @@ export function registerGitRoutes(c: GitController): Router {
   router.post('/git/protect-enable', handle(c.protectEnable));
   router.post('/git/protect-disable', handle(c.protectDisable));
   router.get('/git/check-ready', handle(c.checkReady));
+
+  router.get('/git/remote-branch-exists', handle(c.remoteBranchExists));
+  router.post('/git/delete-branch', handle(c.deleteBranch));
+  router.post('/git/delete-remote-branch', handle(c.deleteRemoteBranch));
+  router.post('/git/worktree-preview', handle(c.worktreePreview));
+  router.post('/git/create-branch', handle(c.createBranch));
+  router.get('/git/branch-sync-preview', handle(c.branchSyncPreview));
+  router.get('/git/unpushed-files', handle(c.unpushedFiles));
+  router.get('/git/branch-sync-file-diff', handle(c.branchSyncFileDiff));
+  router.get('/git/worktree-file-diff', handle(c.worktreeFileDiff));
+  router.post('/git/branch-sync-apply', handle(c.branchSyncApply));
 
   return router;
 }

@@ -25,6 +25,8 @@ interface CodeFileProps {
 // ─── Component ───────────────────────────────────────────────────────────────
 export const CodeFile = memo(function CodeFile({ filePath, fileId, cwd }: CodeFileProps) {
   const [code, setCode] = useState<string | null>(null);
+  const [editorReady, setEditorReady] = useState(false);
+  const loadStartRef = useRef(0);
   const editorRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const savingRef = useRef(false);
@@ -42,12 +44,15 @@ export const CodeFile = memo(function CodeFile({ filePath, fileId, cwd }: CodeFi
     }
     let cancelled = false;
     setCode(null);
+    setEditorReady(false);
+    loadStartRef.current = performance.now();
     codeApi.fs
       .readFile(filePath, true)
       .then((content: string) => {
         if (!cancelled) setCode(content ?? '');
       })
-      .catch(() => {
+      .catch((err: unknown) => {
+        console.error('[CodeFile] Read file failed:', filePath, err);
         if (!cancelled) setCode('');
       });
 
@@ -110,32 +115,34 @@ export const CodeFile = memo(function CodeFile({ filePath, fileId, cwd }: CodeFi
   const handleEditorMounted = useCallback(
     (editor: any) => {
       editorRef.current = editor;
-      if (!filePath) return;
-      editor.onKeyDown(() => {});
+      setEditorReady(true);
     },
     [filePath],
   );
 
-  const body =
-    code === null ? (
-      <div className="flex-1 min-h-0 flex items-center justify-center text-text-secondary/40 text-sm">
-        Loading...
-      </div>
-    ) : (
-      <div ref={containerRef} className="flex-1 min-h-0">
+  const body = (
+    <div ref={containerRef} className="relative flex-1 min-h-[3000px]">
+      {code !== null && (
         <CodeBlock
           code={code}
           language={filePath ? filePath.split('.').pop() : 'markdown'}
           filePath={filePath}
           fileId={fileId}
           showLineNumbers
-          hideDiagnostics
           revealPosition={reveal}
           onRevealed={clearFileReveal}
           onEditorMounted={handleEditorMounted}
         />
-      </div>
-    );
+      )}
+      {!editorReady && (
+        <div className="absolute inset-0 z-10 flex flex-col gap-2 overflow-hidden p-4 animate-pulse pointer-events-none">
+          {[60, 85, 40, 70, 55, 90, 35, 75, 50, 80, 45, 65, 30, 70, 55, 85, 40, 60].map((w, i) => (
+            <div key={i} className="h-3 rounded bg-text-secondary/10" style={{ width: `${w}%` }} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className="flex-1 h-full min-h-0 flex flex-col">

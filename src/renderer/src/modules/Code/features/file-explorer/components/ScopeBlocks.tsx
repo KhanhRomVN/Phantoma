@@ -10,6 +10,7 @@ import { useActiveBranchName } from '../hooks/useScopesBelow';
 
 // ── Services ──
 import { codeApi } from '@renderer/api/code/code.api';
+import { gitSnapshots } from '../../../shared/services/git-snapshot.client';
 import { remoteDiffCache, remoteHashByRoot } from '../services/file-tree.cache';
 
 // ── Stores ──
@@ -161,22 +162,18 @@ export function ScopeBlocks({
   const [remoteTick, setRemoteTick] = useState(0);
 
   // ── Effects ──
-  // ASSUMED: fetch định kỳ 30s để origin/<default> luôn mới, rồi buộc tính lại diff-vs-remote
   useEffect(() => {
     if (!root || !active) return;
-    let cancelled = false;
-    const t = setInterval(() => {
-      void codeApi.git
-        .fetch(root)
-        .catch(() => undefined)
-        .finally(() => {
-          if (!cancelled) setRemoteTick((n) => n + 1);
-        });
-    }, 30000);
-    return () => {
-      cancelled = true;
-      clearInterval(t);
-    };
+    let lastFetchedAt: number | null | undefined;
+    return gitSnapshots.subscribe(
+      root,
+      (snapshot) => {
+        const fetchedAt = snapshot?.remote.fetchedAt ?? null;
+        if (lastFetchedAt !== undefined && fetchedAt !== lastFetchedAt) setRemoteTick((n) => n + 1);
+        lastFetchedAt = fetchedAt;
+      },
+      { remote: true },
+    );
   }, [root, active]);
 
   useEffect(() => {

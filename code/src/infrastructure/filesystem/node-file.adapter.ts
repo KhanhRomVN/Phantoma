@@ -10,6 +10,10 @@ export class NodeFileAdapter implements FilePort {
     return fs.writeFile(filePath, content, mode === undefined ? undefined : { mode });
   }
 
+  appendText(filePath: string, content: string): Promise<void> {
+    return fs.appendFile(filePath, content);
+  }
+
   async mkdirp(dirPath: string): Promise<void> {
     await fs.mkdir(dirPath, { recursive: true });
   }

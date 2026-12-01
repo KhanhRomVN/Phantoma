@@ -53,6 +53,7 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
   const [mcpOpenError, setMcpOpenError] = useState<string | null>(null);
   const [mcpIsMcpProvider, setMcpIsMcpProvider] = useState(false);
   const [otherWindows, setOtherWindows] = useState(0);
+
   const [modelPickerRequest, setModelPickerRequest] = useState(0);
   const mcpProviderId = currentModel?.providerId;
   const mcpAccountId = currentAccount?.id;
@@ -61,12 +62,30 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
     if (!mcpAccountId || mcpOpening) return;
     setMcpOpening(true);
     try {
+      const email = currentAccount?.email;
+      const profileFolder = currentAccount?.profile_folder;
+      if (!email) {
+        setMcpOpenError('Account không có email');
+        return;
+      }
+      // FIXED: Nếu có profile_folder, tạo lại session trước khi mở
+      if (profileFolder) {
+        const createRes = await fetch(`${apiUrl}/v1/mcp/${mcpProviderId}/sessions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, profile_folder: profileFolder }),
+        });
+        const createResult = await createRes.json();
+        if (!createResult.success) {
+          setMcpOpenError(createResult.message ?? 'Không tạo được session');
+          return;
+        }
+      }
       const res = await (
-        await fetch(`${apiUrl}/v1/chatgpt-mcp/sessions/${encodeURIComponent(mcpAccountId)}/open`, {
+        await fetch(`${apiUrl}/v1/mcp/${mcpProviderId}/sessions/${encodeURIComponent(email)}/open`, {
           method: 'POST',
         })
       ).json();
-      console.warn('[DEBUG][ComposerSection] open browser response', res);
       if (res?.success) {
         setMcpOpenError(null);
         setMcpBrowserClosed(false);
@@ -74,7 +93,6 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
         setMcpOpenError(res?.message ?? 'Không mở được browser');
       }
     } catch (err) {
-      console.warn('[DEBUG][ComposerSection] open browser failed', err);
       setMcpOpenError(err instanceof Error ? err.message : String(err));
     } finally {
       setMcpOpening(false);
@@ -112,14 +130,21 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
         if (!mcpAccountId) {
           if (!cancelled) setMcpBrowserClosed(true);
         } else {
-          const statusRes = await (
-            await fetch(`${apiUrl}/v1/chatgpt-mcp/sessions/${encodeURIComponent(mcpAccountId)}/status`)
-          ).json();
-          if (!cancelled) setMcpBrowserClosed(statusRes?.data?.alive !== true);
+          // FIXED: Dùng email thay vì database account ID cho status check
+          const email = currentAccount?.email;
+          if (!email) {
+            if (!cancelled) setMcpBrowserClosed(true);
+          } else {
+            const statusRes = await (
+              await fetch(
+                `${apiUrl}/v1/mcp/${mcpProviderId}/sessions/${encodeURIComponent(email)}/status`,
+              )
+            ).json();
+            if (!cancelled) setMcpBrowserClosed(statusRes?.data?.alive !== true);
+          }
         }
         if (!cancelled) timer = setTimeout(poll, 5000);
       } catch (err) {
-        console.warn('[DEBUG][ComposerSection] poll failed', err);
         if (!cancelled) timer = setTimeout(poll, 5000);
       }
     };
@@ -285,7 +310,15 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
             setMemoryEnabled(next);
           }}
           onConversationToolFormatToggle={(format) => toggleConversationToolFormat(format)}
-          isSendBlocked={mcpAccountConflict}
+          isSendBlocked={mcpAccountConflict || mcpBrowserClosed}
+
+          sendBlockedReason={
+            mcpBrowserClosed
+              ? 'The current provider has no browser profile open.'
+              : mcpAccountConflict
+                ? 'Account này đang được project khác sử dụng.'
+                : undefined
+          }
           modelPickerRequest={modelPickerRequest}
           onPresenceChange={setOtherWindows}
         />
@@ -311,7 +344,7 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
           className="text-left text-xs opacity-80"
           style={{ padding: '0 16px 12px', marginTop: '-6px' }}
         >
-          Provider đang dùng chưa mở browser profile nào.{' '}
+          The current provider has no browser profile open.{' '}
           {mcpAccountId ? (
             <button
               type="button"
@@ -320,7 +353,7 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
               className="cursor-pointer underline"
               style={{ color: 'var(--accent, #3b82f6)' }}
             >
-              {mcpOpening ? 'Đang mở browser...' : 'Mở browser profile đang chọn'}
+              {mcpOpening ? 'Opening browser...' : 'Open the selected browser profile'}
             </button>
           ) : (
             <span>Hãy chọn account để mở browser profile tương ứng.</span>

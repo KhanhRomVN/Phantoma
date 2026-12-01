@@ -4,19 +4,8 @@ import * as os from 'os';
 import * as path from 'path';
 import type { OpencodeServer } from './agent-tool-opencode-run';
 
-const TAG = '[DEBUG][probe]';
 const MAX_BYTES = 5 * 1024 * 1024;
 const TIMEOUT_MS = 10000;
-
-function short(value: unknown, limit = 1200): string {
-  let text: string;
-  try {
-    text = JSON.stringify(value);
-  } catch {
-    text = String(value);
-  }
-  return text && text.length > limit ? `${text.slice(0, limit)}…` : String(text);
-}
 
 function parseLines(text: string): any[] {
   const out: any[] = [];

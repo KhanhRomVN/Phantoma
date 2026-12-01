@@ -181,7 +181,7 @@ class InteractionHandler {
     const input = await page.$(selector);
     if (!input) throw new Error(`Input not found for ${selector}`);
     await (input as ElementHandle<HTMLInputElement>).uploadFile(filePath);
-    return filePath.split('/').pop();
+    return filePath.split(/[\\/]/).pop();
   }
 
   async clearInputByRef(page: Page, _ref: string, selector: string, _wasFromMap: boolean) {

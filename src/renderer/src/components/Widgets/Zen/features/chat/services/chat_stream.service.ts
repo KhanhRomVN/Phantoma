@@ -82,7 +82,7 @@ export class StreamingService {
   static async streamChat(
     config: StreamConfig,
     callbacks: StreamCallbacks,
-  ): Promise<{ message: Message; backendConversationId: string }> {
+  ): Promise<{ message: Message; providerConversationId: string }> {
     const body = {
       modelId: config.model?.id,
       providerId: config.model?.providerId,
@@ -139,7 +139,7 @@ export class StreamingService {
       timestamp: Date.now(),
     };
 
-    let backendConversationId = '';
+    let providerConversationId = '';
     let done = false;
     let buffer = '';
     let firstChunkReceived = false;
@@ -180,7 +180,7 @@ export class StreamingService {
 
             // Handle UUID conversation_id
             if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(dataStr)) {
-              backendConversationId = dataStr;
+              providerConversationId = dataStr;
               continue;
             }
 
@@ -198,7 +198,7 @@ export class StreamingService {
               // Conversation ID
               const recvConvId = data.meta?.conversation_id || data.conversation_id;
               if (recvConvId) {
-                backendConversationId = recvConvId;
+                providerConversationId = recvConvId;
                 assistantMessage.conversationId = recvConvId;
               }
 
@@ -317,6 +317,6 @@ export class StreamingService {
       ? `${assistantMessage.thinking}\n\n${assistantMessage.content}`
       : assistantMessage.content;
 
-    return { message: assistantMessage, backendConversationId };
+    return { message: assistantMessage, providerConversationId };
   }
 }

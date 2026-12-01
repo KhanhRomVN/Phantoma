@@ -14,7 +14,7 @@ import { Tooltip } from '@renderer/components/ui/Tooltip/Tooltip';
 import { DiffBlock } from '@renderer/components/common/DiffBlock';
 
 // ── Services ──
-import { gitIpc } from '../../../../shared/ipc/git.ipc';
+
 import { codeApi } from '@renderer/api/code/code.api';
 
 // ── Stores ──
@@ -324,7 +324,7 @@ export function SyncFileDiffModal({
     if (!isOpen || !filePath || !sourceRef) return;
     let cancelled = false;
     setPanel({ loading: true, error: null, diff: '' });
-    gitIpc.invoke('git:branch-sync-file-diff', projectPath, sourceRef, filePath)
+    codeApi.git.branchSyncFileDiff(projectPath, sourceRef, filePath)
       .then((res: { diff?: string; error?: string }) => {
         if (cancelled) return;
         setPanel({ loading: false, error: res?.error ?? null, diff: res?.diff ?? '' });

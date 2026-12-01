@@ -37,6 +37,7 @@ export interface ConversationItem {
   uniqueTaskCount?: number;
   providerId?: string;
   modelId?: string;
+  connectionType?: string;
   workflowAgentId?: import('@renderer/components/Widgets/Zen/features/chat/types/workflow_agent.types').WorkflowAgentId | null;
 
   /** Per-conversation override: bật/tắt SKILL trong system prompt */

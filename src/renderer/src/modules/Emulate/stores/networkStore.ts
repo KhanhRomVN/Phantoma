@@ -38,7 +38,6 @@ import type { NetworkRequest, CdpScriptUnpackedData } from '../types/network';
 
 export type { NetworkRequest, CdpScriptUnpackedData };
 
-// [DEBUG] Expose store to window for diagnostic testing
 declare global {
   interface Window {
     __PHANTOMA_NETWORK_STORE__?: any;
@@ -50,35 +49,25 @@ interface NetworkStore {
   requestIndex: Map<string, number>;
   unpackedScripts: Map<string, CdpScriptUnpackedData>;
   maxMemory: number;
-  /** Tổng số requests thực trong Worker (không bị giới hạn bởi maxMemory) */
   totalWorkerCount: number;
-  /** Tổng sau filter trong Worker (null = không filter) */
   filteredWorkerCount: number | null;
-  /** Kho request dạng resource/source, tồn tại độc lập với bảng Requests */
   assetMap: Map<string, NetworkRequest>;
-  /** Tăng mỗi khi assetMap thay đổi để component biết cần tính lại */
   assetsVersion: number;
 
   // Actions
   addRequests: (newRequests: NetworkRequest[]) => void;
-  /** Prepend 1 request mới vào đầu danh sách (live từ Worker) */
   prependRequest: (request: NetworkRequest) => void;
   updateRequests: (updates: Array<{ id: string; updates: Partial<NetworkRequest> }>) => void;
   clearRequests: () => void;
-  /** Xóa kho assets (chỉ dùng khi đổi target) */
   clearAssets: () => void;
   setUnpackedScript: (requestId: string, data: CdpScriptUnpackedData) => void;
   getRequests: () => NetworkRequest[];
-  /** Thay thế toàn bộ window hiện tại (dùng khi filter hoặc clear) */
   setWindow: (window: NetworkRequest[]) => void;
-  /** Append thêm items vào cuối window (dùng cho infinite scroll) */
   appendWindow: (items: NetworkRequest[]) => void;
-  /** Cập nhật tổng đếm từ Worker */
   setWorkerCounts: (totalCount: number, filteredCount: number | null) => void;
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────────
-/** Request có phải resource/source cần giữ lại cho tab Resource/Source không. */
 const isAssetCandidate = (req: NetworkRequest): boolean => {
   const t = req.type?.toUpperCase();
   if (t === 'JS' || t === 'CSS' || t === 'HTML') return true;
@@ -135,8 +124,6 @@ export const useNetworkStore = create<NetworkStore>((set, get) => ({
     set((state) => {
       // Bỏ qua nếu đã có
       if (state.requestIndex.has(request.id)) {
-        // [DEBUG] Log khi duplicate bị bỏ qua
-        console.warn('[networkStore][DEBUG] DUPLICATE SKIPPED:', request.id);
         return state;
       }
 
@@ -226,7 +213,6 @@ export const useNetworkStore = create<NetworkStore>((set, get) => ({
     set({ totalWorkerCount: totalCount, filteredWorkerCount: filteredCount }),
 }));
 
-// [DEBUG] Expose store instance to global window for diagnostic runner access
 if (typeof window !== 'undefined') {
   window.__PHANTOMA_NETWORK_STORE__ = useNetworkStore;
 }

@@ -249,16 +249,9 @@ export function useNetworkWorker(options: UseNetworkWorkerOptions = {}) {
         analysis: request.analysis,
       };
 
-      // Push vào batch buffer thay vì fire immediately
       pendingBatchRef.current.push(networkReq);
-
-      // Schedule flush nếu chưa có timer active
       if (!batchTimerRef.current) {
         batchTimerRef.current = setTimeout(flushBatch, 50);
-      }
-
-      // [DEBUG] Log trước khi enqueue
-      if (_debugAddCount % 10 === 1 || _debugAddCount <= 5) {
       }
     },
     [flushBatch],

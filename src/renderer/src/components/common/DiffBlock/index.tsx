@@ -12,11 +12,8 @@
 
 import { memo, useMemo, type ReactElement } from 'react';
 import { AlertCircle, ChevronDown, ChevronRight, Loader2 } from 'lucide-react';
-
 import { cn } from '@renderer/utils/cn';
 import { getFileIconPath } from '@renderer/utils/file-icon';
-import { detectLanguageId } from '@renderer/components/common/CodeBlock';
-import { useDiffHighlight } from './diffHighlight';
 
 // ─── Types ──────────────────────────────────────────────────────────────
 export interface DiffLine {
@@ -234,7 +231,6 @@ function markHtml(html: string, start: number, end: number, cls: string): string
 function DiffCell({
   line,
   side,
-  html,
   range,
 }: {
   line: DiffLine | null;
@@ -245,13 +241,10 @@ function DiffCell({
   const no = line ? (side === 'old' ? line.oldNo : line.newNo) : null;
   const finalHtml =
     range && line
-      ? markHtml(
-          html ?? escapeHtml(line.text),
-          range[0],
-          range[1],
-          side === 'old' ? WORD_DEL : WORD_ADD,
-        )
-      : html;
+      ? markHtml(escapeHtml(line.text), range[0], range[1], side === 'old' ? WORD_DEL : WORD_ADD)
+      : line
+        ? escapeHtml(line.text)
+        : '';
   const textClass = 'flex-1 min-w-0 whitespace-pre-wrap break-all pl-2 pr-3 text-text-primary';
   return (
     <div
@@ -292,12 +285,8 @@ export const FileSection = memo(function FileSection({
   hideOldSide = false,
 }: FileSectionProps) {
   const { name, dir } = splitPath(file.path);
-  const languageId = useMemo(() => detectLanguageId(file.path), [file.path]);
-  const highlighted = useDiffHighlight(
-    file.hunks,
-    languageId,
-    !collapsed && !file.binary && file.lineCount <= LARGE_DIFF_LINES,
-  );
+  // Syntax highlighting removed — plain text diff only
+  const highlighted = new Map<DiffLine, string>();
 
   let body: ReactElement;
   if (file.binary) {
@@ -441,7 +430,9 @@ export const DiffBlock = memo(function DiffBlock({
     );
   } else if (files.length === 0) {
     content = (
-      <div className={'flex flex-1 items-center justify-center py-8 text-xs text-text-secondary/60'}>
+      <div
+        className={'flex flex-1 items-center justify-center py-8 text-xs text-text-secondary/60'}
+      >
         No differences
       </div>
     );

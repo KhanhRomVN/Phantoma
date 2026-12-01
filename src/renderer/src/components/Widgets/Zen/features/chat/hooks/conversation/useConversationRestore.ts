@@ -40,7 +40,7 @@ interface UseConversationRestoreProps {
   setToolOutputs: React.Dispatch<
     React.SetStateAction<Record<string, { output: string; isError: boolean; terminalId?: string }>>
   >;
-  setBackendConversationId: (id: string, meta?: any) => void;
+  setProviderConversationId: (id: string, meta?: any) => void;
   setCurrentConversationId: (id: string) => void;
   setCurrentModel: (model: any) => void;
   setCurrentAccount: (account: any) => void;
@@ -69,7 +69,7 @@ export const useConversationRestore = ({
   setMessages,
   setIsProcessing,
   setToolOutputs,
-  setBackendConversationId,
+  setProviderConversationId,
   setCurrentConversationId,
   setCurrentModel,
   setCurrentAccount,
@@ -230,8 +230,8 @@ export const useConversationRestore = ({
                 }
               : undefined;
             const backendIdToUse =
-              backendIdFromMsg || data.data.backendConversationId || data.data.conversationId;
-            setBackendConversationId(backendIdToUse, restoredMeta);
+              backendIdFromMsg || data.data.providerConversationId || data.data.conversationId;
+            setProviderConversationId(backendIdToUse, restoredMeta);
 
             const lastAssistantMsgForMeta = [...restoredMessages]
               .reverse()
@@ -255,7 +255,7 @@ export const useConversationRestore = ({
             ConversationCache.set(data.data.conversationId, {
               messages: restoredMessages,
               conversationId: data.data.conversationId,
-              backendConversationId: backendIdToUse,
+              providerConversationId: backendIdToUse,
               currentModel: modelToCache,
               currentAccount: accountToCache,
               toolOutputs: data.data.toolOutputs,
@@ -357,7 +357,7 @@ export const useConversationRestore = ({
             ConversationCache.set(currentConversationIdRef.current, {
               messages: reverted,
               conversationId: currentConversationIdRef.current,
-              backendConversationId: existing?.backendConversationId,
+              providerConversationId: existing?.providerConversationId,
               currentModel: existing?.currentModel,
               currentAccount: existing?.currentAccount,
             });

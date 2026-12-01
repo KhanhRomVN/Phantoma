@@ -11,7 +11,7 @@ import {
 import { $ } from '@renderer/utils/color';
 import { getFileIconPath, getFolderIconPath } from '@renderer/utils/file-icon';
 import { Modal, ModalHeader, ModalBody } from '@renderer/components/ui/Modal';
-import { countTokens, formatTokenCount } from '../utils/tokenizer';
+import { useTokenCounts, formatTokenCount } from '../hooks/useTokenCounts';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -288,6 +288,9 @@ const FilesPreviews: React.FC<FilesPreviewsProps> = ({
   const terminalItems = attachedItems.filter((i) => i.type === 'terminal');
   const snippetItems = attachedItems.filter((i) => i.type === 'text-snippet');
   const skillItems = attachedItems.filter((i) => i.type === 'skill');
+
+  const snippetTexts = React.useMemo(() => snippetItems.map((i) => i.content || ''), [attachedItems]);
+  const snippetTokenCounts = useTokenCounts(snippetTexts);
 
   if (uploadedFiles.length === 0 && attachedItems.length === 0) return null;
 
@@ -670,7 +673,7 @@ const FilesPreviews: React.FC<FilesPreviewsProps> = ({
         {snippetItems.length > 0 && (
           <Section label="Text Snippets:">
             {snippetItems.map((item, index) => {
-              const tokenCount = item.content ? countTokens(item.content) : 0;
+              const tokenCount = snippetTokenCounts[index] ?? 0;
               const SNIPPET_COLOR = $('--blue');
               const preview = (item.content || '').trim().slice(0, 60).replace(/\n/g, ' ');
               return (

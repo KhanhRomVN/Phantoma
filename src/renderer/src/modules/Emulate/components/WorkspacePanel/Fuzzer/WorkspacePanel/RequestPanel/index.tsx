@@ -264,9 +264,6 @@ export function RequestPanel({
       );
 
       setHeaders(headerItems);
-    } else {
-      // [DEBUG] Có thể xóa sau khi fix xong bug header trống ở Fuzzer
-      console.warn('[DEBUG][RequestPanel] request.requestHeaders is empty/undefined');
     }
 
     const finalBody =

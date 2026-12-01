@@ -20,7 +20,7 @@ import { Message } from '../types/message.types';
 export interface CachedConversation {
   messages: Message[];
   conversationId: string;
-  backendConversationId?: string;
+  providerConversationId?: string;
   currentModel?: any;
   currentAccount?: any;
   toolOutputs?: Record<string, { output: string; isError: boolean; terminalId?: string }>;
