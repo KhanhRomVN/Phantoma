@@ -14,7 +14,6 @@ import type { EffortLevel } from './components/EffortDropdown';
 import GitRepoPickerModal from './components/GitRepoPickerModal';
 import { getModuleService } from '../chat/registries/module.registry';
 
-
 import { useSettings } from '@renderer/components/Widgets/Zen/context/SettingsContext';
 import { useAgentFeature } from '@renderer/components/Widgets/Zen/context/FeatureContext';
 import { useProject } from '../../context/ProjectContext';
@@ -1297,9 +1296,11 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
                     id: selAny.accountId,
                     email: selAny.email,
                     provider_id: selAny.accountProviderId,
+                    connection_type: prov?.connection_type,
                     usage: selAny.usage ?? null,
                     period_requests: selAny.period_requests ?? null,
                     period_tokens: selAny.period_tokens ?? null,
+                    profile_folder: selAny.profile_folder,
                   };
 
                   if (isModelSwitchMode) {
@@ -1838,7 +1839,6 @@ export default React.memo(MessageInput, (prevProps, nextProps) => {
     memorySame &&
     toolFormatSame &&
     prevProps.isSendBlocked === nextProps.isSendBlocked &&
-
     prevProps.sendBlockedReason === nextProps.sendBlockedReason &&
     prevProps.modelPickerRequest === nextProps.modelPickerRequest;
 

@@ -70,7 +70,10 @@ export function useModelAccount(
     try {
       const key = getKey('zen_last_account', folderPath);
       const saved = localStorage.getItem(key);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return parsed;
+      }
     } catch {
       console.warn('[useModelAccount] Failed to parse saved account');
     }

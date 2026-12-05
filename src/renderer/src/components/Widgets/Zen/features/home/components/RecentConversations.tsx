@@ -20,7 +20,12 @@ import HistoryCard from '../../history/components/HistoryCard';
 interface RecentConversationsProps {
   conversations: ConversationItem[];
   isLoading: boolean;
-  onLoadConversation?: (conversationId: string, tabId: number, folderPath: string | null) => void;
+  onLoadConversation?: (
+    conversationId: string,
+    tabId: number,
+    folderPath: string | null,
+    connectionType?: string,
+  ) => void;
   providerFavicons?: Record<string, string>;
 }
 
@@ -53,17 +58,17 @@ const RecentConversations: React.FC<RecentConversationsProps> = ({
             <span className="text-[11px]">Loading history...</span>
           </div>
         ) : conversations.length > 0 ? (
-          conversations
-            .slice(0, 10)
-            .map((item) => (
-              <HistoryCard
-                key={item.id}
-                item={item}
-                onClick={() => onLoadConversation?.(item.id, item.tabId, item.folderPath)}
-                onDelete={handleDelete}
-                providerFavicons={providerFavicons}
-              />
-            ))
+          conversations.slice(0, 10).map((item) => (
+            <HistoryCard
+              key={item.id}
+              item={item}
+              onClick={() => {
+                onLoadConversation?.(item.id, item.tabId, item.folderPath, item.connectionType);
+              }}
+              onDelete={handleDelete}
+              providerFavicons={providerFavicons}
+            />
+          ))
         ) : (
           <div className="py-2.5 text-[11px] italic text-text-secondary opacity-60">
             No recent chats

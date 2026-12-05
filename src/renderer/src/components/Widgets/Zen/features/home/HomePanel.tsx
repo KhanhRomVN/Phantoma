@@ -28,7 +28,12 @@ interface HomePanelProps {
     account: any,
     conversationOverrides?: SendOverrides,
   ) => void;
-  onLoadConversation: (conversationId: string, tabId: number, folderPath: string | null) => void;
+  onLoadConversation: (
+    conversationId: string,
+    tabId: number,
+    folderPath: string | null,
+    connectionType?: string,
+  ) => void;
   initialValue?: string;
   /** Điều hướng sang Account / History / Marketplace / Setting từ AgentNavBadge (luôn hiển thị). */
   onOpenSubView: (target: NavTarget) => void;

@@ -12,13 +12,15 @@ export const buildMcpConnectorSection = (info?: McpEndpointInfo, projectId?: str
   const name = info?.connectorName ?? 'Zen MCP';
   const where = info?.url ? ` at:\n${info.url}` : '.';
   const projectLine = projectId
-    ? `\n- Current project_id: \`${projectId}\`. Pass it as the \`project_id\` parameter in EVERY tool call.`
+    ? `\n- Current project_id: \`${projectId}\`. Pass it as the \`project_id\` parameter in BOTH list_tools and call_tool.`
     : '';
 
   return `# MCP CONNECTOR
-Project tools (read_file, write_to_file, replace_in_file, list_files, find_files, grep, run_command) are exposed to you through the MCP connector "${name}"${where}
-${projectLine}
-- Call these tools through the connector. Do NOT print tool calls as text, JSON or XML in your reply.
+Project tools are NOT exposed directly. The MCP connector "${name}"${where}
+only exposes 2 meta-tools:
+- \`list_tools\`: returns the real tools (name, description, inputSchema) of a project. You MUST call it before your first tool use in a conversation, and again whenever a tool is reported unknown.
+- \`call_tool\`: executes a real tool. Params: \`project_id\`, \`name\` (tool name from list_tools), \`arguments\` (object matching that tool's inputSchema).${projectLine}
+- Use only tools returned by list_tools, through call_tool. Do NOT print tool calls as text, JSON or XML in your reply.
 - All paths are relative to the project root (CWD).
 - Wait for each tool result before deciding the next step; results may be truncated — re-read with start_line/end_line when needed.
 - If the connector is unavailable or a call fails, report the exact error to the user instead of guessing.

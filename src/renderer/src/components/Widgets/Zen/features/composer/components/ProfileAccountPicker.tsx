@@ -115,7 +115,13 @@ const ProfileAccountPicker: React.FC<ProfileAccountPickerProps> = ({
 
   if (loading) {
     return (
-      <div style={{ textAlign: 'center', padding: '20px', ...textStyle('12px', $('--text-secondary')) }}>
+      <div
+        style={{
+          textAlign: 'center',
+          padding: '20px',
+          ...textStyle('12px', $('--text-secondary')),
+        }}
+      >
         Loading profiles...
       </div>
     );
@@ -135,14 +141,22 @@ const ProfileAccountPicker: React.FC<ProfileAccountPickerProps> = ({
         <AccountSourceTabs sources={tabs} activeId={activeSourceId} onChange={setActiveSourceId} />
       </div>
       {filtered.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '20px', ...textStyle('12px', $('--text-secondary')) }}>
+        <div
+          style={{
+            textAlign: 'center',
+            padding: '20px',
+            ...textStyle('12px', $('--text-secondary')),
+          }}
+        >
           No profiles in this source.
         </div>
       ) : (
         filtered.map((p) => (
           <div
             key={p.id}
-            onClick={() => onPick(p)}
+            onClick={() => {
+              onPick(p);
+            }}
             style={{
               padding: '8px 12px',
               cursor: 'pointer',

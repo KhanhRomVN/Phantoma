@@ -244,12 +244,6 @@ export const CODE_TAG_REGISTRY: Record<string, TagDefinition> = {
     },
   },
 
-  conversation_title: {
-    id: 'conversation_title',
-    title: 'TITLE',
-    features: { clickable: false },
-  },
-
   move_file: {
     id: 'move_file',
     title: 'MOVE',

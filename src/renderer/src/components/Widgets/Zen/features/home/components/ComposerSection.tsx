@@ -13,6 +13,7 @@ import { useToolFormatSettings } from '@renderer/components/Widgets/Zen/shared/h
 import { useFileHandling } from '@renderer/components/Widgets/Zen/shared/files/useFileHandling';
 import FilesPreviews from '../../composer/components/FilesPreviews';
 import Composer from '../../composer/Composer';
+import { useMcpHeartbeat } from '../hooks/useMcpHeartbeat';
 
 export interface SendOverrides {
   useSkillEnabled?: boolean;
@@ -48,7 +49,35 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
   const { currentModel, setCurrentModel, currentAccount, setCurrentAccount } =
     useModelAccount(folderPath);
 
+  // Fetch provider info to enrich account with connection_type if missing
+  useEffect(() => {
+    if (
+      !currentAccount?.id ||
+      currentAccount.connection_type ||
+      !apiUrl ||
+      !currentModel?.providerId
+    )
+      return;
+    fetch(`${apiUrl}/v1/providers`)
+      .then((res) => res.json())
+      .then((result) => {
+        const provider = result?.data?.find(
+          (p: any) => p.provider_id?.toLowerCase() === currentModel.providerId?.toLowerCase(),
+        );
+        if (provider?.connection_type) {
+          setCurrentAccount((prev: any) => ({
+            ...prev,
+            connection_type: provider.connection_type,
+          }));
+        }
+      })
+      .catch((err) => {
+        console.warn('[ComposerSection] failed to fetch provider info:', err);
+      });
+  }, [currentAccount, currentModel, apiUrl, setCurrentAccount]);
+
   const [mcpBrowserClosed, setMcpBrowserClosed] = useState(false);
+  const [mcpBrowserVerified, setMcpBrowserVerified] = useState(false);
   const [mcpOpening, setMcpOpening] = useState(false);
   const [mcpOpenError, setMcpOpenError] = useState<string | null>(null);
   const [mcpIsMcpProvider, setMcpIsMcpProvider] = useState(false);
@@ -64,11 +93,12 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
     try {
       const email = currentAccount?.email;
       const profileFolder = currentAccount?.profile_folder;
+
       if (!email) {
         setMcpOpenError('Account không có email');
         return;
       }
-      // FIXED: Nếu có profile_folder, tạo lại session trước khi mở
+
       if (profileFolder) {
         const createRes = await fetch(`${apiUrl}/v1/mcp/${mcpProviderId}/sessions`, {
           method: 'POST',
@@ -82,9 +112,12 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
         }
       }
       const res = await (
-        await fetch(`${apiUrl}/v1/mcp/${mcpProviderId}/sessions/${encodeURIComponent(email)}/open`, {
-          method: 'POST',
-        })
+        await fetch(
+          `${apiUrl}/v1/mcp/${mcpProviderId}/sessions/${encodeURIComponent(email)}/open`,
+          {
+            method: 'POST',
+          },
+        )
       ).json();
       if (res?.success) {
         setMcpOpenError(null);
@@ -107,6 +140,7 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
     }
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    setMcpBrowserVerified(false);
     const poll = async (): Promise<void> => {
       try {
         const providersRes = await (await fetch(`${apiUrl}/v1/providers`)).json();
@@ -140,7 +174,10 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
                 `${apiUrl}/v1/mcp/${mcpProviderId}/sessions/${encodeURIComponent(email)}/status`,
               )
             ).json();
-            if (!cancelled) setMcpBrowserClosed(statusRes?.data?.alive !== true);
+            if (!cancelled) {
+              setMcpBrowserClosed(statusRes?.data?.alive !== true);
+              setMcpBrowserVerified(statusRes?.data?.alive === true);
+            }
           }
         }
         if (!cancelled) timer = setTimeout(poll, 5000);
@@ -154,6 +191,28 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
       if (timer) clearTimeout(timer);
     };
   }, [apiUrl, mcpProviderId, mcpAccountId]);
+
+  // --- MCP Heartbeat ---
+  const isMcpProvider = currentAccount?.connection_type === 'mcp';
+  const shouldRunHeartbeat =
+    isMcpProvider &&
+    !!currentAccount?.email &&
+    !!currentModel?.providerId &&
+    !!apiUrl &&
+    !mcpBrowserClosed &&
+    mcpBrowserVerified;
+
+  useMcpHeartbeat({
+    apiUrl,
+    providerId: currentModel?.providerId,
+    email: currentAccount?.email,
+    enabled: shouldRunHeartbeat,
+    onLost: () => {
+      console.warn('[ComposerSection] MCP session lost, clearing account');
+      setCurrentAccount(null);
+    },
+  });
+
   const { toolFormat: conversationToolFormat, toggleToolFormat: toggleConversationToolFormat } =
     useToolFormatSettings(currentModel?.providerId, currentModel?.id);
 

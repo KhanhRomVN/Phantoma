@@ -126,8 +126,9 @@ export const saveConversation = async (
       conversationId: convId,
       providerConversationId: providerConversationId || existingData?.providerConversationId,
       connectionType:
-        ProviderConnectionStore.get([...messages].reverse().find((m) => m.providerId)?.providerId) ??
-        existingData?.connectionType,
+        ProviderConnectionStore.get(
+          [...messages].reverse().find((m) => m.providerId)?.providerId,
+        ) ?? existingData?.connectionType,
       messages: convertedMessages,
       toolOutputs: mergedToolOutputs,
       questionAnswers: existingData?.questionAnswers,

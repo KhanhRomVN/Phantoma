@@ -86,6 +86,7 @@ interface SelectModelAccountModalProps {
     usage?: number | null;
     period_requests?: number | null;
     period_tokens?: number | null;
+    profile_folder?: string;
   }) => void;
 }
 

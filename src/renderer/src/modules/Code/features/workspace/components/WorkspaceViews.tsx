@@ -291,6 +291,10 @@ export const WorkspaceViews = memo(function WorkspaceViews({
         workflowAgentId: p.workflowAgentId ?? null,
         pinned: !!p.pinned,
       }));
+      console.log(
+        '[DEBUG][WorkspaceViews] saveWorkspace agentConversationIds',
+        body.map((b) => ({ id: b.id, agentConversationId: b.agentConversationId })),
+      );
       codeApi.sessions
         .saveWorkspace(sessionId, {
           panels: body,
@@ -904,6 +908,11 @@ export const WorkspaceViews = memo(function WorkspaceViews({
           );
         });
       }
+      console.log('[DEBUG][WorkspaceViews] updatePanelAgentConversation', {
+        id,
+        conversationId,
+        prev: panel?.agentConversationId,
+      });
       dispatch({ type: 'updatePanel', id, patch: { agentConversationId: conversationId } });
     },
     [sessionId],

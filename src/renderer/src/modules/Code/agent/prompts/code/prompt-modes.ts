@@ -6,7 +6,7 @@ import { buildWorkflow } from './workflow';
 import { buildConstraints } from './constraints';
 import { buildLoggingRules } from './logging';
 import { buildExample } from './example';
-import { getToolReference } from './tools-reference';
+import { getToolReference, buildMcpToolList } from './tools-reference';
 import { getToolValidation } from './tool-validation';
 import { buildSystemContext } from './system-context';
 import { buildMcpConnectorSection, type McpEndpointInfo } from './mcp-connector';
@@ -23,6 +23,10 @@ export interface PromptModeConfig {
   toolFormat?: ToolFormat;
   mcpEndpoint?: McpEndpointInfo;
   projectId?: string;
+  /** connection_type của provider đang dùng ('mcp' → tool qua connector, không cần format/validation/example). */
+  connectionType?: string;
+  /** Danh sách tool được phép khi connectionType = 'mcp'. */
+  mcpToolNames?: string[];
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -37,6 +41,8 @@ interface BuildContext {
   toolFormat: ToolFormat;
   mcpEndpoint?: McpEndpointInfo;
   projectId?: string;
+  connectionType?: string;
+  mcpToolNames?: string[];
 }
 
 type SectionKey =
@@ -52,7 +58,8 @@ type SectionKey =
 
 const SECTION_BUILDERS: Record<SectionKey, (ctx: BuildContext) => string> = {
   validation: ({ toolFormat }) => getToolValidation(toolFormat),
-  reference: ({ toolFormat }) => getToolReference(toolFormat),
+  reference: ({ toolFormat, connectionType, mcpToolNames }) =>
+    connectionType === 'mcp' ? buildMcpToolList(mcpToolNames) : getToolReference(toolFormat),
   example: ({ mode, toolFormat }) => buildExample(mode, toolFormat),
   identity: ({ language, mode, toolFormat }) => buildIdentityPrompt(language, mode, toolFormat),
   workflow: ({ mode, toolFormat }) => buildWorkflow(mode, toolFormat),
@@ -89,6 +96,9 @@ const LENGTH_PLANS: Record<Exclude<PromptLengthMode, 'none'>, readonly SectionKe
   ],
 };
 
+// MCP gọi tool qua connector: không cần validation/example/logging theo format text.
+const MCP_EXCLUDED_SECTIONS: readonly SectionKey[] = ['validation', 'example', 'logging'];
+
 const SECTION_SEPARATOR = '\n\n---\n\n';
 
 export function buildPromptForMode(config: PromptModeConfig, mode: SystemPromptMode): string {
@@ -99,12 +109,25 @@ export function buildPromptForMode(config: PromptModeConfig, mode: SystemPromptM
     toolFormat = DEFAULT_TOOL_FORMAT,
     mcpEndpoint,
     projectId,
+    connectionType,
+    mcpToolNames,
   } = config;
 
   if (promptLengthMode === 'none') return '';
 
-  const ctx: BuildContext = { mode, language, systemInfo, toolFormat, mcpEndpoint, projectId };
+  const ctx: BuildContext = {
+    mode,
+    language,
+    systemInfo,
+    toolFormat,
+    mcpEndpoint,
+    projectId,
+    connectionType,
+    mcpToolNames,
+  };
+  const isMcp = connectionType === 'mcp';
   return LENGTH_PLANS[promptLengthMode]
+    .filter((key) => !(isMcp && MCP_EXCLUDED_SECTIONS.includes(key)))
     .map((key) => SECTION_BUILDERS[key](ctx))
     .filter(Boolean)
     .join(SECTION_SEPARATOR);

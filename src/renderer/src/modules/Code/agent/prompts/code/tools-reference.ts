@@ -19,6 +19,15 @@ import {
   type CallParams,
   type ToolFormat,
 } from "./tool-format";
+import { CODE_TAG_REGISTRY } from "../../tag-registry";
+
+const describeTool = (name: string): string => {
+  const raw =
+    CODE_TAG_REGISTRY[name]?.mcp?.description ??
+    TOOL_DOCS.find((doc) => doc[0] === name)?.[1] ??
+    "";
+  return raw.replace(/\s+/g, " ").trim();
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SHARED — không phụ thuộc format
@@ -608,3 +617,17 @@ const REFERENCES: Record<ToolFormat, string> = {
 
 export const getToolReference = (format: ToolFormat): string =>
   REFERENCES[format];
+
+/** MCP: tool được cấp qua connector nên chỉ liệt kê tên tool được phép, không kèm format gọi. */
+export const buildMcpToolList = (names?: readonly string[]): string => {
+  const list = names && names.length > 0 ? names : TOOL_DOCS.map((doc) => doc[0]);
+  return `# AVAILABLE TOOLS (MCP)
+Only these tools are allowed in this session (${list.length}):
+${list
+  .map((name) => {
+    const desc = describeTool(name);
+    return desc ? `- \`${name}\`: ${desc}` : `- \`${name}\``;
+  })
+  .join("\n")}
+Any other tool exposed by the connector must NOT be called.`;
+};

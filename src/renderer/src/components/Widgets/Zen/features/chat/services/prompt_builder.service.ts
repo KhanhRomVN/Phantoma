@@ -26,6 +26,7 @@ import { electronWidgetBridge } from '@renderer/components/Widgets/Zen/shared/pl
 import { DEFAULT_TOOL_FORMAT } from '../registries/tool_format.registry';
 import { getModuleService, getZenModule } from '../registries/module.registry';
 import { getShallowTree } from '../utils/project_tree';
+import { ProviderConnectionStore } from '../stores/provider_connection.store';
 
 // ── Types ──
 import type { AgentFeature } from '@renderer/components/Widgets/Zen/context/FeatureContext';
@@ -296,6 +297,11 @@ export class PromptBuilder {
       toolFormat: overrides?.toolFormat ?? DEFAULT_TOOL_FORMAT,
       mode: overrides?.systemPromptMode ?? 'balanced',
       mcpEndpoint: overrides?.mcpEndpoint,
+      connectionType: ProviderConnectionStore.get(overrides?.providerId),
+      mcpToolNames:
+        ProviderConnectionStore.get(overrides?.providerId) === 'mcp'
+          ? getZenModule(feature ?? 'code')?.getMcpToolNames?.()
+          : undefined,
       // ASSUMED: providerId của ChatGPT MCP bắt đầu bằng 'chatgpt-mcp'
       projectId: overrides?.providerId?.startsWith('chatgpt-mcp')
         ? (getZenModule(feature ?? 'code')?.getConversationScope?.() ?? undefined)

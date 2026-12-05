@@ -29,6 +29,7 @@ import { useBrowserSession } from './hooks/llm/useBrowserSession';
 import { useDraftManagement } from './hooks/conversation/useDraftManagement';
 import { useModelAccount } from '../../shared/hooks/useModelAccount';
 import { useSettings } from '../../context/SettingsContext';
+import { useMcpHeartbeat } from '../home/hooks/useMcpHeartbeat';
 
 // New modular hooks
 import { useApiConfiguration } from './hooks/api/useApiConfiguration';
@@ -147,6 +148,19 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   currentAccountRef.current = currentAccount;
 
   const { commitMessageLanguage } = useSettings();
+
+  // --- MCP Heartbeat ---
+  const isMcpProvider = currentAccount?.connection_type === 'mcp';
+  useMcpHeartbeat({
+    apiUrl,
+    providerId: currentModel?.providerId,
+    email: currentAccount?.email,
+    enabled: isMcpProvider && !!currentAccount?.email && !!currentModel?.providerId,
+    onLost: () => {
+      console.warn('[ChatPanel] MCP session lost, clearing account');
+      setCurrentAccount(null);
+    },
+  });
 
   // --- UI State Management ---
   const {
@@ -840,66 +854,64 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
         toolFormat={restoredConversationOverrides?.toolFormat ?? DEFAULT_TOOL_FORMAT}
       />
       {/* ─── ChatFooter ─── */}
-      <ChatFooter
-        message={message}
-        setMessage={setMessage}
-        isHistoryMode={isHistoryMode}
-        isSendBlocked={isViewOnly}
-        sendBlockedReason={
-          isViewOnly ? 'Conversation MCP chỉ để xem — không thể gửi tin nhắn hay revert.' : undefined
-        }
-        uploadedFiles={uploadedFiles}
-        attachedItems={attachedItems}
-        textareaRef={textareaRef}
-        handleTextareaChange={handleTextareaChange}
-        handleKeyDown={handleKeyDown}
-        handlePaste={handlePaste}
-        handleDragOver={handleDragOver}
-        handleDrop={handleDrop}
-        setShowAtMenu={setShowAtMenu}
-        handleFileSelect={handleFileSelect}
-        fileInputRef={fileInputRef}
-        onOpenProjectStructure={() => setShowProjectStructureDrawer(true)}
-        showChangesDropdown={showChangesDropdown}
-        setShowChangesDropdown={setShowChangesDropdown}
-        messages={messages}
-        handleSend={handleSend}
-        hasProjectContext={!!projectContext}
-        onOpenProjectContext={() => setShowProjectContextModal(true)}
-        folderPath={currentChat?.folderPath || null}
-        isConversationStarted={messages.length > 0 || !!initialMessageData}
-        currentModel={enrichedModel ?? currentModel}
-        setCurrentModel={setCurrentModel}
-        currentAccount={currentAccount}
-        setCurrentAccount={setCurrentAccount}
-        isProcessing={isProcessing || executionState.status === 'running'}
-        isStreaming={isStreaming}
-        onStopGeneration={handleStopGeneration}
-        showBrowserWarning={showBrowserWarning}
-        isLaunchingBrowser={isLaunchingBrowser}
-        onLaunchBrowserSession={launchBrowserSession}
-        onGitPullRequest={handleGitPullRequest}
-        conversationToolFormat={
-          (restoredConversationOverrides?.toolFormat ?? DEFAULT_TOOL_FORMAT) as 'xml' | 'json'
-        }
-        gitLoading={gitLoading}
-        isGitStatusVisible={showGitStatusBlock}
-        removeAttachedItem={removeAttachedItem}
-        onOpenImage={handleOpenImage}
-        removeFile={removeFile}
-        externalFileInputRef={externalFileInputRef}
-        handleExternalFileInputChange={handleExternalFileInputChange}
-        handleFileInputChange={handleFileInputChange}
-        gitStatus={gitStatus}
-        onOpenGitStatus={() => setShowGitStatusBlock(true)}
-        loadedConversationFileStats={loadedConversationFileStats}
-        footerPaddingBottom={footerPaddingBottom}
-        workflowAgentId={workflowAgentId}
-        autoScrollPaused={autoScrollPaused}
-        scrollToBottom={() => {
-          scrollToBottomRef.current?.();
-        }}
-      />
+      {!isViewOnly && (
+        <ChatFooter
+          message={message}
+          setMessage={setMessage}
+          isHistoryMode={isHistoryMode}
+          uploadedFiles={uploadedFiles}
+          attachedItems={attachedItems}
+          textareaRef={textareaRef}
+          handleTextareaChange={handleTextareaChange}
+          handleKeyDown={handleKeyDown}
+          handlePaste={handlePaste}
+          handleDragOver={handleDragOver}
+          handleDrop={handleDrop}
+          setShowAtMenu={setShowAtMenu}
+          handleFileSelect={handleFileSelect}
+          fileInputRef={fileInputRef}
+          onOpenProjectStructure={() => setShowProjectStructureDrawer(true)}
+          showChangesDropdown={showChangesDropdown}
+          setShowChangesDropdown={setShowChangesDropdown}
+          messages={messages}
+          handleSend={handleSend}
+          hasProjectContext={!!projectContext}
+          onOpenProjectContext={() => setShowProjectContextModal(true)}
+          folderPath={currentChat?.folderPath || null}
+          isConversationStarted={messages.length > 0 || !!initialMessageData}
+          currentModel={enrichedModel ?? currentModel}
+          setCurrentModel={setCurrentModel}
+          currentAccount={currentAccount}
+          setCurrentAccount={setCurrentAccount}
+          isProcessing={isProcessing || executionState.status === 'running'}
+          isStreaming={isStreaming}
+          onStopGeneration={handleStopGeneration}
+          showBrowserWarning={showBrowserWarning}
+          isLaunchingBrowser={isLaunchingBrowser}
+          onLaunchBrowserSession={launchBrowserSession}
+          onGitPullRequest={handleGitPullRequest}
+          conversationToolFormat={
+            (restoredConversationOverrides?.toolFormat ?? DEFAULT_TOOL_FORMAT) as 'xml' | 'json'
+          }
+          gitLoading={gitLoading}
+          isGitStatusVisible={showGitStatusBlock}
+          removeAttachedItem={removeAttachedItem}
+          onOpenImage={handleOpenImage}
+          removeFile={removeFile}
+          externalFileInputRef={externalFileInputRef}
+          handleExternalFileInputChange={handleExternalFileInputChange}
+          handleFileInputChange={handleFileInputChange}
+          gitStatus={gitStatus}
+          onOpenGitStatus={() => setShowGitStatusBlock(true)}
+          loadedConversationFileStats={loadedConversationFileStats}
+          footerPaddingBottom={footerPaddingBottom}
+          workflowAgentId={workflowAgentId}
+          autoScrollPaused={autoScrollPaused}
+          scrollToBottom={() => {
+            scrollToBottomRef.current?.();
+          }}
+        />
+      )}
     </div>
   );
 };

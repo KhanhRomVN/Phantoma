@@ -28,6 +28,12 @@ import { executeConversationTitle } from '../executors/conversation_title.execut
 const modules = new Map<string, ZenModule>();
 
 export const registerZenModule = (mod: ZenModule): void => {
+  if (!mod.mcpTools && mod.tagRegistry) {
+    const derived = Object.values(mod.tagRegistry).flatMap((tag: any) =>
+      tag?.mcp ? [{ name: tag.id, ...tag.mcp }] : [],
+    );
+    if (derived.length) mod.mcpTools = derived;
+  }
   modules.set(mod.id, mod);
 };
 
