@@ -16,7 +16,9 @@
 
 import type { Workflow } from '../types/workflow.types';
 import type { AgentInstance } from '../types/agent_instance.types';
+import { makeAgentKey } from '../types/agent_instance.types';
 import type { WorkflowMessage, ParticipantSnapshot } from '../types/workflow_message.types';
+import { USER_ID } from '../types/workflow_message.types';
 import type { AgentConfig } from '../stores/workflow.store';
 import type { AgentProfileRef } from '../types/agent_profile.types';
 
@@ -163,7 +165,7 @@ export const hydrateWorkflowState = (persisted: PersistedWorkflowState): {
  */
 export const migrateLegacyWorkflowStore = (
   legacy: LegacyWorkflowStoreFixture,
-  defaultWorkflowId: string,
+  _defaultWorkflowId: string,
   defaultModuleScope: string | null,
 ): {
   workflows: Map<string, Workflow>;
@@ -171,64 +173,135 @@ export const migrateLegacyWorkflowStore = (
   configs: Map<string, AgentConfig>;
   messages: Map<string, WorkflowMessage[]>;
 } => {
-  // Create a single default workflow for all legacy agents
-  const workflow: Workflow = {
-    id: defaultWorkflowId,
-    moduleId: 'code',
-    moduleScope: defaultModuleScope,
-    orchestratorConversationId: null,
-    state: 'active',
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
-  };
+  // Collect unique conversationIds from agents and messages
+  const conversationIds = new Set<string | null>();
+  for (const agent of legacy.agents) {
+    conversationIds.add(agent.conversationId ?? null);
+  }
+  for (const msg of legacy.messages) {
+    conversationIds.add(msg.conversationId ?? null);
+  }
 
-  const workflows = new Map<string, Workflow>([[workflow.id, workflow]]);
+  // Group agents by conversationId
+  const conversationGroups = new Map<string | null, LegacyWorkflowAgent[]>();
+  for (const agent of legacy.agents) {
+    const convId = agent.conversationId ?? null;
+    if (!conversationGroups.has(convId)) conversationGroups.set(convId, []);
+    conversationGroups.get(convId)!.push(agent);
+  }
 
-  // Map legacy agents → AgentInstance
+  const workflows = new Map<string, Workflow>();
   const agents = new Map<string, AgentInstance>();
-  for (const legacyAgent of legacy.agents) {
-    const profile = mapLegacyAgentIdToProfileRef(legacyAgent.id);
-    const instance: AgentInstance = {
-      id: legacyAgent.id, // Keep legacy ID for backward compat
-      name: legacyAgent.name,
-      title: legacyAgent.title,
-      profile,
-      color: legacyAgent.color,
-      conversationId: legacyAgent.conversationId ?? null,
-      workflowId: workflow.id,
-      createdAt: Date.now(),
-      state: 'active',
-    };
-    agents.set(instance.id, instance);
-  }
-
-  // Map legacy configs → AgentConfig
   const configs = new Map<string, AgentConfig>();
-  for (const [agentId, legacyConfig] of Object.entries(legacy.configs)) {
-    const config: AgentConfig = {
-      agentInstanceId: agentId,
-      providerId: legacyConfig.model?.providerId ?? legacyConfig.model?.provider_id ?? null,
-      modelId: legacyConfig.model?.modelId ?? legacyConfig.model?.id ?? null,
-      accountId: legacyConfig.account?.id ?? null,
-    };
-    configs.set(agentId, config);
-  }
-
-  // Map legacy messages → WorkflowMessage
   const messages = new Map<string, WorkflowMessage[]>();
-  const workflowMessages: WorkflowMessage[] = legacy.messages.map((legacyMsg) => ({
-    id: legacyMsg.id,
-    workflowId: workflow.id,
-    from: legacyMsg.from,
-    to: legacyMsg.to,
-    content: legacyMsg.content,
-    time: legacyMsg.time,
-    timestamp: legacyMsg.timestamp,
-    conversationId: legacyMsg.conversationId ?? null,
-    fromInfo: mapLegacyParticipantSnapshot(legacyMsg.fromInfo),
-    toInfo: mapLegacyParticipantSnapshot(legacyMsg.toInfo),
-  }));
-  messages.set(workflow.id, workflowMessages);
+
+  // Create one Workflow per conversationId
+  for (const convId of conversationIds) {
+    const groupAgents = conversationGroups.get(convId) ?? [];
+    const workflowId = convId ?? 'orphan';
+    const workflow: Workflow = {
+      id: workflowId,
+      moduleId: 'code',
+      moduleScope: defaultModuleScope,
+      orchestratorConversationId: convId,
+      state: 'active',
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+    workflows.set(workflow.id, workflow);
+
+    // Migrate agents in this group
+    for (const legacyAgent of groupAgents) {
+      const profile = mapLegacyAgentIdToProfileRef(legacyAgent.id);
+      const localId = legacyAgent.id;
+      const instanceKey = makeAgentKey(workflowId, localId);
+      const instance: AgentInstance = {
+        id: instanceKey,
+        localId,
+        name: legacyAgent.name,
+        title: legacyAgent.title,
+        profile,
+        color: legacyAgent.color,
+        conversationId: legacyAgent.conversationId ?? null,
+        workflowId,
+        createdAt: Date.now(),
+        state: 'active',
+      };
+      agents.set(instanceKey, instance);
+
+      // Migrate config
+      const legacyConfig = legacy.configs[legacyAgent.id];
+      if (legacyConfig) {
+        const config: AgentConfig = {
+          agentInstanceId: instanceKey,
+          providerId: legacyConfig.model?.providerId ?? legacyConfig.model?.provider_id ?? null,
+          modelId: legacyConfig.model?.modelId ?? legacyConfig.model?.id ?? null,
+          accountId: legacyConfig.account?.id ?? null,
+        };
+        configs.set(instanceKey, config);
+      }
+    }
+
+    // Duplicate orchestrator into each workflow (if not already present)
+    const hasOrchestrator = groupAgents.some((a) => a.id === 'orchestrator');
+    if (!hasOrchestrator && convId) {
+      const legacyOrchestrator = legacy.agents.find((a) => a.id === 'orchestrator');
+      const profile = mapLegacyAgentIdToProfileRef('orchestrator');
+      const instanceKey = makeAgentKey(workflowId, 'orchestrator');
+      const instance: AgentInstance = {
+        id: instanceKey,
+        localId: 'orchestrator',
+        name: legacyOrchestrator?.name ?? 'Orchestrator',
+        title: legacyOrchestrator?.title ?? 'Orchestrator',
+        profile,
+        color: legacyOrchestrator?.color ?? '#8b5cf6',
+        conversationId: convId,
+        workflowId,
+        createdAt: Date.now(),
+        state: 'active',
+      };
+      agents.set(instanceKey, instance);
+
+      // Copy orchestrator config
+      const legacyOrchestratorConfig = legacy.configs['orchestrator'];
+      if (legacyOrchestratorConfig) {
+        const config: AgentConfig = {
+          agentInstanceId: instanceKey,
+          providerId:
+            legacyOrchestratorConfig.model?.providerId ??
+            legacyOrchestratorConfig.model?.provider_id ??
+            null,
+          modelId: legacyOrchestratorConfig.model?.modelId ?? legacyOrchestratorConfig.model?.id ?? null,
+          accountId: legacyOrchestratorConfig.account?.id ?? null,
+        };
+        configs.set(instanceKey, config);
+      }
+    }
+
+    // Migrate messages for this workflow
+    const workflowMessages: WorkflowMessage[] = legacy.messages
+      .filter((msg) => (msg.conversationId ?? null) === convId)
+      .map((legacyMsg) => {
+        // USER_ID không được prefix, giữ nguyên
+        const fromKey = legacyMsg.from === USER_ID ? USER_ID : makeAgentKey(workflowId, legacyMsg.from);
+        const toKey = legacyMsg.to === USER_ID ? USER_ID : makeAgentKey(workflowId, legacyMsg.to);
+        return {
+          id: legacyMsg.id,
+          workflowId,
+          from: fromKey,
+          to: toKey,
+          content: legacyMsg.content,
+          time: legacyMsg.time,
+          timestamp: legacyMsg.timestamp,
+          conversationId: legacyMsg.conversationId ?? null,
+          fromInfo: mapLegacyParticipantSnapshot(legacyMsg.fromInfo),
+          toInfo: mapLegacyParticipantSnapshot(legacyMsg.toInfo),
+        };
+      });
+    if (workflowMessages.length > 0) {
+      messages.set(workflowId, workflowMessages);
+    }
+  }
 
   return { workflows, agents, configs, messages };
 };

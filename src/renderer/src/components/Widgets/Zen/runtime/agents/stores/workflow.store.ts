@@ -7,6 +7,11 @@
  *
  * Ownership: Zen Runtime (không phụ thuộc Code module)
  * Persistence: configs, agents, messages, workflows (inbox runtime-only)
+ *
+ * Key convention:
+ * - Internal agent keys: `${workflowId}:${localId}` (via makeAgentKey)
+ * - Low-level actions nhận internal key
+ * - Façade/services nhận (workflowId, localId) và gọi makeAgentKey
  * ------------------------------------------------------------------
  */
 
@@ -14,11 +19,17 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Workflow } from '../types/workflow.types';
 import type { AgentInstance } from '../types/agent_instance.types';
+import { makeAgentKey } from '../types/agent_instance.types';
 import type { WorkflowMessage } from '../types/workflow_message.types';
 import type { WorkflowInboxItem } from '../types/workflow_inbox.types';
 import type { AgentActivity } from '../types/agent_activity.types';
 import type { AgentUsage } from '../types/agent_usage.types';
 import { SCHEMA_VERSION } from '../services/workflow_persistence.service';
+
+/**
+ * Max retry count cho inbox items.
+ */
+export const MAX_INBOX_RETRIES = 3;
 
 /**
  * Agent configuration — model/account references cho một agent instance.
@@ -29,6 +40,8 @@ export interface AgentConfig {
   providerId?: string | null;
   modelId?: string | null;
   accountId?: string | null;
+  modelName?: string;
+  accountEmail?: string;
 }
 
 /**
@@ -53,13 +66,29 @@ export interface WorkflowRuntimeState {
 
   // Agent instance actions
   addAgent: (agent: AgentInstance) => void;
-  removeAgent: (agentInstanceId: string) => void;
-  getAgent: (agentInstanceId: string) => AgentInstance | undefined;
+  removeAgent: (workflowId: string, localId: string) => void;
+  getAgent: (workflowId: string, localId: string) => AgentInstance | undefined;
   listAgentsByWorkflow: (workflowId: string) => AgentInstance[];
 
+  // Workflow adoption
+  adoptWorkflowConversation: (workflowId: string, conversationId: string) => void;
+
   // Config actions
-  setModel: (agentInstanceId: string, providerId: string, modelId: string) => void;
-  setAccount: (agentInstanceId: string, accountId: string) => void;
+  setModel: (
+    agentInstanceId: string,
+    config: {
+      providerId: string;
+      modelId: string;
+      modelName?: string;
+    },
+  ) => void;
+  setAccount: (
+    agentInstanceId: string,
+    config: {
+      accountId: string;
+      accountEmail?: string;
+    },
+  ) => void;
   getConfig: (agentInstanceId: string) => AgentConfig | undefined;
 
   // Message actions
@@ -69,8 +98,11 @@ export interface WorkflowRuntimeState {
 
   // Inbox actions
   enqueueInbox: (item: WorkflowInboxItem) => void;
+  markDelivering: (itemId: string) => void;
   markDelivered: (itemId: string) => void;
   acknowledge: (itemId: string) => void;
+  markFailed: (itemId: string, shouldRetry: boolean) => void;
+  releaseDelivering: (itemId: string) => void;
   getInboxForAgent: (agentInstanceId: string) => WorkflowInboxItem[];
   shiftInbox: (agentInstanceId: string) => void;
 
@@ -127,47 +159,67 @@ export const useWorkflowRuntimeStore = create<WorkflowRuntimeState>()(
           return { agents };
         }),
 
-      removeAgent: (agentInstanceId) =>
+      removeAgent: (workflowId, localId) =>
         set((s) => {
+          const key = makeAgentKey(workflowId, localId);
           const agents = new Map(s.agents);
-          agents.delete(agentInstanceId);
+          agents.delete(key);
           const configs = new Map(s.configs);
-          configs.delete(agentInstanceId);
+          configs.delete(key);
           const activity = new Map(s.activity);
-          activity.delete(agentInstanceId);
+          activity.delete(key);
           const usage = new Map(s.usage);
-          usage.delete(agentInstanceId);
-          const inbox = s.inbox.filter((item) => item.to !== agentInstanceId);
+          usage.delete(key);
+          const inbox = s.inbox.filter((item) => item.to !== key);
           return { agents, configs, activity, usage, inbox };
         }),
 
-      getAgent: (agentInstanceId) => get().agents.get(agentInstanceId),
+      getAgent: (workflowId, localId) => {
+        const key = makeAgentKey(workflowId, localId);
+        return get().agents.get(key);
+      },
 
       listAgentsByWorkflow: (workflowId) =>
         Array.from(get().agents.values()).filter((a) => a.workflowId === workflowId),
 
+      // Workflow adoption
+      adoptWorkflowConversation: (workflowId, conversationId) =>
+        set((s) => {
+          const workflow = s.workflows.get(workflowId);
+          if (!workflow) return s;
+          const workflows = new Map(s.workflows);
+          workflows.set(workflowId, {
+            ...workflow,
+            orchestratorConversationId: conversationId,
+            updatedAt: Date.now(),
+          });
+          return { workflows };
+        }),
+
       // Config actions
-      setModel: (agentInstanceId, providerId, modelId) =>
+      setModel: (agentInstanceId, config) =>
         set((s) => {
           const configs = new Map(s.configs);
           const existing = configs.get(agentInstanceId);
           configs.set(agentInstanceId, {
             ...existing,
             agentInstanceId,
-            providerId,
-            modelId,
+            providerId: config.providerId,
+            modelId: config.modelId,
+            modelName: config.modelName,
           });
           return { configs };
         }),
 
-      setAccount: (agentInstanceId, accountId) =>
+      setAccount: (agentInstanceId, config) =>
         set((s) => {
           const configs = new Map(s.configs);
           const existing = configs.get(agentInstanceId);
           configs.set(agentInstanceId, {
             ...existing,
             agentInstanceId,
-            accountId,
+            accountId: config.accountId,
+            accountEmail: config.accountEmail,
           });
           return { configs };
         }),
@@ -198,10 +250,21 @@ export const useWorkflowRuntimeStore = create<WorkflowRuntimeState>()(
           inbox: [...s.inbox, item],
         })),
 
+      markDelivering: (itemId) =>
+        set((s) => ({
+          inbox: s.inbox.map((item) =>
+            item.id === itemId && item.deliveryState === 'queued'
+              ? { ...item, deliveryState: 'delivering' as const, lastDeliveryAttempt: Date.now() }
+              : item,
+          ),
+        })),
+
       markDelivered: (itemId) =>
         set((s) => ({
           inbox: s.inbox.map((item) =>
-            item.id === itemId ? { ...item, deliveryState: 'delivered' as const } : item,
+            item.id === itemId && item.deliveryState === 'delivering'
+              ? { ...item, deliveryState: 'delivered' as const }
+              : item,
           ),
         })),
 
@@ -210,6 +273,28 @@ export const useWorkflowRuntimeStore = create<WorkflowRuntimeState>()(
           inbox: s.inbox.map((item) =>
             item.id === itemId && item.deliveryState === 'delivered'
               ? { ...item, deliveryState: 'acknowledged' as const }
+              : item,
+          ),
+        })),
+
+      markFailed: (itemId, shouldRetry) =>
+        set((s) => ({
+          inbox: s.inbox.map((item) => {
+            if (item.id !== itemId || item.deliveryState !== 'delivering') return item;
+            const retryCount = (item.retryCount ?? 0) + 1;
+            // Nếu vượt quá MAX_INBOX_RETRIES thì → failed bất kể shouldRetry
+            const shouldFail = !shouldRetry || retryCount >= MAX_INBOX_RETRIES;
+            return shouldFail
+              ? { ...item, deliveryState: 'failed' as const, retryCount }
+              : { ...item, deliveryState: 'queued' as const, retryCount };
+          }),
+        })),
+
+      releaseDelivering: (itemId) =>
+        set((s) => ({
+          inbox: s.inbox.map((item) =>
+            item.id === itemId && item.deliveryState === 'delivering'
+              ? { ...item, deliveryState: 'queued' as const }
               : item,
           ),
         })),

@@ -11,13 +11,23 @@
 import type { AgentProfileRef } from './agent_profile.types';
 
 /**
+ * Make internal agent key từ workflowId và localId.
+ * Key format: `${workflowId}:${localId}`
+ */
+export const makeAgentKey = (workflowId: string, localId: string): string => {
+  return `${workflowId}:${localId}`;
+};
+
+/**
  * Runtime agent instance trong một workflow.
  * Mỗi instance là một agent cụ thể với identity, profile reference,
  * chat conversation và lifecycle state.
  */
 export interface AgentInstance {
-  /** Unique instance ID (generated) */
+  /** Unique instance ID (generated) — internal key: ${workflowId}:${localId} */
   id: string;
+  /** Local ID (LLM-assigned, used in tools/UI) */
+  localId: string;
   /** Display name (có thể khác với profile displayName) */
   name: string;
   /** Display title/role label */

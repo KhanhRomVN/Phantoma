@@ -57,6 +57,28 @@ export {
 // Store exports (AgentConfig only, NOT useWorkflowRuntimeStore)
 export type { AgentConfig } from './stores/workflow.store';
 
+// Hooks
+export { useWorkflowRuntime } from './hooks/useWorkflowRuntime';
+export { useWorkflowInbox } from './hooks/useWorkflowInbox';
+export { useAgentPresence, getAgentPresence } from './hooks/useAgentPresence';
+
+// Services
+export {
+  createAgent,
+  removeAgent,
+  listAgents,
+  getAgent,
+} from './services/workflow_runtime.service';
+export {
+  sendMessage,
+  getMessages,
+  claimNextInbox,
+  confirmDelivered,
+  acknowledgeInbox,
+  failInbox,
+  releaseInbox,
+} from './services/agent_message.service';
+
 // Persistence service (public for migration)
 export {
   serializeWorkflowState,

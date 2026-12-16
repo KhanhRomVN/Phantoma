@@ -8,7 +8,7 @@
  *
  * Context interface:
  * - workflowId: current workflow ID
- * - agentInstanceId: active agent instance (null = user/orchestrator view)
+ * - agentLocalId: active agent local ID (null = user/orchestrator view)
  * - moduleId: owning module (e.g. 'code')
  * - Host callbacks (optional):
  *   - openAgent: open agent tab
@@ -34,20 +34,40 @@ export type ToolPolicy = 'allow' | 'confirm' | 'deny';
 export interface AgentRuntimeContextValue {
   /** Current workflow ID. */
   workflowId: string;
-  /** Active agent instance ID (null = user/orchestrator view). */
-  agentInstanceId: string | null;
+  /**
+   * Active agent local ID (null = user/orchestrator view).
+   * This is the LLM-assigned ID used in tools/UI, NOT the internal key.
+   */
+  agentLocalId: string | null;
   /** Module owning this workflow (e.g. 'code'). */
   moduleId: string;
 
   // Host callbacks (optional)
-  /** Open agent tab. */
-  openAgent?: (agentInstanceId: string) => void;
-  /** Focus existing agent tab. */
-  focusAgent?: (agentInstanceId: string) => void;
+  /**
+   * Open agent tab.
+   * @param localId - Agent local ID (LLM-assigned, e.g. 'planner')
+   * @param title - Display title for the tab
+   * @returns true if opened successfully
+   */
+  openAgent?: (localId: string, title: string) => Promise<boolean>;
+  /**
+   * Close agent tab.
+   * @param localId - Agent local ID
+   */
+  closeAgent?: (localId: string) => Promise<void>;
+  /**
+   * Check if agent tab is open.
+   * @param localId - Agent local ID
+   */
+  isAgentOpen?: (localId: string) => boolean;
   /** Resolve workflow scope (e.g. 'code:<worktreeId>'). */
   resolveWorkflowScope?: (workflowId: string) => string | null;
-  /** Get tool permission policy for agent. */
-  getToolPolicy?: (agentInstanceId: string, toolName: string) => ToolPolicy;
+  /**
+   * Get tool permission policy for agent.
+   * @param localId - Agent local ID
+   * @param toolName - Tool name
+   */
+  getToolPolicy?: (localId: string, toolName: string) => ToolPolicy;
 }
 
 /**
