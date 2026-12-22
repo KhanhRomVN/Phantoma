@@ -32,8 +32,8 @@ printWelcome();
 // Import core modules
 import { windowManager } from './core/window/WindowManager';
 import { startShellServer, stopServers } from './services/server-spawner';
+import { setupKitsuHandlers, stopKitsuServer } from './services/kitsu-server';
 
-import { migrateModuleDirs } from './storage/migrateModuleDirs';
 
 
 // Import IPC handlers
@@ -46,22 +46,20 @@ import {
 
   setupGitHandlers,
   setupBackupHandlers,
-  setupPullRequestHandlers,
   setupLoggerHandlers,
   registerWorkspaceHandlers,
   setupReconHandlers,
-  setupMemoryHandlers,
   setupSkillHandlers,
-  setupTitleHandlers,
-  setupDesignHandlers,
   setupConversationHandlers,
   setupRuntimeHandlers,
   setupSqlViewerHandlers,
+  setupDevicesHandlers,
 } from './ipc';
-import { registerCustomSchemes } from './ipc/design.handlers';
-import { registerAgentToolHandlers } from './ipc/agent-tool.handlers';
+import { registerAgentToolHandlers } from './ipc/agent-tool/agent-tool.handlers';
+import { registerCustomSchemes, setupMediaProtocol } from './ipc/app/media-protocol';
 
 import { createHash } from 'crypto';
+
 
 // Register custom schemes BEFORE app.ready
 registerCustomSchemes();
@@ -85,7 +83,6 @@ try {
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 app.whenReady().then(() => {
-  migrateModuleDirs();
 
   // Setup all IPC handlers
   setupLoggerHandlers();
@@ -98,15 +95,14 @@ app.whenReady().then(() => {
   setupGitHandlers();
   setupBackupHandlers();
   setupSqlViewerHandlers();
-  setupPullRequestHandlers();
   registerWorkspaceHandlers();
   setupReconHandlers(); // Browser automation via recon server
-  setupMemoryHandlers();
   setupSkillHandlers();
-  setupTitleHandlers();
-  setupDesignHandlers();
   setupConversationHandlers();
   setupRuntimeHandlers();
+  setupDevicesHandlers();
+  setupKitsuHandlers();
+  setupMediaProtocol();
 
   registerAgentToolHandlers();
 
@@ -122,6 +118,7 @@ app.whenReady().then(() => {
     event.preventDefault();
 
     stopServers();
+    stopKitsuServer();
     app.quit();
   });
 

@@ -29,7 +29,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
         <button
           onClick={onClose}
           className={cn(
-            'p-1.5 rounded-lg border border-border text-text-secondary hover:border-error hover:text-error hover:bg-error/10 transition-all shrink-0',
+            'p-1.5 rounded-lg bg-text-secondary/10 text-text-secondary hover:bg-error/10 hover:text-error transition-colors shrink-0',
           )}
         >
           <X className="w-4 h-4" />

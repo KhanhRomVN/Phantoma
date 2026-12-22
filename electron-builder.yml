@@ -26,6 +26,12 @@ extraResources:
     filter:
       - '**/*'
   # server (shell backend) — dist + package.json + node_modules
+  - from: kistu/dist
+    to: kistu/dist
+  - from: kistu/package.json
+    to: kistu/package.json
+  - from: kistu/node_modules
+    to: kistu/node_modules
   - from: server/dist
     to: server/dist
   - from: server/package.json

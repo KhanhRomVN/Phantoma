@@ -1,1 +1,1 @@
-export { default } from '@renderer/components/Widgets/Zen/features/chat/components/chatbody/ProcessingIndicator';
+export { default } from '@renderer/components/Widgets/Zen/features/chat/components/chatbody/WaitingIndicator';

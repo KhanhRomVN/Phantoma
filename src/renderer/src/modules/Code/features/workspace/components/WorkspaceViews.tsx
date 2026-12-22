@@ -765,37 +765,6 @@ export const WorkspaceViews = memo(function WorkspaceViews({
     [workflowAgents],
   );
 
-  // ─── Design panel integration ────────────────────────────────────────
-
-  useEffect(() => {
-    const handleOpenDesign = (e: Event) => {
-      const { designId } = (e as CustomEvent<{ designId: string }>).detail;
-      if (!designId) return;
-
-      // Check if design panel already exists
-      const existingPanel = panelsRef.current.find(
-        (p) => p.type === 'design' && p.content === designId,
-      );
-
-      if (existingPanel) {
-        // Focus existing panel
-        dispatch({ type: 'focus', id: existingPanel.id });
-      } else {
-        // Create new design panel
-        const newPanel: WorkspacePanel = {
-          id: createPanelId('design'),
-          type: 'design',
-          title: 'Design',
-          content: designId,
-        };
-        dispatch({ type: 'add', panel: newPanel, pane: resolvePaneForType('design') });
-      }
-    };
-
-    window.addEventListener('workspace:open-design', handleOpenDesign);
-    return () => window.removeEventListener('workspace:open-design', handleOpenDesign);
-  }, [state]);
-
   const closeOrchestratorWorkflow = useCallback(() => {
     if (!pendingOrchestratorCloseId) return;
     const workflow = useWorkflowStore.getState();

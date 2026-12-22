@@ -51,8 +51,6 @@ export interface PromptBuilderOptions {
   /** Enable Skill injection in system prompt */
   useSkillEnabled?: boolean;
 
-  /** Enable Memory context injection */
-  memoryEnabled?: boolean;
   /** Tool output format preference */
   toolFormat?: ToolFormatId;
   /** Current provider ID for conditional prompting */
@@ -81,7 +79,6 @@ export class PromptBuilder {
       trafficContext,
       filterContext,
       useSkillEnabled = false,
-      memoryEnabled = false,
       toolFormat = DEFAULT_TOOL_FORMAT,
       providerId,
       promptLengthMode: requestedPromptLengthMode,
@@ -109,7 +106,6 @@ export class PromptBuilder {
         feature,
         {
           useSkillEnabled,
-          memoryEnabled,
           toolFormat,
           providerId,
           promptLengthMode,
@@ -123,10 +119,6 @@ export class PromptBuilder {
       const isNoPrompt = promptLengthMode === 'none';
 
       if (!isNoPrompt) {
-        if (memoryEnabled) {
-          const memorySection = await this.buildMemorySection();
-          systemPrompt += memorySection;
-        }
 
         if (feature === 'code' && (!workflowAgentId || workflowAgentId === 'orchestrator')) {
           const loadOrchestratorTaskContext = getModuleService(
@@ -177,7 +169,6 @@ export class PromptBuilder {
       | 'workspace'
       | 'feature'
       | 'useSkillEnabled'
-      | 'memoryEnabled'
       | 'toolFormat'
       | 'providerId'
       | 'promptLengthMode'
@@ -191,7 +182,6 @@ export class PromptBuilder {
       workspace,
       feature,
       useSkillEnabled = false,
-      memoryEnabled = false,
       toolFormat = DEFAULT_TOOL_FORMAT,
       providerId,
       workflowAgentId,
@@ -208,7 +198,6 @@ export class PromptBuilder {
       feature,
       {
         useSkillEnabled,
-        memoryEnabled,
         toolFormat,
         providerId,
         promptLengthMode,
@@ -220,7 +209,6 @@ export class PromptBuilder {
     );
 
     if (promptLengthMode !== 'none') {
-      if (memoryEnabled) systemPrompt += await this.buildMemorySection();
       if (feature === 'code' && (!workflowAgentId || workflowAgentId === 'orchestrator')) {
         const loadOrchestratorTaskContext = getModuleService('code', 'loadOrchestratorTaskContext');
         if (loadOrchestratorTaskContext) systemPrompt += await loadOrchestratorTaskContext();
@@ -240,7 +228,6 @@ export class PromptBuilder {
     feature?: AgentFeature,
     overrides?: {
       useSkillEnabled?: boolean;
-      memoryEnabled?: boolean;
       toolFormat?: ToolFormatId;
       providerId?: string;
       promptLengthMode?: 'none' | 'short' | 'medium' | 'long';
@@ -322,9 +309,6 @@ export class PromptBuilder {
     return systemPrompt;
   }
 
-  private static async buildMemorySection(): Promise<string> {
-    return '';
-  }
 
   /**
    * [DISABLED] Nội dung SKILL.md của các skill người dùng chọn.

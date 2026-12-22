@@ -53,7 +53,6 @@ export const CAPABILITIES: ZenModuleCapabilities = {
   promptLength: { options: ['none', 'short', 'medium', 'long'], default: 'long' },
   styleCode: { options: Object.keys(MODE_BEHAVIORS), default: 'balanced' },
   skill: true,
-  memory: true,
   toolFormats: ['xml', 'json'],
   features: { commitMessage: true },
 };

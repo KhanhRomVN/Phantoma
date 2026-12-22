@@ -2,7 +2,7 @@
  * ------------------------------------------------------------------
  * Status Tooltip Builder
  * ------------------------------------------------------------------
- * Build tooltip text cho status dot trong TagHeader dựa trên tool type
+ * Build tooltip text cho status dot dựa trên tool type
  * và metadata. Delegates to module-specific formatters instead of hardcoding.
  *
  * Main functions:

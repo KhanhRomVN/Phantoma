@@ -121,32 +121,6 @@ This section shows how each tool is used correctly, and how several tools are co
 <read_skill>pptx-pro</read_skill>
 \`\`\`
 
-### Example: read_memory
-**Description**: Reading the full global memory file. Takes no parameters — the self-closing form is sufficient. Only available when Memory is enabled.
-\`\`\`xml
-<read_memory />
-\`\`\`
-
-### Example: update_memory — first initialization into an empty memory file
-**Description**: The memory file does not exist yet (or is empty). \`old_content\` must be "" and \`new_content\` holds the initial content. An empty \`new_content\` simply initializes the file with nothing.
-\`\`\`xml
-<update_memory>
-<old_content></old_content>
-<new_content># Preferences
-User prefers concise answers with code examples.</new_content>
-</update_memory>
-\`\`\`
-
-### Example: update_memory — editing existing memory content
-**Description**: Same exact-match semantics as replace_in_file, but always targets memory.md (no file_path). old_content must be a non-empty exact snippet that currently exists in it.
-\`\`\`xml
-<update_memory>
-<old_content>User prefers concise answers with code examples.</old_content>
-<new_content>User prefers concise answers with code examples, written in Vietnamese.</new_content>
-</update_memory>
-\`\`\`
-
-
 ### Example: question — type="confirm", destructive command
 **Description**: DESTRUCTIVE-COMMAND-CONFIRM applies regardless of mode — always stop and ask before force-pushing, resetting, or dropping data.
 \`\`\`xml
@@ -457,19 +431,6 @@ const EXAMPLE_CORE_TAIL_XML = `
 <!-- Turn 2 (after result returned): 3400 lines alone exceeds the 1500 budget, so read only a slice around the match instead of the whole file -->
 <read_file><file_path>src/scripts/migrate-legacy.ts</file_path><start_line>2150</start_line><end_line>2300</end_line></read_file>
 \`\`\`
-
-### Batch 18: MEMORY — persist durable facts across conversations
-**Description**: When Memory is enabled, the full content of memory.md is auto-injected into every system prompt under a "# Memory" heading. Use update_memory to record durable, cross-session facts (user preferences, project conventions learned) and read_memory when you need to see it verbatim mid-task. Do NOT store transient task state here — that belongs in the conversation, not memory.
-\`\`\`xml
-<!-- During a task, you learn the user always wants commit messages in English despite a Vietnamese UI. Persist it. -->
-<update_memory>
-<old_content></old_content>
-<new_content># Conventions
-Commit messages must be written in English, even though chat replies are in Vietnamese.</new_content>
-</update_memory>
-<!-- Later turn: confirm what is currently stored before appending more. -->
-<read_memory />
-\`\`\`
 `;
 
 export const buildXmlExample = (includeConfirmationBatches = true): string =>
@@ -577,25 +538,6 @@ This section shows how each tool is used correctly in JSON format, and how tools
 \`\`\`json
 {"tool":"read_skill","params":{"skill_id":"pptx-pro"}}
 \`\`\`
-
-### Example: read_memory
-**Description**: Reading the full global memory file. Takes no parameters. Only available when Memory is enabled.
-\`\`\`json
-{"tool":"read_memory","params":{}}
-\`\`\`
-
-### Example: update_memory — first initialization into an empty memory file
-**Description**: The memory file does not exist yet (or is empty). \`old_content\` must be "" and \`new_content\` holds the initial content. An empty \`new_content\` simply initializes the file with nothing.
-\`\`\`json
-{"tool":"update_memory","params":{"old_content":"","new_content":"# Preferences\\nUser prefers concise answers with code examples."}}
-\`\`\`
-
-### Example: update_memory — editing existing memory content
-**Description**: Same exact-match semantics as replace_in_file, but always targets memory.md (no file_path). old_content must be a non-empty exact snippet that currently exists in it.
-\`\`\`json
-{"tool":"update_memory","params":{"old_content":"User prefers concise answers with code examples.","new_content":"User prefers concise answers with code examples, written in Vietnamese."}}
-\`\`\`
-
 
 ### Example: question — type="confirm", destructive command
 **Description**: DESTRUCTIVE-COMMAND-CONFIRM applies regardless of mode. A question is a UI object (\`"type":"question"\`), not a tool call.
@@ -885,18 +827,6 @@ Result: migrate-legacy.ts (3400 lines) matches at line 2210. 3400 > 1500 → rea
 Turn 2 — after result returned:
 \`\`\`json
 {"tool":"read_file","params":{"file_path":"src/scripts/migrate-legacy.ts","start_line":2150,"end_line":2300}}
-\`\`\`
-
-### Batch 18: MEMORY — persist durable facts across conversations
-**Description**: When Memory is enabled, the full content of memory.md is auto-injected into every system prompt under a "# Memory" heading. Use update_memory to record durable, cross-session facts; read_memory to see it verbatim. Do NOT store transient task state here.
-Turn 1 — during a task, you learn the user always wants commit messages in English despite a Vietnamese UI. Persist it (first write → old_content is ""):
-\`\`\`json
-{"tool":"update_memory","params":{"old_content":"","new_content":"# Conventions\\nCommit messages must be written in English, even though chat replies are in Vietnamese."}}
-\`\`\`
-
-Turn 2 — later, confirm what is currently stored before appending more:
-\`\`\`json
-{"tool":"read_memory","params":{}}
 \`\`\`
 `;
 

@@ -17,8 +17,7 @@ import { getToolLabel } from '@renderer/modules/Code/shared/zen/zen-bridge';
 // ── Types ──
 
 // ── Components ──
-import { TagHeader } from '@renderer/modules/Code/shared/zen/zen-bridge';
-import { ActionBar } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import { ToolRow } from '../shared/tool-row';
 
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import CodeBlock from '@renderer/components/common/CodeBlock';
@@ -66,16 +65,13 @@ export const ReplaceInFileRenderer: React.FC<MergedRendererProps> = ({
   actionIndex,
   messageId,
   isActionClicked,
-  isActiveGroup,
   isLastItemInList,
   toolOutputs,
   allMessages,
-  onToolClick,
   mergedItems,
   rejectedActions,
   firstUnclickedActionIndex,
 }) => {
-  const [, setIsCollapsed] = React.useState(true);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
 
   const actionId = `${messageId}-action-${actionIndex}`;
@@ -138,8 +134,6 @@ export const ReplaceInFileRenderer: React.FC<MergedRendererProps> = ({
   const isCompleted = Boolean(
     !isPartial && (!!isActionClicked || isError || !!toolOutputs?.[actionId] || !!nextUserMessage),
   );
-
-  const shouldHideContent = false;
 
   // Check if action has validation error
   const hasValidationError = !!action.isError;
@@ -242,80 +236,29 @@ export const ReplaceInFileRenderer: React.FC<MergedRendererProps> = ({
 
   return (
     <div className={cn('flex flex-col gap-2 pb-1', isLastItemInList ? 'mb-0' : 'mb-0.5')}>
-      <TagHeader
-        title={
-          <div className="flex items-center gap-2 text-xs text-text-primary">
-            <span
-              className="font-semibold opacity-80 cursor-pointer"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleOpenPreview();
-              }}
-            >
-              {getToolLabel('replace_in_file')}
-            </span>
-            <span
-              onClick={(e) => {
-                e.stopPropagation();
-                handleOpenPreview();
-              }}
-              className="flex items-center"
-            >
-              <img
-                src={getFileIconPath(rawPath)}
-                alt=""
-                style={{ width: '16px', height: '16px', cursor: 'pointer' }}
-              />
-            </span>
-            <span
-              className="font-medium opacity-90 font-mono text-[11px] cursor-pointer"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleOpenPreview();
-              }}
-            >
-              {displayName || (isPartial && !rawPath ? '...' : '')}
-            </span>
-            {diffStats && (diffStats.added > 0 || diffStats.removed > 0) && (
-              <span className="flex gap-1.5 items-center text-[11px] font-medium ml-1.5">
-                <span className="text-success">+{diffStats.added}</span>
-                <span className="text-error">-{diffStats.removed}</span>
-              </span>
-            )}
-            {isPartial && (
-              <span className="text-[10px] opacity-60 italic ml-1 flex items-center gap-1">
-                <span className="codicon codicon-loading codicon-modifier-spin text-[10px]" />
-              </span>
-            )}
-          </div>
-        }
-        statusColor={
-          isError ? 'rgb(255, 45, 85)' : isCompleted ? 'rgb(48, 209, 88)' : 'rgb(106, 122, 154)'
-        }
-        isError={isError}
-        isWaitingApproval={!!isActiveGroup && !isCompleted}
-        toolType="replace_in_file"
-        diffStats={undefined}
-        isPartial={isPartial}
-
-        onClick={() => {
-          setIsCollapsed((v) => !v);
-          if (rawPath) {
-            electronWidgetBridge.postMessage({
-              command: 'openFile',
-              path: rawPath,
-            });
-          }
+      <ToolRow
+        toolIcon="edit"
+        fileIcon={getFileIconPath(rawPath)}
+        name={getToolLabel('replace_in_file')}
+        value={displayName}
+        branch
+        subPath={rawPath}
+        onSubPathClick={() => {
+          if (rawPath) electronWidgetBridge.postMessage({ command: 'openFile', path: rawPath });
         }}
-        path={rawPath}
-        compactPath
-        onPathClick={(clickedPath) => {
-          electronWidgetBridge.postMessage({
-            command: 'openFile',
-            path: clickedPath,
-          });
-        }}
-      />
+        subText={
+          diffStats && (diffStats.added > 0 || diffStats.removed > 0) ? (
+            <>
+              <span className="text-success">+{diffStats.added}</span>{' '}
+              <span className="text-error">-{diffStats.removed}</span>
+            </>
+          ) : undefined
+        }
+        tone={isError ? 'error' : isCompleted ? 'success' : 'pending'}
+        tooltip={rawPath}
+        onClick={handleOpenPreview}
+        onValueClick={handleOpenPreview}
+      >
 
       {/* Show diff in CodeBlock when approval mode — only when not completed */}
       {!isCompleted && approvalDiffData && (
@@ -350,18 +293,7 @@ export const ReplaceInFileRenderer: React.FC<MergedRendererProps> = ({
         />
       )}
 
-      {!shouldHideContent && !isCompleted && !isPartial && (
-        <ActionBar
-          action={action}
-          messageId={messageId}
-          actionIndex={actionIndex}
-          hasError={hasValidationError || isError}
-          isCompleted={isCompleted}
-          onAction={(_e, type) => {
-            onToolClick(action, messageId, actionIndex, type);
-          }}
-        />
-      )}
+      </ToolRow>
 
       <FilePreviewModal
         isOpen={isModalOpen}

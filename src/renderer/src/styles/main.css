@@ -1,4 +1,5 @@
 @import './animations.css';
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;600&family=Comic+Neue:ital,wght@0,400;0,700;1,400&family=Bangers&family=Patrick+Hand&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

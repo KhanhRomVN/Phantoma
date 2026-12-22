@@ -11,7 +11,7 @@ import type { PullRequestController } from './pull-request.controller';
 import type { SearchController } from './search.controller';
 import type { TerminalController } from './terminal.controller';
 import type { DebugController } from './debug.controller';
-import type { DesignController } from './design.controller';
+import type { AgentToolController } from './agent-tool.controller';
 
 export interface ApiControllers {
   project: ProjectController;
@@ -27,5 +27,5 @@ export interface ApiControllers {
   search: SearchController;
   terminal: TerminalController;
   debug: DebugController;
-  design: DesignController;
+  agentTool: AgentToolController;
 }

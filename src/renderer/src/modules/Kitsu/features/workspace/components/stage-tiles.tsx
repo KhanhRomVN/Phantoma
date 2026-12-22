@@ -1,0 +1,2 @@
+
+export const Tiles = ({ items }: { items: any }) => (<div className="mb-3 grid grid-cols-3 gap-2">{items.map(([v, t, c]: any[]) => <div key={t} className="rounded-[10px] border border-border bg-card-background px-2.5 py-2"><b className="block font-['Bricolage_Grotesque'] text-[19px] font-bold" style={{ color: c }}>{v}</b><span className="text-[11.5px] text-text-secondary">{t}</span></div>)}</div>);

@@ -23,7 +23,6 @@ import { useAgentFeature, type AgentFeature } from './context/FeatureContext';
 import {
   getProjectById,
   getWorkspaceRoot,
-  useActiveDesignId,
   useProjectExplorerRoot,
 } from './shared/platform/code-project.adapter';
 
@@ -83,7 +82,6 @@ function AgentView({
     account: any;
     conversationOverrides?: {
       useSkillEnabled?: boolean;
-      memoryEnabled?: boolean;
       toolFormat?: 'xml' | 'json';
     };
   } | null>(null);
@@ -134,7 +132,6 @@ function AgentView({
       account: any,
       conversationOverrides?: {
         useSkillEnabled?: boolean;
-        memoryEnabled?: boolean;
         toolFormat?: 'xml' | 'json';
         workflowAgentId?: 'orchestrator' | 'planner' | 'executor' | 'reviewer' | null;
       },
@@ -313,7 +310,6 @@ export function AgentPanel({
   const { currentProjectId } = codeState;
   const currentExplorerRoot = useProjectExplorerRoot(currentProjectId);
   const { activeTargetId: reconActiveTargetId, targets: reconTargets } = reconState;
-  const activeDesignId = useActiveDesignId();
   const currentTargetState = activeTargetId ? targetStates[activeTargetId] : null;
   const isTargetActive = currentTargetState?.isActive || false;
   const openedKeysRef = useRef<Set<string>>(new Set());
@@ -341,10 +337,6 @@ export function AgentPanel({
       // Set global context for conversation service
       (window as any).__activeFeature = 'recon';
       (window as any).__activeTargetId = reconActiveTargetId;
-    } else if (activeFeature === 'design' && activeDesignId) {
-      key = `design:${activeDesignId}`;
-      (window as any).__activeFeature = 'design';
-      (window as any).__activeDesignId = activeDesignId;
     }
     return key;
   }, [
@@ -354,7 +346,6 @@ export function AgentPanel({
     currentProjectId,
     currentExplorerRoot,
     reconActiveTargetId,
-    activeDesignId,
   ]);
 
   // Khi activeKey thay đổi, thêm vào openedKeys
@@ -396,9 +387,7 @@ export function AgentPanel({
   const showGenericOverlay =
     activeFeature !== 'emulate' &&
     activeFeature !== 'code' &&
-    activeFeature !== 'recon' &&
-    activeFeature !== 'design';
-  const showDesignOverlay = activeFeature === 'design' && !activeDesignId;
+    activeFeature !== 'recon';
   const showEmulateOverlay = activeFeature === 'emulate' && (!activeTargetId || !isTargetActive);
   const showReconOverlay = activeFeature === 'recon' && !reconActiveTargetId;
 
@@ -439,14 +428,6 @@ export function AgentPanel({
             />
           )}
 
-          {showDesignOverlay && (
-            <AgentOverlay
-              title="Open a design to start"
-              description="Please open or create a design to use the Design Agent"
-              icon={<MousePointer className="w-8 h-8 text-primary opacity-80" />}
-            />
-          )}
-
           {/* Keep-alive views — tất cả đều mounted, chỉ activeKey hiển thị */}
           {!showGenericOverlay && !showEmulateOverlay && (
             <div className="flex-1 overflow-hidden bg-background flex flex-col">
@@ -457,9 +438,7 @@ export function AgentPanel({
                     ? 'emulate'
                     : key.startsWith('recon:')
                       ? 'recon'
-                      : key.startsWith('design:')
-                        ? 'design'
-                        : 'code';
+                      : 'code';
                   const isVisible = key === activeKey;
                   if (firstViewKeyRef.current === null) firstViewKeyRef.current = key;
                   return (

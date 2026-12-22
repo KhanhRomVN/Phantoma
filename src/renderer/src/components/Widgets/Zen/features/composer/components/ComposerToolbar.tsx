@@ -186,10 +186,8 @@ export interface ComposerToolbarProps extends Pick<
   | 'isConversationStarted'
   | 'currentModel'
   | 'conversationUseSkillEnabled'
-  | 'conversationMemoryEnabled'
   | 'conversationToolFormat'
   | 'onConversationUseSkillToggle'
-  | 'onConversationMemoryToggle'
   | 'onConversationToolFormatToggle'
 > {
   // Trạng thái kết nối / giới hạn
@@ -232,7 +230,6 @@ export interface ComposerToolbarProps extends Pick<
   // Prompt settings
   supportsSystemPromptMode: boolean;
   supportsSkill: boolean;
-  supportsMemory: boolean;
   supportsToolFormat: boolean;
   supportsPromptLength: boolean;
   toolFormatOptions: ReturnType<typeof resolveToolFormats>;
@@ -254,10 +251,8 @@ const ComposerToolbar: React.FC<ComposerToolbarProps> = ({
   isConversationStarted,
   currentModel,
   conversationUseSkillEnabled,
-  conversationMemoryEnabled,
   conversationToolFormat,
   onConversationUseSkillToggle,
-  onConversationMemoryToggle,
   onConversationToolFormatToggle,
   isConnected,
   isLoadingCache,
@@ -287,7 +282,6 @@ const ComposerToolbar: React.FC<ComposerToolbarProps> = ({
   multiAgent,
   supportsSystemPromptMode,
   supportsSkill,
-  supportsMemory,
   supportsToolFormat,
   supportsPromptLength,
   toolFormatOptions,
@@ -444,9 +438,9 @@ const ComposerToolbar: React.FC<ComposerToolbarProps> = ({
           </SimpleTooltip>
         )}
 
-        {/* Prompt Settings (Style · Skill · Memory · Format) — Home only, ẩn khi promptLength=none */}
+        {/* Prompt Settings (Style · Skill · Format) — Home only, ẩn khi promptLength=none */}
         {!isConversationStarted &&
-          (supportsSystemPromptMode || supportsSkill || supportsMemory || supportsToolFormat) &&
+          (supportsSystemPromptMode || supportsSkill || supportsToolFormat) &&
           (!promptLengthResolved.enabled || promptLengthResolved.value !== 'none') && (
             <>
               <PromptSettingsDropdown
@@ -457,8 +451,6 @@ const ComposerToolbar: React.FC<ComposerToolbarProps> = ({
                 }
                 skillEnabled={supportsSkill ? !!conversationUseSkillEnabled : undefined}
                 onSkillToggle={supportsSkill ? onConversationUseSkillToggle : undefined}
-                memoryEnabled={supportsMemory ? !!conversationMemoryEnabled : undefined}
-                onMemoryToggle={supportsMemory ? onConversationMemoryToggle : undefined}
                 toolFormat={supportsToolFormat ? (conversationToolFormat ?? 'xml') : undefined}
                 toolFormats={toolFormatOptions}
                 onToolFormatToggle={

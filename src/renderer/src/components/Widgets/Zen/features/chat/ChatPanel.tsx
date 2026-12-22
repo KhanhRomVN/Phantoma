@@ -24,6 +24,9 @@ import { useToolExecution } from './hooks/tools/useToolExecution';
 import { useWorkspaceData } from './hooks/workspace/useWorkspaceData';
 import { useGitOperations } from './hooks/workspace/useGitOperations';
 import { useConversationRestore } from './hooks/conversation/useConversationRestore';
+import { useChatSendMessage } from './hooks/llm/useChatSendMessage';
+import { useAgentActivitySync } from './hooks/workflow/useAgentActivitySync';
+import { useWorkflowInbox } from './hooks/workflow/useWorkflowInbox';
 import { useFileHandling } from '../../shared/files/useFileHandling';
 import { useBrowserSession } from './hooks/llm/useBrowserSession';
 import { useDraftManagement } from './hooks/conversation/useDraftManagement';
@@ -38,11 +41,11 @@ import { useUIState } from './hooks/ui/useUIState';
 import { useMessageParsing } from './hooks/messages/useMessageParsing';
 import { useContextUsage } from './hooks/messages/useContextUsage';
 import { useFileStats } from './hooks/messages/useFileStats';
-import { useChatSendHandlers } from './hooks/handlers/useChatSendHandlers';
+import { useChatComposerActions } from './hooks/handlers/useChatComposerActions';
 import { useTextareaHandlers } from './hooks/handlers/useTextareaHandlers';
 import { useExternalMessages } from './hooks/events/useExternalMessages';
-import { useConversationCache } from './hooks/conversation/useConversationCache';
-import { useConversationPersistence } from './hooks/conversation/useConversationPersistence';
+import { useConversationCache } from './hooks/cache/useConversationCache';
+import { useConversationPersistence } from './hooks/persistence/useConversationPersistence';
 import { useSessionCleanup } from './hooks/llm/useSessionCleanup';
 
 // ── Types ──
@@ -82,7 +85,6 @@ interface ChatPanelProps {
     account: any;
     conversationOverrides?: {
       useSkillEnabled?: boolean;
-      memoryEnabled?: boolean;
       toolFormat?: ToolFormatId;
       workflowAgentId?: WorkflowAgentId | null;
     };
@@ -207,7 +209,6 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   const [restoredConversationOverrides, setRestoredConversationOverrides] = useState<
     | {
         useSkillEnabled?: boolean;
-        memoryEnabled?: boolean;
         toolFormat?: ToolFormatId;
         workflowAgentId?: WorkflowAgentId | null;
       }
@@ -352,39 +353,18 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
     isStreaming,
   });
 
+  // useConversationRestore cần wrappedSendMessage nên setIsRestored được nối qua ref
+  const setIsRestoredRef = useRef<(value: boolean) => void>(() => {});
+  const markNotRestored = useCallback((value: boolean) => setIsRestoredRef.current(value), []);
+
   // --- Wrapped Send Message ---
-  const wrappedSendMessage = useCallback(
-    async (
-      content: string,
-      files?: any[],
-      model?: any,
-      account?: any,
-      skipFirstRequestLogic?: boolean,
-      actionIds?: string[],
-      uiHidden?: boolean,
-    ) => {
-      if (!skipFirstRequestLogic) {
-        isStoppedRef.current = false;
-      }
-      setIsRestored(false);
-      const parentMsgId = revertParentMessageIdRef.current || undefined;
-      revertParentMessageIdRef.current = null;
-      if (parentMsgId && currentConversationId) {
-        sessionStorage.removeItem(`zen-revert-parent:${currentConversationId}`);
-      }
-      return sendMessage(
-        content,
-        files,
-        model,
-        account,
-        skipFirstRequestLogic,
-        actionIds,
-        uiHidden,
-        parentMsgId,
-      );
-    },
-    [sendMessage, currentConversationId],
-  );
+  const wrappedSendMessage = useChatSendMessage({
+    sendMessage,
+    currentConversationId,
+    isStoppedRef,
+    revertParentMessageIdRef,
+    setIsRestored: markNotRestored,
+  });
 
   // --- Tool Execution ---
   const {
@@ -416,6 +396,8 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
       uiHidden: boolean | undefined,
     ) => wrappedSendMessage(content, files, model, account, skipLogic, actionIds, uiHidden),
   });
+
+  useAgentActivitySync(workflowSync, isProcessing, isStreaming, executionState.status === 'running');
 
   // --- Git Operations ---
   const {
@@ -532,7 +514,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   );
 
   // --- Message Handlers ---
-  const { handleSend, handleStopGeneration } = useChatSendHandlers({
+  const { handleSend, handleStopGeneration } = useChatComposerActions({
     message,
     setMessage,
     uploadedFiles,
@@ -554,7 +536,9 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
     setIsProcessing,
     setMessages,
     isStoppedRef,
+    isBusy: isProcessing,
   });
+  setIsRestoredRef.current = setIsRestored;
 
   // --- Textarea Handlers ---
   const { handleTextareaChange, handleKeyDown, handleOpenImage } = useTextareaHandlers({
@@ -675,52 +659,21 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
     }
   }, [initialMessageData, sendMessage, onClearInitialData, isApiUrlReady]);
 
-  const inboxHead = workflowSync?.inbox?.[0];
-  const inboxBusyRef = useRef(false);
-  const inboxStampRef = useRef(0);
-  const [inboxTick, setInboxTick] = useState(0);
-  useEffect(() => {
-    if (isProcessing) inboxBusyRef.current = false;
-  }, [isProcessing]);
-  useEffect(() => {
-    if (!workflowSync || !inboxHead) return;
-    if (!isApiUrlReady || isProcessing || initialMessageData || inboxBusyRef.current) {
-      return;
-    }
-    const model = workflowSync.model ?? currentModel;
-    const account = workflowSync.account ?? currentAccount;
-    if (messagesRef.current.some((m) => String(m.id).startsWith('relay-'))) {
-      messagesRef.current = messagesRef.current.filter((m) => !String(m.id).startsWith('relay-'));
-      setMessages(messagesRef.current);
-    }
-    inboxBusyRef.current = true;
-    const stamp = ++inboxStampRef.current;
-    workflowSync.shiftInbox?.();
-    window.setTimeout(() => {
-      if (!inboxBusyRef.current || stamp !== inboxStampRef.current) return;
-      inboxBusyRef.current = false;
-      setInboxTick((t) => t + 1);
-    }, 5000);
-    wrappedSendMessage(
-      `<agent-message from="${inboxHead.from}">\n${inboxHead.content}\n</agent-message>`,
-      [],
-      model,
-      account,
-      false,
-      undefined,
-      undefined,
-    );
-  }, [
+  const dropRelayMessages = useCallback(() => {
+    if (!messagesRef.current.some((m) => String(m.id).startsWith('relay-'))) return;
+    messagesRef.current = messagesRef.current.filter((m) => !String(m.id).startsWith('relay-'));
+    setMessages(messagesRef.current);
+  }, [setMessages]);
+
+  useWorkflowInbox({
     workflowSync,
-    inboxHead,
-    isApiUrlReady,
     isProcessing,
-    initialMessageData,
-    currentModel,
-    currentAccount,
-    wrappedSendMessage,
-    inboxTick,
-  ]);
+    blocked: !isApiUrlReady || !!initialMessageData,
+    sendMessage: wrappedSendMessage,
+    fallbackModel: currentModel,
+    fallbackAccount: currentAccount,
+    onBeforeSend: dropRelayMessages,
+  });
 
   // Auto-resize textarea
   useEffect(() => {
@@ -856,6 +809,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
       {/* ─── ChatFooter ─── */}
       {!isViewOnly && (
         <ChatFooter
+          conversationId={currentConversationId}
           message={message}
           setMessage={setMessage}
           isHistoryMode={isHistoryMode}

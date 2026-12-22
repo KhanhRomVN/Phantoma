@@ -71,7 +71,6 @@ export const saveConversation = async (
   },
   conversationOverrides?: {
     useSkillEnabled?: boolean;
-    memoryEnabled?: boolean;
     toolFormat?: ToolFormatId;
     workflowAgentId?: WorkflowAgentId | null;
   },

@@ -6,7 +6,7 @@
  * bằng ứng dụng hệ thống trong Code module.
  *
  * Main constants:
- * - shellIpc : Tập hàm openPath/openExternal/openFolder/openPrExternal
+ * - shellIpc : Tập hàm openPath/openExternal/openFolder
  * ------------------------------------------------------------------
  */
 
@@ -18,5 +18,4 @@ export const shellIpc = {
   openPath: (target: string): Promise<any> => api().invoke('shell:open-path', target),
   openExternal: (url: string): Promise<any> => api().invoke('shell:open-external', url),
   openFolder: (payload: { path: string }): Promise<any> => api().invoke('openFolder', payload),
-  openPrExternal: (url: string): Promise<any> => api().invoke('pr:open-external', url),
 };

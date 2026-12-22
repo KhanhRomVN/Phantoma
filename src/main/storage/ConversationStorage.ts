@@ -2,13 +2,13 @@
  * ------------------------------------------------------------------
  * Lưu trữ hội thoại
  * ------------------------------------------------------------------
- * Lưu trữ bền vững cho các hội thoại, dùng CHUNG nguồn với Zen.
+ * Lưu trữ bền vững cho các hội thoại, mỗi module một thư mục riêng.
  *
- * Cấu trúc lưu trữ (giống Zen PathService):
- *   ~/.khanhromvn-zen/projects/{md5(folderPath)}/{conversationId}/{conversationId}.json
+ * Cấu trúc lưu trữ:
+ *   code|emulate|recon:<id> → ~/.phantoma/<module>/<id>/conversations/{conversationId}/
+ *   moduleId khác          → ~/.khanhromvn-zen/projects/{md5(folderPath || moduleId)}/{conversationId}/
  *
  * Định dạng file JSON giống Zen: { messages, metadata (gồm providerConversationId), ... }
- * Key hash = folderPath (đường dẫn project); nếu không có thì dùng moduleId.
  *
  * Hàm chính:
  * - saveConversation()      : Ghi một hội thoại xuống đĩa
@@ -64,7 +64,6 @@ export interface ConversationData {
   conversationOverrides?: {
     diagnosticEnabled?: boolean;
     useSkillEnabled?: boolean;
-    memoryEnabled?: boolean;
     toolFormat?: 'xml' | 'json';
     workflowAgentId?: 'orchestrator' | 'planner' | 'executor' | 'reviewer' | null;
   };
@@ -84,7 +83,8 @@ export class ConversationStorage {
   private getProjectDir(moduleId: string, folderPath?: string | null): string {
     // code:<project_id> → ~/.phantoma/code/<project_id>/conversations
     // emulate:<target_id> → ~/.phantoma/emulate/<target_id>/conversations
-    const scoped = /^(code|emulate):([A-Za-z0-9_-]+)$/.exec(moduleId);
+    // recon:<target_id> → ~/.phantoma/recon/<target_id>/conversations
+    const scoped = /^(code|emulate|recon):([A-Za-z0-9_-]+)$/.exec(moduleId);
     if (scoped) {
       return path.join(os.homedir(), '.phantoma', scoped[1], scoped[2], 'conversations');
     }
@@ -189,7 +189,6 @@ export class ConversationStorage {
     const overrides = {
       diagnosticEnabled: meta.diagnosticEnabled ?? legacy?.diagnosticEnabled,
       useSkillEnabled: meta.useSkillEnabled ?? legacy?.useSkillEnabled,
-      memoryEnabled: meta.memoryEnabled ?? legacy?.memoryEnabled,
       toolFormat: meta.toolFormat ?? legacy?.toolFormat,
       workflowAgentId: meta.workflowAgentId ?? legacy?.workflowAgentId,
     };
@@ -278,7 +277,6 @@ export class ConversationStorage {
         diagnosticEnabled: overrides?.diagnosticEnabled,
         useSkillEnabled: overrides?.useSkillEnabled,
         toolFormat: overrides?.toolFormat,
-        memoryEnabled: overrides?.memoryEnabled,
         workflowAgentId: overrides?.workflowAgentId,
       },
     };

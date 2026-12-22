@@ -13,7 +13,7 @@ import { registerSearchRoutes } from './search.route';
 import { registerPrRoutes } from './pull-request.route';
 import { registerTerminalRoutes } from './terminal.route';
 import { registerDebugRoutes } from './debug.route';
-import { registerDesignRoutes } from './design.route';
+import { registerAgentToolRoutes } from './agent-tool.route';
 
 export function registerRoutes(controllers: ApiControllers): Router {
   const router = Router();
@@ -30,6 +30,6 @@ export function registerRoutes(controllers: ApiControllers): Router {
   router.use(registerPrRoutes(controllers.pullRequest));
   router.use(registerTerminalRoutes(controllers.terminal));
   router.use(registerDebugRoutes(controllers.debug));
-  router.use(registerDesignRoutes(controllers.design));
+  router.use(registerAgentToolRoutes(controllers.agentTool));
   return router;
 }

@@ -4,6 +4,7 @@ import { Button } from '@renderer/components/ui/Button';
 import {
   ConfirmDeleteProfileModal,
   CreateProfileModal,
+  GenerateEmailModal,
   GroupModal,
   ImportProfilesModal,
   ProfileBulkActions,
@@ -159,6 +160,7 @@ export function ProfilePage({}: ProfileProps) {
               profiles={sourceProfiles}
               onImport={() => setDialog('import')}
               onAddProfile={() => setDialog('profile')}
+              onGenerate={() => setDialog('generate')}
             />
 
             <div className="relative flex min-h-0 flex-1 flex-col">
@@ -260,6 +262,13 @@ export function ProfilePage({}: ProfileProps) {
           groups={data.groupNames}
           existingEmails={data.existingEmails}
           onCreate={profileActions.createProfile}
+        />
+      )}
+      {dialog === 'generate' && (
+        <GenerateEmailModal
+          isOpen
+          onClose={() => setDialog(null)}
+          existingEmails={data.existingEmails}
         />
       )}
       {dialog === 'import' && (

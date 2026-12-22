@@ -14,4 +14,5 @@ export interface ProfileToolPanelProps {
   profiles: Profile[];
   onImport: () => void;
   onAddProfile: () => void;
+  onGenerate: () => void;
 }

@@ -38,7 +38,8 @@ import { isToolBusy } from '../../../registries/tool_status.registry';
 
 // ── Components ──
 import TagRouter from './TagRouter';
-import ResponseMetadataBar from './ResponseMetadataBar';
+import MessageBar from './MessageBar';
+import ToolSection, { ToolSectionItem, toToolSectionItem } from '../ToolSection';
 import {
   TerminalStatus,
   TOOL_ACTION_TYPES,
@@ -101,6 +102,8 @@ interface AIMessageBoxProps {
   onRejectDangerousAction?: (actionId: string) => void;
   /** Feature/module hiện tại (code/recon/emulate) để chọn renderer đúng module. */
   feature?: string | null;
+  /** Tin nhắn đã nằm trong ToolSection gộp của ChatBody */
+  inToolChain?: boolean;
 }
 
 const AIMessageBoxInternal: React.FC<AIMessageBoxProps> = ({
@@ -138,6 +141,7 @@ const AIMessageBoxInternal: React.FC<AIMessageBoxProps> = ({
   onApproveDangerousAction,
   onRejectDangerousAction,
   feature,
+  inToolChain,
 }) => {
   const dangerousCommands = React.useMemo<Record<string, DangerousCommandInfo>>(() => {
     if (!parsedContent?.actions?.length) return {};
@@ -426,13 +430,13 @@ const AIMessageBoxInternal: React.FC<AIMessageBoxProps> = ({
         let isInteractionBlocked = false;
         const renderGroups = groups;
 
-        return renderGroups.map((group, index) => {
+        const nodes = renderGroups.map((group, index) => {
           const isLastGroup = index === renderGroups.length - 1;
 
           if (group.type === 'response_number') {
             return (
               <React.Fragment key={group.key}>
-                <ResponseMetadataBar
+                <MessageBar
                   responseNumber={responseNumber!}
                   message={message}
                   previousUserMessage={previousUserMessage}
@@ -527,6 +531,44 @@ const AIMessageBoxInternal: React.FC<AIMessageBoxProps> = ({
 
           return <React.Fragment key={group.key}>{content}</React.Fragment>;
         });
+
+        if (inToolChain) return nodes;
+
+        const toItem = ({ action, index }: { action: any; index: number }) => {
+          const actionId = `${message.id}-action-${index}`;
+          return toToolSectionItem(action.type, actionId, {
+            failed: failedActions,
+            rejected: rejectedActions,
+            outputs: toolOutputs,
+            hasHistory: !!nextUserMessage || !!allMessages?.some((m) => m.actionIds?.includes(actionId)),
+          });
+        };
+
+        // Gộp các nhóm tool liền nhau vào một ToolSection; markdown và các block khác giữ nguyên
+        const result: React.ReactNode[] = [];
+        let children: React.ReactNode[] = [];
+        let items: ToolSectionItem[] = [];
+        const flushSection = () => {
+          if (items.length === 0) return;
+          result.push(
+            <ToolSection key={`section-${result.length}`} items={items}>
+              {children}
+            </ToolSection>,
+          );
+          children = [];
+          items = [];
+        };
+        renderGroups.forEach((group, i) => {
+          if (group.type === 'tools') {
+            children.push(nodes[i]);
+            items.push(...group.items.map(toItem));
+          } else {
+            flushSection();
+            result.push(nodes[i]);
+          }
+        });
+        flushSection();
+        return result;
       })()}
     </div>
   );
@@ -534,6 +576,7 @@ const AIMessageBoxInternal: React.FC<AIMessageBoxProps> = ({
 
 // Memoize AIMessageBox to prevent re-renders during streaming
 const AIMessageBox = React.memo(AIMessageBoxInternal, (prevProps, nextProps) => {
+  if (prevProps.inToolChain !== nextProps.inToolChain) return false;
   // Performance optimization: shallow comparison of props
   // Only re-render if these critical props change
 

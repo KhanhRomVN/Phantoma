@@ -29,7 +29,6 @@ import { create } from 'zustand';
 import { persist, type PersistStorage } from 'zustand/middleware';
 
 // ── Types ──
-import type { Design, DesignInput } from '../types/design.types';
 // Task types removed — now managed via SQLite IPC in task.service.ts
 import type { AgentGroup, AgentGroupInput, AgentTerminal } from '../types/agent-group.types';
 import type { MCP, MCPInput } from '../types/mcp.types';
@@ -77,7 +76,6 @@ export interface Project {
   repositoryUrl?: string | null;
   services: Service[];
   files: FileNode[];
-  designs: Design[];
   // tasks removed — persisted in SQLite via task.service.ts
   agentGroups: AgentGroup[];
   mcps: MCP[];
@@ -100,7 +98,6 @@ export interface Project {
     | 'search'
     | 'source'
     | 'agents'
-    | 'design'
     | 'extension'
     | 'lsp'
     | 'account'
@@ -126,7 +123,6 @@ export type ProjectInput = Omit<
   | 'id'
   | 'services'
   | 'files'
-  | 'designs'
   | 'agentGroups'
   | 'mcps'
   | 'branches'
@@ -150,7 +146,7 @@ export type ProjectInput = Omit<
 export interface Service {
   id: string;
   name: string;
-  type: 'website' | 'app' | 'device' | 'database' | 'api' | 'design' | 'table' | 'extension';
+  type: 'website' | 'app' | 'device' | 'database' | 'api' | 'table' | 'extension';
   status: 'running' | 'stopped' | 'building' | 'error';
   meta: string;
   tabId?: string;
@@ -266,12 +262,25 @@ function withKnownWorktrees(p: Project) {
 let lastSavedProjects: unknown = null;
 let lastPartializeIn: unknown = null;
 let lastPartializeOut: any = null;
+let lastServerSignature = '';
+const serverSignature = (list: CodeProject[]): string =>
+  JSON.stringify(
+    list.map((p) => [
+      p.id,
+      p.name,
+      p.logo,
+      p.repositoryUrl ?? null,
+      p.sortOrder,
+      p.worktrees.map((w) => [w.id, w.path, w.branch, w.visible]),
+    ]),
+  );
 const projectFileStorage: PersistStorage<any> = {
   getItem: async () => {
     try {
       const list = await codeApi.projects.list();
       projectsLoaded = true;
       rememberWorktrees(list);
+      lastServerSignature = serverSignature(list);
       if (list.length === 0) return null;
       return { state: { projects: list.map(fromServerProject) }, version: 0 };
     } catch (err) {
@@ -298,7 +307,10 @@ const projectFileStorage: PersistStorage<any> = {
         }));
         codeApi.projects
           .saveAll(inputs)
-          .then(rememberWorktrees)
+          .then((list) => {
+            rememberWorktrees(list);
+            lastServerSignature = serverSignature(list);
+          })
           .catch((err) => {
             console.error('[CodeStore] Failed to save projects:', err);
           });
@@ -327,7 +339,6 @@ function createDefaultPerProject() {
     unsavedFiles: new Set<string>(),
     originalContents: {} as Record<string, string>,
     dirVersions: {} as Record<string, number>,
-    designs: [] as Design[],
     // tasks removed — persisted in SQLite via task.service.ts
     agentGroups: [] as AgentGroup[],
     mcps: [] as MCP[],
@@ -340,7 +351,7 @@ function createDefaultPerProject() {
 // ─── Store Interface ────────────────────────────────────────────────────
 
 export type ContentViewMode =
-  'files' | 'tasks' | 'workspace' | 'git' | 'pullrequests' | 'design' | 'settings';
+  'files' | 'tasks' | 'workspace' | 'git' | 'pullrequests' | 'settings';
 
 interface CodeState {
   projects: Project[];
@@ -382,7 +393,6 @@ interface CodeState {
       | 'search'
       | 'source'
       | 'agents'
-      | 'design'
       | 'extension'
       | 'lsp'
       | 'account'
@@ -413,11 +423,6 @@ interface CodeState {
   setPendingAction: (action: (() => void) | null) => void;
   setSaveConfirmModalOpen: (open: boolean) => void;
   executeWithSaveCheck: (action: () => void) => void;
-  // Design actions
-  addDesign: (projectId: string, design: DesignInput) => void;
-  updateDesign: (projectId: string, designId: string, updates: Partial<Design>) => void;
-  removeDesign: (projectId: string, designId: string) => void;
-  openDesign: (projectId: string, designId: string) => void;
   // Task actions removed — now managed via SQLite IPC in task.service.ts
   // Agent Group actions
   addAgentGroup: (projectId: string, group: AgentGroupInput) => void;
@@ -554,6 +559,46 @@ export const useCodeStore = create<CodeState>()(
         // Auto-cleanup stale projects whose folders no longer exist on disk
         cleanupStaleProjects();
       }, 100);
+
+      // ASSUMED: Antoma ghi thẳng vào code server nên renderer poll 5 giây và khi cửa sổ focus; chỉ áp dụng khi cấu trúc project/worktree đổi và không có lưu đang chờ
+      const syncFromServer = async () => {
+        if (!projectsLoaded || saveTimer) return;
+        try {
+          const list = await codeApi.projects.list();
+          const signature = serverSignature(list);
+          if (signature === lastServerSignature || saveTimer) return;
+          lastServerSignature = signature;
+          rememberWorktrees(list);
+          const state = get();
+          const projects = list.map((sp) => {
+            const next = fromServerProject(sp);
+            const old = state.projects.find((p) => p.id === sp.id);
+            if (!old) return next as unknown as Project;
+            const oldBranches = new Map((old.branches ?? []).map((b) => [b.id, b]));
+            return {
+              ...old,
+              name: next.name,
+              logoPath: next.logoPath,
+              repositoryUrl: next.repositoryUrl,
+              path: next.path,
+              branches: next.branches.map((b) => ({
+                ...b,
+                sessions: oldBranches.get(b.id)?.sessions ?? b.sessions,
+              })),
+            } as Project;
+          });
+          set({
+            projects,
+            currentProjectId: projects.some((p) => p.id === state.currentProjectId)
+              ? state.currentProjectId
+              : (projects[0]?.id ?? null),
+          });
+        } catch {
+          // ASSUMED: lỗi mạng thì giữ dữ liệu hiện tại, lần poll sau tự thử lại
+        }
+      };
+      setInterval(() => void syncFromServer(), 5000);
+      window.addEventListener('focus', () => void syncFromServer());
 
       return {
         projects: [],
@@ -956,89 +1001,6 @@ export const useCodeStore = create<CodeState>()(
           }
         },
 
-        // ── Design Actions ──
-
-        addDesign: (projectId: string, design: DesignInput) => {
-          const newDesign: Design = {
-            ...design,
-            id: `design_${Date.now()}`,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-          };
-          set((state) => ({
-            projects: state.projects.map((p) =>
-              p.id === projectId ? { ...p, designs: [...p.designs, newDesign] } : p,
-            ),
-          }));
-          // Auto-create a service for the design
-          const designService: ServiceInput = {
-            id: `service_${newDesign.id}`,
-            name: newDesign.name,
-            type: 'design',
-            meta: 'Design',
-            tabId: newDesign.id,
-          };
-          get().addService(projectId, designService);
-          // Auto-open the design
-          get().openDesign(projectId, newDesign.id);
-        },
-
-        updateDesign: (projectId: string, designId: string, updates: Partial<Design>) => {
-          set((state) => ({
-            projects: state.projects.map((p) =>
-              p.id === projectId
-                ? {
-                    ...p,
-                    designs: p.designs.map((d) =>
-                      d.id === designId ? { ...d, ...updates, updatedAt: Date.now() } : d,
-                    ),
-                  }
-                : p,
-            ),
-          }));
-        },
-
-        removeDesign: (projectId: string, designId: string) => {
-          set((state) => ({
-            projects: state.projects.map((p) =>
-              p.id === projectId
-                ? {
-                    ...p,
-                    designs: p.designs.filter((d) => d.id !== designId),
-                    services: p.services.filter((s) => s.tabId !== designId),
-                    currentServiceId:
-                      p.currentServiceId === `service_${designId}` ? null : p.currentServiceId,
-                  }
-                : p,
-            ),
-          }));
-        },
-
-        openDesign: (projectId: string, designId: string) => {
-          const state = get();
-          const project = state.projects.find((p) => p.id === projectId);
-          if (!project) return;
-
-          // Find or create service for this design
-          let service = project.services.find((s) => s.tabId === designId);
-          if (!service) {
-            const design = project.designs.find((d) => d.id === designId);
-            if (!design) return;
-
-            const designService: ServiceInput = {
-              id: `service_${designId}`,
-              name: design.name,
-              type: 'design',
-              meta: 'Design',
-              tabId: designId,
-            };
-            get().addService(projectId, designService);
-            service = designService as Service;
-          }
-
-          // Set as current service
-          get().setCurrentService(service.id);
-        },
 
         // ── Task Actions removed — now managed via SQLite IPC in task.service.ts ──
 

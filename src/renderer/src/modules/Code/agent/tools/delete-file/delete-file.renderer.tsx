@@ -3,13 +3,13 @@
 import React from 'react';
 
 // ── Utils ──
-import { cn } from '@renderer/utils/cn';
 
 // ── Constants ──
 import { getToolLabel } from '@renderer/modules/Code/shared/zen/zen-bridge';
 
 // ── Types ──
 import { getNextUserMessage } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import { electronWidgetBridge } from '@renderer/modules/Code/shared/zen/zen-bridge';
 
 // ─── Functions ───────────────────────────────────────────────────────────────
 const getDisplayPath = (fullPath: string, allPaths: string[]): string => {
@@ -60,8 +60,7 @@ import { BaseRendererProps } from '@renderer/modules/Code/shared/zen/zen-bridge'
 import { getFileIconPath } from '@renderer/utils/file-icon';
 
 // ── Components ──
-import { TagHeader } from '@renderer/modules/Code/shared/zen/zen-bridge';
-import { ActionBar } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import { ToolRow } from '../shared/tool-row';
 
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
 
@@ -77,11 +76,9 @@ export const DeleteFileRenderer: React.FC<BaseRendererProps> = ({
   isLastItemInList,
   toolOutputs,
   allMessages,
-  onToolClick,
   moduleId,
 }) => {
   // ── Derived ──
-  const toolType = action.type;
   const actionId = `${messageId}-action-${actionIndex}`;
 
   const rawPath =
@@ -103,55 +100,36 @@ export const DeleteFileRenderer: React.FC<BaseRendererProps> = ({
 
   const hasValidationError = !!action.isError;
 
-  // ── Render ──
   return (
-    <div className={cn('flex flex-col gap-1.5 pb-1', isLastItemInList ? 'mb-0' : 'mb-0.5')}>
-      <TagHeader
-        title={
-          <div className="flex items-center gap-2 text-xs text-text-primary">
-            <span className="font-semibold opacity-80">
-              {getToolLabel('delete_file', moduleId)}
-            </span>
-            <img src={getFileIconPath(rawPath)} alt="" style={{ width: '14px', height: '14px' }} />
-            <span className="font-medium opacity-80 font-mono text-[11px]">
-              {getDisplayPath(rawPath, allPaths) || '...'}
-            </span>
-            {isCompleted && !isError && (
-              <span className="text-[10px] opacity-50 text-text-secondary">deleted</span>
-            )}
-          </div>
+    <div className={isLastItemInList ? 'pb-1' : 'pb-1 mb-0.5'}>
+      <ToolRow
+        toolIcon="delete"
+        fileIcon={getFileIconPath(rawPath)}
+        name={getToolLabel('delete_file', moduleId)}
+        value={getDisplayPath(rawPath, allPaths) || '...'}
+        branch
+        subPath={rawPath}
+        onSubPathClick={
+          isError || !isCompleted
+            ? () => {
+                if (rawPath) electronWidgetBridge.postMessage({ command: 'openFile', path: rawPath });
+              }
+            : undefined
         }
-        path={rawPath}
-        compactPath
-        statusColor={
-          isError ? 'rgb(255, 45, 85)' : isCompleted ? 'rgb(255, 45, 85)' : 'rgb(10, 132, 255)'
-        }
-        isPartial={false}
-        isError={isError}
-        toolType={toolType}
-      />
+        subText={isError ? 'Delete failed' : isCompleted ? undefined : 'Pending deletion'}
+        tone={isError ? 'error' : isCompleted ? 'danger' : 'pending'}
+        tooltip={rawPath}
+      >
+        {isError && <ErrorBlock content={errorMessage} compact={true} maxHeight="300px" />}
 
-      {isError && <ErrorBlock content={errorMessage} showHeader={false} maxHeight="300px" />}
-
-      {!isCompleted && (
-        <div className="pr-3 pb-2">
-          <ActionBar
-            action={action}
-            messageId={messageId}
-            actionIndex={actionIndex}
-            hasError={hasValidationError || isError}
-            isCompleted={isCompleted}
-            onAction={(_e, type) => onToolClick(action, messageId, actionIndex, type)}
+        {hasValidationError && action.errorMessage && (
+          <ErrorBlock
+            content={`Validation Error: ${action.errorMessage}`}
+            compact={true}
+            maxHeight="300px"
           />
-        </div>
-      )}
-      {hasValidationError && action.errorMessage && (
-        <ErrorBlock
-          content={`Validation Error: ${action.errorMessage}`}
-          compact={true}
-          maxHeight="300px"
-        />
-      )}
+        )}
+      </ToolRow>
     </div>
   );
 };

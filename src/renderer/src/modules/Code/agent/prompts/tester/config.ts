@@ -2,13 +2,12 @@ import { ZenModuleCapabilities } from '@renderer/modules/Code/shared/zen/zen-bri
 
 /**
  * Capabilities for the Tester workflow agent.
- * No promptLength, no styleCode; supports skill and memory; no features.
+ * No promptLength, no styleCode; supports skill; no features.
  */
 export const CAPABILITIES: ZenModuleCapabilities = {
   promptLength: false,
   styleCode: false,
   skill: true,
-  memory: true,
   toolFormats: ['xml', 'json'],
   features: undefined,
 };

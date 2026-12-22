@@ -25,7 +25,7 @@ import {
 import type { Message } from '../types/message.types';
 import { NAV_ITEMS, type NavTarget } from '../../../shared/components/AgentNavBadge';
 
-import AgentTabBar from './AgentTabBar';
+
 
 // ─── Types ──────────────────────────────────────────────────────────────
 interface ChatHeaderProps {
@@ -417,7 +417,6 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         className="px-4 py-2 flex flex-col gap-1 w-full border-x border-b border-border rounded-bl-md rounded-br-md"
         style={{ maxWidth: '680px', margin: '0 auto' }}
       >
-        <AgentTabBar />
 
         {/* Row 1: title | [search] [3-dot] */}
         <div className="flex items-center gap-1.5 min-w-0">

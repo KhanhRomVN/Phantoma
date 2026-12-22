@@ -84,7 +84,7 @@ export function useMessageActions({
       }
       setTimeout(() => {
         onSendMessage(contentToSend, userMsg.uploadedFiles, undefined, undefined, shouldSkipLogic);
-      }, 100);
+      }, 500);
     },
     [messages, onRevertConversation, onSendMessage],
   );
@@ -125,7 +125,7 @@ export function useMessageActions({
                 }
               : undefined,
           );
-        }, 100);
+        }, 500);
         return;
       }
 
@@ -148,7 +148,7 @@ export function useMessageActions({
               parent_message_id: userMsg.providerParentId,
             },
           );
-        }, 100);
+        }, 500);
         return;
       }
 
@@ -157,7 +157,7 @@ export function useMessageActions({
       }
       setTimeout(() => {
         onSendMessage(newContent, userMsg.uploadedFiles, undefined, undefined, shouldSkipLogic);
-      }, 100);
+      }, 500);
     },
     [messages, onRevertConversation, onSendMessage],
   );
@@ -209,7 +209,7 @@ export function useMessageActions({
             undefined,
             shouldSkipLogic,
           );
-        }, 100);
+        }, 500);
       }
     },
     [messages, onRevertConversation, onSendMessage],

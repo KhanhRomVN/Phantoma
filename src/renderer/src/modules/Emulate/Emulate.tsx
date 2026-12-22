@@ -19,43 +19,43 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 
 // ── Utils ──
 
-import { formatResponseSize } from './utils/network-event-parser.util';
+import { formatResponseSize } from './features/network/utils/network-event-parser.util';
 
 // ── Hooks ──
 import { useAccentColors } from '@renderer/hooks/useAccentColors';
-import useTargetData from './hooks/useTargetData';
-import { useRequestFilter } from './hooks/useRequestFilter';
-import useNetworkEvents from './hooks/useNetworkEvents';
-import useHealthCheck from './hooks/useHealthCheck';
+import useTargetData from './features/targets/hooks/useTargetData';
+import { useRequestFilter } from './features/network/hooks/useRequestFilter';
+import useNetworkEvents from './features/network/hooks/useNetworkEvents';
+import useHealthCheck from './features/network/hooks/useHealthCheck';
 import { useActiveModule } from '@renderer/hooks/useActiveModule';
 
 // ── Services ──
-import { emulateApi } from './services/emulate-api.service';
-import { runtimeApi } from './services/runtime-api.service';
+import { emulateApi } from './shared/services/emulate-api.service';
+import { runtimeApi } from './shared/services/runtime-api.service';
 import { toastService } from '@renderer/components/ui/Toast';
-import { installRuntimeWsBridge, wsBus } from './services/runtime-ws-bridge';
-import { refreshEmulateBaseFromIpc } from './services/emulate-base-url';
-import { useFilterStore } from './stores/filterStore';
+import { installRuntimeWsBridge, wsBus } from './shared/services/runtime-ws-bridge';
+import { refreshEmulateBaseFromIpc } from './shared/services/emulate-base-url';
+import { useFilterStore } from './features/network/stores/filter.store';
 
 // ── UI ──
 import { useAgentFeature } from '../../components/Widgets/Zen/context/FeatureContext';
-import { EmulatePanel } from './components/EmulatePanel';
-import { initialFilterState } from './components/WorkspacePanel/Home/Home';
-import WorkspacePanel from './components/WorkspacePanel';
-import { TargetModal } from './components/TargetListPanel/TargetModal';
-import TargetSidebar from './components/TargetListPanel';
-import { FooterBar } from './components/FooterBar';
+import { EmulatePanel } from './app/layout/EmulatePanel';
+import { initialFilterState } from './features/network/components/Home/Home';
+import WorkspacePanel from './app/layout/WorkspacePanel';
+import { TargetModal } from './features/targets/components/TargetModal';
+import TargetSidebar from './app/layout/TargetListPanel';
+import { FooterBar } from './app/layout/FooterBar';
 
 // ── Stores ──
-import { useTimerStore } from './stores/timerStore';
-import { useNetworkStore } from './stores/networkStore';
+import { useTimerStore } from './features/network/stores/timer.store';
+import { useNetworkStore } from './features/network/stores/network.store';
 
 // ── Types ──
-import { NetworkRequest } from './types/inspector';
-import { TargetTab, EmulateState, EmulateProps } from './types/target.types';
+import { NetworkRequest } from './features/network/types/inspector.types';
+import { TargetTab, EmulateState, EmulateProps } from './features/targets/types/target.types';
 
 // ── Constants ──
-import { ToolType, DEFAULT_TOOL } from './constants/tools';
+import { ToolType, DEFAULT_TOOL } from './shared/constants/tools';
 
 // ─── Component ──────────────────────────────────────────────────────────
 export default React.memo(function Emulate({
@@ -751,7 +751,7 @@ export default React.memo(function Emulate({
 
   const handleSendToFuzzer = useCallback(
     (req: NetworkRequest) => {
-      import('./components/WorkspacePanel/Fuzzer').then(({ addToFuzzer }) => {
+      import('./features/fuzzer/components/Fuzzer').then(({ addToFuzzer }) => {
         addToFuzzer(req, activeTargetId || '');
       });
       setFuzzerTargetId(req.id);

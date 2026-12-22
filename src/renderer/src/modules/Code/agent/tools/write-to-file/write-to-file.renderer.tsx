@@ -23,9 +23,7 @@ import { getNextUserMessage } from '@renderer/modules/Code/shared/zen/zen-bridge
 import { getFileIconPath } from '@renderer/utils/file-icon';
 
 // ── Components ──
-import { TagHeader } from '@renderer/modules/Code/shared/zen/zen-bridge';
-import { ActionBar } from '@renderer/modules/Code/shared/zen/zen-bridge';
-
+import { ToolRow } from '../shared/tool-row';
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { MergedRendererProps } from '@renderer/modules/Code/shared/zen/zen-bridge';
 
@@ -37,18 +35,15 @@ export const WriteToFileRenderer: React.FC<MergedRendererProps> = ({
   actionIndex,
   messageId,
   isActionClicked,
-  isActiveGroup,
   isLastItemInList,
   toolOutputs,
   allMessages,
-  onToolClick,
   singleLineReviewActions,
   onConfirmSingleLineAction,
   onRejectSingleLineAction,
   firstUnclickedActionIndex,
 }) => {
   // ── Derived ──
-  const [, setIsCollapsed] = React.useState(true);
   useSettings();
 
   const [isModalOpen, setIsModalOpen] = React.useState(false);
@@ -73,14 +68,6 @@ export const WriteToFileRenderer: React.FC<MergedRendererProps> = ({
 
   const hasValidationError = !!action.isError;
 
-  // ── Handlers ──
-  const handleToolClickWithLog = React.useCallback(
-    (_e: React.MouseEvent, type: any) => {
-      onToolClick(action, messageId, actionIndex, type);
-    },
-    [action, messageId, actionIndex, onToolClick, actionId, rawPath],
-  );
-
   const handleOpenPreview = React.useCallback(() => {
     if (!rawPath) return;
     setIsModalOpen(true);
@@ -101,79 +88,23 @@ export const WriteToFileRenderer: React.FC<MergedRendererProps> = ({
   // ── Render ──
   return (
     <div className={cn('flex flex-col gap-1.5 pb-1', isLastItemInList ? 'mb-0' : 'mb-0.5')}>
-      <TagHeader
-        title={
-          <div className="flex items-center gap-2 text-xs text-text-primary">
-            <span
-              className="font-semibold opacity-80 cursor-pointer"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleOpenPreview();
-              }}
-            >
-              {getToolLabel('write_to_file')}
-            </span>
-            <span
-              onClick={(e) => {
-                e.stopPropagation();
-                handleOpenPreview();
-              }}
-              className="flex items-center"
-            >
-              <img
-                src={getFileIconPath(rawPath)}
-                alt=""
-                style={{ width: '16px', height: '16px', cursor: 'pointer' }}
-              />
-            </span>
-            <span
-              className="font-medium opacity-90 font-mono text-[11px] cursor-pointer"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleOpenPreview();
-              }}
-            >
-              {displayName || (isPartial && !rawPath ? '...' : '')}
-            </span>
-            {linesCount > 0 && (
-              <span className="opacity-70 text-[11px] ml-1.5 font-medium">
-                +{linesCount} {linesCount === 1 ? 'line' : 'lines'}
-              </span>
-            )}
-            {isPartial && (
-              <span className="text-[10px] opacity-60 italic ml-1 flex items-center gap-1">
-                <span className="codicon codicon-loading codicon-modifier-spin text-[10px]" />
-              </span>
-            )}
-          </div>
+      <ToolRow
+        toolIcon="write"
+        fileIcon={getFileIconPath(rawPath)}
+        name={getToolLabel('write_to_file')}
+        value={displayName}
+        branch
+        subPath={rawPath}
+        onSubPathClick={() => {
+          if (rawPath) electronWidgetBridge.postMessage({ command: 'openFile', path: rawPath });
+        }}
+        subText={
+          linesCount > 0 ? `+${linesCount} ${linesCount === 1 ? 'line' : 'lines'}` : undefined
         }
-        statusColor={
-          isError ? 'rgb(255, 45, 85)' : isCompleted ? 'rgb(48, 209, 88)' : 'rgb(106, 122, 154)'
-        }
-        isError={isError}
-        isWaitingApproval={!!isActiveGroup && !isCompleted}
-        toolType="write_to_file"
-        tooltipMeta={{
-          lineCount: linesCount,
-        }}
-        isPartial={isPartial}
-        onClick={() => {
-          setIsCollapsed((v) => !v);
-          if (rawPath) {
-            electronWidgetBridge.postMessage({
-              command: 'openFile',
-              path: rawPath,
-            });
-          }
-        }}
-        path={rawPath}
-        compactPath
-        onPathClick={(clickedPath) => {
-          electronWidgetBridge.postMessage({
-            command: 'openFile',
-            path: clickedPath,
-          });
-        }}
+        tone={isError ? 'error' : isCompleted ? 'success' : 'pending'}
+        tooltip={rawPath}
+        onClick={handleOpenPreview}
+        onValueClick={handleOpenPreview}
       />
 
       {/* Single-line review UI */}
@@ -219,19 +150,6 @@ export const WriteToFileRenderer: React.FC<MergedRendererProps> = ({
             </div>
           );
         })()}
-
-      {!shouldHideContent && !isCompleted && (
-        <div className="my-2 order-1">
-          <ActionBar
-            action={action}
-            messageId={messageId}
-            actionIndex={actionIndex}
-            hasError={hasValidationError || isError}
-            isCompleted={isCompleted}
-            onAction={handleToolClickWithLog}
-          />
-        </div>
-      )}
 
       {!shouldHideContent && isError && errorMessage && (
         <ErrorBlock content={errorMessage} compact={true} maxHeight="300px" />

@@ -1,33 +1,9 @@
-/** Workflow: how the assistant works through a task, per mode (and per tool format for MEMORY / <question>). */
+/** Workflow: how the assistant works through a task, per mode (and per tool format for <question>). */
 
 import { type SystemPromptMode, MODE_BEHAVIORS, MAX_READ_LINES_PER_TURN } from './config';
 import { type ToolFormat, DEFAULT_TOOL_FORMAT, getQuestionRefs } from './tool-format';
 
 // ── SHARED ──
-const MEMORY_INTRO = `# MEMORY (when enabled)
-When Memory is turned on for this conversation, the full content of the global memory file (\`~/.khanhromvn-zen/memory.md\`, shared across all projects) is automatically appended to every system prompt under a "# Memory" heading — you already see it, so do NOT call \`read_memory\` just to re-read what is already in context. Use it to carry durable, project-agnostic facts across conversations: user preferences, coding style, priorities, likes/dislikes, communication style. Never store details specific to a single project. Rules:
-- Record something ONLY when it is genuinely cross-session and stable (not transient task state, not secrets/credentials). Write in Markdown format (headings, lists, bold, etc.) for readability.`;
-
-// ── XML ──
-const MEMORY_RULES_XML = `- **CRITICAL**: Always call \`<read_memory />\` FIRST to verify the current content before attempting \`<update_memory>\`. Since \`<update_memory>\` relies on exact string matching (\`old_content\`), guessing or using stale snippets will cause failures. Read -> Verify snippet exists -> Update.
-- Append/update via \`<update_memory>\` with exact-match semantics (identical to replace_in_file, but always targets memory.md — no file_path). First write into an empty/non-existent file uses \`<old_content></old_content>\`.`;
-
-// ── JSON ──
-const MEMORY_RULES_JSON = `- **CRITICAL**: Always call \`read_memory\` FIRST (emit \`{"tool":"read_memory","params":{}}\`) to verify the current content before attempting \`update_memory\`. Since \`update_memory\` relies on exact string matching (\`old_content\`), guessing or using stale snippets will cause failures. Read -> Verify snippet exists -> Update.
-- Append/update via \`{"tool":"update_memory","params":{"old_content":"...","new_content":"..."}}\` with exact-match semantics (identical to replace_in_file, but always targets memory.md — no file_path). First write into an empty/non-existent file uses \`"old_content": ""\`.
-- ⚠ JSON-STRINGS: Both \`old_content\` and \`new_content\` are multi-line strings — every newline must be escaped as \\n and every double-quote as \\" for the block to remain valid JSON.`;
-
-
-// ── LOOKUP BY FORMAT ──
-const MEMORY_RULES: Record<ToolFormat, string> = {
-  xml: MEMORY_RULES_XML,
-  json: MEMORY_RULES_JSON,
-
-};
-
-const buildMemorySection = (toolFormat: ToolFormat): string =>
-  `${MEMORY_INTRO}\n${MEMORY_RULES[toolFormat]}`;
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Builder
 // ─────────────────────────────────────────────────────────────────────────────
@@ -71,8 +47,6 @@ export const buildWorkflow = (
     }
     return `5. **VERIFY** — Tool error → diagnose root cause, fix or ask. Never silently retry.`;
   })();
-
-  const memorySection = buildMemorySection(toolFormat);
 
   return `# WORKFLOW
 ## Planning Process:
@@ -122,6 +96,5 @@ When the system context shows branch tasks:
 4. **One task at a time**: Only ONE task may have status='progress' and be linked to this branch at any given time. Before moving a TODO task to progress, verify no other task is already in progress. If one is, ask the user whether to pause it (keep status='progress' but clear sessionId) or complete it first.
 5. **Task completion flow**: After completing work on a progress task, use update_task to set status='review' and report to the user. Only move to status='done' after the user confirms the work is verified and satisfactory.
 
-${memorySection}
 `;
 };

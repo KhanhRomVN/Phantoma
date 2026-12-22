@@ -74,6 +74,8 @@ import { TerminalSessionService } from '../application/services/terminal/termina
 import { TerminalTicketService } from '../application/services/terminal/terminal-ticket.service';
 import os from 'os';
 import { DebugController } from '../api/controllers/debug.controller';
+import { AgentToolController } from '../api/controllers/agent-tool.controller';
+import { AgentToolService } from '../application/services/agent-tools/agent-tool.service';
 import { DebugGateway } from '../api/websocket/debug.gateway';
 import { LaunchConfigService } from '../application/services/debug/launch-config.service';
 import { DebugTaskService } from '../application/services/debug/debug-task.service';
@@ -81,11 +83,6 @@ import { DebugSessionService } from '../application/services/debug/debug-session
 import { JsDebugAdapter } from '../infrastructure/debug/js-debug.adapter';
 import { DapSocketAdapter } from '../infrastructure/debug/dap-socket.adapter';
 import { DebugProcessAdapter } from '../infrastructure/debug/debug-process.adapter';
-import { DesignController } from '../api/controllers/design.controller';
-import { DesignService } from '../application/services/design/design.service';
-import { DesignCompilerService } from '../application/services/design/design-compiler.service';
-import { DesignFileStorageAdapter } from '../infrastructure/design/design-file-storage.adapter';
-import { EsbuildPageCompilerAdapter } from '../infrastructure/design/esbuild-page-compiler.adapter';
 
 export interface Container {
   apiControllers: ApiControllers;
@@ -196,13 +193,6 @@ export function createContainer(dataDir: string): Container {
   const debugTickets = new TerminalTicketService(() => randomUUID());
   const debugGateway = new DebugGateway(debugSessions, debugTickets, terminalConfig.allowedOrigins);
 
-  const designStorage = new DesignFileStorageAdapter(dataDir);
-  const designService = new DesignService(designStorage, pathAccess);
-  const designCompiler = new DesignCompilerService(
-    designStorage,
-    new EsbuildPageCompilerAdapter(terminalConfig.designNodePaths),
-    pathAccess,
-  );
 
   const apiControllers: ApiControllers = {
     project: new ProjectController(projectService, worktreeService, imageService),
@@ -225,7 +215,7 @@ export function createContainer(dataDir: string): Container {
     search: new SearchController(pathAccess, new SearchService(processRunner, rgPath)),
     terminal: new TerminalController(terminalSessions, terminalHistory, terminalTickets),
     debug: new DebugController(debugSessions, launchConfigService, debugTickets),
-    design: new DesignController(designService, designCompiler),
+    agentTool: new AgentToolController(new AgentToolService(fsQueryService, fsWriteService, processRunner)),
   };
 
   const logger = createLogger('Container');

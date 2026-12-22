@@ -17,7 +17,6 @@ import { useMcpHeartbeat } from '../hooks/useMcpHeartbeat';
 
 export interface SendOverrides {
   useSkillEnabled?: boolean;
-  memoryEnabled?: boolean;
   toolFormat?: 'xml' | 'json';
   workflowAgentId?: 'orchestrator' | 'planner' | 'executor' | 'reviewer' | null;
 }
@@ -41,8 +40,6 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
   const {
     useSkillEnabled: globalUseSkillEnabled,
     setUseSkillEnabled,
-    memoryEnabled: globalMemoryEnabled,
-    setMemoryEnabled,
     apiUrl,
   } = useSettings();
 
@@ -218,7 +215,6 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
 
   const [conversationUseSkillEnabled, setConversationUseSkillEnabled] =
     useState(globalUseSkillEnabled);
-  const [conversationMemoryEnabled, setConversationMemoryEnabled] = useState(globalMemoryEnabled);
 
   const { message, setMessage, clearDraft } = useComposerDraft(folderPath);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -254,7 +250,6 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
       if (!message.trim() && uploadedFiles.length === 0 && attachedItems.length === 0) return;
       onSendMessage(message, [...uploadedFiles, ...attachedItems], model, account, {
         useSkillEnabled: conversationUseSkillEnabled,
-        memoryEnabled: conversationMemoryEnabled,
         toolFormat: conversationToolFormat,
         workflowAgentId: workflowAgentId as SendOverrides['workflowAgentId'],
       });
@@ -272,7 +267,6 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
       clearDraft,
       clearFiles,
       conversationUseSkillEnabled,
-      conversationMemoryEnabled,
       conversationToolFormat,
       workflowAgentId,
     ],
@@ -356,17 +350,11 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
           isProcessing={false}
           isStreaming={false}
           conversationUseSkillEnabled={conversationUseSkillEnabled}
-          conversationMemoryEnabled={conversationMemoryEnabled}
           conversationToolFormat={conversationToolFormat}
           onConversationUseSkillToggle={() => {
             const next = !conversationUseSkillEnabled;
             setConversationUseSkillEnabled(next);
             setUseSkillEnabled(next);
-          }}
-          onConversationMemoryToggle={() => {
-            const next = !conversationMemoryEnabled;
-            setConversationMemoryEnabled(next);
-            setMemoryEnabled(next);
           }}
           onConversationToolFormatToggle={(format) => toggleConversationToolFormat(format)}
           isSendBlocked={mcpAccountConflict || mcpBrowserClosed}

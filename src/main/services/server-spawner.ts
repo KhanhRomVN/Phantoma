@@ -95,7 +95,7 @@ export async function startShellServer(): Promise<RuntimePorts> {
   currentPorts = { ...currentPorts, server: serverPort };
 
   const serverEntry = resolveServerEntry(path.join(resourcesRoot(), 'server'), 'main.js');
-  serverProc = fork(serverEntry, { PORT: String(serverPort), ENV: 'production' }, 'server');
+  serverProc = fork(serverEntry, { PORT: String(serverPort), GATEWAY_ALLOW_REMOTE: 'true', ENV: 'production' }, 'server');
   await waitHealthy(`http://127.0.0.1:${serverPort}`);
   return currentPorts;
 }

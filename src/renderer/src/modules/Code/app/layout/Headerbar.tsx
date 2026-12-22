@@ -1,16 +1,11 @@
 import { useState, useEffect, useMemo, type ReactElement } from 'react';
 import {
-  Loader2,
-  RefreshCw,
   GitBranch,
   Filter,
   Search,
   Plus,
   MoreVertical,
   Archive,
-  Palette,
-  FileText,
-  Link2,
   GitCommit,
   ArrowUp,
   ArrowDown,
@@ -23,7 +18,6 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { useCodeStore } from '../../shared/stores/code.store';
-import { useDesignStore } from '../../features/design/stores/design.store';
 import {
   Dropdown,
   DropdownTrigger,
@@ -324,12 +318,6 @@ export function ContentHeaderBar() {
 
   const activeWorkspaceSessionId = useCodeStore((s) => s.activeWorkspaceSessionId);
 
-  const activeDesign = useDesignStore(
-    (s) => s.designs.find((d) => d.id === s.activeDesignId) ?? null,
-  );
-  const designLoading = useDesignStore((s) => s.loading);
-  const loadDesigns = useDesignStore((s) => s.loadDesigns);
-
   const { accentColors, toRgba } = useAccentColors();
   const identity = useMemo(
     () => getProjectIdentity((currentProjectId ?? '') + projectName),
@@ -442,35 +430,6 @@ export function ContentHeaderBar() {
             <span className="text-sm font-semibold text-text-primary truncate">{projectName}</span>
           )}
 
-          {contentViewMode === 'design' && (
-            <>
-              <span className="w-[26px] h-[26px] rounded-md flex items-center justify-center shrink-0 bg-primary/15 text-primary">
-                <Palette className="w-3.5 h-3.5" />
-              </span>
-              <span className="text-sm font-semibold text-text-primary truncate">
-                {activeDesign?.name ?? 'Design'}
-              </span>
-              {activeDesign && (
-                <>
-                  <span
-                    title={`${activeDesign.nodes.length} pages`}
-                    className="flex items-center gap-1 text-[11px] text-text-secondary shrink-0"
-                  >
-                    <FileText className="w-3 h-3" />
-                    <span className="font-mono">{activeDesign.nodes.length}</span>
-                  </span>
-                  <span
-                    title={`${activeDesign.edges.length} links`}
-                    className="flex items-center gap-1 text-[11px] text-text-secondary shrink-0"
-                  >
-                    <Link2 className="w-3 h-3" />
-                    <span className="font-mono">{activeDesign.edges.length}</span>
-                  </span>
-                </>
-              )}
-            </>
-          )}
-
           {contentViewMode === 'settings' && (
             <span className="text-sm font-semibold text-text-primary truncate">Settings</span>
           )}
@@ -569,21 +528,6 @@ export function ContentHeaderBar() {
                 <Plus className="w-3.5 h-3.5" />
               </button>
             </>
-          )}
-
-          {contentViewMode === 'design' && (
-            <button
-              onClick={() => projectPath && void loadDesigns(projectPath)}
-              disabled={designLoading || !projectPath}
-              className="w-[26px] h-[26px] rounded-md flex items-center justify-center text-text-secondary hover:bg-card-hover hover:text-text-primary transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Reload designs"
-            >
-              {designLoading ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <RefreshCw className="w-3.5 h-3.5" />
-              )}
-            </button>
           )}
 
 

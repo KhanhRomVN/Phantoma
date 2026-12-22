@@ -24,7 +24,7 @@ import { useAgentFeature } from '@renderer/modules/Code/shared/zen/zen-bridge';
 // ── Components ──
 import { Button } from '@renderer/components/ui/Button';
 
-import { TagHeader } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import { ToolRow } from '../shared/tool-row';
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
 
 import { AGENT_TYPE_COLORS, type AgentType } from '../../../shared/types/agents.types';
@@ -83,7 +83,7 @@ const CreateAgentRenderer: React.FC<BaseRendererProps> = ({
   actionIndex,
   messageId,
   isActionClicked,
-  isActiveGroup,
+
   isLastItemInList,
   toolOutputs,
   allMessages,
@@ -257,28 +257,12 @@ const CreateAgentRenderer: React.FC<BaseRendererProps> = ({
   // ── Render ──
   return (
     <div className={cn('flex flex-col gap-1.5 pb-1', isLastItemInList ? 'mb-0' : 'mb-0.5')}>
-      <TagHeader
-        title={
-          <div className="flex items-center gap-2 text-xs text-text-primary">
-            <span className="font-semibold opacity-80 shrink-0">
-              {getToolLabel('create_agent', moduleId)}
-            </span>
-            {isCreating && (
-              <span className="text-[10px] opacity-55 flex items-center gap-1 shrink-0 ml-auto">
-                <span className="codicon codicon-loading codicon-modifier-spin text-[10px]" />
-                Creating...
-              </span>
-            )}
-          </div>
-        }
-        statusColor={
-          isError ? 'rgb(255, 45, 85)' : isCompleted ? 'rgb(48, 209, 88)' : 'rgb(106, 122, 154)'
-        }
-        isError={isError}
+      <ToolRow
+        toolIcon="agent-add"
+        name={getToolLabel('create_agent', moduleId)}
+        subText={isCreating ? 'Creating...' : undefined}
+        tone={isError ? 'error' : isCompleted ? 'success' : 'pending'}
         isPartial={isCreating}
-        isWaitingApproval={!!isActiveGroup && !isCompleted}
-        toolType="create_agent"
-        compactPath
       />
 
       {isError ? (

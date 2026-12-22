@@ -1,0 +1,13 @@
+import { ZenModuleCapabilities } from '@renderer/components/Widgets/Zen/features/chat/types/zen_module.types';
+
+/**
+ * Capabilities for the Recon Verifier workflow agent.
+ * Cross-checks sources; read-only file tools.
+ */
+export const CAPABILITIES: ZenModuleCapabilities = {
+  promptLength: true,
+  styleCode: false,
+  skill: false,
+  toolFormats: ['xml', 'json'],
+  multiAgent: true,
+};

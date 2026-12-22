@@ -6,17 +6,16 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Folder,
   Search as SearchIcon,
-  Palette,
   Users,
   Bug,
   Sparkles,
   ChevronsLeft,
   ChevronsRight,
+  Smartphone,
 } from 'lucide-react';
 
 // ── Hooks ─
-import { useCodeStore, type ContentViewMode } from '../../shared/stores/code.store';
-import { useDesignStore } from '../../features/design/stores/design.store';
+import { useCodeStore } from '../../shared/stores/code.store';
 import { useDebugStore } from '../../features/debug/stores/debug.store';
 import { useActivityPanelStore, useCurrentBranchKey } from '../stores/activity-panel.store';
 
@@ -26,9 +25,9 @@ import { $ } from '@renderer/utils/color';
 import { useAccentColors } from '@renderer/hooks/useAccentColors';
 import { FileExplorer } from '../../features/file-explorer';
 import { Search } from '../../features/search';
-import { Design } from '../../features/design';
 import { Debug } from '../../features/debug';
 import { Account } from '../../features/account';
+import { Devices } from '../../features/devices';
 import { Skill } from '../../features/skills';
 import { NoSessionEmpty } from './NoSessionEmpty';
 
@@ -43,13 +42,9 @@ import { SPRING, TWEEN, panelSwap } from '../../shared/constants/motion.constant
 const TABS = [
   { id: 'explore', icon: <Folder className="w-4 h-4" />, label: 'File Explorer' },
   { id: 'search', icon: <SearchIcon className="w-4 h-4" />, label: 'Search' },
-  {
-    id: 'design',
-    icon: <Palette className="w-4 h-4" />,
-    label: 'Design',
-  },
   { id: 'debug', icon: <Bug className="w-4 h-4" />, label: 'Run & Debug' },
   { id: 'skill', icon: <Sparkles className="w-4 h-4" />, label: 'Skills' },
+  { id: 'devices', icon: <Smartphone className="w-4 h-4" />, label: 'Devices' },
   { id: 'account', icon: <Users className="w-4 h-4" />, label: 'Accounts' },
 ];
 
@@ -320,57 +315,31 @@ export function ActivityPanel() {
   const setActivityPanelWidth = useCodeStore((s) => s.setActivityPanelWidth);
   const activityPanelCollapsed = useCodeStore((s) => s.activityPanelCollapsed);
   const setActivityPanelCollapsed = useCodeStore((s) => s.setActivityPanelCollapsed);
-  const contentViewMode = useCodeStore((s) => s.contentViewMode);
-  const setContentViewMode = useCodeStore((s) => s.setContentViewMode);
-  const hasActiveDesign = useDesignStore((s) => s.activeDesignId !== null);
   const debugBusy = useDebugStore((s) => s.status !== 'idle');
 
   // ── State ──
   const [isResizing, setIsResizing] = useState(false);
   const [dragWidth, setDragWidth] = useState<number | null>(null);
-  const [designMounted, setDesignMounted] = useState(activityPanelTab === 'design');
   const [hovered, setHovered] = useState(false);
   const collapsed = activityPanelCollapsed && !hovered;
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  useEffect(() => {
-    if (activityPanelTab === 'design') setDesignMounted(true);
-  }, [activityPanelTab]);
-
   // ── Refs ──
   const startXRef = useRef(0);
   const startWidthRef = useRef(0);
-  const lastViewModeRef = useRef<ContentViewMode>('files');
-
-  useEffect(() => {
-    if (contentViewMode !== 'design') lastViewModeRef.current = contentViewMode;
-  }, [contentViewMode]);
-
-  useEffect(() => {
-    if (branchTab !== 'design' && useCodeStore.getState().contentViewMode === 'design') {
-      setContentViewMode(lastViewModeRef.current);
-    }
-  }, [branchKey]);
 
   // ── Handlers ──
   const handleTabChange = (tab: string) => {
     if (tab === 'skill') {
-      if (contentViewMode === 'design') setContentViewMode(lastViewModeRef.current);
       setSkillPanelOpen(true);
       return;
     }
     setSkillPanelOpen(false);
     if (tab === 'account') {
-      if (contentViewMode === 'design') setContentViewMode(lastViewModeRef.current);
       setAccountPanelOpen(true);
       return;
     }
     setAccountPanelOpen(false);
-    if (tab === 'design') {
-      if (hasActiveDesign && !noSession) setContentViewMode('design');
-    } else if (contentViewMode === 'design') {
-      setContentViewMode(lastViewModeRef.current);
-    }
     if (branchKey) setBranchTab(branchKey, tab as any);
     else setFallbackTab(tab);
   };
@@ -409,7 +378,7 @@ export function ActivityPanel() {
   };
 
   const renderContent = () => {
-    if (noSession && ['explore', 'search', 'design', 'debug'].includes(activityPanelTab)) {
+    if (noSession && ['explore', 'search', 'debug'].includes(activityPanelTab)) {
       const tab = TABS.find((t) => t.id === activityPanelTab);
       return <NoSessionEmpty label={tab?.label ?? ''} />;
     }
@@ -418,12 +387,12 @@ export function ActivityPanel() {
         return <FileExplorer />;
       case 'search':
         return <Search />;
-      case 'design':
-        return null;
       case 'debug':
         return <Debug />;
       case 'skill':
         return <Skill />;
+      case 'devices':
+        return <Devices />;
       case 'account':
         return <Account />;
 
@@ -493,19 +462,8 @@ export function ActivityPanel() {
 
       {/* Content area below topbar */}
       <div className={cn('flex-1 overflow-hidden flex flex-col min-w-0', collapsed && 'hidden')}>
-        {designMounted && (
-          <div
-            className={cn(
-              'min-h-0 flex-1 flex-col',
-              activityPanelTab === 'design' && !noSession ? 'flex' : 'hidden',
-            )}
-          >
-            <Design />
-          </div>
-        )}
         <AnimatePresence mode="wait" initial={false}>
-          {(activityPanelTab !== 'design' || noSession) && (
-            <motion.div
+                      <motion.div
               key={activityPanelTab}
               variants={panelSwap}
               initial="initial"
@@ -515,7 +473,6 @@ export function ActivityPanel() {
             >
               {renderContent()}
             </motion.div>
-          )}
         </AnimatePresence>
       </div>
     </motion.div>

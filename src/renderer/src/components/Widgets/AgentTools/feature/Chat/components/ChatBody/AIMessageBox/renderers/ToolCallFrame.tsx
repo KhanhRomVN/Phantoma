@@ -1,5 +1,5 @@
 import { memo, useState, type ReactNode } from 'react';
-import { TagHeader } from '@renderer/components/Widgets/Zen/features/chat/components/chatbody/aimessagebox/TagHeader';
+
 import type { Message } from '@renderer/components/Widgets/AgentTools/services/conversationStorage';
 import ErrorBlock from '../ErrorBlock';
 import { toRelativePath } from '@renderer/components/Widgets/AgentTools/shared/workingPath';
@@ -106,19 +106,40 @@ export const ToolCallFrame = memo<ToolCallFrameProps>(
 
     return (
       <div className="flex flex-col gap-1.5 pb-1 mb-0.5">
-        <TagHeader
-          title={title}
-          statusColor={STATUS_COLOR[status]}
-          isError={status === 'failed'}
-          toolType={toolType}
-          path={path && !absolutePath ? toRelativePath(path) : path}
-          compactPath
-          onPathClick={isFileTool && path ? () => openFileInWorkspace(path) : undefined}
+        <div
+          data-tool-type={toolType}
+          className={`flex items-center gap-2 min-w-0 ${isFileTool && path ? 'cursor-pointer' : ''}`}
           onClick={isFileTool && path ? () => openFileInWorkspace(path) : undefined}
-          diffStats={diffStats}
-          isCollapsed={hasBody ? !open : undefined}
-          onToggleCollapse={hasBody ? () => setOpen((v) => !v) : undefined}
-        />
+        >
+          <span
+            className="w-2 h-2 rounded-full shrink-0"
+            style={{ backgroundColor: STATUS_COLOR[status] }}
+          />
+          {title}
+          {path && (
+            <span className="text-[11px] text-text-secondary font-mono truncate">
+              {!absolutePath ? toRelativePath(path) : path}
+            </span>
+          )}
+          {diffStats && (
+            <span className="text-[11px] font-mono shrink-0">
+              <span className="text-green-500">+{diffStats.added}</span>{' '}
+              <span className="text-red-500">-{diffStats.removed}</span>
+            </span>
+          )}
+          {hasBody && (
+            <button
+              type="button"
+              className="ml-auto text-text-secondary text-[11px]"
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpen((v) => !v);
+              }}
+            >
+              {open ? '▾' : '▸'}
+            </button>
+          )}
+        </div>
         {status === 'failed' && error && <ErrorBlock content={error} compact maxHeight="300px" />}
         {open && hasBody && (
           <div className="flex flex-col gap-1.5 pl-3">

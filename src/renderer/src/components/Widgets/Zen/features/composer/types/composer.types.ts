@@ -93,10 +93,8 @@ export interface MessageInputProps {
   scrollToBottom?: () => void;
   onSelectSkills?: (items: AttachedItem[]) => void;
   conversationUseSkillEnabled?: boolean;
-  conversationMemoryEnabled?: boolean;
   conversationToolFormat?: 'xml' | 'json';
   onConversationUseSkillToggle?: () => void;
-  onConversationMemoryToggle?: () => void;
   onConversationToolFormatToggle?: (format?: 'xml' | 'json') => void;
   workflowAgentId?: WorkflowAgentId | null;
   isSendBlocked?: boolean;

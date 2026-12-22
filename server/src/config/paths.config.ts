@@ -17,6 +17,7 @@ const homeDir = path.join(os.homedir(), '.phantoma');
 export const paths = {
   homeDir,
   preferencesFile: path.join(homeDir, 'preferences.json'),
+  databaseFile: path.join(homeDir, 'phantoma.sql'),
   // ASSUMED: giữ nguyên thư mục cũ của profile server để các bản browser đã cài vẫn dùng được
   dataDir: expandHome(process.env.PROFILE_DATA_DIR || '~/.phantoma/profile'),
 } as const;

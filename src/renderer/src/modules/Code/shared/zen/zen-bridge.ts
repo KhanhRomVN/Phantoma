@@ -7,7 +7,7 @@
  * Zen thông qua file này để tránh phụ thuộc trực tiếp vào đường dẫn nội bộ.
  *
  * Main exports:
- * - Components   : AgentPanel, AccountPanel, SkillPanel, TagHeader, ErrorBlock, MarkdownRenderer...
+ * - Components   : AgentPanel, AccountPanel, SkillPanel, ErrorBlock, MarkdownRenderer...
  * - Contexts     : AgentRootContext, SettingsProvider, WorkflowAgentContext, MultiAgentContext...
  * - Registries   : registerTool* / registerDiffCalculator / registerActionDisplayFormatter...
  * - Types        : ZenModule, ExecutorContext, TagDefinition, ToolAction và các checker/formatter type
@@ -42,10 +42,9 @@ export type {
   WorkflowAgentSync,
 } from '@renderer/components/Widgets/Zen/context/WorkflowAgentContext';
 
-export { TagHeader } from '@renderer/components/Widgets/Zen/features/chat/components/chatbody/aimessagebox/TagHeader';
-export { default as ErrorBlock } from '@renderer/components/Widgets/Zen/features/chat/components/chatbody/aimessagebox/ErrorBlock';
-export { default as ActionBar } from '@renderer/components/Widgets/Zen/features/chat/components/chatbody/aimessagebox/ActionBar';
-export { MarkdownRenderer } from '@renderer/components/Widgets/Zen/features/chat/components/chatbody/aimessagebox/renderers/MarkdownRenderer';
+
+export { default as ErrorBlock } from '@renderer/components/Widgets/Zen/features/chat/tools/error/ErrorBlock';
+export { MarkdownRenderer } from '@renderer/components/Widgets/Zen/features/chat/tools/markdown/MarkdownRenderer';
 export { default as UserMessageBox } from '@renderer/components/Widgets/Zen/features/chat/components/chatbody/UserMessageBox';
 export { default as SelectModelAccountModal } from '@renderer/components/Widgets/Zen/features/composer/components/ModelAccountPickerModal';
 export { splitModelAndEffort } from '@renderer/components/Widgets/Zen/features/composer/components/EffortDropdown';

@@ -5,7 +5,6 @@
  * Dropdown gộp các cài đặt phụ thuộc vào prompt-length:
  *   1. Style Code   — chọn preset system prompt style
  *   2. Skill        — toggle skill instructions
- *   3. Memory       — toggle memory injection
  *   4. Tool Format  — chọn XML hoặc JSON cho tool calls
  *
  * Trigger button: pill hiển thị các icon liên tiếp.
@@ -14,7 +13,7 @@
  */
 
 import React, { useState } from 'react';
-import { Stethoscope, Sparkles, Brain, Code2, Check, Zap } from 'lucide-react';
+import { Stethoscope, Sparkles, Code2, Check, Zap } from 'lucide-react';
 import type { SystemPromptMode } from '@renderer/components/Widgets/Zen/context/SettingsContext';
 import { Dropdown, DropdownTrigger, DropdownContent } from '@renderer/components/ui/Dropdown';
 import { SimpleTooltip, TooltipHeader, TooltipRow, TooltipCard } from './SimpleTooltip';
@@ -73,7 +72,6 @@ const StyleCodeTriggerIcon: React.FC<{ mode: SystemPromptMode }> = ({ mode }) =>
 
 // ─── Aliases ────────────────────────────────────────────────────────────
 const SkillIcon = Sparkles;
-const MemoryIcon = Brain;
 const FormatIcon = Code2;
 
 const getFormatColors = () => ({ json: $('--primary'), xml: $('--warn') }) as const;
@@ -120,9 +118,6 @@ interface PromptSettingsDropdownProps {
   skillEnabled?: boolean;
   onSkillToggle?: () => void;
 
-  // Memory
-  memoryEnabled?: boolean;
-  onMemoryToggle?: () => void;
 
   // Tool Format (xml | json)
   toolFormat?: 'xml' | 'json';
@@ -148,8 +143,6 @@ const PromptSettingsDropdown: React.FC<PromptSettingsDropdownProps> = ({
   systemPromptModes,
   skillEnabled = false,
   onSkillToggle,
-  memoryEnabled = false,
-  onMemoryToggle,
   toolFormat = 'xml',
   toolFormats = ['xml', 'json'],
   onToolFormatToggle,
@@ -158,7 +151,6 @@ const PromptSettingsDropdown: React.FC<PromptSettingsDropdownProps> = ({
   const [hovered, setHovered] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const SKILL_COLOR = $('--violet');
-  const MEMORY_COLOR = $('--purple');
   const FORMAT_COLORS = getFormatColors();
 
   const styleCodeMeta =
@@ -169,7 +161,6 @@ const PromptSettingsDropdown: React.FC<PromptSettingsDropdownProps> = ({
   const hasAnyFeature =
     onSelectSystemPromptMode !== undefined ||
     onSkillToggle !== undefined ||
-    onMemoryToggle !== undefined ||
     onToolFormatToggle !== undefined;
 
   if (!hasAnyFeature) {
@@ -242,19 +233,6 @@ const PromptSettingsDropdown: React.FC<PromptSettingsDropdownProps> = ({
     );
   }
 
-  if (onMemoryToggle) {
-    icons.push(
-      <span
-        key="memory"
-        className={`inline-flex items-center ${
-          memoryEnabled ? '' : 'text-text-secondary opacity-60'
-        }`}
-        style={memoryEnabled ? { color: MEMORY_COLOR } : undefined}
-      >
-        <MemoryIcon size={13} />
-      </span>,
-    );
-  }
 
   if (onToolFormatToggle) {
     icons.push(
@@ -308,18 +286,6 @@ const PromptSettingsDropdown: React.FC<PromptSettingsDropdownProps> = ({
     );
   }
 
-  if (onMemoryToggle) {
-    tooltipRows.push(
-      <TooltipRow
-        key="memory-row"
-        icon={<MemoryIcon size={13} />}
-        label="Memory"
-        value={memoryEnabled ? 'ON' : 'OFF'}
-        color={MEMORY_COLOR}
-        active={memoryEnabled}
-      />,
-    );
-  }
 
   if (onToolFormatToggle) {
     tooltipRows.push(
@@ -423,36 +389,6 @@ const PromptSettingsDropdown: React.FC<PromptSettingsDropdownProps> = ({
               </>
             )}
 
-            {/* Memory */}
-            {onMemoryToggle && (
-              <>
-                <SectionLabel label="Memory" />
-                <button
-                  onClick={onMemoryToggle}
-                  className="w-full px-3 py-2 flex items-center gap-2.5 text-left hover:bg-card-hover transition-colors"
-                >
-                  <span
-                    className="inline-flex items-center justify-center w-7 h-7 rounded-lg flex-shrink-0"
-                    style={{
-                      backgroundColor: tint(MEMORY_COLOR, memoryEnabled ? 15 : 7),
-                      color: memoryEnabled ? MEMORY_COLOR : tint(MEMORY_COLOR, 50),
-                    }}
-                  >
-                    <MemoryIcon size={14} />
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[12.5px] font-semibold text-text-primary">
-                      Global memory
-                    </div>
-                    <div className="text-[10.5px] text-text-secondary">
-                      Persist durable facts across conversations
-                    </div>
-                  </div>
-                  <TickBox isOn={memoryEnabled} onToggle={onMemoryToggle} />
-                </button>
-                <Divider />
-              </>
-            )}
 
             {/* ── Section 3: Tool Format ── */}
             {onToolFormatToggle && (

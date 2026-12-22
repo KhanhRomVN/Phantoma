@@ -12,6 +12,7 @@ export { GroupModal } from './components/modals/GroupModal';
 export type { GroupDraft } from './components/modals/GroupModal';
 export { ImportProfilesModal } from './components/modals/ImportProfilesModal/ImportProfilesModal';
 export type { ImportResult, ImportRowDraft } from './components/modals/ImportProfilesModal/import-profiles.types';
+export { GenerateEmailModal } from './components/modals/GenerateEmailModal';
 export { useProfileViewStore } from './stores/profile-view.store';
 export { ProfileBulkActions } from './components/ProfileBulkActions';
 export { useProfileMutations } from './hooks/useProfileMutations';

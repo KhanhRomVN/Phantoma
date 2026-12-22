@@ -1,0 +1,3 @@
+import type { ReactNode } from "react";
+
+export const Tog = ({ on, set, label }: { on?: boolean; set: (on: boolean) => void; label?: ReactNode }) => (<div className="mb-[9px] flex items-center justify-between gap-2.5"><span className="min-w-0 text-[13px]">{label}</span><button className={`relative h-5 w-[34px] flex-none rounded-xl border p-0 ${on ? "border-primary bg-primary/10" : "border-border bg-card-hover"}`} role="switch" aria-checked={on} onClick={() => set(!on)}><i className={`absolute top-0.5 h-3.5 w-3.5 rounded-full transition-all ${on ? "left-4 bg-primary" : "left-0.5 bg-text-secondary"}`} /></button></div>);

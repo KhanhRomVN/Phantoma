@@ -1,0 +1,3 @@
+import { Icon } from "../../../shared/components/icons/icon";
+
+export const Sec = ({ icon, title, right, children, open = true }: { icon: any; title: any; right: any; children: any; open?: any }) => (<details className="!mb-2.5 rounded-xl !border border-border bg-card-background" open={open}><summary className="flex cursor-pointer list-none items-center gap-2 !px-3 !py-2.5 text-[13px] font-semibold [&::-webkit-details-marker]:hidden [&>svg]:text-primary"><Icon n={icon} s={14} /><span>{title}</span><em className="ml-auto max-w-[55%] truncate text-xs font-medium not-italic text-text-secondary">{right}</em></summary><div className="px-3 pb-3 pt-0.5">{children}</div></details>);

@@ -90,7 +90,7 @@ export const PrBlocker = memo(function PrBlocker({
       await navigator.clipboard
         .writeText(res.code)
         .catch(() => toastService.show({ variant: 'error', title: 'Cannot copy login code' }));
-      void shellIpc.openPrExternal(res.url);
+      void shellIpc.openExternal(res.url);
       setWebLogin({ code: res.code, url: res.url });
     } finally {
       setLoginBusy(false);
@@ -151,7 +151,7 @@ export const PrBlocker = memo(function PrBlocker({
                 </span>
                 <div className={'flex items-center gap-2'}>
                   <Button
-                    onClick={() => void shellIpc.openPrExternal(webLogin.url)}
+                    onClick={() => void shellIpc.openExternal(webLogin.url)}
                     className={'h-9 px-4 text-[13px] bg-primary/10 text-primary hover:bg-primary/20 active:bg-primary/30'}
                   >
                     <ExternalLink className={'w-4 h-4'} />

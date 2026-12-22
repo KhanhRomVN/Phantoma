@@ -16,8 +16,6 @@ export const useCurrentProject = (): CodeProjectInfo | undefined =>
 export const useProjectExplorerRoot = (projectId: string | null | undefined): string | null =>
   callCode<string | null>('useProjectExplorerRoot', null, projectId);
 
-export const useActiveDesignId = (): string | null =>
-  callCode<string | null>('useActiveDesignId', null);
 
 export const getCurrentProject = (): CodeProjectInfo | undefined =>
   callCode<CodeProjectInfo | undefined>('getCurrentProject', undefined);

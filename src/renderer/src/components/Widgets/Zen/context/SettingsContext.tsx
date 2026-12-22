@@ -44,8 +44,6 @@ interface SettingsContextType {
   setShowMetadataBar: (value: boolean) => void;
   useSkillEnabled: boolean;
   setUseSkillEnabled: (value: boolean) => void;
-  memoryEnabled: boolean;
-  setMemoryEnabled: (value: boolean) => void;
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
@@ -65,14 +63,6 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [useSkillEnabled, setUseSkillEnabledState] = useState<boolean>(() => {
     try {
       const v = localStorage.getItem('zen-use-skill-enabled');
-      return v === null ? true : v === 'true';
-    } catch {
-      return true;
-    }
-  });
-  const [memoryEnabled, setMemoryEnabledState] = useState<boolean>(() => {
-    try {
-      const v = localStorage.getItem('zen-memory-enabled');
       return v === null ? true : v === 'true';
     } catch {
       return true;
@@ -128,10 +118,6 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const savedShowMetadataBar = localStorage.getItem('zen-show-metadata-bar');
       if (savedShowMetadataBar !== null) {
         setShowMetadataBarState(savedShowMetadataBar !== 'false');
-      }
-      const savedMemoryEnabled = localStorage.getItem('zen-memory-enabled');
-      if (savedMemoryEnabled !== null) {
-        setMemoryEnabledState(savedMemoryEnabled === 'true');
       }
     } catch (e) {
       console.warn('[SettingsContext] Failed to load settings from localStorage:', e);
@@ -251,15 +237,6 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   };
 
-  const setMemoryEnabled = (value: boolean) => {
-    setMemoryEnabledState(value);
-
-    try {
-      localStorage.setItem('zen-memory-enabled', String(value));
-    } catch (e) {
-      console.warn('[SettingsContext] Failed to save memory enabled:', e);
-    }
-  };
 
   return (
     <SettingsContext.Provider
@@ -288,8 +265,6 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setShowMetadataBar,
         useSkillEnabled,
         setUseSkillEnabled,
-        memoryEnabled,
-        setMemoryEnabled,
       }}
     >
       {children}

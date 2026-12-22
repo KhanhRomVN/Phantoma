@@ -40,6 +40,7 @@ interface UseToolActionsProps {
   ) => void;
   parsedMessages: any[];
   isProcessing?: boolean;
+  conversationId: string | null;
   isRestored?: boolean;
 }
 
@@ -48,6 +49,7 @@ export const useToolActions = ({
   onToolAction,
   parsedMessages,
   isProcessing = false,
+  conversationId,
   isRestored = false,
 }: UseToolActionsProps) => {
   const [clickedActions, setClickedActions] = useState<Set<string>>(new Set());
@@ -56,6 +58,21 @@ export const useToolActions = ({
   const triggeredIdsRef = useRef<Set<string>>(new Set());
 
   // Sync ref with state to catch updates from anywhere
+  const prevConversationIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (
+      prevConversationIdRef.current !== null &&
+      prevConversationIdRef.current !== conversationId
+    ) {
+      setClickedActions(new Set());
+      setFailedActions(new Set());
+      setRejectedActions(new Set());
+      triggeredIdsRef.current = new Set();
+      loadHistoryPrevLengthRef.current = 0;
+    }
+    prevConversationIdRef.current = conversationId;
+  }, [conversationId]);
+
   useEffect(() => {
     triggeredIdsRef.current = new Set([...clickedActions, ...failedActions]);
   }, [clickedActions, failedActions]);
@@ -263,12 +280,6 @@ export const useToolActions = ({
 
     lastMessage.parsed.actions.forEach((action: ToolAction, idx: number) => {
       const actionId = `${lastMessage.id}-action-${idx}`;
-
-      // Skip display-only tools (git_status, commit_message)
-      // Note: create_agent is NOT skipped here because it has its own ActionBar UI for confirmation
-      if (action.type === 'git_status' || action.type === 'commit_message') {
-        return;
-      }
 
       // Has it completed running/cancelled?
       if (

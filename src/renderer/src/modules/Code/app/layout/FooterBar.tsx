@@ -15,6 +15,7 @@ import {
   Save,
   Bug,
   Layers,
+  Smartphone,
 } from 'lucide-react';
 import { cn } from '@renderer/utils/cn';
 import { Tooltip } from '@renderer/components/ui/Tooltip';
@@ -25,6 +26,7 @@ import { useDebugStore } from '../../features/debug/stores/debug.store';
 import { SCOPE_DIFF_DOT, useScopeStats } from '../../shared/stores/scope-stats.store';
 import type { GitChangeKind } from '../../shared/utils/git-status-parser.util';
 import { getFileIconPath } from '@renderer/utils/file-icon';
+import { useDevicesStore, countOnline } from '../../features/devices';
 
 // ─── Interfaces ─────────────────────────────────────────────────────────
 // ─── Tooltip types ──────────────────────────────────────────────────────
@@ -555,7 +557,6 @@ const VIEW_LABELS: Record<string, string> = {
   tasks: 'Tasks',
   workspace: 'Workspace',
   git: 'Git',
-  design: 'Design',
 };
 
 // ─── Style helpers ──────────────────────────────────────────────────────
@@ -619,6 +620,9 @@ export function FooterBar({ className }: FooterBarProps) {
   const debugStatus = useDebugStore((s) => s.status);
   const projectId = useCodeStore((s) => s.currentProjectId ?? '');
   const scopeStats = useScopeStats(projectId);
+  const mobileDevices = useDevicesStore((s) => s.devices);
+  const mobileEndpoints = useDevicesStore((s) => s.endpoints);
+  const mobileRunning = useDevicesStore((s) => s.host.running);
 
   const [git, setGit] = useState<GitInfo | null>(null);
   const [loading, setLoading] = useState(false);
@@ -853,6 +857,49 @@ export function FooterBar({ className }: FooterBarProps) {
             </Tip>
           </>
         )}
+
+        <Sep />
+        <Tip
+          content={
+            <Panel
+              width={260}
+              icon={<Smartphone className="w-3 h-3 text-sky-400" />}
+              title="Mobile devices"
+            >
+              <Row
+                dot={mobileRunning ? 'bg-emerald-400' : 'bg-border'}
+                label="Mobile server"
+                value={mobileRunning ? `${mobileEndpoints.filter((e) => e.enabled).length} endpoints` : 'stopped'}
+                valueClass={mobileRunning ? 'text-emerald-400' : 'text-text-secondary'}
+              />
+              {mobileDevices.map((d) => (
+                <Row
+                  key={d.id}
+                  dot={d.status === 'online' ? 'bg-emerald-400' : d.status === 'idle' ? 'bg-amber-400' : 'bg-border'}
+                  label={d.name}
+                  sub={mobileEndpoints.find((e) => e.id === d.endpointId)?.label ?? 'unassigned'}
+                  value={d.ip || '—'}
+                  valueClass="text-text-secondary"
+                />
+              ))}
+              <Hint>Click to open Devices panel</Hint>
+            </Panel>
+          }
+        >
+          <span
+            className={cn(item, 'text-sky-400', clickable)}
+            onClick={() => useCodeStore.getState().setActivityPanelTab('devices' as any)}
+          >
+            <span
+              className={cn(
+                'w-2 h-2 rounded-full shrink-0',
+                mobileRunning ? 'bg-emerald-400' : 'bg-border',
+              )}
+            />
+            <Smartphone className="w-3 h-3" />
+            {countOnline(mobileDevices)}/{mobileDevices.length} devices
+          </span>
+        </Tip>
       </div>
 
       <div className="flex items-center gap-3 shrink-0">

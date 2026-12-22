@@ -3,7 +3,6 @@
 import React from 'react';
 
 // ── Utils ──
-import { cn } from '@renderer/utils/cn';
 
 // ── Constants ──
 import { getToolLabel } from '@renderer/modules/Code/shared/zen/zen-bridge';
@@ -20,7 +19,7 @@ import { getNextUserMessage } from '@renderer/modules/Code/shared/zen/zen-bridge
 import { getFileIconPath } from '@renderer/utils/file-icon';
 
 // ── Components ──
-import { TagHeader } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import { ToolRow } from '../shared/tool-row';
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -29,14 +28,12 @@ export const ReadFileRenderer: React.FC<BaseRendererProps> = ({
   actionIndex,
   messageId,
   isActionClicked,
-  isActiveGroup,
   isLastItemInList,
   toolOutputs,
   allMessages,
   moduleId,
 }) => {
   // ── Derived ──
-  const [, setIsCollapsed] = React.useState(true);
 
   const actionId = `${messageId}-action-${actionIndex}`;
   const rawPath = action.params.file_path || action.params.path || action.params.symbol || '';
@@ -60,103 +57,53 @@ export const ReadFileRenderer: React.FC<BaseRendererProps> = ({
   const endLine = action.params.end_line || action.params.endLine;
 
   if (startLine !== undefined && endLine !== undefined && startLine > 0 && endLine > 0) {
-    lineRangeText = `${startLine}-${endLine}`;
+    lineRangeText = `L${startLine} - L${endLine}`;
   } else if (startLine !== undefined && startLine > 0) {
-    lineRangeText = `${startLine}+`;
+    lineRangeText = `L${startLine}+`;
   } else if (endLine !== undefined && endLine > 0) {
-    lineRangeText = `1-${endLine}`;
+    lineRangeText = `L1 - L${endLine}`;
   } else if (isCompleted && outputContent) {
-    const outputLineCount = outputContent.split('\n').length;
-    lineRangeText = `0-${outputLineCount}`;
+    lineRangeText = `L1 - L${outputContent.split('\n').length}`;
   }
 
-  // ── Render ──
+  const openFile = () => {
+    if (rawPath) electronWidgetBridge.postMessage({ command: 'openFile', path: rawPath });
+  };
+
   return (
-    <div className={cn('flex flex-col gap-1.5 pb-1', isLastItemInList ? 'mb-0' : 'mb-0.5')}>
-      <TagHeader
-        title={
-          <div className="flex items-center gap-2 text-xs text-text-primary">
+    <div className={isLastItemInList ? 'pb-1' : 'pb-1 mb-0.5'}>
+      <ToolRow
+        toolIcon="read"
+        fileIcon={getFileIconPath(rawPath)}
+        name={getToolLabel('read_file', moduleId)}
+        value={displayName}
+        trailing={
+          lineRangeText && (
             <span
-              className="font-semibold opacity-80 cursor-pointer"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (rawPath) {
-                  electronWidgetBridge.postMessage({
-                    command: 'openFile',
-                    path: rawPath,
-                  });
-                }
+              style={{
+                padding: '1px 6px',
+                borderRadius: '4px',
+                fontSize: '10.5px',
+                color: '#569cd6',
+                background: 'color-mix(in srgb, #569cd6 18%, transparent)',
               }}
             >
-              {getToolLabel('read_file', moduleId)}
+              {lineRangeText}
             </span>
-            <span
-              onClick={(e) => {
-                e.stopPropagation();
-                if (rawPath) {
-                  electronWidgetBridge.postMessage({
-                    command: 'openFile',
-                    path: rawPath,
-                  });
-                }
-              }}
-              className="flex items-center"
-            >
-              <img
-                src={getFileIconPath(rawPath)}
-                alt=""
-                style={{ width: '16px', height: '16px', cursor: 'pointer' }}
-              />
-            </span>
-            <span
-              className="font-medium opacity-90 font-mono text-[11px] cursor-pointer"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (rawPath) {
-                  electronWidgetBridge.postMessage({
-                    command: 'openFile',
-                    path: rawPath,
-                  });
-                }
-              }}
-            >
-              {displayName}
-            </span>
-          </div>
+          )
         }
-        statusColor={
-          isError ? 'rgb(255, 45, 85)' : isCompleted ? 'rgb(48, 209, 88)' : 'rgb(106, 122, 154)'
-        }
-        isError={isError}
-        isWaitingApproval={!!isActiveGroup && !isCompleted}
-        toolType="read_file"
-        tooltipMeta={{
-          lineRange: lineRangeText || undefined,
-        }}
-        isPartial={isPartial}
-
-        onClick={() => {
-          setIsCollapsed((v) => !v);
-          if (rawPath) {
-            electronWidgetBridge.postMessage({
-              command: 'openFile',
-              path: rawPath,
-            });
-          }
-        }}
-        path={rawPath}
-        compactPath
-        onPathClick={(clickedPath) => {
-          electronWidgetBridge.postMessage({
-            command: 'openFile',
-            path: clickedPath,
-          });
-        }}
-      />
-
-      {isError && errorMessage && (
-        <ErrorBlock content={errorMessage} compact={true} maxHeight="300px" />
-      )}
+        onValueClick={openFile}
+        branch
+        subPath={rawPath || undefined}
+        onSubPathClick={openFile}
+        onClick={openFile}
+        tone={isError ? 'error' : isCompleted ? 'success' : 'pending'}
+        tooltip={rawPath}
+      >
+        {isError && errorMessage && (
+          <ErrorBlock content={errorMessage} compact={true} maxHeight="300px" />
+        )}
+      </ToolRow>
     </div>
   );
 };

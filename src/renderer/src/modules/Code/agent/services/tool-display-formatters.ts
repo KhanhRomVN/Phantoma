@@ -55,8 +55,6 @@ export const formatCodeAction: ActionDisplayFormatter = (action, moduleId) => {
     case 'read_skill':
       return `${toolLabel}: ${action.params.skill_id || 'unknown'}`;
 
-    case 'read_memory':
-    case 'update_memory':
       return toolLabel;
 
     case 'conversation_title':

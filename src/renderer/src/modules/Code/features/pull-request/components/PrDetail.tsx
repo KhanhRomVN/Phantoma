@@ -174,7 +174,7 @@ export const PrDetail = memo(function PrDetail({
         <div className={'flex flex-wrap items-center gap-2'}>
           <button
             className={BTN}
-            onClick={() => void shellIpc.openPrExternal(detail.url)}
+            onClick={() => void shellIpc.openExternal(detail.url)}
           >
             <ExternalLink className={'w-3.5 h-3.5'} />
             Open on GitHub

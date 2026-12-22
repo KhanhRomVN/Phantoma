@@ -6,7 +6,7 @@ import React from 'react';
 import { cn } from '@renderer/utils/cn';
 import { getToolLabel } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { getNextUserMessage } from '@renderer/modules/Code/shared/zen/zen-bridge';
-import { TagHeader } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import { ToolRow } from './tool-row';
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { BaseRendererProps } from '@renderer/modules/Code/shared/zen/zen-bridge';
 
@@ -26,7 +26,6 @@ const TaskToolRendererBase: React.FC<BaseRendererProps> = ({
   actionIndex,
   messageId,
   isActionClicked,
-  isActiveGroup,
   isLastItemInList,
   toolOutputs,
   allMessages,
@@ -54,28 +53,16 @@ const TaskToolRendererBase: React.FC<BaseRendererProps> = ({
   // ── Render ──
   return (
     <div className={cn('flex flex-col gap-1.5 pb-1', isLastItemInList ? 'mb-0' : 'mb-0.5')}>
-      <TagHeader
-        title={
-          <div className="flex items-center gap-1.5 text-xs text-text-primary cursor-default">
-            <span className="font-semibold opacity-80 shrink-0">
-              {getToolLabel(action.type, moduleId)}
-            </span>
-            {taskCount !== null && (
-              <span className="opacity-50 text-[10px] text-text-secondary shrink-0 ml-auto whitespace-nowrap">
-                {taskCount} {taskCount === 1 ? 'task' : 'tasks'}
-              </span>
-            )}
-          </div>
+      <ToolRow
+        toolIcon="list"
+        name={getToolLabel(action.type, moduleId)}
+        value={target}
+        subText={
+          taskCount !== null ? `${taskCount} ${taskCount === 1 ? 'task' : 'tasks'}` : undefined
         }
-        statusColor={
-          isError ? 'rgb(255, 45, 85)' : isCompleted ? 'rgb(48, 209, 88)' : 'rgb(106, 122, 154)'
-        }
-        isError={isError}
+        tone={isError ? 'error' : isCompleted ? 'success' : 'pending'}
         isPartial={isRunning}
-        isWaitingApproval={!!isActiveGroup && !isCompleted}
-        toolType={action.type}
-        compactPath
-        path={target}
+        tooltip={target}
       />
 
       {isError && (

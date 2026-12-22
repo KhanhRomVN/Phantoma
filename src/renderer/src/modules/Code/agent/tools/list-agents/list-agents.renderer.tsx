@@ -12,7 +12,7 @@ import { getToolLabel } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { getNextUserMessage } from '@renderer/modules/Code/shared/zen/zen-bridge';
 
 // ── Components ──
-import { TagHeader } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import { ToolRow } from '../shared/tool-row';
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { BaseRendererProps } from '@renderer/modules/Code/shared/zen/zen-bridge';
 
@@ -78,7 +78,6 @@ const ListAgentsRenderer: React.FC<BaseRendererProps> = ({
   actionIndex,
   messageId,
   isActionClicked,
-  isActiveGroup,
   isLastItemInList,
   toolOutputs,
   allMessages,
@@ -98,32 +97,24 @@ const ListAgentsRenderer: React.FC<BaseRendererProps> = ({
   // ── Render ──
   return (
     <div className={cn('flex flex-col gap-1.5 pb-1', isLastItemInList ? 'mb-0' : 'mb-0.5')}>
-      <TagHeader
-        title={
-          <div
-            className={cn(
-              'flex items-center gap-2 text-xs text-text-primary',
-              isCompleted ? 'cursor-pointer' : 'cursor-default',
-            )}
-            onClick={isCompleted ? () => setIsCollapsed((v) => !v) : undefined}
-          >
-            <span className="font-semibold opacity-80 shrink-0">
-              {getToolLabel('list_agents', moduleId)}
-            </span>
-            {isCompleted && agents && (
-              <span className="opacity-50 text-[10px] text-text-secondary shrink-0 ml-auto whitespace-nowrap">
-                {agents.length} {agents.length === 1 ? 'agent' : 'agents'}
-              </span>
-            )}
-          </div>
+      <ToolRow
+        toolIcon="agents"
+        name={getToolLabel('list_agents', moduleId)}
+        subText={
+          isCompleted && agents
+            ? `${agents.length} ${agents.length === 1 ? 'agent' : 'agents'}`
+            : undefined
         }
-        statusColor={
-          isError ? 'rgb(255, 45, 85)' : isCompleted ? 'rgb(48, 209, 88)' : 'rgb(106, 122, 154)'
+        tone={isError ? 'error' : isCompleted ? 'success' : 'pending'}
+        onClick={isCompleted ? () => setIsCollapsed((v) => !v) : undefined}
+        trailing={
+          isCompleted ? (
+            <span
+              className={`codicon codicon-chevron-${isCollapsed ? 'right' : 'down'}`}
+              style={{ fontSize: '10px', opacity: 0.5 }}
+            />
+          ) : undefined
         }
-        isError={isError}
-        isWaitingApproval={!!isActiveGroup && !isCompleted}
-        toolType="list_agents"
-        compactPath
       />
 
       {isCompleted && isError && (

@@ -71,8 +71,7 @@ Use XML tags for all tool calls:
 <run_command><command>your command here</command></run_command>
 <run_command><command>your command here</command><folder_path>path/to/folder</folder_path></run_command>
 <read_skill>skill_id</read_skill>
-<read_memory />
-<update_memory><old_content>exact original</old_content><new_content>replacement</new_content></update_memory>`;
+`;
 
 const REFERENCE_TOOLS_XML = `**conversation_title**: Set or update the title of the current conversation. This is a UI tag (like thinking/markdown) — not an executable tool. Call it whenever you want to set or refresh the conversation title, including on your first response. You MUST call it again whenever the current task or goal changes from the existing title. Do NOT treat this as a one-time action — if the user switches to a new task, refresh the title immediately.
 - Text content: The title (required). Keep it short and specific (max ~80 characters), written in the user's language.
@@ -123,14 +122,7 @@ Examples:
 **read_skill**: Read the full detail and markdown content of one skill by its id (fetched from mcp.directory). Use this to see a skill's full instructions before following it.
 - Text content: \`skill_id\` — the skill's id (required)
 - Example: \`<read_skill>pptx-pro</read_skill>\`
-**read_memory**: Read the full content of the global memory file (\`~/.khanhromvn-zen/memory.md\`, shared across all projects). Takes no parameters — the self-closing form is sufficient. Only available when Memory is enabled for the conversation.
-- Example: \`<read_memory />\`
-**update_memory**: Replace text inside the project-level memory file using exact-match semantics, identical to \`replace_in_file\` but always targeting \`memory.md\` (no \`file_path\` needed). Content should be written in Markdown format (headings, lists, bold, etc.).
-⚠️ **IMPORTANT**: You MUST call \`read_memory\` immediately before \`update_memory\` to ensure your \`old_content\` matches the current file exactly. Stale guesses will fail.
-On the very first write into an empty/non-existent memory file, \`old_content\` must be \`""\` and \`new_content\` holds the initial content (may also be empty to just initialize the file). Once the file has content, \`old_content\` must be a non-empty exact snippet that currently exists in it. Only available when Memory is enabled for the conversation.
-- \`old_content\`: Exact original snippet to replace (must match byte-for-byte; use "" only for the very first initialization write)
-- \`new_content\`: Replacement text (may be empty to delete the matched snippet)
-- ⚠ TAG-CLOSE-VERIFY: closing tag must be \`</old_content>\`.`;
+`;
 
 const REFERENCE_UI_XML = `<markdown>prose, tables, explanations — written in the response language configured in CONSTRAINTS (RESPONSE-LANGUAGE); follows RESPONSE-STRUCTURE and NO-FULL-FILE-BY-DEFAULT for code changes</markdown>
 <code language="ts">read-only display</code>
@@ -280,12 +272,6 @@ Use JSON objects inside fenced code blocks for ALL output — both tool calls AN
 {"tool":"read_skill","params":{"skill_id":"skill_id"}}
 \`\`\`
 \`\`\`json
-{"tool":"read_memory","params":{}}
-\`\`\`
-\`\`\`json
-{"tool":"update_memory","params":{"old_content":"exact original","new_content":"replacement"}}
-\`\`\`
-\`\`\`json
 {"tool":"conversation_title","params":{"title":"Short title here"}}
 \`\`\`
 
@@ -352,14 +338,7 @@ Examples:
 **read_skill**: Read the full detail and markdown content of one skill by its id (fetched from mcp.directory). Use this to see a skill's full instructions before following it.
 - \`skill_id\`: The skill's id (required)
 - Example: \`{"tool":"read_skill","params":{"skill_id":"pptx-pro"}}\`
-**read_memory**: Read the full content of the global memory file (\`~/.khanhromvn-zen/memory.md\`, shared across all projects). Takes no parameters — pass an empty object. Only available when Memory is enabled for the conversation.
-- Example: \`{"tool":"read_memory","params":{}}\`
-**update_memory**: Replace text inside the project-level memory file using exact-match semantics, identical to \`replace_in_file\` but always targeting \`memory.md\` (no \`file_path\` needed). Content should be written in Markdown format (headings, lists, bold, etc.).
-⚠️ **IMPORTANT**: You MUST call \`read_memory\` immediately before \`update_memory\` to ensure your \`old_content\` matches the current file exactly. Stale guesses will fail.
-On the very first write into an empty/non-existent memory file, \`old_content\` must be \`""\` and \`new_content\` holds the initial content (may also be empty to just initialize the file). Once the file has content, \`old_content\` must be a non-empty exact snippet that currently exists in it. Only available when Memory is enabled for the conversation.
-- \`old_content\`: Exact original snippet to replace (must match byte-for-byte; use \`""\` only for the very first initialization write)
-- \`new_content\`: Replacement text (may be empty to delete the matched snippet)
-- ⚠ JSON-STRINGS: Both \`old_content\` and \`new_content\` are multi-line strings — every newline must be escaped as \\n and every double-quote as \\" for the block to remain valid JSON.
+
 **list_tasks**: List the tasks of the current project (archived tasks excluded) with id, title, status (todo|progress|review|done), priority (low|medium|high), due_date (YYYY-MM-DD or null), session_id and workflow_id (null = the task has no workflow yet). Optional: status filter.
 - Examples:
   - \`{"tool":"list_tasks","params":{}}\` — list every task
@@ -520,16 +499,6 @@ export const TOOL_DOCS: [
     "read_skill",
     "Read the full instructions of one skill by its id before following it.",
     [{ skill_id: "skill_id" }],
-  ],
-  [
-    "read_memory",
-    "Read the full global memory file. Takes no parameters. Only available when Memory is enabled.",
-    [{}],
-  ],
-  [
-    "update_memory",
-    "Replace text inside the memory file with exact-match semantics. Call read_memory immediately before. For the very first write use an empty old_content.",
-    [{ old_content: "exact original", new_content: "replacement" }],
   ],
   [
     "list_tasks",

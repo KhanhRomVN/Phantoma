@@ -7,7 +7,7 @@
  * preview khi click.
  *
  * Khác với Zen bản gốc: nhận prop `files` từ parent thay vì tự fetch
- * qua IPC. Điều này cho phép parent (ResponseMetadataBar) quyết định
+ * qua IPC. Điều này cho phép parent (MessageBar) quyết định
  * có mở drawer hay revert thẳng khi không có file changes.
  * ------------------------------------------------------------------
  */

@@ -73,7 +73,7 @@ export const PrFiles = memo(function PrFiles({ files, totalFiles, url }: PrFiles
           </span>
           <button
             className={BTN}
-            onClick={() => void shellIpc.openPrExternal(`${url}/files`)}
+            onClick={() => void shellIpc.openExternal(`${url}/files`)}
           >
             <ExternalLink className={'w-3.5 h-3.5'} />
             View all

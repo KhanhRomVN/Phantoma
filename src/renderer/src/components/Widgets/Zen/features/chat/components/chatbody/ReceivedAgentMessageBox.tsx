@@ -5,8 +5,8 @@ import {
   parseAgentMessage,
   useWorkflowAgentSync,
 } from '@renderer/components/Widgets/Zen/context/WorkflowAgentContext';
-import { TagHeader } from './aimessagebox/TagHeader';
-import { MarkdownRenderer } from './aimessagebox/renderers/MarkdownRenderer';
+
+import { MarkdownRenderer } from '../../tools/markdown/MarkdownRenderer';
 
 interface ReceivedAgentMessageBoxProps {
   message: { id: string; content: string };
@@ -39,41 +39,46 @@ const ReceivedAgentMessageBox: React.FC<ReceivedAgentMessageBoxProps> = ({ messa
 
   return (
     <div className="flex flex-col gap-1.5 mb-2">
-      <TagHeader
-        title={
-          <div className="flex items-center gap-1.5 text-xs text-text-primary">
-            <span className="font-semibold opacity-80 shrink-0">RECEIVE MESSAGE</span>
-            <span className="opacity-40 shrink-0">·</span>
-            <span className="font-semibold shrink-0" style={{ color: sender?.color }}>
-              {senderName}
-            </span>
-            <ArrowRight size={12} className="shrink-0 opacity-60" />
-            <span className="font-semibold shrink-0" style={{ color: current?.color }}>
-              {currentName}
-            </span>
-          </div>
-        }
-        statusColor="rgb(48, 209, 88)"
+      <div
+        className="flex items-center gap-2 min-w-0 cursor-pointer"
         onClick={() => setIsCollapsed((v) => !v)}
-        compactPath
-        pathIcon={
-          <span className="flex items-center gap-1 mr-1.5 shrink-0 text-[10px]">
-            {sender?.faviconUrl && (
-              <img
-                src={sender.faviconUrl}
-                alt=""
-                draggable={false}
-                className="w-3 h-3 shrink-0 rounded-[2px] object-contain"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
-              />
-            )}
+      >
+        <span
+          className="w-2 h-2 rounded-full shrink-0"
+          style={{ backgroundColor: 'rgb(48, 209, 88)' }}
+        />
+        <div className="flex items-center gap-1.5 text-xs text-text-primary">
+          <span className="font-semibold opacity-80 shrink-0">RECEIVE MESSAGE</span>
+          <span className="opacity-40 shrink-0">·</span>
+          <span className="font-semibold shrink-0" style={{ color: sender?.color }}>
+            {senderName}
           </span>
-        }
-        path={modelLine}
-        onPathClick={() => sync?.focusAgent?.(fromId)}
-      />
+          <ArrowRight size={12} className="shrink-0 opacity-60" />
+          <span className="font-semibold shrink-0" style={{ color: current?.color }}>
+            {currentName}
+          </span>
+        </div>
+        <span
+          className="flex items-center gap-1 text-[10px] text-text-secondary min-w-0"
+          onClick={(e) => {
+            e.stopPropagation();
+            sync?.focusAgent?.(fromId);
+          }}
+        >
+          {sender?.faviconUrl && (
+            <img
+              src={sender.faviconUrl}
+              alt=""
+              draggable={false}
+              className="w-3 h-3 shrink-0 rounded-[2px] object-contain"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          )}
+          <span className="truncate">{modelLine}</span>
+        </span>
+      </div>
       {!isCollapsed && (
         <div
           className={cn(

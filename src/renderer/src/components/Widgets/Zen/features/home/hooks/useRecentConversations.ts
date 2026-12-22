@@ -27,7 +27,6 @@ function getCurrentModuleId(): string | null {
   if (feature === 'emulate' && w.__activeTargetId) return `emulate:${w.__activeTargetId}`;
   if (feature === 'code' && w.__currentProjectId) return `code:${w.__currentProjectId}`;
   if (feature === 'recon' && w.__activeTargetId) return `recon:${w.__activeTargetId}`;
-  if (feature === 'design' && w.__activeDesignId) return `design:${w.__activeDesignId}`;
   return null;
 }
 

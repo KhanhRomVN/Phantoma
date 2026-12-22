@@ -57,7 +57,6 @@ interface UseConversationRestoreProps {
   /** Callback khi restore conversation có conversationOverrides saved. */
   onRestoreOverrides?: (overrides: {
     useSkillEnabled?: boolean;
-    memoryEnabled?: boolean;
     toolFormat?: ToolFormatId;
   }) => void;
 }

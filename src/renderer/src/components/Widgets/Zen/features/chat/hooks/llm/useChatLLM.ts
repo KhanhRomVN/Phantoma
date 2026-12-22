@@ -68,7 +68,6 @@ const notifyDesktop = (title: string, body: string): void => {
 // ─── Types ──────────────────────────────────────────────────────────────
 interface ConversationOverrides {
   useSkillEnabled?: boolean;
-  memoryEnabled?: boolean;
   toolFormat?: ToolFormatId;
   workflowAgentId?: WorkflowAgentId | null;
 }
@@ -160,7 +159,7 @@ export const useChatLLM = ({
 
   renderCountRef.current++;
 
-  // NOTE: useSkillEnabled & memoryEnabled are not yet in SettingsContext for Phantoma.
+  // NOTE: useSkillEnabled is not yet in SettingsContext for Phantoma.
   // We rely solely on conversationOverridesRef for now. Default to false if no override provided.
   const { aiLanguage, promptLengthMode, systemPromptMode } = useSettings();
   const { workspace, treeView } = useProject();
@@ -343,10 +342,9 @@ export const useChatLLM = ({
         feature === 'emulate' ? buildEmulatePromptContext() : {};
 
       // Calculate effective settings with per-conversation overrides taking priority.
-      // Since Phantoma's SettingsContext does not yet expose global toggles for Skill/Memory,
+      // Since Phantoma's SettingsContext does not yet expose global toggles for Skill,
       // we default to false if no explicit override is provided in the current conversation.
       const effectiveUseSkill = conversationOverridesRef.current?.useSkillEnabled ?? false;
-      const effectiveMemory = conversationOverridesRef.current?.memoryEnabled ?? false;
       const effectiveToolFormat =
         conversationOverridesRef.current?.toolFormat ?? DEFAULT_TOOL_FORMAT;
 
@@ -426,7 +424,6 @@ export const useChatLLM = ({
         trafficContext,
         filterContext,
         useSkillEnabled: effectiveUseSkill,
-        memoryEnabled: effectiveMemory,
         toolFormat: effectiveToolFormat,
         providerId: promptProviderId,
         promptLengthMode,

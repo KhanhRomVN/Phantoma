@@ -5,7 +5,6 @@ import React from 'react';
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';
 
-
 // ── Hooks ──
 import { useSettings } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { useCodeStore } from '../../../shared/stores/code.store';
@@ -24,9 +23,7 @@ import { getToolLabel } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { getFolderIconPath } from '@renderer/utils/file-icon';
 
 // ── Components ──
-import { TagHeader } from '@renderer/modules/Code/shared/zen/zen-bridge';
-import { ActionBar } from '@renderer/modules/Code/shared/zen/zen-bridge';
-
+import { ToolRow } from '../shared/tool-row';
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { ToolAction } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import {
@@ -36,7 +33,6 @@ import {
 } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { Message } from '@renderer/modules/Chat/types';
 import { TerminalBlock } from '@renderer/components/common/TerminalBlock';
-
 
 interface RunCommandRendererProps {
   action: ToolAction;
@@ -73,12 +69,10 @@ export const RunCommandRenderer: React.FC<RunCommandRendererProps> = ({
   messageId,
   isActionClicked,
   isRejected: isRejectedProp,
-  isActiveGroup,
   toolOutputs,
   terminalStatus,
   nextUserMessage,
   conversationId,
-  onToolClick,
   dangerousCommand,
   onProceedDangerousCommand,
   onCancelDangerousCommand,
@@ -174,7 +168,6 @@ export const RunCommandRenderer: React.FC<RunCommandRendererProps> = ({
         ? terminalStatus?.[terminalId] === TERMINAL_STATUS.RUNNING ||
           (isActionClicked && terminalStatus?.[terminalId] === undefined)
         : isActionClicked);
-  const isLoading = isActionClicked && (!hasOutput || isTerminalBusy);
   const isCompleted = hasOutput && !isTerminalBusy;
 
   // Calculate execution time (if completed)
@@ -188,83 +181,47 @@ export const RunCommandRenderer: React.FC<RunCommandRendererProps> = ({
   // ── Render ──
   return (
     <div className="flex flex-col gap-1.5 pb-1 mb-0.5">
-      <TagHeader
-        title={
-          <div className="flex items-center gap-2 text-xs text-text-primary flex-1">
-            <span className="font-semibold opacity-80 shrink-0">
-              {getToolLabel('run_command', moduleId)}
-            </span>
-            {folderName && (
-              <>
-                <img
-                  src={getFolderIconPath(folderPath)}
-                  alt=""
-                  style={{ width: '14px', height: '14px', flexShrink: 0 }}
-                />
-                <span className="font-medium opacity-80 font-mono text-[11px] shrink-0">
-                  {folderName}
-                </span>
-              </>
-            )}
-            {isCompleted && executionTime && (
-              <span className="opacity-50 text-[10px] text-text-secondary shrink-0">
-                {executionTime}
-              </span>
-            )}
-            {isTerminalBusy && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  electronWidgetBridge.postMessage({
-                    command: 'closeTerminal',
-                    actionId,
-                    terminalId,
-                  });
-                }}
-                title="Finalize output, kill process and delete terminal"
-                className={cn(
-                  'flex items-center justify-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-semibold h-6 uppercase ml-auto shrink-0 cursor-pointer transition-colors',
-                  'bg-error/10 border border-error/30 text-error hover:bg-error hover:text-text-primary active:bg-error/80',
-                )}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <rect x="6" y="6" width="12" height="12" />
-                </svg>
-                Finalize
-              </button>
-            )}
-          </div>
-        }
-        statusColor={
-          isRejected
-            ? 'rgb(255, 45, 85)'
-            : isCompleted
-              ? 'rgb(48, 209, 88)'
-              : isTerminalBusy || (isActionClicked && !outputData)
-                ? 'rgb(255, 159, 10)'
-                : 'rgb(106, 122, 154)'
-        }
-        isError={isRejected}
-        isWaitingApproval={!!isActiveGroup && !isCompleted && !isTerminalBusy}
-        toolType="run_command"
-        isPartial={isTerminalBusy}
-        path={displayFolderPath}
-        compactPath
-        onPathClick={(clickedPath) => {
+      <ToolRow
+        toolIcon="terminal"
+        fileIcon={folderName ? getFolderIconPath(folderPath) : undefined}
+        name={getToolLabel('run_command', moduleId)}
+        value={folderName}
+        branch
+        subPath={displayFolderPath || undefined}
+        onSubPathClick={() =>
           electronWidgetBridge.postMessage({
             command: 'openFile',
-            path: isRelativePath && rootPath ? `${rootPath}/${clickedPath}` : clickedPath,
-          });
-        }}
+            path: isRelativePath && rootPath ? `${rootPath}/${displayFolderPath}` : folderPath,
+          })
+        }
+        subText={isCompleted && executionTime ? executionTime : undefined}
+        tone={isRejected ? 'error' : isCompleted ? 'success' : 'pending'}
+        isPartial={isTerminalBusy}
+        tooltip={folderPath}
         onClick={() => {
           if (isCompleted || hasOutput) setIsCollapsed((v) => !v);
         }}
+        trailing={
+          isTerminalBusy ? (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                electronWidgetBridge.postMessage({
+                  command: 'closeTerminal',
+                  actionId,
+                  terminalId,
+                });
+              }}
+              title="Finalize output, kill process and delete terminal"
+              className={cn(
+                'flex items-center justify-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-semibold h-6 uppercase shrink-0 cursor-pointer transition-colors',
+                'bg-error/10 border border-error/30 text-error hover:bg-error hover:text-text-primary active:bg-error/80',
+              )}
+            >
+              Finalize
+            </button>
+          ) : undefined
+        }
       />
 
       {isCollapsed ? (
@@ -353,30 +310,6 @@ export const RunCommandRenderer: React.FC<RunCommandRendererProps> = ({
                 </button>
               </div>
             </div>
-          )}
-
-          {!dangerousCommand && !isTerminalBusy && !isCompleted && (
-            <ActionBar
-              action={action}
-              messageId={messageId}
-              actionIndex={actionIndex}
-              hasError={hasValidationError}
-              isCompleted={isCompleted}
-              isLoading={isLoading}
-              onAction={(_e, type) => {
-                if (!isCompleted && !isLoading) {
-                  onToolClick(
-                    {
-                      ...action,
-                      params: { ...action.params, terminal_id: terminalId },
-                    },
-                    messageId,
-                    actionIndex,
-                    type,
-                  );
-                }
-              }}
-            />
           )}
         </>
       )}

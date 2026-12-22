@@ -1,3 +1,4 @@
+import QueuedMessageBar from './QueuedMessageBar';
 import { electronWidgetBridge } from '../../../shared/platform/electron-widget-bridge.service';
 import React from 'react';
 /**
@@ -57,6 +58,7 @@ interface ChatFooterProps {
   currentAccount: any;
   setCurrentAccount: (account: any) => void;
   isProcessing: boolean;
+  conversationId: string | null;
   isStreaming: boolean;
   onStopGeneration: () => void;
   showBrowserWarning: boolean;
@@ -127,6 +129,7 @@ const ChatFooter: React.FC<ChatFooterProps> = ({
   currentAccount,
   setCurrentAccount,
   isProcessing,
+  conversationId,
   isStreaming,
   onStopGeneration,
   showBrowserWarning,
@@ -277,6 +280,10 @@ const ChatFooter: React.FC<ChatFooterProps> = ({
         onChange={handleExternalFileInputChange}
       />
 
+      <QueuedMessageBar
+        conversationId={conversationId}
+        onRestore={(item) => setMessage(message ? `${item.text}\n${message}` : item.text)}
+      />
       <FilesPreviews
         uploadedFiles={uploadedFiles}
         attachedItems={attachedItems}

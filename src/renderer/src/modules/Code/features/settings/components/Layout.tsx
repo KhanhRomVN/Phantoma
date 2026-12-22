@@ -69,13 +69,6 @@ const TYPE_STYLE: Record<PanelType, { label: string; hint: string; solid: string
     solid: 'bg-text-secondary',
     soft: 'bg-text-secondary/15 text-text-secondary border-text-secondary/30',
   },
-  design: {
-    label: 'Design',
-    hint: 'UI design canvas',
-    solid: 'bg-violet-500',
-    soft: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
-  },
-
 };
 
 // ─── Functions ───────────────────────────────────────────────────────────────

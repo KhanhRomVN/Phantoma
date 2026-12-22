@@ -10,7 +10,7 @@
     "dist"
   ],
   "scripts": {
-    "dev": "NODE_ENV=development nodemon",
+    "dev": "NODE_ENV=development GATEWAY_ALLOW_REMOTE=true nodemon",
     "start": "tsx -r dotenv/config src/main.ts",
     "build": "tsc && tsc-alias",
     "typecheck": "tsc --noEmit"

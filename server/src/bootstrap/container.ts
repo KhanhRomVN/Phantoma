@@ -27,6 +27,11 @@ import { SystemInfoService } from '../services/system/system-info.service';
 import { SystemMonitorService } from '../services/system/system-monitor.service';
 import { SystemProbeService } from '../services/system/system-probe.service';
 
+import { DeviceRegistryService } from '../services/storage/device-registry.service';
+import { PhantomaDatabase } from '../services/storage/phantoma-database.service';
+import { TailscaleService } from '../services/network/tailscale.service';
+import { ZeroTierService } from '../services/network/zerotier.service';
+
 export interface AppContainer {
   preferences: PreferencesStore;
   browserFork: BrowserForkService;
@@ -45,6 +50,10 @@ export interface AppContainer {
   logs: LogService;
   alerts: AlertService;
   security: SecurityService;
+  tailscale: TailscaleService;
+  zerotier: ZeroTierService;
+  deviceRegistry: DeviceRegistryService;
+
   /** Dừng các tác vụ nền (gọi khi shutdown). */
   dispose(): void;
 }
@@ -62,6 +71,9 @@ export function createContainer(): AppContainer {
   const storage = new StorageService(probe);
   const ports = new PortService(probe);
   const serviceManager = new ServiceManagerService(config.system.controlEnabled);
+
+  // ── Storage ──
+  const database = new PhantomaDatabase(config.paths.databaseFile);
 
   return {
     preferences,
@@ -81,6 +93,13 @@ export function createContainer(): AppContainer {
     logs: new LogService(),
     alerts: new AlertService(systemMonitor, storage, serviceManager, preferences),
     security: new SecurityService(ports, serviceManager, storage),
-    dispose: () => systemMonitor.stop(),
+    tailscale: new TailscaleService(),
+    zerotier: new ZeroTierService(),
+    deviceRegistry: new DeviceRegistryService(database),
+
+    dispose: () => {
+      systemMonitor.stop();
+      database.close();
+    },
   };
 }

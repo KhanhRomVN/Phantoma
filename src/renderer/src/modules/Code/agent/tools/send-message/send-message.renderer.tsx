@@ -15,7 +15,7 @@ import { getToolLabel } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { getNextUserMessage } from '@renderer/modules/Code/shared/zen/zen-bridge';
 
 // ── Components ──
-import { TagHeader } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import { ToolRow } from '../shared/tool-row';
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { BaseRendererProps } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { useWorkflowAgentSync } from '@renderer/modules/Code/shared/zen/zen-bridge';
@@ -39,7 +39,6 @@ const SendMessageRenderer: React.FC<BaseRendererProps> = ({
   actionIndex,
   messageId,
   isActionClicked,
-  isActiveGroup,
   isLastItemInList,
   toolOutputs,
   allMessages,
@@ -84,59 +83,36 @@ const SendMessageRenderer: React.FC<BaseRendererProps> = ({
   // ── Render ──
   return (
     <div className={cn('flex flex-col gap-1.5 pb-1', isLastItemInList ? 'mb-0' : 'mb-0.5')}>
-      <TagHeader
-        title={
-          <div
-            className={cn(
-              'flex items-center gap-1.5 text-xs text-text-primary',
-              hasMessage && !isError ? 'cursor-pointer' : 'cursor-default',
-            )}
-            onClick={hasMessage && !isError ? () => setIsCollapsed((v) => !v) : undefined}
-          >
-            <span className="font-semibold opacity-80 shrink-0">
-              {getToolLabel('send_message', moduleId)}
-            </span>
-            <span className="opacity-40 shrink-0">·</span>
-            <span className="font-semibold shrink-0" style={{ color: sender?.color }}>
-              {senderName}
-            </span>
-            <ArrowRight size={12} className="shrink-0 opacity-60" />
-            <span className="font-semibold shrink-0" style={{ color: target?.color }}>
-              {targetName}
-            </span>
-            {isSending && (
-              <span className="text-[10px] opacity-55 flex items-center gap-1 shrink-0 ml-auto">
-                <span className="codicon codicon-loading codicon-modifier-spin text-[10px]" />
-                Sending...
-              </span>
-            )}
-          </div>
+      <ToolRow
+        toolIcon="mail"
+        name={getToolLabel('send_message', moduleId)}
+        value={
+          <>
+            <span style={{ color: sender?.color }}>{senderName}</span>
+            <ArrowRight size={12} style={{ display: 'inline', margin: '0 4px', opacity: 0.6 }} />
+            <span style={{ color: target?.color }}>{targetName}</span>
+          </>
         }
-        statusColor={
-          isError ? 'rgb(255, 45, 85)' : isCompleted ? 'rgb(48, 209, 88)' : 'rgb(106, 122, 154)'
-        }
-        isError={isError}
+        branch
+        subPath={modelLine}
+        onSubPathClick={() => focusAgentPanel(agentId)}
+        subText={isSending ? 'Sending...' : undefined}
+        tone={isError ? 'error' : isCompleted ? 'success' : 'pending'}
         isPartial={isSending}
-        isWaitingApproval={!!isActiveGroup && !isCompleted}
-        toolType="send_message"
-        compactPath
-        pathIcon={
-          <span className="flex items-center gap-1 mr-1.5 shrink-0 text-[10px]">
-            {faviconUrl && (
-              <img
-                src={faviconUrl}
-                alt=""
-                draggable={false}
-                className="w-3 h-3 shrink-0 rounded-[2px] object-contain"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
-              />
-            )}
-          </span>
+        trailing={
+          faviconUrl ? (
+            <img
+              src={faviconUrl}
+              alt=""
+              draggable={false}
+              style={{ width: 12, height: 12, borderRadius: 2 }}
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          ) : undefined
         }
-        path={modelLine}
-        onPathClick={() => focusAgentPanel(agentId)}
+        onClick={hasMessage && !isError ? () => setIsCollapsed((v) => !v) : undefined}
       />
 
       {isError ? (

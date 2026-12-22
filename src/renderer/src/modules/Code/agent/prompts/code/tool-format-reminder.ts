@@ -13,8 +13,6 @@ const TOOL_FORMAT_REMINDER_JSON = `# TOOL CALL FORMAT (JSON, each call is one ob
 {"tool":"delete_file","params":{"file_path":"p"}}
 {"tool":"run_command","params":{"command":"c","folder_path":"p"}}
 {"tool":"read_skill","params":{"skill_id":"id"}}
-{"tool":"read_memory","params":{}}
-{"tool":"update_memory","params":{"old_content":"o","new_content":"n"}}
 {"tool":"conversation_title","params":{"title":"t"}}`;
 
 const TOOL_FORMAT_REMINDER_XML = `# TOOL CALL FORMAT (XML)
@@ -28,8 +26,6 @@ const TOOL_FORMAT_REMINDER_XML = `# TOOL CALL FORMAT (XML)
 <delete_file><file_path>p</file_path></delete_file>
 <run_command><command>c</command><folder_path>p</folder_path></run_command>
 <read_skill>id</read_skill>
-<read_memory />
-<update_memory><old_content>o</old_content><new_content>n</new_content></update_memory>
 <conversation_title>t</conversation_title>`;
 
 const REMINDERS: Record<ToolFormat, string> = {

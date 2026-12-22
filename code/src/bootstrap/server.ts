@@ -20,7 +20,7 @@ import type { Server } from 'http';
 import { createContainer, Container } from './container';
 import { showWelcome, printStarted } from '../startup/welcome.screen';
 import { printPortInUseGuide } from '../startup/port-guide';
-import { DEFAULT_HOST } from '../constants';
+
 import { createLogger } from '../utils/logger.util';
 
 const startupLogger = createLogger('Startup');
@@ -64,7 +64,7 @@ export async function startServer(): Promise<void> {
   try {
     // 1. Show welcome UI and get user-selected address
     const cfg = getConfig();
-    const { host, port } = await showWelcome(DEFAULT_HOST, cfg.port);
+    const { host, port } = await showWelcome(cfg.host, cfg.port);
 
     // 2. Initialize database
     startupLogger.info('Initializing database...', { path: cfg.dbPath });

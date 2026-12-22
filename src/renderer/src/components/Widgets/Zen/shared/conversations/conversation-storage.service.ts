@@ -2,8 +2,8 @@
  * ------------------------------------------------------------------
  * ConversationService
  * ------------------------------------------------------------------
- * Quản lý persist conversations qua IPC (Electron main), dùng CHUNG
- * nguồn lưu với Zen: ~/.khanhromvn-zen/projects/{md5(folderPath)}/.
+ * Quản lý persist conversations qua IPC (Electron main). Thư mục lưu do
+ * main chọn theo moduleId, xem header của ConversationStorage.ts.
  *
  * Main functions:
  * - list()             : Lấy danh sách conversation IDs
@@ -92,7 +92,6 @@ export interface ConversationData {
   };
   conversationOverrides?: {
     useSkillEnabled?: boolean;
-    memoryEnabled?: boolean;
     toolFormat?: 'xml' | 'json';
     workflowAgentId?: WorkflowAgentId | null;
   };

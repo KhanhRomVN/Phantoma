@@ -6,7 +6,7 @@
  *
  * Main features:
  * - Tab General: Backend URL, Chromium profile, ngôn ngữ AI/commit
- * - Tab Feature: MetadataBar, global Memory
+ * - Tab Feature: MetadataBar
  * - Tab About: thông tin dự án
  * ------------------------------------------------------------------
  */

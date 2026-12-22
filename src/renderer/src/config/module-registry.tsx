@@ -33,8 +33,10 @@ const Proxy = lazy(() => import('../modules/Proxy/Proxy'));
 const Fleet = lazy(() => import('../modules/Fleet'));
 const Chat = lazy(() => import('../modules/Chat/Chat'));
 const Monitor = lazy(() => import('../modules/Monitor/Monitor'));
+const Kitsu = lazy(() => import('../modules/Kitsu/Kitsu'));
 
 export type ModuleId =
+  | 'kitsu'
   | 'recon'
   | 'emulate'
   | 'code'
@@ -94,6 +96,16 @@ export const MODULE_DEFINITIONS: ModuleDefinition[] = [
     icon: CodeIcon,
     component: <Code />,
     color: 'text-blue-400',
+    showInQuickNav: true,
+    showInActivityBar: true,
+  },
+  {
+    id: 'kitsu',
+    title: 'Kitsu',
+    description: 'Manga translation pipeline',
+    icon: LayoutGrid,
+    component: <Kitsu />,
+    color: 'text-orange-400',
     showInQuickNav: true,
     showInActivityBar: true,
   },

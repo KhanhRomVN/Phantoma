@@ -41,12 +41,17 @@ import { useMessagePagination } from '../../hooks/ui/useMessagePagination';
 // ── Components ──
 import ChatBodySkeleton from './ChatBodySkeleton';
 import { LoadMoreButton } from './LoadMoreButton';
-import ModelInfoBar from './ModelInfoBar';
+
 import SearchBar from './SearchBar';
 import ContinuingIndicator from './ContinuingIndicatorBox';
-import ProcessingIndicator from './ProcessingIndicator';
+import WaitingIndicator from './WaitingIndicator';
+import ContinueTaskButton from './ContinueTaskButton';
+import QueuedMessages from './QueuedMessages';
+import OtherAgentsActivity from './OtherAgentsActivity';
 import UserMessageBox from './UserMessageBox';
 import AIMessageBox from './aimessagebox/AIMessageBox';
+import MessageBar from './aimessagebox/MessageBar';
+import ToolSection, { ToolSectionItem, toToolSectionItem } from './ToolSection';
 import {
   parseAgentMessage,
   useWorkflowAgentSync,
@@ -258,6 +263,7 @@ interface MessageBoxProps {
   isRestored?: boolean;
   onApproveDangerousAction?: (actionId: string) => void;
   onRejectDangerousAction?: (actionId: string) => void;
+  inToolChain?: boolean;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -287,6 +293,7 @@ const MessageBoxComponent: React.FC<MessageBoxProps> = (props) => {
 
 // Memoize to prevent unnecessary re-renders
 const MessageBox = React.memo(MessageBoxComponent, (prevProps, nextProps) => {
+  if (prevProps.inToolChain !== nextProps.inToolChain) return false;
   const isStreaming = prevProps.isGenerating === true && nextProps.isGenerating === true;
 
   if (isStreaming) {
@@ -331,7 +338,6 @@ const ChatBodyInternal: React.FC<ExtendedChatBodyProps> = ({
   executionState,
   toolOutputs,
   terminalStatus,
-  firstRequestMessageId,
   activeTerminalIds,
   attachedTerminalIds,
   conversationId,
@@ -340,7 +346,6 @@ const ChatBodyInternal: React.FC<ExtendedChatBodyProps> = ({
   isRestored = false,
   isContinuing = false,
   onContinue,
-  hasInitialMessage = false,
   onRevertConversation,
   onAutoScrollPausedChange,
   scrollToBottomRef,
@@ -428,6 +433,7 @@ const ChatBodyInternal: React.FC<ExtendedChatBodyProps> = ({
     parsedMessages,
     isProcessing,
     isRestored,
+    conversationId: conversationId ?? null,
   });
   const { autoScrollPaused, scrollToBottom } = useScrollBehavior(
     messagesEndRef as any,
@@ -486,10 +492,13 @@ const ChatBodyInternal: React.FC<ExtendedChatBodyProps> = ({
     return { nextUser, prevAssistant, indexById };
   }, [messages]);
 
-  const visibleMessages = useMemo(() => {
+  // Response đang stream không được render (kể cả thanh token), chỉ hiện indicator
+  const { visibleMessages, pendingMessage } = useMemo(() => {
     const filtered = messages.filter((msg) => !msg.uiHidden && !msg.isCancelled);
-    return filtered;
-  }, [messages, firstRequestMessageId]);
+    const last = filtered[filtered.length - 1];
+    const pending = isProcessing && last?.role === 'assistant' && !last.isError ? last : undefined;
+    return { visibleMessages: pending ? filtered.slice(0, -1) : filtered, pendingMessage: pending };
+  }, [messages, isProcessing]);
 
   const lastAssistantIndex = useMemo(() => {
     for (let i = visibleMessages.length - 1; i >= 0; i--) {
@@ -497,59 +506,6 @@ const ChatBodyInternal: React.FC<ExtendedChatBodyProps> = ({
     }
     return -1;
   }, [visibleMessages]);
-
-  const isResponding = useMemo(() => {
-    if (!isProcessing || visibleMessages.length === 0) return false;
-    const lastMessage = visibleMessages[visibleMessages.length - 1];
-    if (lastMessage.role !== 'assistant') return false;
-    const parsedMessage = parsedById.get(lastMessage.id);
-    if (!parsedMessage || !parsedMessage.parsed) return false;
-    const parsed = parsedMessage.parsed;
-
-    if (lastMessage.thinking && lastMessage.thinking.trim().length > 0) {
-      return false;
-    }
-
-    const hasThinkingBlock =
-      parsed.contentBlocks && parsed.contentBlocks.some((b: any) => b.type === 'thinking');
-    if (hasThinkingBlock) {
-      return false;
-    }
-
-    const hasText = parsed.displayText && parsed.displayText.trim().length > 0;
-    if (hasText) {
-      return false;
-    }
-
-    const hasActions = parsed.actions && parsed.actions.length > 0;
-    if (hasActions) {
-      return false;
-    }
-
-    const hasOtherBlocks =
-      parsed.contentBlocks &&
-      parsed.contentBlocks.some((b: any) => {
-        if (b.type === 'thinking') {
-          return false;
-        }
-        switch (b.type) {
-          case 'tool':
-            return true;
-          case 'code':
-          case 'file':
-          case 'markdown':
-            return (b as any).content?.trim().length > 0;
-          default:
-            return false;
-        }
-      });
-
-    if (hasOtherBlocks) {
-      return false;
-    }
-
-    return true;
-  }, [isProcessing, visibleMessages, parsedById]);
 
   return (
     <div
@@ -581,9 +537,9 @@ const ChatBodyInternal: React.FC<ExtendedChatBodyProps> = ({
 
           {(() => {
             let assistantResponseCount = 0;
-            return visibleMessages.map((message, index) => {
+            const rendered = visibleMessages.map((message, index) => {
               if (message.content?.startsWith('__MODEL_SWITCH__::')) {
-                return <ModelInfoBar key={message.id} message={message} />;
+                return null;
               }
 
               const parsedMessage = parsedById.get(message.id);
@@ -699,6 +655,71 @@ const ChatBodyInternal: React.FC<ExtendedChatBodyProps> = ({
                 />
               );
             });
+
+            const isToolOnly = (m: Message) => {
+              const blocks = parsedById.get(m.id)?.parsed?.contentBlocks;
+              return m.role === 'assistant' && !m.isError && !!blocks?.length && blocks.every((bl: any) => bl.type === 'tool');
+            };
+            const output: React.ReactNode[] = [];
+            let responseNo = 0;
+            for (let start = 0; start < visibleMessages.length; ) {
+              let stop = start;
+              while (stop < visibleMessages.length && isToolOnly(visibleMessages[stop])) stop++;
+              if (stop - start < 2) {
+                if (visibleMessages[start].role === 'assistant') responseNo++;
+                output.push(rendered[start]);
+                start++;
+                continue;
+              }
+              const chain = visibleMessages.slice(start, stop);
+              const items: ToolSectionItem[] = [];
+              let reqTokens = 0;
+              let resTokens = 0;
+              chain.forEach((m) => {
+                const messageIndex = messageNeighbors.indexById.get(m.id) ?? -1;
+                let prev = messageIndex - 1;
+                while (prev >= 0 && messages[prev].role !== 'user') prev--;
+                reqTokens += messages[prev]?.token_usage ?? messages[prev]?.usage?.prompt_tokens ?? 0;
+                resTokens += m.usage?.completion_tokens ?? m.token_usage ?? 0;
+                parsedById.get(m.id)!.parsed!.actions.forEach((action: any, i: number) => {
+                  const actionId = `${m.id}-action-${i}`;
+                  items.push(
+                    toToolSectionItem(action.type, actionId, {
+                      failed: failedActions,
+                      rejected: rejectedActions,
+                      outputs: toolOutputs,
+                      hasHistory: !!messageNeighbors.nextUser[messageIndex] || messages.some((x) => x.actionIds?.includes(actionId)),
+                    }),
+                  );
+                });
+              });
+              const first = chain[0];
+              let firstPrev = (messageNeighbors.indexById.get(first.id) ?? 0) - 1;
+              while (firstPrev >= 0 && messages[firstPrev].role !== 'user') firstPrev--;
+              output.push(
+                <ToolSection
+                  key={`chain-${first.id}`}
+                  items={items}
+                  bar={
+                    <MessageBar
+                      responseNumber={responseNo + 1}
+                      message={first}
+                      previousUserMessage={messages[firstPrev] ?? null}
+                      allMessages={messages}
+                      onRevertConversation={onRevertConversation}
+                      range={{ label: `[${responseNo + 1}] -> [${responseNo + chain.length}]`, reqTokens, resTokens }}
+                    />
+                  }
+                >
+                  {rendered.slice(start, stop).map((node) =>
+                    node ? React.cloneElement(node as React.ReactElement<any>, { inToolChain: true }) : node,
+                  )}
+                </ToolSection>,
+              );
+              responseNo += chain.length;
+              start = stop;
+            }
+            return output;
           })()}
 
           {(() => {
@@ -713,38 +734,14 @@ const ChatBodyInternal: React.FC<ExtendedChatBodyProps> = ({
             return null;
           })()}
 
-          {hasUnexecutedAutoActions && onContinue && (
-            <div className="my-3 flex">
-              <button
-                onClick={onContinue}
-                className={cn(
-                  'inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-md cursor-pointer text-[12px] font-semibold uppercase tracking-[0.5px] h-7 box-border transition-all duration-200',
-                  'bg-primary/15 text-primary border border-primary/30',
-                )}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor =
-                    'color-mix(in srgb, rgb(10, 132, 255) 25%, transparent)';
-                  e.currentTarget.style.borderColor =
-                    'color-mix(in srgb, rgb(10, 132, 255) 50%, transparent)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor =
-                    'color-mix(in srgb, rgb(10, 132, 255) 15%, transparent)';
-                  e.currentTarget.style.borderColor =
-                    'color-mix(in srgb, rgb(10, 132, 255) 30%, transparent)';
-                }}
-              >
-                <span className="codicon codicon-play text-[13px] inline-flex items-center justify-center" />
-                <span>Continue Task</span>
-              </button>
-            </div>
-          )}
+          {hasUnexecutedAutoActions && onContinue && <ContinueTaskButton onContinue={onContinue} />}
 
           {isContinuing && <ContinuingIndicator />}
 
-          {(isProcessing || hasInitialMessage) && (
-            <ProcessingIndicator isResponding={isResponding} />
-          )}
+          {isProcessing && <WaitingIndicator isGenerating={!!pendingMessage?.content} />}
+
+          <QueuedMessages />
+          <OtherAgentsActivity />
 
           <div ref={messagesEndRef} />
           <style>{`

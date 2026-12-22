@@ -61,7 +61,6 @@ export function useProjectMutations() {
             unsavedFiles: new Set<string>(),
             originalContents: {},
             dirVersions: fresh.dirVersions ?? {},
-            designs: fresh.designs ?? [],
           } as ProjectExtended;
         });
       const known = new Set(prev.map((p) => p.id));

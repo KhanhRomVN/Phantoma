@@ -20,7 +20,14 @@ export interface WorkflowAgentInfo {
   faviconUrl?: string;
 }
 
+export interface AgentActivity {
+  state: 'idle' | 'waiting' | 'generating' | 'tool' | 'approval';
+  label: string;
+}
+
 export interface WorkflowAgentSync {
+  activity?: Record<string, AgentActivity>;
+  setActivity?: (activity: AgentActivity) => void;
   agentId: string;
   agentType?: WorkflowAgentId;
   model: any;

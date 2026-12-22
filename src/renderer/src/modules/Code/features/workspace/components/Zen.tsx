@@ -16,7 +16,6 @@ import { AgentRootContext } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { AgentPanel } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { SettingsProvider } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { useAgentFeature } from '@renderer/modules/Code/shared/zen/zen-bridge';
-import { useDesignStore } from '../../design';
 
 import { DRAG_CANCEL_EVENT } from '@renderer/utils/drag-cancel';
 import {
@@ -126,6 +125,13 @@ export const CodeAgent = memo(function CodeAgent({
   const shiftInbox = useCallback(() => {
     if (workflowAgentId) useWorkflowStore.getState().shiftInbox(workflowAgentId);
   }, [workflowAgentId]);
+  const activity = useWorkflowStore((s) => s.activity);
+  const setActivity = useCallback(
+    (next: Parameters<NonNullable<WorkflowAgentSync['setActivity']>>[0]) => {
+      if (workflowAgentId) useWorkflowStore.getState().setActivity(workflowAgentId, next);
+    },
+    [workflowAgentId],
+  );
   const notifyUserMessage = useCallback(
     (content: string) => {
       if (!workflowAgentId) return;
@@ -195,6 +201,8 @@ export const CodeAgent = memo(function CodeAgent({
             notifyUserMessage,
             agents,
             focusAgent: focusAgentPanel,
+            activity,
+            setActivity,
           }
         : null,
     [
@@ -208,11 +216,12 @@ export const CodeAgent = memo(function CodeAgent({
       inbox,
       shiftInbox,
       notifyUserMessage,
+      activity,
+      setActivity,
     ],
   );
-  const hasActiveDesign = useDesignStore((s) => s.activeDesignId !== null);
   const { activeFeature, setActiveFeature, setCodeState } = useAgentFeature();
-  const desiredFeature = hasActiveDesign ? 'design' : 'code';
+  const desiredFeature = 'code';
 
   useEffect(() => {
     setCodeState({ currentProjectId, projectPath, projectName, explorerRoot });

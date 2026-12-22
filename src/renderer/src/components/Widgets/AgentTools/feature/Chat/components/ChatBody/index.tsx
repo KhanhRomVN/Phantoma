@@ -34,7 +34,7 @@ const ChatBody = memo<ChatBodyProps>(({ messages, isStreaming, streamingMessageI
           />
         )
       )}
-      <ProcessingIndicator isResponding={isWaiting} />
+      {isWaiting && <ProcessingIndicator isGenerating={false} />}
       <div ref={endRef} />
     </div>
   )

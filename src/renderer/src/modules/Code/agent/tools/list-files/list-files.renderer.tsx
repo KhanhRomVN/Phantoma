@@ -3,7 +3,6 @@
 import React from 'react';
 
 // ── Utils ──
-import { cn } from '@renderer/utils/cn';
 
 // ── Constants ──
 import { getToolLabel } from '@renderer/modules/Code/shared/zen/zen-bridge';
@@ -15,7 +14,8 @@ import { electronWidgetBridge } from '@renderer/modules/Code/shared/zen/zen-brid
 import { getNextUserMessage } from '@renderer/modules/Code/shared/zen/zen-bridge';
 
 // ── Components ──
-import { TagHeader } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import { ToolRow } from '../shared/tool-row';
+import { Reveal } from '../shared/reveal';
 import { BaseRendererProps } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { getFolderIconPath } from '@renderer/utils/file-icon';
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
@@ -28,7 +28,6 @@ export const ListFilesRenderer: React.FC<BaseRendererProps> = ({
   actionIndex,
   messageId,
   isActionClicked,
-  isActiveGroup,
   isLastItemInList,
   toolOutputs,
   allMessages,
@@ -67,7 +66,6 @@ export const ListFilesRenderer: React.FC<BaseRendererProps> = ({
       !!nextUserMessage),
   );
 
-  let fileCount = 0;
   let folderCount = 0;
   let fileCountFromListFiles = 0;
 
@@ -94,7 +92,6 @@ export const ListFilesRenderer: React.FC<BaseRendererProps> = ({
       const counts = countNodes(rawTreeData);
       fileCountFromListFiles = counts.files;
       folderCount = counts.folders;
-      fileCount = fileCountFromListFiles + folderCount;
     } else if (codeContent) {
       const lines = codeContent.split('\n').filter((line) => line.trim());
 
@@ -106,168 +103,101 @@ export const ListFilesRenderer: React.FC<BaseRendererProps> = ({
           fileCountFromListFiles++;
         }
       });
-      fileCount = fileCountFromListFiles + folderCount;
     }
   }
 
-  // ── Render ──
   return (
-    <div className={cn('flex flex-col gap-1.5 pb-1', isLastItemInList ? 'mb-0' : 'mb-0.5')}>
-      <TagHeader
-        title={
-          <div className="flex items-center gap-2 text-xs text-text-primary">
-            <span
-              className="font-semibold opacity-80 cursor-pointer"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (rawPath) {
-                  electronWidgetBridge.postMessage({
-                    command: 'openFile',
-                    path: rawPath,
-                  });
-                }
-              }}
-            >
-              {getToolLabel('list_files', moduleId)}
-            </span>
-            <span
-              onClick={(e) => {
-                e.stopPropagation();
-                if (rawPath) {
-                  electronWidgetBridge.postMessage({
-                    command: 'openFile',
-                    path: rawPath,
-                  });
-                }
-              }}
-              className="flex items-center"
-            >
-              <img
-                src={getFolderIconPath(rawPath)}
-                alt=""
-                style={{ width: '16px', height: '16px', cursor: 'pointer' }}
-              />
-            </span>
-            <span
-              className="font-medium opacity-90 font-mono text-[11px] cursor-pointer"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (rawPath) {
-                  electronWidgetBridge.postMessage({
-                    command: 'openFile',
-                    path: rawPath,
-                  });
-                }
-              }}
-            >
-              {displayName || (isPartial && !rawPath ? '...' : '')}
-            </span>
-            {isCompleted &&
-              !isError &&
-              (() => {
-                const depth = action.params.depth ?? 1;
-
-                const parts: string[] = [`depth: ${depth}`];
-
-                if (codeContent) {
-                  parts.push(`${folderCount} ${folderCount === 1 ? 'folder' : 'folders'}`);
-                  parts.push(
-                    `${fileCountFromListFiles} ${fileCountFromListFiles === 1 ? 'file' : 'files'}`,
-                  );
-                }
-
-                return (
-                  <span className="opacity-50 text-[10px] text-text-secondary">
-                    {parts.join(' • ')}
-                  </span>
-                );
-              })()}
-            {isPartial && (
-              <span className="text-[10px] opacity-60 italic ml-1 flex items-center gap-1">
-                <span className="codicon codicon-loading codicon-modifier-spin text-[10px]" />
-              </span>
-            )}
-          </div>
-        }
-        statusColor={
-          isError ? 'rgb(255, 45, 85)' : isCompleted ? 'rgb(48, 209, 88)' : 'rgb(106, 122, 154)'
-        }
-        isError={isError}
-        isWaitingApproval={!!isActiveGroup && !isCompleted}
-        toolType="list_files"
-        tooltipMeta={{
-          fileCount: fileCount || undefined,
-        }}
-        isPartial={isPartial}
+    <div className={isLastItemInList ? 'pb-1' : 'pb-1 mb-0.5'}>
+      <ToolRow
+        toolIcon="list"
+        fileIcon={getFolderIconPath(rawPath)}
+        name={getToolLabel('list_files', moduleId)}
+        value={displayName || '.'}
+        branch
+        subText={[
+          rawPath,
+          !isCompleted ? 'Pending approval' : '',
+          isCompleted && !isError && codeContent && action.params.depth != null
+            ? `depth ${action.params.depth}`
+            : '',
+          isCompleted && !isError && codeContent
+            ? `${folderCount} ${folderCount === 1 ? 'folder' : 'folders'}`
+            : '',
+          isCompleted && !isError && codeContent
+            ? `${fileCountFromListFiles} ${fileCountFromListFiles === 1 ? 'file' : 'files'}`
+            : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+        tone={isError ? 'error' : isCompleted ? 'success' : 'pending'}
+        tooltip={rawPath}
         onClick={() => setIsCollapsed((v) => !v)}
-        path={rawPath}
-        compactPath
-        onPathClick={(clickedPath) => {
-          electronWidgetBridge.postMessage({
-            command: 'openFile',
-            path: clickedPath,
-          });
-        }}
-      />
+        trailing={
+          <span
+            className={`codicon codicon-chevron-${isCollapsed ? 'right' : 'down'}`}
+            style={{ fontSize: '10px', opacity: 0.5 }}
+          />
+        }
+      >
+        {isError && errorMessage && (
+          <ErrorBlock content={errorMessage} compact={true} maxHeight="300px" />
+        )}
+        {codeContent && !isError && (
+          <Reveal open={!isCollapsed}>
+            {(() => {
+              const isEmpty = codeContent.includes('is empty (no files or folders inside)');
 
-      {isError && errorMessage && (
-        <ErrorBlock content={errorMessage} compact={true} maxHeight="300px" />
-      )}
-
-      {codeContent &&
-        !isError &&
-        !isCollapsed &&
-        (() => {
-          const isEmpty = codeContent.includes('is empty (no files or folders inside)');
-
-          if (isEmpty) {
-            return (
-              <div className="mt-2 py-2 px-3 bg-card-background border border-border rounded text-[11px] text-text-secondary italic flex items-center gap-1.5">
-                <span className="codicon codicon-info text-xs" />
-                <span>
-                  The folder{' '}
-                  <code className="py-px px-1 bg-card-background rounded-sm font-mono">
-                    {rawPath}
-                  </code>{' '}
-                  is empty (no files or folders inside).
-                </span>
-              </div>
-            );
-          }
-
-          if (rawTreeData && Array.isArray(rawTreeData)) {
-            return (
-              <TreeBlock
-                files={rawTreeData}
-                onFileClick={(fullPath) =>
-                  electronWidgetBridge.postMessage({
-                    command: 'openFile',
-                    path: fullPath,
-                  })
-                }
-              />
-            );
-          }
-
-          const lines = codeContent.split('\n').filter(Boolean);
-          const filePaths = lines
-            .map((line) => line.trim())
-            .filter((line) => line && !line.startsWith('//'));
-
-          const treeData = buildTreeFromPaths(filePaths);
-
-          return (
-            <TreeBlock
-              files={treeData}
-              onFileClick={(fullPath) =>
-                electronWidgetBridge.postMessage({
-                  command: 'openFile',
-                  path: fullPath,
-                })
+              if (isEmpty) {
+                return (
+                  <div className="mt-2 py-2 px-3 bg-card-background border border-border rounded text-[11px] text-text-secondary italic flex items-center gap-1.5">
+                    <span className="codicon codicon-info text-xs" />
+                    <span>
+                      The folder{' '}
+                      <code className="py-px px-1 bg-card-background rounded-sm font-mono">
+                        {rawPath}
+                      </code>{' '}
+                      is empty (no files or folders inside).
+                    </span>
+                  </div>
+                );
               }
-            />
-          );
-        })()}
+
+              if (rawTreeData && Array.isArray(rawTreeData)) {
+                return (
+                  <TreeBlock
+                    files={rawTreeData}
+                    onFileClick={(fullPath) =>
+                      electronWidgetBridge.postMessage({
+                        command: 'openFile',
+                        path: fullPath,
+                      })
+                    }
+                  />
+                );
+              }
+
+              const lines = codeContent.split('\n').filter(Boolean);
+              const filePaths = lines
+                .map((line) => line.trim())
+                .filter((line) => line && !line.startsWith('//'));
+
+              const treeData = buildTreeFromPaths(filePaths);
+
+              return (
+                <TreeBlock
+                  files={treeData}
+                  onFileClick={(fullPath) =>
+                    electronWidgetBridge.postMessage({
+                      command: 'openFile',
+                      path: fullPath,
+                    })
+                  }
+                />
+              );
+            })()}
+          </Reveal>
+        )}
+      </ToolRow>
     </div>
   );
 };

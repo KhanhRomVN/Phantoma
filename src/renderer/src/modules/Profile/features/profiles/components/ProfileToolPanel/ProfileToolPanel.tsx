@@ -4,6 +4,7 @@ import {
   CloudOff,
   Download,
   Layers,
+  Mail,
   MoreHorizontal,
   Plus,
   Search,
@@ -29,6 +30,7 @@ export function ProfileToolPanel({
   profiles,
   onImport,
   onAddProfile,
+  onGenerate,
 }: ProfileToolPanelProps) {
   const set = (patch: Partial<QuickFilters>): void => onChange({ ...filters, ...patch });
   const dirty = isQuickFilterDirty(filters);
@@ -48,6 +50,17 @@ export function ProfileToolPanel({
           />
         </div>
 
+        <Tooltip content="Generate email" side="bottom">
+          <button
+            type="button"
+            aria-label="Generate email"
+            onClick={onGenerate}
+            className={cn(ICON_BTN, ICON_IDLE)}
+          >
+            <Mail className="h-4 w-4" />
+          </button>
+        </Tooltip>
+
         <Dropdown align="end" width={150}>
           <DropdownTrigger asChild>
             <button
@@ -63,6 +76,7 @@ export function ProfileToolPanel({
             <DropdownItem icon={<Download className="h-3.5 w-3.5" />} onClick={onImport}>
               Import
             </DropdownItem>
+
           </DropdownContent>
         </Dropdown>
 

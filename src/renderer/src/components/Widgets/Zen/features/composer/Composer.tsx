@@ -11,7 +11,7 @@ import {
 } from './utils/mention-editor.utils';
 import { getModelEffortInfo } from './components/EffortDropdown';
 import type { EffortLevel } from './components/EffortDropdown';
-import GitRepoPickerModal from './components/GitRepoPickerModal';
+
 import { getModuleService } from '../chat/registries/module.registry';
 
 import { useSettings } from '@renderer/components/Widgets/Zen/context/SettingsContext';
@@ -51,7 +51,7 @@ import {
   resolveStyleCode,
   resolveToolFormats,
 } from '../chat/services/module_prompt.service';
-import { useGitRepoScanner } from '../chat/hooks/workspace/useGitRepoScanner';
+
 import { useTokenCounts } from './hooks/useTokenCounts';
 import { useAccountStats } from '../chat/hooks/api/useAccountStats';
 
@@ -219,10 +219,8 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
     onModelSwitch,
     onSelectSkills,
     conversationUseSkillEnabled,
-    conversationMemoryEnabled,
     conversationToolFormat,
     onConversationUseSkillToggle,
-    onConversationMemoryToggle,
     onConversationToolFormatToggle,
     workflowAgentId,
     isSendBlocked = false,
@@ -292,7 +290,6 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
     const supportsPromptLength = promptLengthResolved.selectable;
     const supportsSystemPromptMode = styleResolved.selectable;
     const supportsSkill = capabilities.skill ?? false;
-    const supportsMemory = capabilities.memory ?? false;
     const toolFormatOptions = resolveToolFormats(capabilities);
     const supportsToolFormat = toolFormatOptions.length > 1;
     React.useEffect(() => {
@@ -310,7 +307,6 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
           workspace: folderPath ?? '',
           feature: activeFeature ?? 'code',
           useSkillEnabled: conversationUseSkillEnabled,
-          memoryEnabled: conversationMemoryEnabled,
           toolFormat: conversationToolFormat,
           providerId: currentModel?.providerId,
           promptLengthMode,
@@ -462,14 +458,7 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
       if (document.activeElement === editor) placeCaretAtEnd(editor);
     }, [message]);
 
-    // ─── Git repo scanner (cho GitRepoPickerDrawer) ──────────────────
     const { rootPath } = useProject();
-    const {
-      repos: gitRepos,
-      loading: gitReposLoading,
-      error: gitReposError,
-      scan: refreshGitRepos,
-    } = useGitRepoScanner(rootPath);
 
     const handleGitRepoSelect = async (repo: { absPath: string; relPath: string }) => {
       setShowGitRepoPicker(false);
@@ -495,9 +484,24 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
 
     React.useEffect(() => {
       if (!showGitRepoPicker) return;
-      refreshGitRepos().then((found) => {
-        if (found.length === 1 && found[0].staged > 0) handleGitRepoSelect(found[0]);
-      });
+      setShowGitRepoPicker(false);
+      (async () => {
+        try {
+          const result = await (window as any).electron.ipcRenderer.invoke('dialog:select-paths', {
+            kind: 'folder',
+          });
+          const absPath: string | undefined = result?.success ? result.paths?.[0] : undefined;
+          if (!absPath) return;
+          // ASSUMED: folder được chọn chính là git repo cần tạo commit message
+          const relPath =
+            rootPath && absPath.startsWith(rootPath)
+              ? absPath.slice(rootPath.length).replace(/^[\\/]+/, '') || '.'
+              : absPath;
+          await handleGitRepoSelect({ absPath, relPath });
+        } catch (err) {
+          console.error('[GitRepoPicker] Select folder failed:', err);
+        }
+      })();
     }, [showGitRepoPicker]);
 
     // ─── Workspace zip-size badge ────────────────────────────────────
@@ -1746,10 +1750,8 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
               isConversationStarted={isConversationStarted}
               currentModel={currentModel}
               conversationUseSkillEnabled={conversationUseSkillEnabled}
-              conversationMemoryEnabled={conversationMemoryEnabled}
               conversationToolFormat={conversationToolFormat}
               onConversationUseSkillToggle={onConversationUseSkillToggle}
-              onConversationMemoryToggle={onConversationMemoryToggle}
               onConversationToolFormatToggle={onConversationToolFormatToggle}
               isConnected={isConnected}
               isLoadingCache={isLoadingCache}
@@ -1780,7 +1782,6 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
               multiAgent={multiAgent}
               supportsSystemPromptMode={supportsSystemPromptMode}
               supportsSkill={supportsSkill}
-              supportsMemory={supportsMemory}
               supportsToolFormat={supportsToolFormat}
               supportsPromptLength={supportsPromptLength}
               toolFormatOptions={toolFormatOptions}
@@ -1792,15 +1793,7 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
           </div>
 
           {/* ─── Bậc 3: ZenCLI hint bar (ngoài border, chỉ HomePanel) ─── */}
-          <GitRepoPickerModal
-            isOpen={showGitRepoPicker}
-            repos={gitRepos}
-            loading={gitReposLoading}
-            error={gitReposError}
-            onClose={() => setShowGitRepoPicker(false)}
-            onRefresh={refreshGitRepos}
-            onSelect={handleGitRepoSelect}
-          />
+
         </div>
       </div>
     );
@@ -1820,7 +1813,6 @@ export default React.memo(MessageInput, (prevProps, nextProps) => {
   const attachedItemsSame = prevProps.attachedItems?.length === nextProps.attachedItems?.length;
   const useSkillSame =
     prevProps.conversationUseSkillEnabled === nextProps.conversationUseSkillEnabled;
-  const memorySame = prevProps.conversationMemoryEnabled === nextProps.conversationMemoryEnabled;
   const toolFormatSame = prevProps.conversationToolFormat === nextProps.conversationToolFormat;
   const autoScrollPausedSame = prevProps.autoScrollPaused === nextProps.autoScrollPaused;
 
@@ -1836,7 +1828,6 @@ export default React.memo(MessageInput, (prevProps, nextProps) => {
     conversationFileStatsSame &&
     attachedItemsSame &&
     useSkillSame &&
-    memorySame &&
     toolFormatSame &&
     prevProps.isSendBlocked === nextProps.isSendBlocked &&
     prevProps.sendBlockedReason === nextProps.sendBlockedReason &&

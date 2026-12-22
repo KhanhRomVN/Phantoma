@@ -21,7 +21,7 @@
 import type { ComponentType } from 'react';
 import type { ExecutorContext, ExecutorOptions, ToolExecutor } from '../types/executor.types';
 import type { ZenModule } from '../types/zen_module.types';
-import { executeConversationTitle } from '../executors/conversation_title.executor';
+import { executeConversationTitle } from '../tools/conversation-title/conversation_title.executor';
 
 
 // ─── Registry ───────────────────────────────────────────────────────────

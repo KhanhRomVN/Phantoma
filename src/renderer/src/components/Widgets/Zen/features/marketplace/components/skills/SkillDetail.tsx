@@ -8,7 +8,7 @@ import type { SkillDetail as SkillDetailData } from '../../types/skill.types';
 import { formatCompactCount, isSafeExternalUrl, openExternalUrl } from '../../skill-presentation';
 import { SkeletonLine } from './SkillStates';
 import { $ } from '@renderer/utils/color';
-import { MarkdownRenderer } from '../../../chat/components/chatbody/aimessagebox/renderers/MarkdownRenderer';
+import { MarkdownRenderer } from '../../../chat/tools/markdown/MarkdownRenderer';
 
 interface SkillDetailProps {
   skill: SkillDetailData;

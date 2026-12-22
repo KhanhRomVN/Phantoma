@@ -35,7 +35,6 @@ export const DEFAULT_RULES: PanelRules = {
   website: 'tr',
   terminal: 'br',
   emulator: 'tr',
-  design: 'tr',
 };
 
 export const LAYOUT_PRESETS: LayoutPreset[] = [
@@ -56,7 +55,6 @@ export const LAYOUT_PRESETS: LayoutPreset[] = [
       terminal: 'bl',
       emulator: 'br',
       agenttools: 'tr',
-      design: 'tr',
     },
   },
   {
@@ -70,7 +68,6 @@ export const LAYOUT_PRESETS: LayoutPreset[] = [
       terminal: 'bl',
       emulator: 'bl',
       agenttools: 'tl',
-      design: 'tl',
     },
   },
   {
@@ -84,7 +81,6 @@ export const LAYOUT_PRESETS: LayoutPreset[] = [
       terminal: 'tl',
       emulator: 'tl',
       agenttools: 'tl',
-      design: 'tl',
     },
   },
 ];

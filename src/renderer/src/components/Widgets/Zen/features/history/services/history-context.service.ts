@@ -24,7 +24,6 @@ interface ZenWindowGlobals {
   __activeFeature?: string;
   __activeTargetId?: string;
   __currentProjectId?: string;
-  __activeDesignId?: string;
   __zenWorkspaceFolderPath?: string;
 }
 
@@ -43,7 +42,6 @@ function getCurrentModuleId(): string | null {
   if (feature === 'emulate' && targetId) return `emulate:${targetId}`;
   if (feature === 'code' && projectId) return `code:${projectId}`;
   if (feature === 'recon' && targetId) return `recon:${targetId}`;
-  if (feature === 'design' && g.__activeDesignId) return `design:${g.__activeDesignId}`;
 
   return null;
 }

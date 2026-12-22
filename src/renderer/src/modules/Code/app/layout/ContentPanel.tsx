@@ -15,7 +15,6 @@ import {
   Monitor,
   Database,
   Plug,
-  Palette,
   Table,
   Puzzle,
 } from 'lucide-react';
@@ -445,7 +444,6 @@ const ContentPanelInner = memo(function ContentPanelInner() {
     contentViewMode === 'tasks' ||
     contentViewMode === 'git' ||
     contentViewMode === 'pullrequests' ||
-    contentViewMode === 'design' ||
 
     contentViewMode === 'settings' ||
     isWorkspaceMode
@@ -470,23 +468,12 @@ const ContentPanelInner = memo(function ContentPanelInner() {
     const service = getService(currentServiceId);
     if (!service) return null;
 
-    // Check if it's a design service
-    if (service.type === 'design' && service.tabId) {
-      const state = useCodeStore.getState();
-      const project = state.projects.find((p) => p.id === currentProjectId);
-      const design = project?.designs.find((d) => d.id === service.tabId);
-
-      if (design) {
-        return <div className="flex-1 flex flex-col min-h-0 bg-background"></div>;
-      }
-    }
-
     // Check if it's an extension service
     if (service.type === 'extension') {
       return <div className="flex-1 flex flex-col min-h-0 bg-background"></div>;
     }
 
-    // Regular service (non-extension, non-design, non-agent-group)
+    // Regular service (non-extension, non-agent-group)
     return (
       <div className="flex-1 flex flex-col min-h-0 bg-background">
         <div className="flex-1 flex items-center justify-center text-text-secondary/60">
@@ -579,7 +566,6 @@ const TYPE_ICONS: Record<string, ReactNode> = {
   device: <Monitor className="w-3.5 h-3.5" />,
   database: <Database className="w-3.5 h-3.5" />,
   api: <Plug className="w-3.5 h-3.5" />,
-  design: <Palette className="w-3.5 h-3.5" />,
   table: <Table className="w-3.5 h-3.5" />,
   extension: <Puzzle className="w-3.5 h-3.5" />,
 };

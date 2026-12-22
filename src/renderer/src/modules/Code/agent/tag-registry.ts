@@ -212,38 +212,6 @@ export const CODE_TAG_REGISTRY: Record<string, TagDefinition> = {
     },
   },
 
-  read_memory: {
-    id: 'read_memory',
-    title: 'READ MEMORY',
-    timeout: 30000,
-    mcp: {
-      title: 'Read Memory',
-      description: 'Read the full content of the global memory file.',
-      inputSchema: { type: 'object', properties: {} },
-      annotations: readOnly,
-    },
-  },
-
-  update_memory: {
-    id: 'update_memory',
-    title: 'UPDATE MEMORY',
-    timeout: 30000,
-    mcp: {
-      title: 'Update Memory',
-      description:
-        'Replace an exact snippet in the global memory file. Call read_memory first; use empty old_content only for the first write.',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          old_content: { type: 'string', description: 'Exact original snippet' },
-          new_content: { type: 'string', description: 'Replacement snippet' },
-        },
-        required: ['old_content', 'new_content'],
-      },
-      annotations: mutating,
-    },
-  },
-
   move_file: {
     id: 'move_file',
     title: 'MOVE',

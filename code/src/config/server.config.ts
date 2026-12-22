@@ -13,7 +13,6 @@ export interface AppConfig {
   terminalHistoryDir: string;
   legacyTerminalHistoryDirs: string[];
   jsDebugDirs: string[];
-  designNodePaths: string[];
 }
 
 function expandHome(p: string): string {
@@ -55,14 +54,6 @@ const currentConfig: AppConfig = {
       : []),
     path.resolve(process.cwd(), 'resources', 'js-debug'),
     path.resolve(process.cwd(), '..', 'resources', 'js-debug'),
-  ],
-  designNodePaths: [
-    ...getEnv('CODE_DESIGN_NODE_PATH', '')
-      .split(',')
-      .map((d) => expandHome(d.trim()))
-      .filter(Boolean),
-    path.resolve(process.cwd(), 'node_modules'),
-    path.resolve(process.cwd(), '..', 'node_modules'),
   ],
 };
 

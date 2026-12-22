@@ -4,15 +4,13 @@
  * ------------------------------------------------------------------
  * Tab Feature trong Settings Panel:
  * - Conversation: hiển thị MetadataBar
- * - Memory: bật/tắt và chỉnh sửa file memory.md (MemoryEditor)
  * ------------------------------------------------------------------
  */
 
 import React from 'react';
-import { MessageSquare, Brain } from 'lucide-react';
+import { MessageSquare } from 'lucide-react';
 import { useSettings } from '../../../context/SettingsContext';
 import SettingsSection from './SettingsSection';
-import MemoryEditor from './MemoryEditor';
 import { $ } from '@renderer/utils/color';
 
 interface ToggleRowProps {
@@ -49,7 +47,7 @@ const ToggleRow: React.FC<ToggleRowProps> = ({ title, description, checked, onCh
 );
 
 const FeatureSettings: React.FC = () => {
-  const { showMetadataBar, setShowMetadataBar, memoryEnabled, setMemoryEnabled } = useSettings();
+  const { showMetadataBar, setShowMetadataBar } = useSettings();
 
   return (
     <div className="flex flex-col gap-7">
@@ -66,22 +64,6 @@ const FeatureSettings: React.FC = () => {
           checked={showMetadataBar}
           onChange={setShowMetadataBar}
         />
-      </SettingsSection>
-
-      {/* Memory */}
-      <SettingsSection
-        icon={<Brain size={16} />}
-        color={$('--violet')}
-        title="Memory"
-        description="Persist general facts (preferences, coding style, priorities) across all projects and conversations."
-      >
-        <ToggleRow
-          title="Enable global memory"
-          description="When on, the full content of memory.md is injected into every system prompt. The agent can read/update it via read_memory / update_memory tools."
-          checked={memoryEnabled}
-          onChange={setMemoryEnabled}
-        />
-        <MemoryEditor enabled={memoryEnabled} />
       </SettingsSection>
     </div>
   );

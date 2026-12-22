@@ -14,10 +14,10 @@ import { electronWidgetBridge } from '@renderer/modules/Code/shared/zen/zen-brid
 // ── Utils ──
 import { getNextUserMessage } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { $ } from '@renderer/utils/color';
-import { getFileIconPath, getFolderIconPath } from '@renderer/utils/file-icon';
+import { getFileIconPath } from '@renderer/utils/file-icon';
 
 // ── Components ──
-import { TagHeader } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import { ToolRow } from '../shared/tool-row';
 import { BaseRendererProps } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
 
@@ -355,7 +355,6 @@ export const GrepRenderer: React.FC<BaseRendererProps> = ({
   actionIndex,
   messageId,
   isActionClicked,
-  isActiveGroup,
   isLastItemInList,
   toolOutputs,
   allMessages,
@@ -382,111 +381,45 @@ export const GrepRenderer: React.FC<BaseRendererProps> = ({
       !!nextUserMessage);
 
   // ── Render ──
+  const grepOutput = toolOutputs?.[actionId]?.output || '';
+  const grepMatches = parseInt(grepOutput.match(/total_matches="(\d+)"/)?.[1] ?? '0', 10);
+  const grepFiles = parseInt(grepOutput.match(/files="(\d+)"/)?.[1] ?? '0', 10);
+  const grepFolderPath = action.params.folder_path || action.params.folderPath || '';
+  const grepFilePath = action.params.file_path || action.params.filePath || '';
+  const grepTarget = grepFolderPath || grepFilePath;
+  const grepTerm = action.params.search_term || action.params.searchTerm || '';
+  const grepSubText = !grepCompleted
+    ? 'Pending approval'
+    : grepMatches === 0 && grepFiles === 0
+      ? 'no matches'
+      : `${grepMatches} ${grepMatches === 1 ? 'match' : 'matches'} in ${grepFiles} ${grepFiles === 1 ? 'file' : 'files'}`;
+
   return (
     <div className={cn('flex flex-col gap-1.5 pb-1', isLastItemInList ? 'mb-0' : 'mb-0.5')}>
-      <TagHeader
-        title={
-          <div
-            className={cn(
-              'flex items-center gap-2 text-xs text-text-primary',
-              grepCompleted ? 'cursor-pointer' : 'cursor-default',
-            )}
-            onClick={grepCompleted ? () => setIsGrepCollapsed((v) => !v) : undefined}
-          >
-            <span className="font-semibold opacity-80 shrink-0">{getToolLabel('grep')}</span>
-            <span
-              className="font-mono text-[11px] font-semibold text-text-primary px-[5px] bg-primary/12 rounded-[3px] max-w-[200px] overflow-hidden text-ellipsis whitespace-nowrap shrink"
-              title={action.params.search_term || action.params.searchTerm || ''}
-            >
-              {action.params.search_term || action.params.searchTerm || ''}
-            </span>
-            {isPartial && !grepCompleted && (
-              <span className="text-[10px] opacity-55 flex items-center gap-1 shrink-0 ml-auto">
-                <span className="codicon codicon-loading codicon-modifier-spin text-[10px]" />
-                Searching...
-              </span>
-            )}
-            {grepCompleted &&
-              (() => {
-                const output = toolOutputs?.[actionId]?.output || '';
-                let totalMatches = 0;
-                let fileCount = 0;
-                try {
-                  const match = output.match(/total_matches="(\d+)"/);
-                  if (match) totalMatches = parseInt(match[1], 10);
-                  const fileMatch = output.match(/files="(\d+)"/);
-                  if (fileMatch) fileCount = parseInt(fileMatch[1], 10);
-                } catch {
-                  console.warn('[GrepRenderer] Failed to parse match counts');
-                }
-                if (totalMatches === 0 && fileCount === 0) {
-                  return (
-                    <span className="opacity-50 text-[10px] text-text-secondary italic shrink-0 ml-auto">
-                      no matches
-                    </span>
-                  );
-                }
-                return (
-                  <span className="opacity-50 text-[10px] text-text-secondary shrink-0 ml-auto whitespace-nowrap">
-                    {totalMatches} {totalMatches === 1 ? 'match' : 'matches'} in {fileCount}{' '}
-                    {fileCount === 1 ? 'file' : 'files'}
-                  </span>
-                );
-              })()}
-          </div>
+      <ToolRow
+        toolIcon="grep"
+        name={getToolLabel('grep')}
+        value={grepTerm}
+        branch
+        subPath={grepTarget || undefined}
+        onSubPathClick={
+          grepTarget
+            ? () => electronWidgetBridge.postMessage({ command: 'openFile', path: grepTarget })
+            : undefined
         }
-        statusColor={
-          isError ? 'rgb(255, 45, 85)' : grepCompleted ? 'rgb(48, 209, 88)' : 'rgb(106, 122, 154)'
-        }
-        isError={isError}
-        isWaitingApproval={!!isActiveGroup && !grepCompleted}
-        toolType="grep"
-        compactPath
-        pathIcon={(() => {
-          const folderPath = action.params.folder_path || action.params.folderPath || '';
-          const filePath = action.params.file_path || action.params.filePath || '';
-          const targetPath = folderPath || filePath || '';
-          if (!targetPath) return null;
-          return (
-            <img
-              src={folderPath ? getFolderIconPath(targetPath) : getFileIconPath(targetPath)}
-              alt=""
-              className="w-3.5 h-3.5 shrink-0 mr-1"
-            />
-          );
-        })()}
-        path={(() => {
-          const folderPath = action.params.folder_path || action.params.folderPath || '';
-          const filePath = action.params.file_path || action.params.filePath || '';
-          return folderPath || filePath || '';
-        })()}
-        onPathClick={(clickedPath) => {
-          electronWidgetBridge.postMessage({
-            command: 'openFile',
-            path: clickedPath,
-          });
-        }}
-        tooltipMeta={(() => {
-          const meta: {
-            matchCount?: number;
-            fileCount?: number;
-          } = {};
-
-          if (grepCompleted) {
-            const output = toolOutputs?.[actionId]?.output || '';
-            try {
-              const matchResult = output.match(/total_matches="(\d+)"/);
-              if (matchResult) meta.matchCount = parseInt(matchResult[1], 10);
-              const fileResult = output.match(/files="(\d+)"/);
-              if (fileResult) meta.fileCount = parseInt(fileResult[1], 10);
-            } catch {
-              console.warn('[GrepRenderer] Failed to parse tooltip meta');
-            }
-          }
-
-          return meta;
-        })()}
+        subText={grepSubText}
+        tone={isError ? 'error' : grepCompleted ? 'success' : 'pending'}
         isPartial={isPartial}
+        tooltip={grepTerm}
+        onClick={grepCompleted ? () => setIsGrepCollapsed((v) => !v) : undefined}
+        trailing={
+          grepCompleted ? (
+            <span
+              className={`codicon codicon-chevron-${isGrepCollapsed ? 'right' : 'down'}`}
+              style={{ fontSize: '10px', opacity: 0.5 }}
+            />
+          ) : undefined
+        }
       />
 
       <GrepBlock

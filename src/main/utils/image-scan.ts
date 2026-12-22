@@ -1,3 +1,15 @@
+/**
+ * ------------------------------------------------------------------
+ * Image Scan Utils
+ * ------------------------------------------------------------------
+ * Tìm ảnh vuông trong project (để gợi ý làm logo) và đọc ảnh thành
+ * data URL thu nhỏ. Được dùng bởi các IPC handler trong fs.handlers.ts.
+ *
+ * Functions:
+ * - scanSquareImages() : Duyệt cây thư mục, trả về danh sách ảnh vuông (có cache)
+ * - readImageDataUrl() : Đọc một file ảnh thành data URL, resize nếu quá lớn
+ * ------------------------------------------------------------------
+ */
 import * as fs from 'fs';
 import * as path from 'path';
 import { nativeImage } from 'electron';

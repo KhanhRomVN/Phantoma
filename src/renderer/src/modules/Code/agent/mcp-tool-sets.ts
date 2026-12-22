@@ -61,10 +61,8 @@ const readToggle = (key: string): boolean => {
 // ASSUMED: đọc trực tiếp localStorage cùng key với SettingsContext (mặc định bật khi chưa có giá trị)
 export const getActiveMcpToolNames = (): string[] => {
   const skillOn = readToggle('zen-use-skill-enabled');
-  const memoryOn = readToggle('zen-memory-enabled');
   return getModeMcpToolNames().filter((name) => {
     if (name === 'read_skill') return skillOn;
-    if (name === 'read_memory' || name === 'update_memory') return memoryOn;
     return true;
   });
 };

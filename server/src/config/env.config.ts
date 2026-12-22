@@ -57,6 +57,8 @@ const nodeEnv = process.env.NODE_ENV ?? '';
 export const envConfig = {
   env: appEnv,
   port: readInt('PORT', 8080, 1, 65535), // ASSUMED: fallback = DEFAULT_SERVER_PORT in src/shared/ports.ts
+  // ASSUMED: gateway có cờ riêng, không mở /system/* cho máy khác khi chỉ cần điện thoại đi qua gateway
+  gatewayAllowRemote: readBool('GATEWAY_ALLOW_REMOTE', false),
   isProduction: nodeEnv === 'production' || appEnv === 'production',
   /** Welcome UI bỏ qua prompt khi chạy dev (giữ nguyên hành vi cũ: chỉ xét NODE_ENV). */
   isDevMode: nodeEnv === 'development',

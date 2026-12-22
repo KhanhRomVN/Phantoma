@@ -80,6 +80,9 @@ export interface WorkflowInboxItem {
 }
 
 interface WorkflowState {
+  activity: Record<string, { state: 'idle' | 'waiting' | 'generating' | 'tool' | 'approval'; label: string }>;
+  setActivity: (agentId: string, activity: WorkflowState['activity'][string]) => void;
+
   // Agent configurations (model + account)
   configs: Record<string, WorkflowAgentConfig>;
   // All created agents (orchestrator is always present)
@@ -186,6 +189,10 @@ export const useWorkflowStore = create<WorkflowState>()(
         ),
 
       inbox: {},
+
+      activity: {},
+      setActivity: (agentId, activity) =>
+        set((s) => ({ activity: { ...s.activity, [agentId]: activity } })),
 
       enqueueInbox: (agentId, item) =>
         set((s) => {

@@ -17,7 +17,10 @@ import React from 'react';
 import { ChevronRight } from 'lucide-react';
 
 // ─── Types ──────────────────────────────────────────────────────────────
-import type { ThinkingBlockProps } from '@renderer/components/Widgets/Zen/features/chat/components/chatbody/aimessagebox/ThinkingBlock';
+interface ThinkingBlockProps {
+  content: string;
+  isStreaming?: boolean;
+}
 
 // ─── Component ──────────────────────────────────────────────────────────
 export const ThinkingBlock: React.FC<ThinkingBlockProps> = ({ content, isStreaming = false }) => {

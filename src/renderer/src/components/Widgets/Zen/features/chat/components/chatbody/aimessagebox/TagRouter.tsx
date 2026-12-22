@@ -36,13 +36,13 @@ import type { Message } from '../../../types/message.types';
 
 import { getModuleRenderers, getModuleRenderer } from '../../../registries/module.registry';
 import { shouldToolBeCollapsed } from '../../../registries/tool_behavior.registry';
-import { ErrorRenderer } from './renderers/ErrorRenderer';
-import { MarkdownRenderer } from './renderers/MarkdownRenderer';
-import { QuestionRenderer } from './renderers/QuestionRenderer';
-import { WarningRenderer } from './renderers/WarningRenderer';
-import ErrorBlock from './ErrorBlock';
-import ActionBar from './ActionBar';
-import { ThinkingBlock } from './ThinkingBlock';
+import { ErrorRenderer } from '../../../tools/error/ErrorRenderer';
+import { MarkdownRenderer } from '../../../tools/markdown/MarkdownRenderer';
+import { QuestionRenderer } from '../../../tools/question/QuestionRenderer';
+import { WarningRenderer } from '../../../tools/warning/WarningRenderer';
+import ErrorBlock from '../../../tools/error/ErrorBlock';
+import { motion } from 'framer-motion';
+import { toolEnter } from '../../../../../shared/motion/motion.presets';
 import { getFileIconPath } from '@renderer/utils/file-icon';
 import CodeBlock from '@renderer/components/common/CodeBlock';
 import {
@@ -243,7 +243,7 @@ const TagRouterInternal: React.FC<TagRouterProps> = ({
   }
 
   if (group.type === 'thinking') {
-    return <ThinkingBlock content={group.content} isStreaming={isGenerating} />;
+    return null;
   }
 
   // Handle tools group
@@ -435,17 +435,7 @@ const TagRouterInternal: React.FC<TagRouterProps> = ({
           maxHeight="300px"
         />
 
-        {!nextUserMessage && (
-          <ActionBar
-            action={firstAction}
-            messageId={messageId}
-            actionIndex={toolGroup[0].index}
-            hasError={true}
-            onAction={(_e, type) => {
-              onToolClick(firstAction, messageId, toolGroup[0].index, type);
-            }}
-          />
-        )}
+
       </div>
     );
   }
@@ -459,8 +449,8 @@ const TagRouterInternal: React.FC<TagRouterProps> = ({
     return (
       <>
         {toolGroup.map(({ action, index }) => (
+          <motion.div key={index} {...toolEnter(index)}>
           <ToolRenderer
-            key={index}
             action={action}
             actionIndex={index}
             messageId={messageId}
@@ -493,6 +483,7 @@ const TagRouterInternal: React.FC<TagRouterProps> = ({
             onConfirm={onGitConfirm}
             onCancel={onGitCancel}
           />
+          </motion.div>
         ))}
       </>
     );

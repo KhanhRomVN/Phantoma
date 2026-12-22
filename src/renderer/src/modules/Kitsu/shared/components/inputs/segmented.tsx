@@ -1,0 +1,3 @@
+import type { ReactNode } from "react";
+
+export const Seg = <K extends string | number>({ v, set, opts }: { v: K; set: (k: K) => void; opts: readonly (readonly [K, ReactNode, ReactNode?])[] }) => (<div className="flex gap-0.5 rounded-[10px] bg-card-hover p-[3px]" role="radiogroup">{opts.map(([k, t, s]) => <button key={k} role="radio" aria-checked={v === k} className={`flex-1 rounded-lg border-0 px-2.5 py-1.5 [.sbar_&]:px-[9px] [.sbar_&]:py-[3px] [.sbar_&]:text-[12.5px] ${v === k ? "bg-card-background font-semibold text-primary shadow" : "bg-transparent font-medium text-text-secondary"}`} onClick={() => set(k)}>{t}{s && <small>{s}</small>}</button>)}</div>);

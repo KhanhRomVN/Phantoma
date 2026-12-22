@@ -53,7 +53,6 @@ import { FindFilesRenderer, executeFindFiles, parseFindFiles } from './agent/too
 import { GrepRenderer, executeGrep, parseGrep } from './agent/tools/grep';
 import { ListFilesRenderer, executeListFiles, parseListFiles } from './agent/tools/list-files';
 import { ReadFileRenderer, executeReadFile, parseReadFile } from './agent/tools/read-file';
-import { ReadMemoryRenderer, executeReadMemory, parseReadMemory } from './agent/tools/read-memory';
 import { ReadSkillRenderer, executeReadSkill, parseReadSkill } from './agent/tools/read-skill';
 import { ListAgentsRenderer, executeListAgents, parseListAgents } from './agent/tools/list-agents';
 import {
@@ -83,18 +82,12 @@ import {
   parseRunCommand,
 } from './agent/tools/run-command';
 import {
-  UpdateMemoryRenderer,
-  executeUpdateMemory,
-  parseUpdateMemory,
-} from './agent/tools/update-memory';
-import {
   WriteToFileRenderer,
   executeWriteToFile,
   parseWriteToFile,
 } from './agent/tools/write-to-file';
 import { SecurityValidator } from './shared/utils/security.util';
 import { useCodeStore } from './shared/stores/code.store';
-import { useDesignStore } from './features/design/stores/design.store';
 import {
   CODE_SHOW_EXPLORER_EVENT,
   registerOpenFileHandler,
@@ -230,7 +223,6 @@ export const codeModule: ZenModule = {
       useCodeStore((s) => s.projects.find((p) => p.id === s.currentProjectId)),
     useProjectExplorerRoot: (projectId: string | null | undefined) =>
       useCodeStore((s) => s.projects.find((p) => p.id === projectId)?.explorerRoot ?? null),
-    useActiveDesignId: () => useDesignStore((s) => s.activeDesignId),
     getCurrentProject: () => {
       const state = useCodeStore.getState();
       return state.projects?.find((p) => p.id === state.currentProjectId);
@@ -291,8 +283,6 @@ export const codeModule: ZenModule = {
     move_file: async (a) => executeMoveFile(a.params),
     run_command: async (a, ctx) => executeRunCommand(a, ctx),
 
-    read_memory: async () => executeReadMemory(),
-    update_memory: async (a) => executeUpdateMemory(a.params || {}),
     read_skill: async (a) => executeReadSkill(a.params || {}),
     list_agents: async () => executeListAgents(),
     create_agent: async (a) => executeCreateAgent(a.params),
@@ -318,8 +308,6 @@ export const codeModule: ZenModule = {
 
     run_command: parseRunCommand,
 
-    read_memory: parseReadMemory,
-    update_memory: parseUpdateMemory,
     read_skill: parseReadSkill,
     list_agents: parseListAgents,
     create_agent: parseCreateAgent,
@@ -341,8 +329,6 @@ export const codeModule: ZenModule = {
     grep: GrepRenderer,
     delete_file: DeleteFileRenderer,
 
-    read_memory: ReadMemoryRenderer,
-    update_memory: UpdateMemoryRenderer,
     read_skill: ReadSkillRenderer,
 
     write_to_file: WriteToFileRenderer,

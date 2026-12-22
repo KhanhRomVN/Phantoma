@@ -1,5 +1,6 @@
 export type PhantomModule =
   | 'dashboard'
+  | 'kitsu'
   | 'recon'
   | 'scanner'
   | 'tools'

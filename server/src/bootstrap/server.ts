@@ -13,7 +13,10 @@ import dns from 'dns';
 import http from 'http';
 import net from 'net';
 import { createApp } from '../app';
+import { config } from '../config';
 import { SHUTDOWN_TIMEOUT_MS } from '../constants';
+import { GatewayService } from '../services/network/gateway.service';
+import { isLoopbackAddress } from '../utils/network.util';
 import { createLogger, F } from '../utils/logger.util';
 import { printPortInUseGuide } from '../utils/port-guide';
 import type { AppContainer } from './container';
@@ -36,6 +39,15 @@ export async function startServer(
   port: number,
 ): Promise<http.Server> {
   const server = http.createServer(createApp(container));
+  const gateway = new GatewayService(container.ports, () => port);
+  server.on('upgrade', (req, socket, head) => {
+    const remote = req.socket.remoteAddress ?? '';
+    if (!config.system.allowRemote && !isLoopbackAddress(remote)) {
+      socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+      return;
+    }
+    void gateway.upgrade(req, socket, head);
+  });
   await new Promise<void>((resolve, reject) => {
     const onError = (err: NodeJS.ErrnoException): void => {
       if (err.code === 'EADDRINUSE') printPortInUseGuide(port);

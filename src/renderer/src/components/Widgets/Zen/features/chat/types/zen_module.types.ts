@@ -37,7 +37,6 @@ export interface ZenModuleCapabilities {
   styleCode?: boolean | SelectableCapability;
   features?: ZenFeatureFlags;
   skill?: boolean;
-  memory?: boolean;
   toolFormats?: ToolFormatId[];
   multiAgent?: boolean;
 }

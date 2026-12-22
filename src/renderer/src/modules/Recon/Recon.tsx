@@ -1,15 +1,15 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { ReconController, ReconTarget } from './ReconController';
+import { ReconController, ReconTarget } from './app/recon.controller';
 import { useAgentFeature } from '../../components/Widgets/Zen/context/FeatureContext';
 
 // ── Components
-import LeftPanel from './components/LeftPanel';
-import ContentPanel from './components/ContentPanel';
-import { ReconFsContext } from './components/ui/FileManager/ReconFsContext';
-import { buildFileSystem } from './components/ui/FileManager/fileStore';
-import type { RawFsEntry } from './components/ui/FileManager/fileStore';
-import { ReconSettingsProvider } from './components/Settings';
-import { SettingsView } from './components/SettingsView';
+import LeftPanel from './app/layout/LeftPanel';
+import ContentPanel from './app/layout/ContentPanel';
+import { ReconFsContext } from './features/report/components/ui/FileManager/file-manager.context';
+import { buildFileSystem } from './features/report/components/ui/FileManager/file-manager.store';
+import type { RawFsEntry } from './features/report/components/ui/FileManager/file-manager.store';
+import { ReconSettingsProvider } from './features/settings';
+import SettingsView from './app/layout/SettingsView';
 
 export interface ReconProps {
   activeAppId?: string;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Profile as ProfileRecord, RunningBrowser } from '../../shared/types';
 
-export type DialogKind = 'source' | 'import' | 'profile' | 'group' | 'transfer' | 'delete';
+export type DialogKind = 'source' | 'import' | 'profile' | 'group' | 'transfer' | 'delete' | 'generate';
 
 interface DialogDeps {
   profiles: ProfileRecord[];
