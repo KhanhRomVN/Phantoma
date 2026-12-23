@@ -63,12 +63,6 @@ const TYPE_STYLE: Record<PanelType, { label: string; hint: string; solid: string
     solid: 'bg-pink-500',
     soft: 'bg-pink-500/15 text-pink-300 border-pink-500/30',
   },
-  agenttools: {
-    label: 'CLI Agents',
-    hint: 'Claude Code, OpenCode, Codex',
-    solid: 'bg-text-secondary',
-    soft: 'bg-text-secondary/15 text-text-secondary border-text-secondary/30',
-  },
 };
 
 // ─── Functions ───────────────────────────────────────────────────────────────

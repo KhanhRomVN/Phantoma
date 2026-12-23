@@ -1,9 +1,9 @@
 /**
  * ------------------------------------------------------------------
- * SQL Viewer IPC Handlers
+ * SQLite IPC Handlers
  * ------------------------------------------------------------------
  * Liệt kê và đọc các file SQLite trong ~/.phantoma.
- * Entry point: setupSqlViewerHandlers().
+ * Entry point: setupSqliteHandlers().
  * ------------------------------------------------------------------
  */
 import { ipcMain } from 'electron';
@@ -25,40 +25,18 @@ interface SqlFile {
   exists: boolean;
 }
 
-// ASSUMED: nguồn thứ 5 là ~/.phantoma/phantoma.sql (đề bài ghi ".phantoma.phantoma.sql")
-const FIXED_FILES = [
-  { group: 'code', path: join(ROOT, 'code', 'code.sql') },
-  { group: 'emulate', path: join(ROOT, 'emulate', 'emulate.sql') },
-  { group: 'profile', path: join(ROOT, 'profile', 'profile.sql') },
-  { group: 'proxy', path: join(ROOT, 'proxy', 'proxy.sql') },
-  { group: 'phantoma', path: join(ROOT, 'phantoma.sql') },
-];
-const BACKUP_DIR = join(ROOT, 'profile', 'backup');
-
-const exists = (p: string) =>
-  fs.stat(p).then(
-    () => true,
-    () => false,
-  );
-
 const toId = (p: string) => relative(ROOT, p).split(sep).join('/');
 
 async function listSqlFiles(): Promise<SqlFile[]> {
-  const files: { group: string; path: string }[] = [...FIXED_FILES];
-  const dirents = await fs.readdir(BACKUP_DIR, { withFileTypes: true }).catch(() => []);
-  dirents
+  const dirents = await fs.readdir(ROOT, { recursive: true, withFileTypes: true }).catch(() => []);
+  return dirents
     .filter((d) => d.isFile() && d.name.endsWith('.sql'))
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .forEach((d) => files.push({ group: 'profile/backup', path: join(BACKUP_DIR, d.name) }));
-  return Promise.all(
-    files.map(async (f) => ({
-      id: toId(f.path),
-      group: f.group,
-      name: f.path.split(sep).pop() as string,
-      path: f.path,
-      exists: await exists(f.path),
-    })),
-  );
+    .map((d) => {
+      const path = join(d.parentPath, d.name);
+      const group = relative(ROOT, d.parentPath).split(sep).join('/') || 'phantoma';
+      return { id: toId(path), group, name: d.name, path, exists: true };
+    })
+    .sort((a, b) => a.id.localeCompare(b.id));
 }
 
 let sqlPromise: ReturnType<typeof initSqlJs> | null = null;
@@ -71,7 +49,6 @@ const toCell = (v: unknown): unknown => (v instanceof Uint8Array ? `<blob ${v.le
 async function readSqlFile(id: string) {
   const file = (await listSqlFiles()).find((f) => f.id === id);
   if (!file) return { error: 'File không nằm trong danh sách cho phép' };
-  if (!file.exists) return { error: 'File không tồn tại' };
 
   const buf = await fs.readFile(file.path);
   const SQL = await getSql();
@@ -101,7 +78,7 @@ async function readSqlFile(id: string) {
   }
 }
 
-export function setupSqlViewerHandlers(): void {
+export function setupSqliteHandlers(): void {
   ipcMain.handle('sqlview:list', async () => listSqlFiles());
 
   ipcMain.handle('sqlview:read', async (_event, id: string) => {

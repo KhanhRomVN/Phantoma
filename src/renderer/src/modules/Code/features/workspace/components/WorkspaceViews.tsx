@@ -1327,7 +1327,6 @@ export const WorkspaceViews = memo(function WorkspaceViews({
           {panels.length === 0 ? (
             <WorkspaceEmptyState
               onAddPanel={(action) => addPanel(EMPTY_ACTION_TO_PANEL_TYPE[action])}
-              onOpenCli={() => addPanel('agenttools')}
             />
           ) : (
             <>

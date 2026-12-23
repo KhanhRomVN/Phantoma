@@ -1,7 +1,7 @@
 import { protocol, net } from 'electron';
 import path from 'path';
 import { pathToFileURL } from 'url';
-import { logger } from '../../utils/logger';
+import { logger } from './logger';
 
 const MEDIA_SCHEME = 'media';
 

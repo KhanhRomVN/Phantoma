@@ -37,26 +37,22 @@ import { setupKitsuHandlers, stopKitsuServer } from './services/kitsu-server';
 
 
 // Import IPC handlers
-import {
-  setupAppHandlers,
-  setupFSHandlers,
-  setupDialogHandlers,
-  setupWindowHandlers,
-  setupTargetLockHandlers,
+import { setupAppHandlers } from './ipc/app/app.handlers';
+import { setupDialogHandlers } from './ipc/app/dialog.handlers';
+import { setupWindowHandlers } from './ipc/app/window.handlers';
+import { setupTargetLockHandlers } from './ipc/app/target-lock.handlers';
 
-  setupGitHandlers,
-  setupBackupHandlers,
-  setupLoggerHandlers,
-  registerWorkspaceHandlers,
-  setupReconHandlers,
-  setupSkillHandlers,
-  setupConversationHandlers,
-  setupRuntimeHandlers,
-  setupSqlViewerHandlers,
-  setupDevicesHandlers,
-} from './ipc';
-import { registerAgentToolHandlers } from './ipc/agent-tool/agent-tool.handlers';
-import { registerCustomSchemes, setupMediaProtocol } from './ipc/app/media-protocol';
+import { setupRuntimeHandlers } from './ipc/app/runtime.handlers';
+import { setupDevicesHandlers } from './ipc/app/devices.handlers';
+import { setupFSHandlers } from './ipc/workspace/fs.handlers';
+import { setupGitHandlers } from './ipc/workspace/git.handlers';
+import { setupBackupHandlers } from './ipc/data/backup.handlers';
+import { setupSqliteHandlers } from './ipc/data/sqlite.handlers';
+import { setupSkillHandlers } from './ipc/data/skill.handlers';
+import { setupConversationHandlers } from './ipc/data/conversation.handlers';
+
+
+import { registerCustomSchemes, setupMediaProtocol } from './utils/media-protocol';
 
 import { createHash } from 'crypto';
 
@@ -85,7 +81,7 @@ try {
 app.whenReady().then(() => {
 
   // Setup all IPC handlers
-  setupLoggerHandlers();
+
   setupAppHandlers();
   setupFSHandlers();
   setupDialogHandlers();
@@ -94,9 +90,9 @@ app.whenReady().then(() => {
 
   setupGitHandlers();
   setupBackupHandlers();
-  setupSqlViewerHandlers();
-  registerWorkspaceHandlers();
-  setupReconHandlers(); // Browser automation via recon server
+  setupSqliteHandlers();
+
+
   setupSkillHandlers();
   setupConversationHandlers();
   setupRuntimeHandlers();
@@ -104,7 +100,6 @@ app.whenReady().then(() => {
   setupKitsuHandlers();
   setupMediaProtocol();
 
-  registerAgentToolHandlers();
 
   // Packaged build: spawn shell server (emulate starts on-demand)
   startShellServer()

@@ -81,6 +81,7 @@ function writeToLog(level: string, ...args: any[]): void {
   }
 }
 
+
 /**
  * Write log entry from renderer process (called via IPC).
  */
