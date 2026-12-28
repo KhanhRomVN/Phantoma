@@ -12,7 +12,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import { taskService } from '../../../shared/services/task.service';
+import { taskService } from '../../../features/tasks/services/task.service';
 
 // ── Utils ──
 import { parseStatus, runTaskTool, summarizeTask, type TaskToolParams } from '../shared/task-tool.util';

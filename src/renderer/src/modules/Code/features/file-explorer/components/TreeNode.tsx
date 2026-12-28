@@ -1,4 +1,4 @@
-import { shellIpc } from '@renderer/ipc/shell.ipc';
+import { ipcService } from '@renderer/services/ipc.service';
 import { useState, useCallback, useMemo, useRef, useEffect, useContext, memo } from 'react';
 import { ChevronRight, Loader } from 'lucide-react';
 import { toastService } from '@renderer/components/ui/Toast';
@@ -313,7 +313,7 @@ export const TreeNode = memo(function TreeNode({
     if (!node.path) return;
     try {
       // shell:open-path is a system-level operation, keep IPC for now
-      const err = await shellIpc.openPath(node.path); // Keep IPC: shell operation không thuộc code server
+      const err = await ipcService.shell.openPath(node.path); // Keep IPC: shell operation không thuộc code server
       if (err) {
         console.error('[FileExplorer] Cannot open folder:', err);
         toastService.show({

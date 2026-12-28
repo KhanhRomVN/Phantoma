@@ -1,5 +1,6 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── React ──
+import { ipcService } from '@renderer/services/ipc.service';
 import { useEffect, useMemo, useState } from 'react';
 
 // ── UI ──
@@ -19,7 +20,7 @@ import { DeviceCard } from './DeviceCard';
 import { SearchFilterBar, type FilterChip } from './SearchFilterBar';
 import { EndpointModal } from './EndpointModal';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
-import { SudoPasswordModal } from '@renderer/components/SudoPasswordModal';
+import { SudoPasswordModal } from '@renderer/components/modal/SudoPasswordModal';
 import { PairDeviceModal, type PairedMobile } from './PairDeviceModal';
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -49,7 +50,7 @@ export function Devices() {
   }, [networkDevices.length]);
 
   useEffect(() => {
-    const off = window.api.on(
+    const off = ipcService.on(
       'devices:client-seen',
       (_event: unknown, client: { ip: string; deviceId: string; name: string }) => {
         // Bạn có thể xóa dòng này nếu chắc chắn không còn cần nữa
@@ -76,7 +77,7 @@ export function Devices() {
   const handleSudoSubmit = async (password: string, remember: boolean) => {
     await refresh(password);
     if (remember && !useDevicesStore.getState().needsSudo) {
-      await window.api.invoke('app:set-sudo-password', password);
+      await ipcService.invoke('app:set-sudo-password', password);
     }
     if (!useDevicesStore.getState().needsSudo) setSudoOpen(false);
   };
@@ -229,7 +230,7 @@ export function Devices() {
           if (confirm) {
             if ('provider' in confirm) removeEndpoint(confirm.id);
             else {
-              if (confirm.deviceId) void window.api.invoke('devices:unpair', confirm.deviceId);
+              if (confirm.deviceId) void ipcService.invoke('devices:unpair', confirm.deviceId);
               removeNetworkDevice(confirm.id);
             }
           }

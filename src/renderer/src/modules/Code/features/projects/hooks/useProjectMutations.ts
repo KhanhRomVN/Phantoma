@@ -9,6 +9,8 @@ import {
   seedProject,
 } from '../services/project-layout.service';
 
+import { useAccentColors } from '@renderer/hooks/useAccentColors';
+
 // ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';
 
@@ -22,9 +24,11 @@ export function useProjectMutations() {
   // ── Store ──
   const rawProjects = useCodeStore((s) => s.projects);
 
+  const { accentColors } = useAccentColors();
+
   // ── State ──
   const [projects, setProjects] = useState<ProjectExtended[]>(() =>
-    applyProjectLayout(rawProjects.map(seedProject)),
+    applyProjectLayout(rawProjects.map((p, i) => seedProject(p, i, accentColors))),
   );
 
   // ── Effects ──
@@ -67,7 +71,7 @@ export function useProjectMutations() {
       const added = rawProjects
         .map((p, i) => ({ p, i }))
         .filter(({ p }) => !known.has(p.id))
-        .map(({ p, i }) => seedProject(p, i));
+        .map(({ p, i }) => seedProject(p, i, accentColors));
       return [...kept, ...applyProjectLayout(added)];
     });
   }, [rawProjects]);

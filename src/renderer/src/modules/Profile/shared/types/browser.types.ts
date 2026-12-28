@@ -7,7 +7,7 @@ import type { Tone } from './ui.types';
 export type BrowserKind = BrowserEngine;
 
 // Re-export from shared types
-export type { DetailTab } from '@shared/types/proxy.types';
+export type { DetailTab } from '@renderer/modules/Proxy/shared';
 
 export interface Fork {
   id: string;
@@ -38,7 +38,7 @@ export interface Phase {
 }
 
 // Re-export from shared types
-export type { ParsedQuery, FilterTag } from '@shared/types/proxy.types';
+export type { ParsedQuery, FilterTag } from '@renderer/modules/Proxy/shared';
 
 export interface FolderInfo {
   path: string;

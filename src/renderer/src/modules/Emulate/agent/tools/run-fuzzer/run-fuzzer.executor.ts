@@ -1,4 +1,4 @@
-import { emulateApi } from '../../../shared/services/emulate-api.service';
+import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
 import { resolveFuzzer } from '../../../features/fuzzer/utils/fuzzer-resolver.util';
 import { runTool } from '../shared/tool-result.util';
 
@@ -213,7 +213,9 @@ export async function executeRunFuzzer(
       ].join('\n');
     }
 
-    const avgDuration = Math.round(results.reduce((sum, r) => sum + r.duration, 0) / results.length);
+    const avgDuration = Math.round(
+      results.reduce((sum, r) => sum + r.duration, 0) / results.length,
+    );
     const successCount = results.filter((r) => r.status >= 200 && r.status < 300).length;
 
     let summary = `[run_fuzzer] ${reqData.method} ${reqData.url}\n\n`;

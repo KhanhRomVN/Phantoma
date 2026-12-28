@@ -1,4 +1,4 @@
-import { extractParamValue } from '@renderer/components/Widgets/Zen/features/chat/utils/toolParser';
+import { extractParamValue } from '@renderer/widgets/Zen/features/chat/utils/tool_parser.util';
 export interface CreateReportParams {
   content: string;
 }

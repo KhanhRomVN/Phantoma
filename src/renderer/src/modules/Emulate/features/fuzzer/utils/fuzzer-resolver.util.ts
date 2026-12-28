@@ -12,7 +12,7 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Services ──
-import { emulateApi } from '../../../shared/services/emulate-api.service';
+import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
 
 // ─── Types ──────────────────────────────────────────────────────────────
 type FuzzerRequest = NonNullable<

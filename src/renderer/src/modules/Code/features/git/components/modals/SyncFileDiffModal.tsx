@@ -11,14 +11,18 @@ import { ModalBody } from '@renderer/components/ui/Modal/ModalBody';
 import { Tooltip } from '@renderer/components/ui/Tooltip/Tooltip';
 
 // ── Components ──
-import { DiffBlock } from '@renderer/components/common/DiffBlock';
+import { DiffBlock } from '@renderer/components/ui/Diff';
 
 // ── Services ──
 
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Stores ──
-import { useBranchScope, useBranchScopeStore, isInScope } from '../../../../shared/stores/branch-scope.store';
+import {
+  useBranchScope,
+  useBranchScopeStore,
+  isInScope,
+} from '../../../../shared/stores/branch-scope.store';
 import type { ScopeCategory } from '../../../../shared/stores/scope-stats.store';
 
 // ── Utils ──
@@ -324,7 +328,8 @@ export function SyncFileDiffModal({
     if (!isOpen || !filePath || !sourceRef) return;
     let cancelled = false;
     setPanel({ loading: true, error: null, diff: '' });
-    codeApi.git.branchSyncFileDiff(projectPath, sourceRef, filePath)
+    codeApi.git
+      .branchSyncFileDiff(projectPath, sourceRef, filePath)
       .then((res: { diff?: string; error?: string }) => {
         if (cancelled) return;
         setPanel({ loading: false, error: res?.error ?? null, diff: res?.diff ?? '' });

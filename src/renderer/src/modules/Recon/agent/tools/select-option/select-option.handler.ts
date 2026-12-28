@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * SelectOptionHandler — Xử lý tool select_option
  * Gọi IPC browser:selectOption và format kết quả.
@@ -12,7 +13,7 @@ export class SelectOptionHandler {
     tabId?: string,
   ): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:selectOption', {
+      const result = await ipcService.invoke('browser:selectOption', {
         targetId,
         tabId,
         ref,

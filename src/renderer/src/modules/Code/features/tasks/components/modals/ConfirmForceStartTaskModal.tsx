@@ -6,7 +6,7 @@ import { ModalBody } from '@renderer/components/ui/Modal/ModalBody';
 import { ModalFooter } from '@renderer/components/ui/Modal/ModalFooter';
 
 // ── Services ──
-import type { StoredTask } from '../../../../shared/services/task.service';
+import type { StoredTask } from '../../../../features/tasks/services/task.service';
 
 // ── Utils ──
 import { $ } from '@renderer/utils/color';

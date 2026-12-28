@@ -7,7 +7,7 @@ import React from 'react';
 import { $ } from '@renderer/utils/color';
 import { cn } from '@renderer/utils/cn';
 
-import { BaseRendererProps } from '@renderer/components/Widgets/Zen/features/chat/types/renderer.types';
+import { BaseRendererProps } from '@renderer/widgets/Zen/features/chat/types/tool/renderer.types';
 
 interface BackBlockProps {
   output?: string;

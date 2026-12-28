@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * NavigateHandler — Xử lý tool navigate
  * Gọi IPC browser:navigate và format kết quả.
@@ -12,7 +13,7 @@ export class NavigateHandler {
     timeoutMs?: number,
   ): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:navigate', {
+      const result = await ipcService.invoke('browser:navigate', {
         targetId,
         url,
         tabId,

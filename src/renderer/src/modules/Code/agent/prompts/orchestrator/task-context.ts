@@ -1,4 +1,5 @@
-import { formatTaskRange, type StoredTask } from "../../../shared/services/task.service";
+import { type StoredTask } from "../../../features/tasks/services/task.service";
+import { formatTaskRange } from "../../../features/tasks/utils/schedule.util";
 
 // 50-task cap — upgrade path: orchestrator pages the rest through list_tasks
 const MAX_LISTED_TASKS = 50;

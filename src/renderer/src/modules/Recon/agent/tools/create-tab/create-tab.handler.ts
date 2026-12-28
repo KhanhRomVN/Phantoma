@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * CreateTabHandler — Xử lý tool create_tab
  * Gọi IPC browser:createTab và format kết quả.
@@ -6,7 +7,7 @@
 export class CreateTabHandler {
   public async handle(targetId: string, url?: string): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:createTab', {
+      const result = await ipcService.invoke('browser:createTab', {
         targetId,
         url,
       });

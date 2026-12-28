@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 import { useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import { Ban, Check, FolderOpen, HardDrive, Pencil, Plus, RefreshCw, ShieldAlert, ShieldCheck, Unlink, Users } from 'lucide-react';
@@ -154,7 +155,7 @@ function Tab({
 }
 
 const openFolder = (location: string): void => {
-  void (window as any).api.invoke('shell:open-path', location);
+  void ipcService.invoke('shell:open-path', location);
 };
 
 export function SourceBar({

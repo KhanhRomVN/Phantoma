@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Database, RefreshCw, Search } from 'lucide-react';
 import { cn } from '@renderer/utils/cn';
@@ -24,7 +25,7 @@ interface FileData {
 }
 
 const invoke = <T,>(channel: string, ...args: unknown[]): Promise<T> =>
-  window.api.invoke(channel, ...args);
+  ipcService.invoke(channel, ...args);
 
 const GROUP_TONE: Record<string, Tone> = {
   code: 'info',

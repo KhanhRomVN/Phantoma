@@ -20,7 +20,7 @@ import { getNextUserMessage } from '@renderer/modules/Code/shared/zen/zen-bridge
 // ── Components ──
 import { ToolRow } from '../shared/tool-row';
 import { Reveal } from '../shared/reveal';
-import { TreeBlock } from '@renderer/components/common/TreeBlock';
+import { TreeBlock } from '@renderer/components/ui/Explore';
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { buildTreeFromPaths } from '@renderer/utils/tree-builder.util';
 import { getFileIconPath } from '@renderer/utils/file-icon';

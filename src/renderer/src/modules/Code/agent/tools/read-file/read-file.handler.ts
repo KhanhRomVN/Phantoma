@@ -4,7 +4,7 @@
  * ------------------------------------------------------------------
  * Reads file content with optional line-range slicing and LSP
  * diagnostics attachment. Adapted from Zen's vscode.workspace.fs
- * to window.api.invoke IPC. Supports relative path resolution
+ * to ipcService.invoke IPC. Supports relative path resolution
  * against the current project root.
  *
  * Main functions:
@@ -14,7 +14,7 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Utils ──
 import { SecurityValidator } from '../../../shared/utils/security.util';
@@ -98,7 +98,10 @@ export class ReadFileHandler {
         resolvedPath,
         false,
         startLine !== undefined
-          ? { start: Number(startLine) || 0, end: endLine !== undefined ? Number(endLine) : undefined }
+          ? {
+              start: Number(startLine) || 0,
+              end: endLine !== undefined ? Number(endLine) : undefined,
+            }
           : undefined,
       );
 

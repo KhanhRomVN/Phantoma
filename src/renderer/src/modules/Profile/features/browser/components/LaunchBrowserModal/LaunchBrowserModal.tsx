@@ -9,10 +9,10 @@ import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useLaunchConfig } from '../../hooks/useLaunchConfig';
 import { lookupIp } from '@renderer/services/ip-lookup.service';
 import { notifyBrowserChanged } from '../../hooks/useRunningBrowsers';
-import { profileApi } from '../../../../shared/api/profile.api';
+import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
 import type { Profile, ProfileSource, SessionFootprint } from '../../../../shared/types';
-import { buildFullReport } from '@renderer/services/fingerprint-generator';
-import type { FootprintPreset } from '@renderer/services/fingerprint-generator';
+import { buildFullReport } from '@renderer/services/fingerprint-generator.service';
+import type { FootprintPreset } from '@renderer/services/fingerprint-generator.service';
 import { toastService } from '@renderer/components/ui/Toast';
 
 interface LaunchBrowserModalProps {
@@ -28,7 +28,8 @@ function toSessionFootprint(p: FootprintPreset): SessionFootprint {
     title: s.title,
     fields: s.fields.map((f) => [f.label, f.value] as [string, string]),
   }));
-  const userAgent = sections.flatMap((s) => s.fields).find(([label]) => label === 'User agent')?.[1] ?? '';
+  const userAgent =
+    sections.flatMap((s) => s.fields).find(([label]) => label === 'User agent')?.[1] ?? '';
   return {
     name: p.name,
     os: p.os,
@@ -62,7 +63,9 @@ export function LaunchBrowserModal({ open, profile, onClose }: LaunchBrowserModa
       const preset = c.isChrome ? devicePreset : c.preset;
       // c.preset === null → system footprint: không ghi đè fingerprint
       const proxyServer =
-        !c.isChrome && c.proxy ? `${c.proxy.protocol.toLowerCase()}://${c.proxy.host}:${c.proxy.port}` : undefined;
+        !c.isChrome && c.proxy
+          ? `${c.proxy.protocol.toLowerCase()}://${c.proxy.host}:${c.proxy.port}`
+          : undefined;
       const ip = await lookupIp(c.isChrome ? null : (c.proxy?.host ?? null)).catch(() => null);
       await profileApi.browser.launch(profile.id, {
         browser: c.isChrome ? 'chrome' : 'chromium',
@@ -72,7 +75,11 @@ export function LaunchBrowserModal({ open, profile, onClose }: LaunchBrowserModa
         footprint: preset ? toSessionFootprint(preset) : null,
       });
       notifyBrowserChanged();
-      toastService.show({ variant: 'success', title: 'Browser launched', description: profile.email });
+      toastService.show({
+        variant: 'success',
+        title: 'Browser launched',
+        description: profile.email,
+      });
       onClose();
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -105,10 +112,10 @@ export function LaunchBrowserModal({ open, profile, onClose }: LaunchBrowserModa
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            className='relative grid h-[min(92vh,max(780px,100vh))] w-[90vw] min-w-[1040px] max-w-full grid-cols-[340px_minmax(0,1fr)_480px] overflow-hidden rounded-2xl border border-border bg-background shadow-2xl'
+            className="relative grid h-[min(92vh,max(780px,100vh))] w-[90vw] min-w-[1040px] max-w-full grid-cols-[340px_minmax(0,1fr)_480px] overflow-hidden rounded-2xl border border-border bg-background shadow-2xl"
           >
             {error && (
-              <div className='absolute bottom-16 left-1/2 z-10 max-w-[520px] -translate-x-1/2 rounded-md bg-error/10 px-3 py-2 text-xs text-error shadow-lg'>
+              <div className="absolute bottom-16 left-1/2 z-10 max-w-[520px] -translate-x-1/2 rounded-md bg-error/10 px-3 py-2 text-xs text-error shadow-lg">
                 {error}
               </div>
             )}

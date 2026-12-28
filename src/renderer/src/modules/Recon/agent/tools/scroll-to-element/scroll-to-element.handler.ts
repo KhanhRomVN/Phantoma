@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * ScrollToElementHandler — Xử lý tool scroll_to_element
  * Gọi IPC browser:scrollToElement và format kết quả.
@@ -10,7 +11,7 @@ export class ScrollToElementHandler {
     tabId?: string,
   ): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:scrollToElement', {
+      const result = await ipcService.invoke('browser:scrollToElement', {
         targetId,
         tabId,
         ref,

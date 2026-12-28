@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Database, FileSearch, Loader2 } from 'lucide-react';
 import { cn } from '@renderer/utils/cn';
@@ -23,7 +24,7 @@ interface PreviewData {
 }
 
 const invoke = <T,>(channel: string, ...args: unknown[]): Promise<T> =>
-  window.api.invoke(channel, ...args);
+  ipcService.invoke(channel, ...args);
 
 export const formatBytes = (n: number): string => {
   if (n < 1024) return `${n} B`;

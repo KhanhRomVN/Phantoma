@@ -5,7 +5,7 @@ import type { Dispatch, SetStateAction } from 'react';
 
 // ── Services ──
 
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 import { toastService } from '@renderer/components/ui/Toast';
 
 // ── Stores ──

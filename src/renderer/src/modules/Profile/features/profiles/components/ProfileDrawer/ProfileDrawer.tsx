@@ -18,7 +18,12 @@ import type { LucideIcon } from 'lucide-react';
 import { cn } from '@renderer/utils/cn';
 import { Button } from '@renderer/components/ui/Button';
 
-import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger } from '@renderer/components/ui/Dropdown';
+import {
+  Dropdown,
+  DropdownContent,
+  DropdownItem,
+  DropdownTrigger,
+} from '@renderer/components/ui/Dropdown';
 import type { Profile, ProfileSource, ProfileStatus } from '../../../../shared/types';
 
 import { Avatar } from '../../../../shared/components/Avatar';
@@ -26,7 +31,7 @@ import { ProfileStatusBadge } from '../ProfileStatusBadge';
 import { SyncBadge } from '../../../../shared/components/SyncBadge';
 import { TONE_CLASS } from '../../../../shared/constants/tone.constants';
 import { PROFILE_STATUS, PROFILE_STATUS_ORDER } from '../../constants/profile-status.constants';
-import { profileApi } from '../../../../shared/api/profile.api';
+import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
 import { toastService } from '@renderer/components/ui/Toast';
 import type { Tone } from '../../../../shared/types/ui.types';
 
@@ -89,7 +94,10 @@ export function ProfileDrawer({
       statusNote: status === 'active' ? undefined : profile.statusNote,
     };
     profileApi.profiles
-      .update(profile.id, { status, statusNote: status === 'active' ? undefined : profile.statusNote })
+      .update(profile.id, {
+        status,
+        statusNote: status === 'active' ? undefined : profile.statusNote,
+      })
       .then(() => {
         onUpdate?.(patch);
         toastService.show({ variant: 'success', title: 'Status updated', description: status });
@@ -178,7 +186,11 @@ export function ProfileDrawer({
                         return (
                           <DropdownItem
                             key={s}
-                            icon={<meta.icon className={cn('h-3.5 w-3.5', TONE_CLASS[meta.tone].icon)} />}
+                            icon={
+                              <meta.icon
+                                className={cn('h-3.5 w-3.5', TONE_CLASS[meta.tone].icon)}
+                              />
+                            }
                             onClick={() => changeStatus(s)}
                           >
                             {meta.label}
@@ -197,7 +209,8 @@ export function ProfileDrawer({
                   onClick={() =>
                     void navigator.clipboard.writeText(profile.email).then(
                       () => toastService.show({ variant: 'success', title: 'Email copied' }),
-                      () => toastService.show({ variant: 'error', title: 'Cannot copy to clipboard' }),
+                      () =>
+                        toastService.show({ variant: 'error', title: 'Cannot copy to clipboard' }),
                     )
                   }
                   className="min-w-0 shrink-0 truncate text-left transition-colors hover:text-primary"

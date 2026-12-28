@@ -11,6 +11,7 @@ export interface ToastItem {
   className?: string;
   duration?: number;
   onClose?: () => void;
+  revision?: number;
 }
 
 export type ToastShowOptions = Omit<ToastItem, 'id'> & { id?: string };

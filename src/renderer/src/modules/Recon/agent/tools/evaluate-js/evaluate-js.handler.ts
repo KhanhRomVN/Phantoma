@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * EvaluateJsHandler — Xử lý tool evaluate_js
  * Gọi IPC browser:evaluateJs và format kết quả.
@@ -10,7 +11,7 @@ export class EvaluateJsHandler {
     tabId?: string,
   ): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:evaluateJs', {
+      const result = await ipcService.invoke('browser:evaluateJs', {
         targetId,
         tabId,
         script,

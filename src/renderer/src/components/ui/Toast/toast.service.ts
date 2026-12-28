@@ -30,9 +30,17 @@ function resolveDuration(toast: ToastItem): number {
   return toast.variant === 'loading' ? 0 : DEFAULT_DURATION;
 }
 
+const EXPANDED_SLOWDOWN = 5;
+const expandedIds = new Set<string>();
+
+function effectiveDuration(toast: ToastItem): number {
+  return resolveDuration(toast) * (expandedIds.has(toast.id) ? EXPANDED_SLOWDOWN : 1);
+}
+
 function schedule(toast: ToastItem) {
   clearTimer(toast.id);
-  const duration = resolveDuration(toast);
+  toast.revision = ++idCounter;
+  const duration = effectiveDuration(toast);
   if (duration <= 0) return;
   timers.set(
     toast.id,
@@ -76,7 +84,19 @@ export const toastService = {
     emit();
   },
 
+  getDuration: effectiveDuration,
+
+  setExpanded(id: string, expanded: boolean): void {
+    if (expanded) expandedIds.add(id);
+    else expandedIds.delete(id);
+    const toast = toasts.find((t) => t.id === id);
+    if (!toast) return;
+    schedule(toast);
+    emit();
+  },
+
   dismiss(id: string): void {
+    expandedIds.delete(id);
     clearTimer(id);
     const toast = toasts.find((t) => t.id === id);
     if (toast?.onClose) {
@@ -89,6 +109,7 @@ export const toastService = {
   clearAll(): void {
     timers.forEach((timer) => clearTimeout(timer));
     timers.clear();
+    expandedIds.clear();
     toasts.forEach((t) => t.onClose?.());
     toasts = [];
     emit();

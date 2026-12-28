@@ -8,121 +8,93 @@
  *
  * Main exports:
  * - Components   : AgentPanel, AccountPanel, SkillPanel, ErrorBlock, MarkdownRenderer...
- * - Contexts     : AgentRootContext, SettingsProvider, WorkflowAgentContext, MultiAgentContext...
- * - Registries   : registerTool* / registerDiffCalculator / registerActionDisplayFormatter...
+ * - Contexts     : AgentRootContext, SettingsProvider, MultiAgentContext...
+ * - Registries   : getToolLabel
  * - Types        : ZenModule, ExecutorContext, TagDefinition, ToolAction và các checker/formatter type
- * - Utils        : extractParamValue, getNextUserMessage, getToolLabel, DISPLAY_ONLY_RESULT
+ * - Utils        : extractParamValue, getNextUserMessage, getToolLabel
  * ------------------------------------------------------------------
  */
 
 // ─── Exports ─────────────────────────────────────────────────────────────────
-export { AgentPanel } from '@renderer/components/Widgets/Zen';
-export { default as AccountPanel } from '@renderer/components/Widgets/Zen/features/account';
-export { SkillPanel } from '@renderer/components/Widgets/Zen/features/marketplace/components/SkillPanel';
+export { AgentPanel } from '@renderer/widgets/Zen';
+export { default as AccountPanel } from '@renderer/widgets/Zen/features/account';
+export { SkillPanel } from '@renderer/widgets/Zen/features/marketplace/components/SkillPanel';
 
 export {
   AgentRootContext,
   useAgentRoot,
-} from '@renderer/components/Widgets/Zen/context/AgentRootContext';
+} from '@renderer/widgets/Zen/context/AgentRootContext';
 export {
   SettingsProvider,
   useSettings,
-} from '@renderer/components/Widgets/Zen/context/SettingsContext';
-export { useAgentFeature } from '@renderer/components/Widgets/Zen/context/FeatureContext';
-export { MultiAgentContext } from '@renderer/components/Widgets/Zen/context/MultiAgentContext';
-export type { MultiAgentControl } from '@renderer/components/Widgets/Zen/context/MultiAgentContext';
-export {
-  AccountAgentsContext,
-  WorkflowAgentContext,
-  parseAgentMessage,
-  useWorkflowAgentSync,
-} from '@renderer/components/Widgets/Zen/context/WorkflowAgentContext';
-export type {
-  WorkflowAgentInfo,
-  WorkflowAgentSync,
-} from '@renderer/components/Widgets/Zen/context/WorkflowAgentContext';
+} from '@renderer/widgets/Zen/context/SettingsContext';
+export { useAgentFeature } from '@renderer/widgets/Zen/context/FeatureContext';
+export { MultiAgentContext } from '@renderer/widgets/Zen/context/MultiAgentContext';
+export type { MultiAgentControl } from '@renderer/widgets/Zen/context/MultiAgentContext';
 
 
-export { default as ErrorBlock } from '@renderer/components/Widgets/Zen/features/chat/tools/error/ErrorBlock';
-export { MarkdownRenderer } from '@renderer/components/Widgets/Zen/features/chat/tools/markdown/MarkdownRenderer';
-export { default as UserMessageBox } from '@renderer/components/Widgets/Zen/features/chat/components/chatbody/UserMessageBox';
-export { default as SelectModelAccountModal } from '@renderer/components/Widgets/Zen/features/composer/components/ModelAccountPickerModal';
-export { splitModelAndEffort } from '@renderer/components/Widgets/Zen/features/composer/components/EffortDropdown';
+export { default as ErrorBlock } from '@renderer/widgets/Zen/features/chat/blocks/error/ErrorBlock';
+export { MarkdownRenderer } from '@renderer/widgets/Zen/features/chat/blocks/markdown/markdown.renderer';
+export { default as UserMessageBox } from '@renderer/widgets/Zen/features/chat/components/chatbody/messagebox/usermessagebox/UserMessageBox';
+export { default as SelectModelAccountModal } from '@renderer/widgets/Zen/features/composer/components/ModelAccountPickerModal';
+export { splitModelAndEffort } from '@renderer/widgets/Zen/features/composer/components/EffortDropdown';
 export {
   accountsKey,
   cacheGet,
   cacheSet,
   providersKey,
-} from '@renderer/components/Widgets/Zen/features/composer/stores/provider-model-cache.store';
+} from '@renderer/widgets/Zen/features/composer/stores/provider-model-cache.store';
 export {
   MENTION_DRAG_TYPE,
   readDraggedItems,
   ZEN_MENTION_DROP_EVENT,
-} from '@renderer/components/Widgets/Zen/features/composer/utils/mention-editor.utils';
+} from '@renderer/widgets/Zen/features/composer/utils/mention-editor.utils';
 
 export type {
   ZenModule,
   ZenModuleCapabilities,
-} from '@renderer/components/Widgets/Zen/features/chat/types/zen_module.types';
+} from '@renderer/widgets/Zen/features/chat/types/agent/zen_module.types';
 export type {
   ExecutorContext,
   ExecutorOptions,
-} from '@renderer/components/Widgets/Zen/features/chat/types/executor.types';
-export type { TagDefinition } from '@renderer/components/Widgets/Zen/features/chat/types/tag.types';
+} from '@renderer/widgets/Zen/features/chat/types/tool/executor.types';
+export type { TagDefinition } from '@renderer/widgets/Zen/features/chat/types/tool/tag.types';
 export type {
   BaseRendererProps,
   MergedRendererProps,
-} from '@renderer/components/Widgets/Zen/features/chat/types/renderer.types';
-export type { ToolAction } from '@renderer/components/Widgets/Zen/features/chat/types/tool_action.types';
+} from '@renderer/widgets/Zen/features/chat/types/tool/renderer.types';
+export type { ToolAction } from '@renderer/widgets/Zen/features/chat/types/chat/response.types';
 
-export { getToolLabel } from '@renderer/components/Widgets/Zen/features/chat/registries/tag.registry';
-export {
-  registerToolCollapseChecker,
-  registerToolDangerChecker,
-  registerToolMarkdownFormatter,
-  registerToolOutputTransformer,
-} from '@renderer/components/Widgets/Zen/features/chat/registries/tool_behavior.registry';
-export { registerToolStatusChecker } from '@renderer/components/Widgets/Zen/features/chat/registries/tool_status.registry';
-export { registerToolOutputFormatter } from '@renderer/components/Widgets/Zen/features/chat/registries/tool_output.registry';
-export {
-  registerDiffCalculator,
-  registerFilePathExtractor,
-  registerMutationChecker,
-  registerRawContentDiffExtractor,
-  registerSingleLineReviewChecker,
-} from '@renderer/components/Widgets/Zen/features/chat/registries/tool_mutation.registry';
-export { registerStreamingTool } from '@renderer/components/Widgets/Zen/features/chat/registries/tool_streaming.registry';
-export { registerActionDisplayFormatter } from '@renderer/components/Widgets/Zen/features/chat/formatters/action_display.formatter';
-export { registerCompletedTooltipFormatter } from '@renderer/components/Widgets/Zen/features/chat/formatters/status_tooltip.formatter';
-export { DISPLAY_ONLY_RESULT } from '@renderer/components/Widgets/Zen/features/chat/constants/tool_execution';
-export { extractParamValue } from '@renderer/components/Widgets/Zen/features/chat/utils/toolParser';
-export { getNextUserMessage } from '@renderer/components/Widgets/Zen/features/chat/utils/message_navigator';
+export { getToolLabel } from '@renderer/widgets/Zen/features/chat/registries/tag.registry';
 
-export { electronWidgetBridge } from '@renderer/components/Widgets/Zen/shared/platform/electron-widget-bridge.service';
+
+export { extractParamValue } from '@renderer/widgets/Zen/features/chat/utils/tool_parser.util';
+export { getNextUserMessage } from '@renderer/widgets/Zen/features/chat/utils/renderer.util';
+
+export { electronWidgetBridge } from '@renderer/widgets/Zen/shared/platform/electron-widget-bridge.service';
 import './code-bridge-handlers';
-export { ZEN_INSERT_TEXT_EVENT } from '@renderer/components/Widgets/Zen/shared/constants/events';
+export { ZEN_INSERT_TEXT_EVENT } from '@renderer/widgets/Zen/shared/constants/events';
 export {
   TERMINAL_STATUS,
   TOOL_ACTION_TYPES,
-} from '@renderer/components/Widgets/Zen/shared/types/tool-constants';
-export type { TerminalStatus } from '@renderer/components/Widgets/Zen/shared/types/tool-constants';
-export type { Message } from '@renderer/components/Widgets/Zen/shared/types';
+} from '@renderer/widgets/Zen/shared/types/tool-constants';
+export type { TerminalStatus } from '@renderer/widgets/Zen/shared/types/tool-constants';
+export type { Message } from '@renderer/widgets/Zen/shared/types';
 export type {
   DiffCalculator,
   FilePathExtractor,
   RawContentDiffExtractor,
   SingleLineReviewChecker,
   ToolMutationChecker,
-} from '@renderer/components/Widgets/Zen/features/chat/types/tool-mutation';
+} from '@renderer/widgets/Zen/features/chat/types/tool/tool-mutation';
 export type {
   ToolCollapseChecker,
-  ToolDangerChecker,
   ToolMarkdownFormatter,
   ToolOutputTransformer,
-} from '@renderer/components/Widgets/Zen/features/chat/types/tool-behaviors';
+} from '@renderer/widgets/Zen/features/chat/types/tool/tool-behaviors';
 export type {
   ActionDisplayFormatter,
   CompletedTooltipFormatter,
-} from '@renderer/components/Widgets/Zen/features/chat/types/tool-display';
-export type { ToolOutputFormatter } from '@renderer/components/Widgets/Zen/features/chat/types/tool-output';
-export type { ToolStatusChecker } from '@renderer/components/Widgets/Zen/features/chat/types/tool-status';
+} from '@renderer/widgets/Zen/features/chat/types/tool/tool-display';
+export type { ToolOutputFormatter } from '@renderer/widgets/Zen/features/chat/types/tool/tool-output';
+export type { ToolStatusChecker } from '@renderer/widgets/Zen/features/chat/types/tool/tool-status';

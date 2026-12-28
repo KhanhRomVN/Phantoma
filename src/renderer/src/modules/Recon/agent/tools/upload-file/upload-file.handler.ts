@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * UploadFileHandler — Xử lý tool upload_file
  * Gọi IPC browser:uploadFile và format kết quả.
@@ -11,7 +12,7 @@ export class UploadFileHandler {
     tabId?: string,
   ): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:uploadFile', {
+      const result = await ipcService.invoke('browser:uploadFile', {
         targetId,
         tabId,
         ref,

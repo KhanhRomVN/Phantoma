@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { toastService } from '@renderer/components/ui/Toast';
 import type { ProxySource } from '../../../shared/types/source-domain.types';
 import { errorMessage } from '../../../shared/utils/error';
-import { vpnApi } from '../api/vpn.api';
+import { vpnApi } from '@renderer/modules/Proxy/shared/proxy.api';
 import type { FoxholeCreateInput, FoxholeProfileGateway } from '../providers/foxhole/foxhole.types';
 import type { ProtonCredentials } from '../providers/proton/proton.types';
 
@@ -17,7 +17,13 @@ interface UseVpnLifecycleOptions {
 }
 
 /** Activate / start / stop of the active VPN source, including the Foxhole and Proton creation flows. */
-export function useVpnLifecycle({ activeSource, reload, setError, openSource, foxholeProfiles }: UseVpnLifecycleOptions) {
+export function useVpnLifecycle({
+  activeSource,
+  reload,
+  setError,
+  openSource,
+  foxholeProfiles,
+}: UseVpnLifecycleOptions) {
   const [vpnBusy, setVpnBusy] = useState(false);
 
   const toggleVpn = async (): Promise<void> => {
@@ -62,7 +68,9 @@ export function useVpnLifecycle({ activeSource, reload, setError, openSource, fo
   const createFoxhole = async (input: FoxholeCreateInput): Promise<void> => {
     const source = activeSource?.vpn;
     if (!source) return;
-    const folder = input.profileId ? await foxholeProfiles.resolveLaunchFolder(input.profileId) : null;
+    const folder = input.profileId
+      ? await foxholeProfiles.resolveLaunchFolder(input.profileId)
+      : null;
     if (source.running) await vpnApi.stop(source.id);
     await vpnApi.activate(source.id, {
       ...(folder
@@ -73,7 +81,11 @@ export function useVpnLifecycle({ activeSource, reload, setError, openSource, fo
     await vpnApi.start(source.id, { country: input.country });
     await reload();
     setError(null);
-    toastService.show({ variant: 'success', title: 'Foxhole VPN started', description: input.country });
+    toastService.show({
+      variant: 'success',
+      title: 'Foxhole VPN started',
+      description: input.country,
+    });
   };
 
   const createProton = async (input: ProtonCredentials): Promise<void> => {
@@ -87,7 +99,11 @@ export function useVpnLifecycle({ activeSource, reload, setError, openSource, fo
     await vpnApi.start(source.id);
     await reload();
     setError(null);
-    toastService.show({ variant: 'success', title: 'Proton VPN started', description: input.email });
+    toastService.show({
+      variant: 'success',
+      title: 'Proton VPN started',
+      description: input.email,
+    });
   };
 
   return { vpnBusy, toggleVpn, createFoxhole, createProton };

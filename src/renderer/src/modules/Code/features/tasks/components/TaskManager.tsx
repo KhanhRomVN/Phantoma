@@ -21,16 +21,8 @@ import { ConfirmDeleteTaskModal } from './modals/ConfirmDeleteTaskModal';
 import { ConfirmForceStartTaskModal } from './modals/ConfirmForceStartTaskModal';
 
 // ── Services ──
-import {
-  taskService,
-  getBlockers,
-  getUnfinishedChain,
-  TASKS_CHANGED_EVENT,
-  type StoredTask,
-  type TaskStatus,
-  type CreateTaskInput,
-  type UpdateTaskInput,
-} from '../../../shared/services/task.service';
+import { taskService, TASKS_CHANGED_EVENT, type StoredTask, type TaskStatus, type CreateTaskInput, type UpdateTaskInput } from '../../../features/tasks/services/task.service';
+import { getBlockers, getUnfinishedChain } from '../../../features/tasks/utils/schedule.util';
 
 // ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';

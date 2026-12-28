@@ -11,7 +11,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import { workflowService } from '../../services/workflow.service';
+import { workflowService } from '../../../features/tasks/services/workflow.service';
 
 // ── Utils ──
 import { runTaskTool, type TaskToolParams } from '../shared/task-tool.util';

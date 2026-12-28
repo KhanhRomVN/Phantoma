@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 const MAX_CACHE = 200;
@@ -40,7 +40,12 @@ interface ProjectLogoImageProps {
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
-export function ProjectLogoImage({ path, side = 96, className, fallback = null }: ProjectLogoImageProps) {
+export function ProjectLogoImage({
+  path,
+  side = 96,
+  className,
+  fallback = null,
+}: ProjectLogoImageProps) {
   const [src, setSrc] = useState<string | null>(() => cache.get(`${side}:${path}`) ?? null);
   const [failed, setFailed] = useState(false);
 

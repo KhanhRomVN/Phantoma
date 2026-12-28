@@ -13,20 +13,16 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Stores ──
-import { useCodeStore } from '../shared/stores/code.store';
-import { useWorkflowStore } from './stores/workflow.store';
-
-// ── Prompts (nguồn sự thật về tool của từng mode) ──
+import { getOpenAgentIds } from '@renderer/widgets/Zen/context/AgentWorkspace';
+import { useWorkflowStore } from '@renderer/widgets/Zen/features/chat/stores/workflow.store';
 import { TOOL_DOCS } from './prompts/code/tools-reference';
 import { ORCHESTRATOR_TOOLS } from './prompts/orchestrator/tools-reference';
 import { PLANNER_TOOLS } from './prompts/planner/tools-reference';
 import { REVIEWER_TOOLS } from './prompts/reviewer/tools-reference';
-import { TESTER_TOOLS } from './prompts/tester/tools-reference';
 
 // ─── Constants ──────────────────────────────────────────────────────────
 const SINGLE_AGENT_TOOLS: string[] = TOOL_DOCS.map((doc) => doc[0]);
 
-// ASSUMED: executor prompt không export danh sách tool, lấy theo tool-validation.ts
 const EXECUTOR_TOOLS: string[] = [
   'read_file',
   'write_to_file',
@@ -44,11 +40,10 @@ const ROLE_TOOLS: Record<string, readonly string[]> = {
   planner: PLANNER_TOOLS,
   executor: EXECUTOR_TOOLS,
   reviewer: REVIEWER_TOOLS,
-  tester: TESTER_TOOLS,
 };
 
 // ─── Functions ──────────────────────────────────────────────────────────
-// ASSUMED: session không có Zen tab gắn workflow agent = single-agent; ngược lại gộp tool của các agent role đang mở
+// ASSUMED: không bật multi-agent = single-agent; ngược lại gộp tool của các agent role đang mở
 const readToggle = (key: string): boolean => {
   try {
     const v = localStorage.getItem(key);
@@ -68,12 +63,7 @@ export const getActiveMcpToolNames = (): string[] => {
 };
 
 const getModeMcpToolNames = (): string[] => {
-  const code = useCodeStore.getState();
-  const project = code.projects.find((p) => p.id === code.currentProjectId);
-  const sessionId = code.activeWorkspaceSessionId;
-  const agentIds = (project?.workspacePanels ?? [])
-    .filter((p) => p.sessionId === sessionId && p.workflowAgentId)
-    .map((p) => p.workflowAgentId as string);
+  const agentIds = getOpenAgentIds();
   if (agentIds.length === 0) {
     return SINGLE_AGENT_TOOLS;
   }

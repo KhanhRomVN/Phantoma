@@ -7,10 +7,9 @@ import { Loader2, Search, X } from 'lucide-react';
 
 // ── Components ──
 import { ScopeFilterTabs } from '../../../shared/components/ScopeFilterTabs';
-import { EmptyState } from '../../../shared/components/EmptyState';
 
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';
@@ -25,7 +24,6 @@ import { isInScope, useBranchScopeStore } from '../../../shared/stores/branch-sc
 // ── Utils ──
 import { getFileIconPath, getFolderIconPath } from '@renderer/utils/file-icon';
 import { SCOPE_DOT } from '../../../shared/utils/scope-badges.util';
-
 
 // ─── Interfaces ──────────────────────────────────────────────────────────────
 interface ExplorerSearchBarProps {
@@ -87,7 +85,8 @@ export const ExplorerSearchBar = memo(function ExplorerSearchBar({
     const prefix = `${root.replace(/\/+$/, '')}/`;
     const others = branchScopes.filter((o) => o.branch !== scopeBranch);
     return stats.diff.filter(
-      (p) => p.startsWith(prefix) && !others.some((o) => isInScope(p.slice(prefix.length), o.paths)),
+      (p) =>
+        p.startsWith(prefix) && !others.some((o) => isInScope(p.slice(prefix.length), o.paths)),
     ).length;
   }, [branchScopes, scopeBranch, stats.diff, root]);
   const cat = filter ?? 'all';
@@ -104,20 +103,26 @@ export const ExplorerSearchBar = memo(function ExplorerSearchBar({
     <div className={'shrink-0 border-b border-border'}>
       <div className={'relative'}>
         <Search
-          className={'absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-secondary/60 pointer-events-none'}
+          className={
+            'absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-secondary/60 pointer-events-none'
+          }
         />
         <input
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           placeholder={'Search files...'}
-          className={'block w-full h-9 pl-9 pr-8 text-xs bg-input-background border-0 outline-none text-text-primary placeholder:text-text-secondary/50'}
+          className={
+            'block w-full h-9 pl-9 pr-8 text-xs bg-input-background border-0 outline-none text-text-primary placeholder:text-text-secondary/50'
+          }
         />
         {query && (
           <button
             type={'button'}
             title={'Clear'}
             onClick={() => onQueryChange('')}
-            className={'absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-card-hover cursor-pointer'}
+            className={
+              'absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-card-hover cursor-pointer'
+            }
           >
             <X className={'w-3 h-3'} />
           </button>
@@ -145,7 +150,9 @@ export const ExplorerSearchBar = memo(function ExplorerSearchBar({
               setFilter(projectId, cat === id ? (id === 'primary' ? null : 'outside') : id)
             }
             onSelectBranch={(branch) =>
-              branchFilter === branch ? setFilter(projectId, 'outside') : setBranchFilter(projectId, branch)
+              branchFilter === branch
+                ? setFilter(projectId, 'outside')
+                : setBranchFilter(projectId, branch)
             }
           />
           {branchFilter && transferCount > 0 && (
@@ -159,7 +166,9 @@ export const ExplorerSearchBar = memo(function ExplorerSearchBar({
                     }),
                   )
                 }
-                className={'flex h-7 w-full cursor-pointer items-center justify-center rounded-md bg-transparent text-[11.5px] font-medium text-primary transition-colors hover:bg-text-secondary/10 active:bg-text-secondary/20'}
+                className={
+                  'flex h-7 w-full cursor-pointer items-center justify-center rounded-md bg-transparent text-[11.5px] font-medium text-primary transition-colors hover:bg-text-secondary/10 active:bg-text-secondary/20'
+                }
               >
                 {`Compare to ${branchFilter}`}
               </button>
@@ -186,7 +195,12 @@ export const ExplorerSearchResults = memo(function ExplorerSearchResults({
 
   // ASSUMED: "giữ tree" = kết quả tìm kiếm hiển thị dạng cây thư mục thay vì list phẳng
   const rows = useMemo(() => {
-    type SearchNode = { name: string; path: string; folder: boolean; children: Map<string, SearchNode> };
+    type SearchNode = {
+      name: string;
+      path: string;
+      folder: boolean;
+      children: Map<string, SearchNode>;
+    };
     if (!items || items.length === 0) return [];
     const top = new Map<string, SearchNode>();
     for (const p of items) {
@@ -272,7 +286,10 @@ export const ExplorerSearchResults = memo(function ExplorerSearchResults({
   if (items.length === 0) {
     return (
       <div className={'flex-1 min-h-0'}>
-        <EmptyState icon={Search} text={'No matching files'} desc={'Try a different file name.'} />
+        <div className="flex flex-col items-center gap-2 py-8 text-center">
+          <Search className="w-5 h-5 text-text-secondary/60" />
+          <span className="text-[12px] text-text-secondary">No matching files</span>
+        </div>
       </div>
     );
   }
@@ -292,11 +309,17 @@ export const ExplorerSearchResults = memo(function ExplorerSearchResults({
           key={node.path}
           title={node.path}
           onClick={() => (node.folder ? toggleCollapsed(node.path) : open(node.path, node.name))}
-          className={'flex items-center gap-2 pr-3 h-7 cursor-pointer hover:bg-card-hover transition-colors'}
+          className={
+            'flex items-center gap-2 pr-3 h-7 cursor-pointer hover:bg-card-hover transition-colors'
+          }
           style={{ paddingLeft: `${12 + depth * 12}px` }}
         >
           <img
-            src={node.folder ? getFolderIconPath(node.name, !collapsed.has(node.path)) : getFileIconPath(node.name)}
+            src={
+              node.folder
+                ? getFolderIconPath(node.name, !collapsed.has(node.path))
+                : getFileIconPath(node.name)
+            }
             alt={''}
             className={'w-4 h-4 shrink-0'}
           />

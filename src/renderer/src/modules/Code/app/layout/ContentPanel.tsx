@@ -1,7 +1,7 @@
-import { shellIpc } from '@renderer/ipc/shell.ipc';
 // ─── Imports ────────────────────────────────────────────────────────────
 
 // ── React ──
+import { ipcService } from '@renderer/services/ipc.service';
 import { useState, useEffect, memo } from 'react';
 import type { ReactNode } from 'react';
 
@@ -22,7 +22,6 @@ import {
 // ── Hooks ──
 import { useCodeStore, type FileNode } from '../../shared/stores/code.store';
 
-
 // ── Views
 import { TaskManager } from '../../features/tasks';
 import { WorkspaceViews, EmptyState } from '../../features/workspace';
@@ -35,7 +34,7 @@ import { SettingsView } from '../../features/settings';
 
 // ── Services ─
 import { fileWatcherService } from '../../shared/services/file-watcher.service';
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -145,7 +144,7 @@ function AudioPreview({ path, name }: { path: string; name: string }) {
 function BinaryPreview({ name, path }: { name: string; path: string }) {
   const handleOpenExternal = async () => {
     try {
-      await shellIpc.openFolder({ path });
+      await ipcService.shell.openFolder({ path });
     } catch (err) {
       console.error('[BinaryPreview] Failed to open:', err);
     }
@@ -416,9 +415,6 @@ const ContentPanelInner = memo(function ContentPanelInner() {
     );
   }, [currentProjectId, activeWorkspaceSessionId, isValidWorkspaceSession]);
 
-
-
-
   // ── Special Views (Tasks / Workspace) ─────────────────────────────────────
 
   const allProjects = useCodeStore.getState().projects;
@@ -444,7 +440,6 @@ const ContentPanelInner = memo(function ContentPanelInner() {
     contentViewMode === 'tasks' ||
     contentViewMode === 'git' ||
     contentViewMode === 'pullrequests' ||
-
     contentViewMode === 'settings' ||
     isWorkspaceMode
   ) {
@@ -456,7 +451,6 @@ const ContentPanelInner = memo(function ContentPanelInner() {
         {contentViewMode === 'pullrequests' && <PullRequestView />}
 
         {contentViewMode === 'settings' && <SettingsView />}
-
       </>
     );
   }

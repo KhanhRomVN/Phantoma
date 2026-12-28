@@ -16,16 +16,17 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── React ──
+import { ipcService } from '@renderer/services/ipc.service';
 import { useEffect, useState } from 'react';
 
 // ── UI ──
 import { motion } from 'framer-motion';
 
 // ── Config ──
-import { getModulesForQuickNav } from '@renderer/config/module-registry';
+import { getModulesForQuickNav } from '@renderer/modules/module.registry';
 
 // ── Hooks ──
-import { CODE_SHOW_EXPLORER_EVENT } from '../services/open-file.service';
+import { CODE_SHOW_EXPLORER_EVENT } from '../utils/code-explorer-event';
 import { useActiveModule } from '../hooks/useActiveModule';
 
 import { useGlobalCopyShortcut } from '../hooks/useGlobalCopyShortcut';
@@ -33,11 +34,10 @@ import { useGlobalCopyShortcut } from '../hooks/useGlobalCopyShortcut';
 // ── Components ──
 
 import { HeaderBar } from '../components/HeaderBar';
-import { QuickNavModal } from '../components/QuickNavModal';
-import { ServerHealthGuard } from '../components/ServerHealthGuard';
-import { ViewContainer } from '../components/ViewContainer';
+import { ModuleNavigatorModal } from '../components/modal/ModuleNavigatorModal';
+import { ViewContainer } from '../ViewContainer';
 import { Modal, ModalBody } from '../components/ui/Modal';
-import { FeatureProvider, useAgentFeature } from '../components/Widgets/Zen/context/FeatureContext';
+import { FeatureProvider, useAgentFeature } from '../widgets/Zen/context/FeatureContext';
 
 // ── Types ──
 import { PhantomModule } from '../types/phantom-module';
@@ -56,7 +56,6 @@ const MainLayoutContent = () => {
   const [isRightPanelOpen, setIsRightPanelOpen] = useState(true);
   const [isQuickNavOpen, setIsQuickNavOpen] = useState(false);
   const [isReconModalOpen, setIsReconModalOpen] = useState(false);
-  /** Thông báo khi renderer crash và Electron tự reload — target processes vẫn sống ngầm */
   const [crashNotice, setCrashNotice] = useState<{ reason: string; exitCode: number } | null>(null);
 
   // ── Effects ─
@@ -76,7 +75,7 @@ const MainLayoutContent = () => {
   // Main process đã KHÔNG kill target processes khi crash → capture vẫn chạy ngầm,
   // chỉ UI cần được thông báo để user biết trạng thái hiện tại.
   useEffect(() => {
-    const ipcRenderer = (window as any).electron?.ipcRenderer;
+    const ipcRenderer = ipcService;
     if (!ipcRenderer) return;
 
     const handleCrashed = (_event: unknown, data: { reason?: string; exitCode?: number }) => {
@@ -88,9 +87,9 @@ const MainLayoutContent = () => {
       setTimeout(() => setCrashNotice(null), 8000);
     };
 
-    ipcRenderer.on('window:renderer-crashed', handleCrashed);
+    const off = ipcRenderer.on('window:renderer-crashed', handleCrashed);
     return () => {
-      ipcRenderer.removeListener('window:renderer-crashed', handleCrashed);
+      off();
     };
   }, []);
 
@@ -119,7 +118,7 @@ const MainLayoutContent = () => {
             break;
           default:
             try {
-              const result = await (window as any).electron.ipcRenderer.invoke('dialog:show-save', {
+              const result = await ipcService.invoke('dialog:show-save', {
                 title: 'Select Folder',
                 properties: ['openDirectory'],
               });
@@ -161,13 +160,11 @@ const MainLayoutContent = () => {
       <div className="flex flex-1 min-h-0 overflow-hidden">
         <div className="flex flex-1 min-w-0 overflow-hidden">
           <div className="flex-1 min-w-0 overflow-hidden">
-            <ServerHealthGuard>
-              <ViewContainer />
-            </ServerHealthGuard>
+            <ViewContainer />
           </div>
         </div>
       </div>
-      <QuickNavModal
+      <ModuleNavigatorModal
         isOpen={isQuickNavOpen}
         onClose={() => setIsQuickNavOpen(false)}
         items={quickNavItems}

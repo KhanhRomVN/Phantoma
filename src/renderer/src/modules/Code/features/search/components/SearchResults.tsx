@@ -1,5 +1,6 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── React ──
+import { ipcService } from '@renderer/services/ipc.service';
 import { memo, useMemo, useRef, useState } from 'react';
 
 // ── UI ──
@@ -18,7 +19,6 @@ import { Kbd } from '@renderer/components/ui/Kbd';
 import type { FileResult } from '../hooks/useSearch';
 
 // ── Services ──
-import { shellIpc } from '@renderer/ipc/shell.ipc';
 
 // ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';
@@ -208,7 +208,7 @@ const FileGroup = memo(function FileGroup({
 
   const handleOpenFolder = async () => {
     try {
-      await shellIpc.openPath(result.file.substring(0, result.file.lastIndexOf('/')));
+      await ipcService.shell.openPath(result.file.substring(0, result.file.lastIndexOf('/')));
     } catch (err) {
       console.error('[Search] Failed to open folder:', err);
       toastService.show({

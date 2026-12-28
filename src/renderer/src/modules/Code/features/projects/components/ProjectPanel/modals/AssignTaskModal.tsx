@@ -23,7 +23,7 @@ import { ModalFooter } from '@renderer/components/ui/Modal/ModalFooter';
 import { TaskIcon } from '../../SessionCard/SessionBadges';
 
 // ── Services ──
-import type { StoredTask, TaskStatus } from '../../../../../shared/services/task.service';
+import type { StoredTask, TaskStatus } from '../../../../../features/tasks/services/task.service';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';

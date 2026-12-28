@@ -15,6 +15,7 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── React ──
+import { ipcService } from '@renderer/services/ipc.service';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 
 // ── Utils ──
@@ -27,18 +28,16 @@ import useTargetData from './features/targets/hooks/useTargetData';
 import { useRequestFilter } from './features/network/hooks/useRequestFilter';
 import useNetworkEvents from './features/network/hooks/useNetworkEvents';
 import useHealthCheck from './features/network/hooks/useHealthCheck';
-import { useActiveModule } from '@renderer/hooks/useActiveModule';
 
 // ── Services ──
-import { emulateApi } from './shared/services/emulate-api.service';
-import { runtimeApi } from './shared/services/runtime-api.service';
+import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { runtimeApi } from '@renderer/modules/Emulate/shared/emulate.api';
 import { toastService } from '@renderer/components/ui/Toast';
 import { installRuntimeWsBridge, wsBus } from './shared/services/runtime-ws-bridge';
-import { refreshEmulateBaseFromIpc } from './shared/services/emulate-base-url';
 import { useFilterStore } from './features/network/stores/filter.store';
 
 // ── UI ──
-import { useAgentFeature } from '../../components/Widgets/Zen/context/FeatureContext';
+import { useAgentFeature } from '../../widgets/Zen/context/FeatureContext';
 import { EmulatePanel } from './app/layout/EmulatePanel';
 import { initialFilterState } from './features/network/components/Home/Home';
 import WorkspacePanel from './app/layout/WorkspacePanel';
@@ -392,17 +391,16 @@ export default React.memo(function Emulate({
   const stopTargetRef = useRef<(id: string) => void>(() => {});
   const clearRequestsRef = useRef<() => void>(() => {});
 
-  // Cài WebSocket bridge một lần — thay window.api.on/off bằng WebSocket connection.
+  // Cài WebSocket bridge một lần — thay ipcService.on/off bằng WebSocket connection.
   useEffect(() => {
     // Prod: spawn emulate on-demand, rồi mới cài bridge (bridge đọc port hiện tại).
     const setup = async () => {
-      if (window.api?.runtime?.startEmulate) {
+      if (ipcService.runtime?.startEmulate) {
         try {
-          await window.api.runtime.startEmulate();
+          await ipcService.runtime.startEmulate();
         } catch (err) {
           console.warn('[Emulate] startEmulate failed:', err);
         }
-        await refreshEmulateBaseFromIpc();
       }
       installRuntimeWsBridge();
     };
@@ -550,12 +548,11 @@ export default React.memo(function Emulate({
     [stopTarget, handleClearRequests],
   );
 
-  const { activeModule } = useActiveModule();
   const hasActiveTarget = Object.values(targetStates).some((s) => s?.isActive);
   useHealthCheck({
     intervalMs: 5000,
     onTargetDead: handleTargetDead,
-    enabled: activeModule === 'emulate' && hasActiveTarget,
+    enabled: hasActiveTarget,
   });
 
   const handleStartTarget = useCallback(

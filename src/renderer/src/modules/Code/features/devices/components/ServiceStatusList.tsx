@@ -1,5 +1,6 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── React ──
+import { ipcService } from '@renderer/services/ipc.service';
 import { useEffect, useState } from 'react';
 
 // ── Utils ──
@@ -27,7 +28,7 @@ export function ServiceStatusList() {
   useEffect(() => {
     let alive = true;
     const load = async () => {
-      const list = (await window.api.invoke('devices:services')) as GatewayService[];
+      const list = (await ipcService.invoke('devices:services')) as GatewayService[];
       if (alive) setLive(list);
     };
     void load();

@@ -1,17 +1,13 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, GitBranch, Loader2, Plus, Undo2 } from 'lucide-react';
-import { codeApi } from '@renderer/api/code/code.api';
-import CodeBlock from '@renderer/components/common/CodeBlock';
+import { codeApi } from '@renderer/modules/Code/code.api';
+import CodeBlock from '@renderer/components/block/CodeBlock';
 import { cn } from '@renderer/utils/cn';
 import { getFileIconPath } from '@renderer/utils/file-icon';
 import { KIND_MARK, type FileActions } from './ChangedFiles';
 import { fileKind, splitPath, type CommitFile } from '../utils/graph.util';
 
-import {
-  FileSection,
-  parseDiff,
-  type FileDiff,
-} from '@renderer/components/common/DiffBlock';
+import { FileSection, parseDiff, type FileDiff } from '@renderer/components/ui/Diff';
 
 export { FileSection, parseDiff };
 export type { FileDiff };
@@ -110,7 +106,6 @@ export const DiffView = memo(function DiffView({
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-
   return (
     <section className={'flex-1 min-w-0 flex flex-col min-h-0'}>
       <div className={'h-11 shrink-0 px-3 flex items-center gap-3 border-b border-border'}>
@@ -125,11 +120,17 @@ export const DiffView = memo(function DiffView({
         </button>
         {file && (
           <>
-            <img src={getFileIconPath(splitPath(file.path).name)} alt={''} className={'w-4 h-4 shrink-0'} />
+            <img
+              src={getFileIconPath(splitPath(file.path).name)}
+              alt={''}
+              className={'w-4 h-4 shrink-0'}
+            />
             <span
               className={cn(
                 'min-w-0 truncate text-[12.5px] font-semibold',
-                fileKind(file) === 'deleted' ? 'text-text-secondary line-through' : 'text-text-primary',
+                fileKind(file) === 'deleted'
+                  ? 'text-text-secondary line-through'
+                  : 'text-text-primary',
               )}
             >
               {splitPath(file.path).name}
@@ -150,7 +151,11 @@ export const DiffView = memo(function DiffView({
         )}
         {viewOnly && activePath && (
           <>
-            <img src={getFileIconPath(splitPath(activePath).name)} alt={''} className={'w-4 h-4 shrink-0'} />
+            <img
+              src={getFileIconPath(splitPath(activePath).name)}
+              alt={''}
+              className={'w-4 h-4 shrink-0'}
+            />
             <span className={'min-w-0 truncate text-[12.5px] font-semibold text-text-primary'}>
               {splitPath(activePath).name}
             </span>

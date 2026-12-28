@@ -1,10 +1,6 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import {
-  taskService,
-  TASKS_CHANGED_EVENT,
-  type StoredTask,
-} from '../../../shared/services/task.service';
+import { taskService, TASKS_CHANGED_EVENT, type StoredTask } from '../../../features/tasks/services/task.service';
 
 // ── Stores ──
 import { create } from 'zustand';

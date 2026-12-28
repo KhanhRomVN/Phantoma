@@ -23,6 +23,8 @@ export interface BrowserSession {
 }
 
 // ── Handler imports ────────────────────────────────────────────────
+import { ipcService } from '@renderer/services/ipc.service';
+import { reconApi } from '@renderer/modules/Recon/shared/recon.api';
 import { ListTabsHandler } from '../agent/tools/list-tabs/list-tabs.handler';
 import { CreateTabHandler } from '../agent/tools/create-tab/create-tab.handler';
 import { CloseTabHandler } from '../agent/tools/close-tab/close-tab.handler';
@@ -334,7 +336,7 @@ export class ReconController {
   /** Nạp danh sách target từ storage (~/.phantoma/recon/{targetId}/_index.recon). */
   public async loadTargets(): Promise<{ success: boolean; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('recon:targets:list');
+      const result = await reconApi.targets('');
       if (!result.success) return { success: false, error: result.error };
 
       this.targets.clear();
@@ -364,7 +366,7 @@ export class ReconController {
   /** Tạo target mới: ghi `_index.recon` template rồi thêm vào danh sách. */
   public async createTarget(): Promise<{ success: boolean; data?: ReconTarget; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('recon:targets:create');
+      const result = await reconApi.targets('', 'POST');
       if (!result.success) return { success: false, error: result.error };
 
       const record = result.data as {
@@ -393,7 +395,7 @@ export class ReconController {
     targetId: string,
   ): Promise<{ success: boolean; data?: Record<string, string>; error?: string }> {
     try {
-      return await (window as any).electron.ipcRenderer.invoke('recon:targets:readFiles', targetId);
+      return await reconApi.targets(`/${targetId}/files`);
     } catch (error: any) {
       return { success: false, error: error.message || 'Failed to read target files' };
     }
@@ -404,7 +406,7 @@ export class ReconController {
     targetId: string,
   ): Promise<{ success: boolean; data?: any[]; error?: string }> {
     try {
-      return await (window as any).electron.ipcRenderer.invoke('recon:targets:readFs', targetId);
+      return await reconApi.targets(`/${targetId}/fs`);
     } catch (error: any) {
       return { success: false, error: error.message || 'Failed to read target files folder' };
     }
@@ -417,9 +419,7 @@ export class ReconController {
     content: string,
   ): Promise<{ success: boolean; error?: string }> {
     try {
-      return await (window as any).electron.ipcRenderer.invoke('recon:targets:writeFile', {
-        targetId,
-        fileName,
+      return await reconApi.targets(`/${targetId}/files/${encodeURIComponent(fileName)}`, 'PUT', {
         content,
       });
     } catch (error: any) {
@@ -430,10 +430,7 @@ export class ReconController {
   /** Xoá target khỏi storage và danh sách. */
   public async deleteTarget(targetId: string): Promise<{ success: boolean; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke(
-        'recon:targets:delete',
-        targetId,
-      );
+      const result = await reconApi.targets(`/${targetId}`, 'DELETE');
       if (result.success) this.removeTarget(targetId);
       return result;
     } catch (error: any) {
@@ -513,7 +510,7 @@ export class ReconController {
 
     try {
       // Call IPC to launch browser in main process
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:launch', {
+      const result = await ipcService.invoke('browser:launch', {
         targetId,
         email: target.title,
         profileUserDataDir: options?.profileUserDataDir,
@@ -566,7 +563,7 @@ export class ReconController {
 
     try {
       // Call IPC to close browser in main process
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:close', targetId);
+      const result = await ipcService.invoke('browser:close', targetId);
 
       if (result.success) {
         // Remove from sessions
@@ -648,7 +645,7 @@ export class ReconController {
     }
 
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke(
+      const result = await ipcService.invoke(
         'browser:listTabs',
         targetId,
       );
@@ -668,7 +665,7 @@ export class ReconController {
     }
 
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:createTab', {
+      const result = await ipcService.invoke('browser:createTab', {
         targetId,
         url,
       });
@@ -688,7 +685,7 @@ export class ReconController {
     }
 
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:closeTab', {
+      const result = await ipcService.invoke('browser:closeTab', {
         targetId,
         tabId,
       });
@@ -708,7 +705,7 @@ export class ReconController {
     }
 
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:switchTab', {
+      const result = await ipcService.invoke('browser:switchTab', {
         targetId,
         tabId,
       });
@@ -731,7 +728,7 @@ export class ReconController {
     }
 
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:navigate', {
+      const result = await ipcService.invoke('browser:navigate', {
         targetId,
         url,
         tabId,
@@ -752,7 +749,7 @@ export class ReconController {
     }
 
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:back', {
+      const result = await ipcService.invoke('browser:back', {
         targetId,
         tabId,
       });
@@ -772,7 +769,7 @@ export class ReconController {
     }
 
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:forward', {
+      const result = await ipcService.invoke('browser:forward', {
         targetId,
         tabId,
       });
@@ -792,7 +789,7 @@ export class ReconController {
     }
 
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:reload', {
+      const result = await ipcService.invoke('browser:reload', {
         targetId,
         tabId,
       });
@@ -814,7 +811,7 @@ export class ReconController {
     }
 
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:getPageContent', {
+      const result = await ipcService.invoke('browser:getPageContent', {
         targetId,
         tabId,
       });
@@ -835,7 +832,7 @@ export class ReconController {
     }
 
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:listElements', {
+      const result = await ipcService.invoke('browser:listElements', {
         targetId,
         tabId,
         elementType,
@@ -859,7 +856,7 @@ export class ReconController {
     }
 
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:clickElement', {
+      const result = await ipcService.invoke('browser:clickElement', {
         targetId,
         tabId,
         ref,
@@ -882,7 +879,7 @@ export class ReconController {
     }
 
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:fillInput', {
+      const result = await ipcService.invoke('browser:fillInput', {
         targetId,
         tabId,
         ref,
@@ -905,7 +902,7 @@ export class ReconController {
     }
 
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:pressKey', {
+      const result = await ipcService.invoke('browser:pressKey', {
         targetId,
         tabId,
         key,
@@ -928,7 +925,7 @@ export class ReconController {
     }
 
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:scroll', {
+      const result = await ipcService.invoke('browser:scroll', {
         targetId,
         tabId,
         direction,
@@ -951,7 +948,7 @@ export class ReconController {
     }
 
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:screenshot', {
+      const result = await ipcService.invoke('browser:screenshot', {
         targetId,
         tabId,
         fullPage,

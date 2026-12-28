@@ -1,4 +1,4 @@
-import CodeBlock from '@renderer/components/common/CodeBlock';
+import CodeBlock from '@renderer/components/block/CodeBlock';
 
 interface Props {
   content: string;

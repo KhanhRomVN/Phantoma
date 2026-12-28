@@ -3,7 +3,7 @@ import { Check, Loader2, Mail, Pencil, X } from 'lucide-react';
 import { cn } from '@renderer/utils/cn';
 import { Tooltip } from '@renderer/components/ui/Tooltip';
 import type { BackupCode, ProfileInput } from '../../../../../../shared/types';
-import { profileApi } from '../../../../../../shared/api/profile.api';
+import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
 import {
   BackupCodesCard,
   TotpCard,
@@ -149,12 +149,18 @@ export function OverviewTab({
           <X className="h-3.5 w-3.5" />
         </button>
       </Tooltip>
-      <Tooltip content={credSave.saving ? 'Saving...' : canSave ? 'Save' : 'No valid changes'} side="top">
+      <Tooltip
+        content={credSave.saving ? 'Saving...' : canSave ? 'Save' : 'No valid changes'}
+        side="top"
+      >
         <button
           type="button"
           onClick={() => void saveEdit()}
           disabled={!canSave || credSave.saving}
-          className={cn(ICON_BTN_PRIMARY, (!canSave || credSave.saving) && 'cursor-not-allowed opacity-40')}
+          className={cn(
+            ICON_BTN_PRIMARY,
+            (!canSave || credSave.saving) && 'cursor-not-allowed opacity-40',
+          )}
         >
           {credSave.saving ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />

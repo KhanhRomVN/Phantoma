@@ -10,6 +10,7 @@
  */
 
 // ─── Imports ────────────────────────────────────────────────────────────
+import { ipcService } from '@renderer/services/ipc.service';
 import React, {
   useRef,
   useCallback,
@@ -26,12 +27,12 @@ import type { AppPlatform, AppMode, DiscoveredApp } from '../types/apps.types';
 import { PLATFORMS } from '../../../shared/constants/platforms';
 import { cn } from '@renderer/utils/cn';
 import { useAccentColors } from '@renderer/hooks/useAccentColors';
-import { runtimeApi } from '../../../shared/services/runtime-api.service';
+import { runtimeApi } from '@renderer/modules/Emulate/shared/emulate.api';
 import { User } from 'lucide-react';
 import {
   listChromiumProfiles,
   getChromeProfileDirs,
-} from '@renderer/components/Widgets/Zen/features/account/services/chromium-profile.service';
+} from '@renderer/widgets/Zen/features/account/services/chromium-profile.service';
 
 // ─── Shared Types ───────────────────────────────────────────────────────
 export interface BaseModalProps {
@@ -120,7 +121,7 @@ const checkImage = (src: string): Promise<boolean> =>
 
 const pickFolder = async (): Promise<string | null> => {
   try {
-    const result = await (window as any).electron.ipcRenderer.invoke('dialog:select-paths', {
+    const result = await ipcService.invoke('dialog:select-paths', {
       kind: 'folder',
     });
     return result?.success && result?.paths?.[0] ? result.paths[0] : null;
@@ -821,8 +822,9 @@ const PCForm = forwardRef<BodyRef, FormProps>(function PCForm(
   const loadPcApps = async () => {
     setPcLoading(true);
     try {
-      const apps = await (window as any).electron.ipcRenderer.invoke('app:list-installed');
-      setDiscoveredApps(apps || []);
+      const result = await runtimeApi.listInstalledApps();
+      if (!result.success) throw new Error(result.error);
+      setDiscoveredApps(result.data || []);
     } catch (e) {
       console.error('[PC] Error loading apps:', e);
       setDiscoveredApps([]);

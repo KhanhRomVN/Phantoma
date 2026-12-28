@@ -9,7 +9,7 @@ import { ModalHeader } from '@renderer/components/ui/Modal/ModalHeader';
 import { Button } from '@renderer/components/ui/Button/Button';
 
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';
@@ -627,8 +627,7 @@ export const BranchScopeModal = memo(function BranchScopeModal({
             const isFolder = entry.type === 'folder';
             const covered = selectedArr.some((p) => rel.startsWith(`${p}/`));
             const direct = selected.has(rel);
-            const partial =
-              !direct && !covered && selectedArr.some((p) => p.startsWith(`${rel}/`));
+            const partial = !direct && !covered && selectedArr.some((p) => p.startsWith(`${rel}/`));
             const state: CheckState = direct || covered ? 'checked' : 'unchecked';
             const isOpen = isFolder && (q ? !!rowOpen : expanded.has(rel));
             const run = runInfo.get(rel);

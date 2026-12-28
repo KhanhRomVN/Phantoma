@@ -10,13 +10,14 @@ import { cn } from '@renderer/utils/cn';
 import { useCodeStore } from '../../../../shared/stores/code.store';
 import { useSessionTasks } from '../../hooks/useSessionTasks';
 import { useWorkflowSubTasks } from '../../hooks/useWorkflowSubTasks';
-import { TASK_DRAG_TYPE } from '../../../../shared/constants/dnd.constants';
 
 import { MenuPosition, SessionInfo, ProcessInteractHandler } from '../../types/session.types';
 
 import { getTempSessionName } from '../../utils/session.util';
 
 import { AgentChip, ZenBadge, ProcessList, TaskIconButton } from './SessionBadges';
+const TASK_DRAG_TYPE = 'application/x-phantoma-task';
+
 export const SessionCard = memo(function SessionCard({
   session,
   selectedSessionId,

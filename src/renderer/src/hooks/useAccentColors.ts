@@ -1,10 +1,18 @@
+/**
+ * ------------------------------------------------------------------
+ * useAccentColors
+ * ------------------------------------------------------------------
+ * Hook cung cấp màu nhấn từ theme hiện tại, fallback về --primary.
+ *
+ * Main features:
+ * - Danh sách accentColors và lấy màu theo index
+ * - Parse rgb và chuyển sang rgba
+ * ------------------------------------------------------------------
+ */
+
 import { useMemo } from 'react';
 import { useTheme } from '../theme/ThemeProvider';
 
-/**
- * Get primary color from CSS variable (--primary)
- * Falls back to '54 134 255' if variable is not set
- */
 const getPrimaryColor = (): string => {
   if (typeof document === 'undefined') return '54 134 255';
   const primaryValue = getComputedStyle(document.documentElement)

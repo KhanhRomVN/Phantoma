@@ -1,12 +1,3 @@
-/**
- * ------------------------------------------------------------------
- * Skill Marketplace API
- * ------------------------------------------------------------------
- * Fetch leaderboard / search / detail từ mcp.directory (RSC + JSON).
- * Chạy ở main process để tránh CORS.
- * ------------------------------------------------------------------
- */
-
 const BASE_URL = 'https://mcp.directory';
 
 export interface MarketplaceSkillSummary {
@@ -51,29 +42,17 @@ function parseLeaderboardRSC(text: string): MarketplaceSkillSummary[] {
 
 function extractContentByRef(text: string, ref: string): string {
   const refMatch = ref.match(/^\$([0-9a-f]+)$/i);
-  if (!refMatch) {
-    return '';
-  }
+  if (!refMatch) return '';
+
   const headerRe = new RegExp('(?:^|[^0-9a-f])' + refMatch[1] + ':T[0-9a-f]+,---\r?\n', 'i');
   const headerMatch = text.match(headerRe);
-  if (!headerMatch || headerMatch.index === undefined) {
-    const looseRe = new RegExp('(?:^|[^0-9a-f])' + refMatch[1] + ':', 'ig');
-    let looseMatch: RegExpExecArray | null;
-    let looseCount = 0;
-    while ((looseMatch = looseRe.exec(text)) !== null && looseCount < 5) {
-      looseCount++;
-    }
-    return '';
-  }
+  if (!headerMatch || headerMatch.index === undefined) return '';
 
   const bodyStart = headerMatch.index + headerMatch[0].length;
   const closeMatch = /\r?\n---\r?\n/.exec(text.substring(bodyStart));
-  const frontmatterClose = closeMatch ? bodyStart + closeMatch.index : -1;
-  if (frontmatterClose === -1) {
-    return '';
-  }
+  if (!closeMatch) return '';
 
-  const contentStart = frontmatterClose + (closeMatch ? closeMatch[0].length : 5);
+  const contentStart = bodyStart + closeMatch.index + closeMatch[0].length;
   const nextBlock = text.substring(contentStart).match(/\n[0-9a-f]+:[A-Za-z{["$]/i);
   const contentEnd =
     nextBlock && nextBlock.index !== undefined ? contentStart + nextBlock.index : text.length;

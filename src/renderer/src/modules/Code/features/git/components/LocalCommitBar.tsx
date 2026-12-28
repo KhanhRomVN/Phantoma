@@ -1,5 +1,6 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── React ──
+import { ipcService } from '@renderer/services/ipc.service';
 import { memo, useEffect, useRef, useState } from 'react';
 
 // ── UI ──
@@ -26,12 +27,9 @@ import { Button } from '@renderer/components/ui/Button';
 
 // ── Components ──
 import { ChangedFiles, type FilesView } from './ChangedFiles';
-import { EmptyState } from './EmptyState';
 
 // ── Services ──
-import { fsIpc } from '../../../shared/ipc/fs.ipc';
-import { dialogIpc } from '@renderer/ipc/dialog.ipc';
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';
 
@@ -196,11 +194,10 @@ export const UnpushedList = memo(function UnpushedList({
   if (commits.length === 0) {
     // ── Render ──
     return (
-      <EmptyState
-        icon={GitCommit}
-        text={'No unpushed commits'}
-        desc={'Everything is already pushed to the remote.'}
-      />
+      <div className="flex items-center justify-center gap-2 py-6 text-[12px] text-text-secondary">
+        <GitCommit className="w-4 h-4" />
+        Everything is pushed to the remote
+      </div>
     );
   }
 
@@ -462,7 +459,7 @@ export const LocalCommitBox = memo(function LocalCommitBox({
   const handleExportFull = async () => {
     setWorking(true);
     try {
-      const picked = await dialogIpc.selectPaths({ kind: 'folder' });
+      const picked = await ipcService.dialog.selectPaths({ kind: 'folder' });
       const destDir = picked?.paths?.[0];
       if (!destDir) return;
       const status = staged
@@ -470,12 +467,11 @@ export const LocalCommitBox = memo(function LocalCommitBox({
         .join('\n');
       const diffRes = await codeApi.git.stagedDiff(projectPath).catch(() => null);
       const filePath = `${destDir}/commit-prompt-${Date.now()}.md`;
-      const wr = await fsIpc.writeFile(
+      await ipcService.fs.writeFile(
         filePath,
         getCommitMessagePlainPrompt('en', status, diffRes?.diff),
       );
-      if (wr?.error) onNotice('Export failed', 'error', String(wr.error).split('\n')[0]);
-      else onNotice('Exported prompt', 'success', filePath);
+      onNotice('Exported prompt', 'success', filePath);
     } catch (e: any) {
       onNotice('Cannot export prompt', 'error', e?.message);
     } finally {

@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { Modal } from '@renderer/components/ui/Modal';
 import { cn } from '@renderer/utils/cn';
-import { ProjectIcon, getProjectIdentity } from '../../ProjectCard/ProjectIcon';
+import { ProjectIcon, useProjectIdentity } from '../../ProjectCard/ProjectIcon';
 
 // ─── Target id helpers (target = branch of a project) ───────────────────
 const TARGET_SEPARATOR = '::';
@@ -145,9 +145,10 @@ const ProjectOptionCard = memo(function ProjectOptionCard({
   disabled: boolean;
   onClick: () => void;
 }) {
+  const getProjectIdentity = useProjectIdentity();
   const identity = useMemo(
     () => getProjectIdentity(project.id + project.name),
-    [project.id, project.name],
+    [getProjectIdentity, project.id, project.name],
   );
   const freeBranches = project.branches.filter((b) => !b.busy).length;
   return (

@@ -1,9 +1,9 @@
 // ─── Imports ────────────────────────────────────────────────────────────
 import { memo, useCallback, useEffect, useState } from 'react';
-import { ProjectIcon, getProjectIdentity } from '../../projects';
+import { ProjectIcon, useProjectIdentity } from '../../projects';
 
 import { useCodeStore } from '../../../shared/stores/code.store';
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 import { PullRequestPanel } from './PullRequestPanel';
 
 // ─── Main Component ─────────────────────────────────────────────────────
@@ -17,6 +17,7 @@ export const PullRequestView = memo(function PullRequestView() {
     return p?.name ?? '';
   });
   const project = useCodeStore((s) => s.projects.find((p) => p.id === s.currentProjectId));
+  const getProjectIdentity = useProjectIdentity();
   const identity = getProjectIdentity(project?.id ?? projectName);
 
   const [currentBranch, setCurrentBranch] = useState<string | null>(null);
@@ -31,12 +32,10 @@ export const PullRequestView = memo(function PullRequestView() {
         setDefaultBranch(def?.name ?? '');
       })
       .catch(() => undefined);
-    codeApi.git
-      .log(projectPath, 1, 'HEAD')
-      .then((res: { commits?: { refs: string[] }[] }) => {
-        const ref = res?.commits?.[0]?.refs.find((r) => r.startsWith('HEAD -> '));
-        setCurrentBranch(ref ? ref.slice(8) : null);
-      });
+    codeApi.git.log(projectPath, 1, 'HEAD').then((res: { commits?: { refs: string[] }[] }) => {
+      const ref = res?.commits?.[0]?.refs.find((r) => r.startsWith('HEAD -> '));
+      setCurrentBranch(ref ? ref.slice(8) : null);
+    });
   }, [projectPath]);
 
   const showNotice = useCallback((msg: string) => {
@@ -60,7 +59,11 @@ export const PullRequestView = memo(function PullRequestView() {
       />
 
       {notice && (
-        <div className={'absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-3 py-2 rounded-lg border border-border bg-card-background text-xs text-text-primary shadow-lg'}>
+        <div
+          className={
+            'absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-3 py-2 rounded-lg border border-border bg-card-background text-xs text-text-primary shadow-lg'
+          }
+        >
           {notice}
         </div>
       )}

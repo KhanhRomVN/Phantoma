@@ -6,11 +6,16 @@ import { Modal } from '@renderer/components/ui/Modal/Modal';
 import { ModalHeader } from '@renderer/components/ui/Modal/ModalHeader';
 import { ModalBody } from '@renderer/components/ui/Modal/ModalBody';
 import { ModalFooter } from '@renderer/components/ui/Modal/ModalFooter';
-import { ErrorNote, INPUT, SOFT_PRIMARY, ValidatedField as Field } from '../../../../shared/components/form';
+import {
+  ErrorNote,
+  INPUT,
+  SOFT_PRIMARY,
+  ValidatedField as Field,
+} from '../../../../shared/components/form';
 import type { ProxySource } from '../../../../shared/types/source-domain.types';
 import { toastService } from '@renderer/components/ui/Toast';
 import { errorMessage } from '../../../../shared/utils/error';
-import { sourcesApi } from '../../api/source.api';
+import { sourcesApi } from '@renderer/modules/Proxy/shared/proxy.api';
 
 interface SourceModalProps {
   isOpen: boolean;
@@ -51,7 +56,9 @@ export function SourceModal({ isOpen, onClose, existingNames, source, onSaved }:
     setError(null);
     try {
       const input = { name: trimmed, websiteUrl: websiteUrl.trim() };
-      const id = source ? (await sourcesApi.update(source.id, input)).id : (await sourcesApi.create(input)).id;
+      const id = source
+        ? (await sourcesApi.update(source.id, input)).id
+        : (await sourcesApi.create(input)).id;
       onSaved(id);
       toastService.show({
         variant: 'success',
@@ -72,54 +79,72 @@ export function SourceModal({ isOpen, onClose, existingNames, source, onSaved }:
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} closeOnBackdropClick={false} className='max-w-lg'>
+    <Modal isOpen={isOpen} onClose={onClose} closeOnBackdropClick={false} className="max-w-lg">
       <ModalHeader
         title={editing ? 'Edit source' : 'New source'}
-        description='A source groups proxies stored in the table'
+        description="A source groups proxies stored in the table"
         onClose={onClose}
       />
-      <ModalBody className='flex flex-col gap-4 py-4'>
-        <Field label='Source name' error={touched ? nameError : null}>
+      <ModalBody className="flex flex-col gap-4 py-4">
+        <Field label="Source name" error={touched ? nameError : null}>
           <input
             autoFocus
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder='e.g. MuaProxy.vn'
+            placeholder="e.g. MuaProxy.vn"
             spellCheck={false}
             className={cn(INPUT, touched && nameError && 'bg-error/10 focus:bg-error/15')}
           />
         </Field>
-        <Field label='Website' hint='Optional · used for the favicon'>
-          <div className='flex items-center gap-2'>
-            <span className='flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-text-secondary/10'>
+        <Field label="Website" hint="Optional · used for the favicon">
+          <div className="flex items-center gap-2">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-text-secondary/10">
               <Favicon
-                url={websiteUrl.trim() ? getFaviconUrl(/^https?:\/\//i.test(websiteUrl.trim()) ? websiteUrl.trim() : `https://${websiteUrl.trim()}`, 64) : undefined}
+                url={
+                  websiteUrl.trim()
+                    ? getFaviconUrl(
+                        /^https?:\/\//i.test(websiteUrl.trim())
+                          ? websiteUrl.trim()
+                          : `https://${websiteUrl.trim()}`,
+                        64,
+                      )
+                    : undefined
+                }
                 size={16}
-                className='shrink-0 rounded-sm'
-                fallbackIcon={<Globe className='h-4 w-4 shrink-0 text-text-secondary' />}
+                className="shrink-0 rounded-sm"
+                fallbackIcon={<Globe className="h-4 w-4 shrink-0 text-text-secondary" />}
               />
             </span>
-            <input value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} placeholder='e.g. https://muaproxy.vn' spellCheck={false} className={INPUT} />
+            <input
+              value={websiteUrl}
+              onChange={(e) => setWebsiteUrl(e.target.value)}
+              placeholder="e.g. https://muaproxy.vn"
+              spellCheck={false}
+              className={INPUT}
+            />
           </div>
         </Field>
 
         {error && <ErrorNote>{error}</ErrorNote>}
       </ModalBody>
-      <ModalFooter className='items-center justify-end gap-2 border-t border-border px-5 py-3'>
+      <ModalFooter className="items-center justify-end gap-2 border-t border-border px-5 py-3">
         <button
-          type='button'
+          type="button"
           onClick={onClose}
-          className='h-8 rounded-md bg-primary/10 px-3 text-xs font-medium text-text-secondary hover:bg-primary/20 hover:text-text-primary active:bg-primary/30'
+          className="h-8 rounded-md bg-primary/10 px-3 text-xs font-medium text-text-secondary hover:bg-primary/20 hover:text-text-primary active:bg-primary/30"
         >
           Cancel
         </button>
         <button
-          type='button'
+          type="button"
           onClick={() => void submit()}
           disabled={busy}
-          className={cn('flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium disabled:opacity-50', SOFT_PRIMARY)}
+          className={cn(
+            'flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium disabled:opacity-50',
+            SOFT_PRIMARY,
+          )}
         >
-          {busy && <Loader2 className='h-3.5 w-3.5 animate-spin' />}
+          {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           {editing ? 'Save changes' : 'Create source'}
         </button>
       </ModalFooter>

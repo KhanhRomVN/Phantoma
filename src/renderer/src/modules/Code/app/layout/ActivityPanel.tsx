@@ -35,8 +35,15 @@ import { NoSessionEmpty } from './NoSessionEmpty';
 import { cn } from '@renderer/utils/cn';
 
 // ── Motion ──
-import { AnimatePresence, motion } from 'framer-motion';
-import { SPRING, TWEEN, panelSwap } from '../../shared/constants/motion.constants';
+import { AnimatePresence, motion, type Transition, type Variants } from 'framer-motion';
+
+const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+const PANEL_SPRING: Transition = { type: 'spring', stiffness: 420, damping: 38, mass: 0.8 };
+const panelSwap: Variants = {
+  initial: { opacity: 0, x: 6 },
+  animate: { opacity: 1, x: 0, transition: { duration: 0.15, ease: EASE_OUT } },
+  exit: { opacity: 0, x: -6, transition: { duration: 0.1 } },
+};
 
 // ─── Constants ──────────────────────────────────────────────────────────
 const TABS = [
@@ -434,7 +441,7 @@ export function ActivityPanel() {
       className="flex flex-col h-full bg-panel-background border-l border-border relative flex-shrink-0"
       initial={false}
       animate={{ width: collapsed ? 44 : (dragWidth ?? activityPanelWidth) }}
-      transition={isResizing ? TWEEN.none : SPRING.panel}
+      transition={isResizing ? { duration: 0 } : PANEL_SPRING}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >

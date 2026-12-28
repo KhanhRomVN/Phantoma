@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronRight, EyeOff, Minus, Plus, RotateCcw, Search, X } from 'lucide-react';
 import { cn } from '@renderer/utils/cn';
@@ -25,7 +26,7 @@ type CheckState = 'checked' | 'indeterminate' | 'unchecked';
 type View = 'tree' | 'ignored';
 
 const invoke = <T,>(channel: string, ...args: unknown[]): Promise<T> =>
-  window.api.invoke(channel, ...args);
+  ipcService.invoke(channel, ...args);
 
 const fetchDir = async (rel: string): Promise<Entry[]> => {
   try {

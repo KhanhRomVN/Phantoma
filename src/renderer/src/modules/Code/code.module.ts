@@ -2,9 +2,10 @@
  * ------------------------------------------------------------------
  * Code Module Definition
  * ------------------------------------------------------------------
- * Định nghĩa và đăng ký Code module vào Zen: các formatter hiển thị,
- * checker trạng thái/mutation, executor, parser, renderer của tool
- * và system prompt cho từng loại agent.
+ * Đăng ký Code module vào Zen: tool registry, executor, parser,
+ * renderer, system prompt của từng agent, dữ liệu MCP tool sets
+ * (roleTools/singleAgentTools/getOpenAgentIds — logic sống ở core
+ * mcp/mcp-tool-sets) và conversation scope.
  *
  * Main constants:
  * - codeModule : ZenModule chứa tagRegistry, executors, parsers, renderers, prompts
@@ -15,38 +16,16 @@
  */
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
-// ── Services ──
-import {
-  formatCodeAction,
-  formatCodeCompletedTooltip,
-} from './agent/services/tool-display-formatters';
-import { checkCodeToolStatus } from './agent/services/tool-status-checker';
-import {
-  checkCodeToolCollapse,
-  checkCodeToolDanger,
-  formatCodeToolForMarkdown,
-} from './agent/services/tool-behaviors';
-import { transformCodeToolOutput } from './agent/services/tool-output-transformer';
-import { formatCodeToolOutput } from './agent/services/tool-output-formatter';
-import {
-  checkCodeToolMutation,
-  extractCodeFilePath,
-  checkCodeSingleLineReview,
-  calculateCodeDiff,
-} from './agent/services/tool-mutations';
-import { extractCodeRawContentDiff } from './agent/services/raw-content-diff';
-
 // ── Utils ──
-import { ZenModule } from '@renderer/modules/Code/shared/zen/zen-bridge';
-import type { McpToolDefinition } from '@renderer/components/Widgets/Zen/features/chat/types/zen_module.types';
+import { ZenModule, ExecutorOptions } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import type { McpToolDefinition } from '@renderer/widgets/Zen/features/chat/types/agent/zen_module.types';
 import { CODE_TAG_REGISTRY } from './agent/tag-registry';
-import { getActiveMcpToolNames } from './agent/mcp-tool-sets';
+import { workflowToolkit } from '@renderer/widgets/Zen/features/chat/blocks/block.toolkit';
 import { CAPABILITIES as CODE_CAPABILITIES } from './agent/prompts/code/config';
 import { CAPABILITIES as ORCHESTRATOR_CAPABILITIES } from './agent/prompts/orchestrator/config';
 import { CAPABILITIES as PLANNER_CAPABILITIES } from './agent/prompts/planner/config';
 import { CAPABILITIES as EXECUTOR_CAPABILITIES } from './agent/prompts/executor/config';
 import { CAPABILITIES as REVIEWER_CAPABILITIES } from './agent/prompts/reviewer/config';
-import { CAPABILITIES as TESTER_CAPABILITIES } from './agent/prompts/tester/config';
 import { DeleteFileRenderer, executeDeleteFile, parseDeleteFile } from './agent/tools/delete-file';
 import { FindFilesRenderer, executeFindFiles, parseFindFiles } from './agent/tools/find-files';
 
@@ -54,22 +33,6 @@ import { GrepRenderer, executeGrep, parseGrep } from './agent/tools/grep';
 import { ListFilesRenderer, executeListFiles, parseListFiles } from './agent/tools/list-files';
 import { ReadFileRenderer, executeReadFile, parseReadFile } from './agent/tools/read-file';
 import { ReadSkillRenderer, executeReadSkill, parseReadSkill } from './agent/tools/read-skill';
-import { ListAgentsRenderer, executeListAgents, parseListAgents } from './agent/tools/list-agents';
-import {
-  CreateAgentRenderer,
-  executeCreateAgent,
-  parseCreateAgent,
-} from './agent/tools/create-agent';
-import {
-  SendMessageRenderer,
-  executeSendMessage,
-  parseSendMessage,
-} from './agent/tools/send-message';
-import {
-  DeleteAgentRenderer,
-  executeDeleteAgent,
-  parseDeleteAgent,
-} from './agent/tools/delete-agent';
 import {
   ReplaceInFileRenderer,
   executeReplaceInFile,
@@ -88,10 +51,10 @@ import {
 } from './agent/tools/write-to-file';
 import { SecurityValidator } from './shared/utils/security.util';
 import { useCodeStore } from './shared/stores/code.store';
-import {
-  CODE_SHOW_EXPLORER_EVENT,
-  registerOpenFileHandler,
-} from '@renderer/services/open-file.service';
+import { getOpenAgentIds } from '@renderer/widgets/Zen/context/AgentWorkspace';
+import { ipcService } from '@renderer/services/ipc.service';
+import { resolveWorkspacePath } from './shared/utils/path-resolver.util';
+import { CODE_SHOW_EXPLORER_EVENT } from '@renderer/utils/code-explorer-event';
 import { registerFileEditorSync } from '@renderer/services/file-editor-sync.service';
 import { fileWatcherService } from './shared/services/file-watcher.service';
 import { executeMoveFile } from './agent/tools/move-file';
@@ -125,63 +88,59 @@ import { buildOrchestratorPrompt } from './agent/prompts/orchestrator';
 import { buildPlannerPrompt } from './agent/prompts/planner';
 import { buildExecutorPrompt } from './agent/prompts/executor';
 import { buildReviewerPrompt } from './agent/prompts/reviewer';
-import { buildTesterPrompt } from './agent/prompts/tester';
-import { registerActionDisplayFormatter } from '@renderer/modules/Code/shared/zen/zen-bridge';
-import { registerCompletedTooltipFormatter } from '@renderer/modules/Code/shared/zen/zen-bridge';
-import {
-  registerToolCollapseChecker,
-  registerToolDangerChecker,
-  registerToolMarkdownFormatter,
-  registerToolOutputTransformer,
-} from '@renderer/modules/Code/shared/zen/zen-bridge';
-import { registerToolStatusChecker } from '@renderer/modules/Code/shared/zen/zen-bridge';
-import { registerToolOutputFormatter } from '@renderer/modules/Code/shared/zen/zen-bridge';
-import {
-  registerDiffCalculator,
-  registerFilePathExtractor,
-  registerMutationChecker,
-  registerRawContentDiffExtractor,
-  registerSingleLineReviewChecker,
-} from '@renderer/modules/Code/shared/zen/zen-bridge';
-import { registerStreamingTool } from '@renderer/modules/Code/shared/zen/zen-bridge';
-import { ExecutorOptions } from '@renderer/modules/Code/shared/zen/zen-bridge';
+import { TOOL_DOCS } from './agent/prompts/code/tools-reference';
+import { ORCHESTRATOR_TOOLS } from './agent/prompts/orchestrator/tools-reference';
+import { PLANNER_TOOLS } from './agent/prompts/planner/tools-reference';
+import { REVIEWER_TOOLS } from './agent/prompts/reviewer/tools-reference';
 
 // ─── Functions ───────────────────────────────────────────────────────────────
 const bypass = (o?: ExecutorOptions) => o?.bypassIgnore ?? false;
 
+const checkpoint = async (
+  params: any,
+  conversationId?: string,
+  mustExist = true,
+): Promise<boolean> => {
+  const inputPath = params?.path || params?.file_path;
+  if (!inputPath || !conversationId) return false;
+  if (localStorage.getItem('zen-checkpoint-enabled') === 'false') return false;
+  try {
+    return !!(await ipcService.invoke('checkpoint:create', {
+      conversationId,
+      filePath: await resolveWorkspacePath(inputPath),
+      mustExist,
+    }));
+  } catch (error) {
+    console.warn('[Checkpoint] Not saved, revert cannot restore this file', inputPath, error);
+    return false;
+  }
+};
+
 setRunCommandValidator((command: string) => SecurityValidator.validateCommand(command));
 
-// Register Code module display formatters
-registerActionDisplayFormatter('code', formatCodeAction);
-registerCompletedTooltipFormatter(formatCodeCompletedTooltip);
+// ─── MCP tool sets (dữ liệu cho core mcp/mcp-tool-sets) ───────────────────────
+// ASSUMED: single-agent = không có panel workflow agent nào trong session active
+const SINGLE_AGENT_TOOLS: readonly string[] = TOOL_DOCS.map((doc) => doc[0]);
 
-// Register Code module tool status checker
-registerToolStatusChecker(checkCodeToolStatus);
+const EXECUTOR_TOOLS: readonly string[] = [
+  'read_file',
+  'write_to_file',
+  'replace_in_file',
+  'list_files',
+  'find_files',
+  'grep',
+  'delete_file',
+  'run_command',
+  'send_message',
+];
 
-// Register Code module tool behaviors
-registerToolCollapseChecker(checkCodeToolCollapse);
-registerToolDangerChecker(checkCodeToolDanger);
-registerToolMarkdownFormatter(formatCodeToolForMarkdown);
-registerToolOutputTransformer(transformCodeToolOutput);
-registerToolOutputFormatter(formatCodeToolOutput);
+const CODE_ROLE_TOOLS: Record<string, readonly string[]> = {
+  orchestrator: ORCHESTRATOR_TOOLS,
+  planner: PLANNER_TOOLS,
+  executor: EXECUTOR_TOOLS,
+  reviewer: REVIEWER_TOOLS,
+};
 
-// Register streaming tools (handle output via IPC, not direct storage)
-registerStreamingTool('run_command');
-
-// Register Code module mutation behaviors
-registerMutationChecker(checkCodeToolMutation);
-registerFilePathExtractor(extractCodeFilePath);
-registerSingleLineReviewChecker(checkCodeSingleLineReview);
-registerDiffCalculator(calculateCodeDiff);
-registerRawContentDiffExtractor(extractCodeRawContentDiff);
-
-registerOpenFileHandler((path, name, position) => {
-  const state = useCodeStore.getState();
-  const sessionId = state.activeWorkspaceSessionId;
-  if (!sessionId) return false;
-  state.requestOpenFile(sessionId, path, name, position);
-  return true;
-});
 window.addEventListener(CODE_SHOW_EXPLORER_EVENT, () => {
   useCodeStore.getState().setActivityPanelTab('explore');
 });
@@ -207,7 +166,9 @@ export const codeModule: ZenModule = {
   tagRegistry: CODE_TAG_REGISTRY,
   id: 'code',
   mcpTools: CODE_MCP_TOOLS,
-  getMcpToolNames: getActiveMcpToolNames,
+  singleAgentTools: SINGLE_AGENT_TOOLS,
+  roleTools: CODE_ROLE_TOOLS,
+  getOpenAgentIds: getOpenAgentIds,
   getConversationScope: () => {
     const state = useCodeStore.getState();
     const project = state.projects.find((p) => p.id === state.currentProjectId);
@@ -235,35 +196,6 @@ export const codeModule: ZenModule = {
       }
       return undefined;
     },
-
-    loadOrchestratorTaskContext: async () =>
-      (
-        await import('./agent/services/orchestrator-task-context.service')
-      ).loadOrchestratorTaskContext(),
-    loadBranchTasks: async () => {
-      const { taskService } = await import('./features/tasks/services/task.service');
-      const codeState = useCodeStore.getState();
-      const currentProject = codeState.projects.find((p) => p.id === codeState.currentProjectId);
-      if (!currentProject?.path || !currentProject.branches) return [];
-      const sessionId = codeState.activeWorkspaceSessionId;
-      const branchName = currentProject.branches.find((b) =>
-        b.sessions?.some((s) => s.id === sessionId),
-      )?.name;
-      if (!branchName) return [];
-      const allTasks = await taskService.list(currentProject.path);
-      return allTasks
-        .filter((t) => !t.archived && t.branchName === branchName && t.status !== 'done')
-        .map((t) => ({
-          id: t.id,
-          title: t.title,
-          status: t.status as 'todo' | 'progress' | 'review' | 'done',
-          priority: t.priority,
-          startDate: t.startDate,
-          startTime: t.startTime,
-          endDate: t.endDate,
-          endTime: t.endTime,
-        }));
-    },
   },
   capabilities: {
     multiAgent: true,
@@ -271,23 +203,47 @@ export const codeModule: ZenModule = {
   executors: {
     read_file: async (a, c, o) =>
       (await executeReadFile(a.params, bypass(o), c.folderPath))?.output || null,
-    write_to_file: async (a, c, o) =>
-      executeWriteToFile(a.params, bypass(o), c.conversationIdRef?.current, (a as any).actionId),
-    replace_in_file: async (a, c, o) =>
-      executeReplaceInFile(a.params, bypass(o), c.conversationIdRef?.current, (a as any).actionId),
+    write_to_file: async (a, c, o) => {
+      await checkpoint(a.params, c.conversationIdRef?.current, false);
+      return executeWriteToFile(
+        a.params,
+        bypass(o),
+        c.conversationIdRef?.current,
+        (a as any).actionId,
+      );
+    },
+    replace_in_file: async (a, c, o) => {
+      await checkpoint(a.params, c.conversationIdRef?.current);
+      return executeReplaceInFile(
+        a.params,
+        bypass(o),
+        c.conversationIdRef?.current,
+        (a as any).actionId,
+      );
+    },
 
     list_files: async (a, c, o) => executeListFiles(a.params, bypass(o), c.folderPath),
     find_files: async (a) => (await executeFindFiles(a.params))?.output || null,
-    delete_file: async (a) => executeDeleteFile(a.params),
+    delete_file: async (a, c) => {
+      await checkpoint(a.params, c.conversationIdRef?.current);
+      return executeDeleteFile(a.params);
+    },
     grep: async (a) => executeGrep(a.params),
-    move_file: async (a) => executeMoveFile(a.params),
+    move_file: async (a, c) => {
+      const { file_path, target_folder_path } = a.params || {};
+      const conversationId = c.conversationIdRef?.current;
+      // Chỉ ghi nhận đích khi nguồn đã backup được, nếu không revert sẽ xoá mất file
+      if (target_folder_path && (await checkpoint(a.params, conversationId))) {
+        const fileName = String(file_path).split(/[\\/]/).pop();
+        const destination = `${String(target_folder_path).replace(/[\\/]$/, '')}/${fileName}`;
+        await checkpoint({ file_path: destination }, conversationId, false);
+      }
+      return executeMoveFile(a.params);
+    },
     run_command: async (a, ctx) => executeRunCommand(a, ctx),
 
     read_skill: async (a) => executeReadSkill(a.params || {}),
-    list_agents: async () => executeListAgents(),
-    create_agent: async (a) => executeCreateAgent(a.params),
-    send_message: async (a, ctx) => executeSendMessage(a.params, ctx),
-    delete_agent: async (a) => executeDeleteAgent(a.params),
+    ...workflowToolkit.executors,
     list_tasks: async (a) => executeListTasks(a.params),
     get_task: async (a) => executeGetTask(a.params),
     create_task: async (a) => executeCreateTask(a.params),
@@ -309,10 +265,7 @@ export const codeModule: ZenModule = {
     run_command: parseRunCommand,
 
     read_skill: parseReadSkill,
-    list_agents: parseListAgents,
-    create_agent: parseCreateAgent,
-    send_message: parseSendMessage,
-    delete_agent: parseDeleteAgent,
+    ...workflowToolkit.parsers,
     list_tasks: parseListTasks,
     get_task: parseGetTask,
     create_task: parseCreateTask,
@@ -335,10 +288,7 @@ export const codeModule: ZenModule = {
     replace_in_file: ReplaceInFileRenderer,
     run_command: RunCommandRenderer,
 
-    list_agents: ListAgentsRenderer,
-    create_agent: CreateAgentRenderer,
-    send_message: SendMessageRenderer,
-    delete_agent: DeleteAgentRenderer,
+    ...workflowToolkit.renderers,
     list_tasks: ListTasksRenderer,
     get_task: GetTaskRenderer,
     create_task: CreateTaskRenderer,
@@ -395,15 +345,8 @@ export const codeModule: ZenModule = {
             buildCodeToolFormatReminder(format as CodeToolFormat),
         },
       ],
-      [
-        'tester',
-        {
-          getCapabilities: () => TESTER_CAPABILITIES,
-          buildPrompt: buildTesterPrompt,
-          buildToolFormatReminder: (format) =>
-            buildCodeToolFormatReminder(format as CodeToolFormat),
-        },
-      ],
     ]),
   },
 };
+
+export default codeModule;

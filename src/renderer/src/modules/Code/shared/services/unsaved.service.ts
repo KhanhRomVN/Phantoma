@@ -13,13 +13,10 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Components ──
-import {
-  registerUnsavedProvider,
-  type UnsavedItem,
-} from '@renderer/providers/UnsavedProvider';
+import { registerUnsavedProvider, type UnsavedItem } from '../providers/UnsavedProvider';
 
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../stores/code.store';

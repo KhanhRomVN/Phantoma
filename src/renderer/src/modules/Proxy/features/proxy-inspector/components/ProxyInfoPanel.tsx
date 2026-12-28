@@ -7,8 +7,8 @@ import { flag } from '../../../shared/utils/format';
 import { useProxyInfo } from '../hooks/useProxyInfo';
 import CenteredState, {
   RetryButton,
-} from '@renderer/components/common/LaunchConfig/detail/CenteredState';
-import IpInfoBlocks from '@renderer/components/common/LaunchConfig/detail/IpInfoBlocks';
+} from '@renderer/modules/Proxy/features/proxy-inspector/components/ipinfo/CenteredState';
+import IpInfoBlocks from '@renderer/modules/Proxy/features/proxy-inspector/components/ipinfo/IpInfoBlocks';
 
 interface ProxyInfoPanelProps {
   host: string;

@@ -27,10 +27,10 @@ import {
 import { useAccentColors } from '@renderer/hooks/useAccentColors';
 
 import { useSessionTasks } from '../../features/projects/hooks/useSessionTasks';
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 import { getTempSessionName } from '../../features/projects/utils/session.util';
 import {
-  getProjectIdentity,
+  useProjectIdentity,
   ProjectIcon,
 } from '../../features/projects/components/ProjectCard/ProjectIcon';
 import { ArchivedTasksModal } from '../../features/tasks/components/modals/ArchivedTasksModal';
@@ -40,15 +40,7 @@ import { ArchivedTasksModal } from '../../features/tasks/components/modals/Archi
 // ─── Workspace header widgets (fake UI + inline mock data) ──────────────────
 
 type HeaderWidgetId =
-  | 'git'
-  | 'commit'
-  | 'agent'
-  | 'context'
-  | 'cost'
-  | 'timer'
-  | 'procs'
-  | 'layout'
-  | 'notifications';
+  'git' | 'commit' | 'agent' | 'context' | 'cost' | 'timer' | 'procs' | 'layout' | 'notifications';
 
 const HEADER_WIDGETS: { id: HeaderWidgetId; label: string; hint: string }[] = [
   { id: 'git', label: 'Git status', hint: 'ahead/behind + file thay doi' },
@@ -301,7 +293,6 @@ const CONTENT_HEADER_HEIGHT = 44;
 export function ContentHeaderBar() {
   const contentViewMode = useCodeStore((s) => s.contentViewMode);
 
-
   const currentProjectId = useCodeStore((s) => s.currentProjectId);
   const projectName = useCodeStore((s) => {
     const p = s.projects.find((p) => p.id === s.currentProjectId);
@@ -319,9 +310,10 @@ export function ContentHeaderBar() {
   const activeWorkspaceSessionId = useCodeStore((s) => s.activeWorkspaceSessionId);
 
   const { accentColors, toRgba } = useAccentColors();
+  const getProjectIdentity = useProjectIdentity();
   const identity = useMemo(
     () => getProjectIdentity((currentProjectId ?? '') + projectName),
-    [currentProjectId, projectName],
+    [getProjectIdentity, currentProjectId, projectName],
   );
 
   const [gitBranch, setBranch] = useState<string | null>(null);
@@ -434,7 +426,6 @@ export function ContentHeaderBar() {
             <span className="text-sm font-semibold text-text-primary truncate">Settings</span>
           )}
 
-
           {contentViewMode === 'workspace' && activeSession && (
             <>
               <span
@@ -529,7 +520,6 @@ export function ContentHeaderBar() {
               </button>
             </>
           )}
-
 
           {contentViewMode !== 'tasks' && contentViewMode !== 'settings' && (
             <Dropdown trigger="click" align="end">

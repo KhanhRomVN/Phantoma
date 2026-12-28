@@ -5,12 +5,12 @@ import { Button } from '@renderer/components/ui/Button';
 import { TONE_CLASS } from '../../../../../shared/constants/tone.constants';
 import { CANCEL_BTN, CONFIRM_BTN } from '../../../../../shared/components/FormBits';
 
-import type { FootprintPreset } from '@renderer/services/fingerprint-generator';
+import type { FootprintPreset } from '@renderer/services/fingerprint-generator.service';
 import type { Fork, ProxyItem } from '../../../../../shared/types';
 import { flagEmoji } from '../../../utils/proxy.util';
 import { Block } from './ConfigBits';
 
-import { FootprintPicker } from './FootprintPicker';
+import { FootprintPicker } from '@renderer/modules/Profile/features/browser/components/LaunchBrowserModal/ConfigPanel/FootprintPicker';
 import { LifecycleBlock } from './LifecycleBlock';
 import { ProxyPicker } from './ProxyPicker';
 

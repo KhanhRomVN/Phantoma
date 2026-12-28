@@ -18,7 +18,7 @@ import { AlignLeft } from 'lucide-react';
 import { forwardRef, useImperativeHandle, useRef, useState, useMemo } from 'react';
 
 // ── UI ──
-import CodeBlock, { CodeBlockRef } from '@renderer/components/common/CodeBlock';
+import CodeBlock, { CodeBlockRef } from '@renderer/components/block/CodeBlock';
 
 // ── Utils ──
 import hljs from 'highlight.js';

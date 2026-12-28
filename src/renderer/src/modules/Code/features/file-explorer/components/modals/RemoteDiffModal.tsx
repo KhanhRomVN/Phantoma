@@ -1,7 +1,7 @@
 // ─── Imports ────────────────────────────────────────────────────────────
 import { memo, useEffect, useMemo, useState } from 'react';
 import { Loader, GitBranch } from 'lucide-react';
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 import { Modal } from '@renderer/components/ui/Modal';
 import { ModalHeader } from '@renderer/components/ui/Modal/ModalHeader';
 import { ModalBody } from '@renderer/components/ui/Modal/ModalBody';

@@ -20,8 +20,8 @@ import { getToolLabel } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { ToolRow } from '../shared/tool-row';
 
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
-import CodeBlock from '@renderer/components/common/CodeBlock';
-import { FilePreviewModal } from '@renderer/components/common/FilePreviewModal';
+import CodeBlock from '@renderer/components/block/CodeBlock';
+import { FileContentModal } from '../../../shared/components/FileContentModal';
 import { MergedRendererProps } from '@renderer/modules/Code/shared/zen/zen-bridge';
 
 // ─── Helper ─────────────────────────────────────────────────────────────
@@ -295,7 +295,7 @@ export const ReplaceInFileRenderer: React.FC<MergedRendererProps> = ({
 
       </ToolRow>
 
-      <FilePreviewModal
+      <FileContentModal
         isOpen={isModalOpen}
         onClose={handleClosePreview}
         filePath={rawPath}

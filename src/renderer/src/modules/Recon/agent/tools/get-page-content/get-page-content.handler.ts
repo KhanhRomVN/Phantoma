@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * GetPageContentHandler — Xử lý tool get_page_content
  * Gọi IPC browser:getPageContent và format kết quả dạng markdown cho LLM.
@@ -11,7 +12,7 @@ export class GetPageContentHandler {
     maxChars?: number,
   ): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:getPageContent', {
+      const result = await ipcService.invoke('browser:getPageContent', {
         targetId,
         tabId,
       });

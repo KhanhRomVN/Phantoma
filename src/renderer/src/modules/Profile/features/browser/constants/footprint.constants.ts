@@ -1,1 +1,0 @@
-export * from '@renderer/components/common/LaunchConfig/constants/footprint';

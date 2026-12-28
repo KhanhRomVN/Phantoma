@@ -4,9 +4,9 @@ import { cn } from '@renderer/utils/cn';
 import { toastService } from '@renderer/components/ui/Toast';
 import { MethodBadge, tryFormatJson } from '../shared/http-render.utils';
 import { ToolRow } from '@renderer/modules/Code/agent/tools/shared/tool-row';
-import { BaseRendererProps } from '@renderer/components/Widgets/Zen/features/chat/types/renderer.types';
-import ErrorBlock from '@renderer/components/Widgets/Zen/features/chat/tools/error/ErrorBlock';
-import { getToolLabel } from '@renderer/components/Widgets/Zen/features/chat/registries/tag.registry';
+import { BaseRendererProps } from '@renderer/widgets/Zen/features/chat/types/tool/renderer.types';
+import ErrorBlock from '@renderer/widgets/Zen/features/chat/tools/error/ErrorBlock';
+import { getToolLabel } from '@renderer/widgets/Zen/features/chat/registries/tag.registry';
 
 interface GetHttpsDetailBlockProps {
   content: string;

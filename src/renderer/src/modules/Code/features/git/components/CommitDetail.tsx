@@ -31,7 +31,7 @@ import { ChangedFiles, type FileActions, type FileSelection, type FilesView } fr
 import { RefPill } from './GraphCell';
 
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';
@@ -588,9 +588,7 @@ export const CommitDetail = memo(function CommitDetail({
               .map((o) => ({
                 branch: o.branch,
                 count: files.filter(
-                  (f) =>
-                    (!isLocalView || f.unstaged || f.untracked) &&
-                    isInScope(f.path, o.paths),
+                  (f) => (!isLocalView || f.unstaged || f.untracked) && isInScope(f.path, o.paths),
                 ).length,
                 dots: (['warn', 'diff', 'error'] as const)
                   .filter((id) => byCategory[id].some((p) => isInScope(p, o.paths)))

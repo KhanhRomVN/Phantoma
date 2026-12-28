@@ -13,7 +13,7 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Electron ──
-import { app } from 'electron';
+import { app, dialog } from 'electron';
 
 // ── External ──
 // Removed @electron-toolkit/utils due to initialization error in dev mode
@@ -26,44 +26,35 @@ import * as fs from 'fs';
 import { setupLogger, logger } from './utils/logger';
 setupLogger();
 
-import { printWelcome } from './startup/welcome';
-printWelcome();
-
 // Import core modules
 import { windowManager } from './core/window/WindowManager';
 import { startShellServer, stopServers } from './services/server-spawner';
-import { setupKitsuHandlers, stopKitsuServer } from './services/kitsu-server';
-
-
 
 // Import IPC handlers
-import { setupAppHandlers } from './ipc/app/app.handlers';
 import { setupDialogHandlers } from './ipc/app/dialog.handlers';
 import { setupWindowHandlers } from './ipc/app/window.handlers';
 import { setupTargetLockHandlers } from './ipc/app/target-lock.handlers';
 
 import { setupRuntimeHandlers } from './ipc/app/runtime.handlers';
-import { setupDevicesHandlers } from './ipc/app/devices.handlers';
+import { setupBrowserForkHandlers } from './ipc/app/browser-fork.handlers';
+
 import { setupFSHandlers } from './ipc/workspace/fs.handlers';
+import { setupShellHandlers } from './ipc/workspace/shell.handlers';
 import { setupGitHandlers } from './ipc/workspace/git.handlers';
 import { setupBackupHandlers } from './ipc/data/backup.handlers';
 import { setupSqliteHandlers } from './ipc/data/sqlite.handlers';
-import { setupSkillHandlers } from './ipc/data/skill.handlers';
 import { setupConversationHandlers } from './ipc/data/conversation.handlers';
-
-
-import { registerCustomSchemes, setupMediaProtocol } from './utils/media-protocol';
+import { setupSkillHandlers } from './ipc/data/skill.handlers';
 
 import { createHash } from 'crypto';
-
-
-// Register custom schemes BEFORE app.ready
-registerCustomSchemes();
 
 if (!app.isPackaged) {
   const projectHash = createHash('md5').update(process.cwd()).digest('hex').slice(0, 8);
   app.setPath('userData', path.join(app.getPath('appData'), `${app.getName()}-dev-${projectHash}`));
-  app.commandLine.appendSwitch('remote-debugging-port', String(40000 + (parseInt(projectHash, 16) % 20000)));
+  app.commandLine.appendSwitch(
+    'remote-debugging-port',
+    String(40000 + (parseInt(projectHash, 16) % 20000)),
+  );
 }
 
 // Ensure certificate directory exists for http-mitm-proxy
@@ -79,32 +70,29 @@ try {
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 app.whenReady().then(() => {
-
   // Setup all IPC handlers
 
-  setupAppHandlers();
   setupFSHandlers();
+  setupShellHandlers();
   setupDialogHandlers();
   setupWindowHandlers();
   setupTargetLockHandlers();
-
   setupGitHandlers();
   setupBackupHandlers();
   setupSqliteHandlers();
-
-
-  setupSkillHandlers();
   setupConversationHandlers();
+  setupSkillHandlers();
   setupRuntimeHandlers();
-  setupDevicesHandlers();
-  setupKitsuHandlers();
-  setupMediaProtocol();
-
+  setupBrowserForkHandlers();
 
   // Packaged build: spawn shell server (emulate starts on-demand)
   startShellServer()
-    .catch((err) => logger.error('[Main] startShellServer failed:', err))
-    .finally(() => windowManager.createMainWindow());
+    .then(() => windowManager.createMainWindow())
+    .catch((err) => {
+      logger.error('[Main] startShellServer failed:', err);
+      dialog.showErrorBox('Phantoma', 'Gateway health check failed. The application will close.');
+      app.quit();
+    });
 
   let cleanedUp = false;
   app.on('before-quit', (event) => {
@@ -113,7 +101,7 @@ app.whenReady().then(() => {
     event.preventDefault();
 
     stopServers();
-    stopKitsuServer();
+
     app.quit();
   });
 

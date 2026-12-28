@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { CSSProperties, MouseEvent } from 'react';
 import { Terminal, Loader2, AlertTriangle } from 'lucide-react';
 import { cn } from '@renderer/utils/cn';
-import type { StoredTask } from '../../../../shared/services/task.service';
+import type { StoredTask } from '../../../../features/tasks/services/task.service';
 import {
   SessionStatus,
   TaskStatus,

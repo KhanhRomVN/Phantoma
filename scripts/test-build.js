@@ -1,7 +1,7 @@
 /**
  * Build nhanh bản test (--linux dir, không nén AppImage).
  * Chỉ build — chạy bằng `npm run test:latest`.
- * Nếu server/emulate đã có dist -> hỏi dùng lại hay build lại.
+ * Nếu gateway/emulate đã có dist -> hỏi dùng lại hay build lại.
  */
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -17,7 +17,7 @@ function run(cmd, args, opts = {}) {
 
 function serverDistExists() {
   return (
-    fs.existsSync(path.join(root, 'server', 'dist', 'index.js')) &&
+    fs.existsSync(path.join(root, 'gateway', 'dist', 'index.js')) &&
     fs.existsSync(path.join(root, 'emulate', 'dist', 'index.js')) &&
     fs.existsSync(path.join(root, 'profile-server', 'dist', 'index.js'))
   );
@@ -36,19 +36,19 @@ function ask(question) {
 async function main() {
   let rebuild = true;
   if (serverDistExists()) {
-    const ans = await ask('\u0110\u00e3 c\u00f3 dist (server + emulate). D\u00f9ng l\u1ea1i? [Y/n] ');
+    const ans = await ask('\u0110\u00e3 c\u00f3 dist (gateway + emulate). D\u00f9ng l\u1ea1i? [Y/n] ');
     rebuild = ans === 'n' || ans === 'no';
   }
 
   if (rebuild) {
     console.log('\u2192 server build');
-    run('node', ['scripts/build-server.js', 'server']);
+    run('node', ['scripts/build-server.js', 'gateway']);
     console.log('\u2192 emulate build');
     run('node', ['scripts/build-server.js', 'emulate']);
     console.log('\u2192 profile-server build');
     run('node', ['scripts/build-server.js', 'profile-server']);
   } else {
-    console.log('\u2192 Reusing existing server/emulate/profile-server dist');
+    console.log('\u2192 Reusing existing gateway/emulate/profile-server dist');
   }
 
   console.log('\u2192 electron-vite build');

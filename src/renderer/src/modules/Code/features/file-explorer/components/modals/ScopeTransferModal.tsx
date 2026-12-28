@@ -30,7 +30,7 @@ import { Button } from '@renderer/components/ui/Button/Button';
 
 // ── Services ──
 
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';
@@ -110,7 +110,8 @@ export function ScopeTransferModal({
     setDiffPath(null);
     setError('');
     setConflicts([]);
-    codeApi.git.branchSyncPreview(targetPath, sourceBranch)
+    codeApi.git
+      .branchSyncPreview(targetPath, sourceBranch)
       .then((res: { files?: SyncFile[] }) => {
         if (cancelled) return;
         const byPath = new Map<string, SyncFile>((res?.files ?? []).map((f) => [f.path, f]));
@@ -135,13 +136,19 @@ export function ScopeTransferModal({
     () => rows.filter((r) => !r.node.isDir && r.node.file).map((r) => r.node.file!.path),
     [rows],
   );
-  const chosen = useMemo(() => (files ?? []).filter((f) => !excluded.has(f.path)), [files, excluded]);
+  const chosen = useMemo(
+    () => (files ?? []).filter((f) => !excluded.has(f.path)),
+    [files, excluded],
+  );
   const totals = useMemo(
     () =>
-      chosen.reduce((acc, f) => ({ added: acc.added + f.added, deleted: acc.deleted + f.deleted }), {
-        added: 0,
-        deleted: 0,
-      }),
+      chosen.reduce(
+        (acc, f) => ({ added: acc.added + f.added, deleted: acc.deleted + f.deleted }),
+        {
+          added: 0,
+          deleted: 0,
+        },
+      ),
     [chosen],
   );
 
@@ -224,9 +231,7 @@ export function ScopeTransferModal({
       className={'w-[97vw] max-w-[2000px] h-[94vh] min-h-[70vh] max-h-[96vh]'}
     >
       <div
-        className={
-          'flex h-12 shrink-0 items-center gap-3 border-b border-text-secondary/20 px-4'
-        }
+        className={'flex h-12 shrink-0 items-center gap-3 border-b border-text-secondary/20 px-4'}
       >
         <span className={'shrink-0 text-[15px] font-semibold text-text-primary'}>
           Move changes to branch scope
@@ -235,7 +240,9 @@ export function ScopeTransferModal({
         <div className={'flex min-w-0 shrink-0 items-center gap-2'}>
           <div className={'flex h-9 min-w-0 max-w-[360px] items-center gap-2 px-2'}>
             <GitBranch className={'h-3.5 w-3.5 shrink-0 text-text-secondary'} />
-            <span className={'truncate font-mono text-[14px] text-text-primary'}>{sourceBranch}</span>
+            <span className={'truncate font-mono text-[14px] text-text-primary'}>
+              {sourceBranch}
+            </span>
           </div>
           <ArrowRight className={'h-4 w-4 shrink-0 text-text-secondary'} />
           <div className={'min-w-0 max-w-[360px]'}>
@@ -257,7 +264,10 @@ export function ScopeTransferModal({
                     key={t.branch}
                     icon={
                       <Check
-                        className={cn('h-3.5 w-3.5 text-primary', t.branch !== targetBranch && 'invisible')}
+                        className={cn(
+                          'h-3.5 w-3.5 text-primary',
+                          t.branch !== targetBranch && 'invisible',
+                        )}
                       />
                     }
                     onClick={() => setPicked(t.branch)}
@@ -351,7 +361,9 @@ export function ScopeTransferModal({
                       <Checkbox state={allState} onClick={() => selectAll(allState !== 'all')} />
                       <span className={'text-[13.5px] font-medium text-text-primary'}>
                         {chosen.length}
-                        <span className={'font-normal text-text-secondary'}>{` / ${files.length} files`}</span>
+                        <span
+                          className={'font-normal text-text-secondary'}
+                        >{` / ${files.length} files`}</span>
                       </span>
                       <span className={'flex-1'} />
                       <Counts added={totals.added} deleted={totals.deleted} />
@@ -403,7 +415,9 @@ export function ScopeTransferModal({
                       <div
                         key={node.path}
                         onClick={() =>
-                          node.isDir ? toggleCollapse(node.path) : setDiffPath(node.file?.path ?? null)
+                          node.isDir
+                            ? toggleCollapse(node.path)
+                            : setDiffPath(node.file?.path ?? null)
                         }
                         onContextMenu={(e) => {
                           e.preventDefault();
@@ -444,7 +458,10 @@ export function ScopeTransferModal({
                         {meta && node.file && (
                           <span
                             title={meta.label}
-                            className={cn('shrink-0 font-mono text-[13.5px] font-semibold', meta.cls)}
+                            className={cn(
+                              'shrink-0 font-mono text-[13.5px] font-semibold',
+                              meta.cls,
+                            )}
                           >
                             {node.file.status === 'added'
                               ? '(+)'

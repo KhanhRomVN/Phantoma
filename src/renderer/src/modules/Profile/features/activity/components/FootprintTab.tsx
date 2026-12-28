@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { MapPin, Repeat } from 'lucide-react';
 import { cn } from '@renderer/utils/cn';
 import type { BrowserSession, NetworkFootprint, Profile, SessionSite } from '../../../shared/types';
-import { profileApi } from '../../../shared/api/profile.api';
+import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
 import { formatDateTime, timeAgo } from '../../../shared/utils/format.util';
 import { mergeSessionSites, sessionToFootprint } from '../utils/footprint.util';
 import { Pill } from '../../../shared/components/Pill';
@@ -27,7 +27,12 @@ function Section({
     <section className="rounded-md bg-card-background p-3.5">
       <header className="mb-2 flex items-center gap-2 text-xs font-semibold text-text-primary">
         {Icon && (
-          <span className={cn('flex h-6 w-6 items-center justify-center rounded-md', TONE_CLASS[tone].icon)}>
+          <span
+            className={cn(
+              'flex h-6 w-6 items-center justify-center rounded-md',
+              TONE_CLASS[tone].icon,
+            )}
+          >
             <Icon className="h-3.5 w-3.5" />
           </span>
         )}
@@ -45,7 +50,10 @@ function Empty({ text }: { text: string }) {
 const signature = (f: NetworkFootprint): string =>
   [f.ip, f.device, f.platform, f.browser, f.screen, f.timezone].join('|');
 
-function collapseTimeline(list: NetworkFootprint[]): { timeline: NetworkFootprint[]; alias: Map<string, string> } {
+function collapseTimeline(list: NetworkFootprint[]): {
+  timeline: NetworkFootprint[];
+  alias: Map<string, string>;
+} {
   const asc = [...list].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   const out: NetworkFootprint[] = [];
   const alias = new Map<string, string>();
@@ -122,7 +130,12 @@ export function FootprintTab({ profile }: { profile: Profile }) {
       <div className="grid grid-cols-2 gap-2.5">
         {stats.map((s) => (
           <div key={s.label} className="rounded-md bg-card-background px-3 py-2">
-            <div className={cn('text-base font-semibold tabular-nums', TONE_CLASS[s.tone].pill.split(' ')[1])}>
+            <div
+              className={cn(
+                'text-base font-semibold tabular-nums',
+                TONE_CLASS[s.tone].pill.split(' ')[1],
+              )}
+            >
               {s.value}
             </div>
             <div className="text-[11px] text-text-secondary">{s.label}</div>
@@ -150,8 +163,14 @@ export function FootprintTab({ profile }: { profile: Profile }) {
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs font-medium text-text-primary">{f.ip}</span>
-                    <Pill tone={t.tone} dot={false}>{t.label}</Pill>
-                    {i === 0 && <Pill tone="success" dot={false}>Current</Pill>}
+                    <Pill tone={t.tone} dot={false}>
+                      {t.label}
+                    </Pill>
+                    {i === 0 && (
+                      <Pill tone="success" dot={false}>
+                        Current
+                      </Pill>
+                    )}
                     {f.changed && (
                       <Pill tone="warn" dot={false}>
                         <Repeat className="h-3 w-3" />
@@ -171,7 +190,6 @@ export function FootprintTab({ profile }: { profile: Profile }) {
           })}
         </ol>
       </Section>
-
     </div>
   );
 }

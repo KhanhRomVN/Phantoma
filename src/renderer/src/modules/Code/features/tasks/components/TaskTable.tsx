@@ -30,7 +30,7 @@ import {
 import { TaskEmptyState } from './TaskEmptyState';
 
 // ── Services ──
-import type { StoredTask, TaskStatus } from '../../../shared/services/task.service';
+import type { StoredTask, TaskStatus } from '../../../features/tasks/services/task.service';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';

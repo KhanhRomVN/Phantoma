@@ -3,7 +3,7 @@
 import React from 'react';
 
 // ── Components ──
-import { FilePreviewModal } from '@renderer/components/common/FilePreviewModal';
+import { FileContentModal } from '../../../shared/components/FileContentModal';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';
@@ -163,7 +163,7 @@ export const WriteToFileRenderer: React.FC<MergedRendererProps> = ({
         />
       )}
 
-      <FilePreviewModal
+      <FileContentModal
         isOpen={isModalOpen}
         onClose={handleClosePreview}
         filePath={rawPath}

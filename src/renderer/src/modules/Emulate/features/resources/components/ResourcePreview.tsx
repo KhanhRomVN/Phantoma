@@ -16,7 +16,7 @@ import { useState } from 'react';
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── UI ──
 import { Download, Cpu, FolderOpen, File } from 'lucide-react';
-import CodeBlock from '@renderer/components/common/CodeBlock';
+import CodeBlock from '@renderer/components/block/CodeBlock';
 
 // ── Types ──
 import { ResourceItem } from '../types/resource.types';

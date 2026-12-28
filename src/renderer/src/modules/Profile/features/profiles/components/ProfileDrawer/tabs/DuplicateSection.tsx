@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 import { useState } from 'react';
 import { ArrowUpRight, FolderOpen, Layers, Copy } from 'lucide-react';
 import {
@@ -54,7 +55,7 @@ interface DuplicateSectionProps {
 
 function openSourceFolder(location?: string): void {
   if (!location) return;
-  void (window as any).api?.invoke('shell:open-path', location);
+  void ipcService.invoke('shell:open-path', location);
 }
 
 export function DuplicateSection({ items, onOpen }: DuplicateSectionProps) {

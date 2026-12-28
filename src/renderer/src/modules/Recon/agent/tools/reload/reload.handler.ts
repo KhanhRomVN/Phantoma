@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * ReloadHandler — Xử lý tool reload
  * Gọi IPC browser:reload và format kết quả.
@@ -6,7 +7,7 @@
 export class ReloadHandler {
   public async handle(targetId: string, tabId?: string): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:reload', {
+      const result = await ipcService.invoke('browser:reload', {
         targetId,
         tabId,
       });

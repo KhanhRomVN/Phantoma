@@ -1,5 +1,6 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── React ──
+import { ipcService } from '@renderer/services/ipc.service';
 import { useEffect, useMemo, useState } from 'react';
 
 // ── UI ──
@@ -13,7 +14,7 @@ import { Button } from '@renderer/components/ui/Button';
 import { ChangedFiles, type FileSelection } from '../ChangedFiles';
 
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Utils ──
 import type { Commit, CommitFile } from '../../utils/graph.util';
@@ -34,7 +35,7 @@ interface ExportCommitModalProps {
 // ─── Functions ───────────────────────────────────────────────────────────────
 const pickFolder = async (): Promise<string | null> => {
   try {
-    const result = await (window as any).electron.ipcRenderer.invoke('dialog:select-paths', {
+    const result = await ipcService.invoke('dialog:select-paths', {
       kind: 'folder',
     });
     return result?.success && result?.paths?.[0] ? result.paths[0] : null;
@@ -145,8 +146,7 @@ export function ExportCommitModal({
   };
 
   // ── Derived ──
-  const canExport =
-    !!commit && checked.size > 0 && !!dest && !!folderName.trim() && !submitting;
+  const canExport = !!commit && checked.size > 0 && !!dest && !!folderName.trim() && !submitting;
 
   // ── Handlers ──
   const handleExport = async () => {
@@ -155,7 +155,12 @@ export function ExportCommitModal({
     setError('');
     try {
       const target = `${dest.replace(/\/+$/, '')}/${folderName.trim()}`;
-      const res = await codeApi.git.exportCommit(projectPath, commit.hash, Array.from(checked), target);
+      const res = await codeApi.git.exportCommit(
+        projectPath,
+        commit.hash,
+        Array.from(checked),
+        target,
+      );
       if (res?.error) {
         setError(res.error);
         onDone('Export failed', 'error', String(res.error).split('\n')[0]);
@@ -246,15 +251,23 @@ export function ExportCommitModal({
           <div className="max-h-[200px] overflow-y-auto rounded-md border border-border bg-input-background/40 px-3 py-2 font-mono text-[12.5px]">
             <div className="flex h-6 items-center gap-1.5 text-text-secondary">
               <Folder className="h-3.5 w-3.5" />
-              <span className="truncate">{dest ? `${dest.replace(/\/+$/, '')}/` : '<destination>/'}</span>
+              <span className="truncate">
+                {dest ? `${dest.replace(/\/+$/, '')}/` : '<destination>/'}
+              </span>
             </div>
             <div className="flex h-6 items-center gap-1.5" style={{ paddingLeft: 16 }}>
               <span className="text-text-secondary/40">└</span>
               <Folder className="h-3.5 w-3.5 text-primary" />
-              <span className="truncate font-semibold text-text-primary">{folderName || '<folder name>'}</span>
+              <span className="truncate font-semibold text-text-primary">
+                {folderName || '<folder name>'}
+              </span>
             </div>
             {preview.rows.map((row, i) => (
-              <div key={i} className="flex h-6 items-center gap-1.5" style={{ paddingLeft: row.depth * 16 }}>
+              <div
+                key={i}
+                className="flex h-6 items-center gap-1.5"
+                style={{ paddingLeft: row.depth * 16 }}
+              >
                 <span className="text-text-secondary/40">└</span>
                 {row.dir && <Folder className="h-3.5 w-3.5 text-text-secondary" />}
                 <span className="truncate text-text-secondary">{row.label}</span>

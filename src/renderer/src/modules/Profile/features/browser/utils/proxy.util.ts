@@ -1,2 +1,2 @@
 // Re-export from shared utilities
-export * from '@shared/utils/proxy.utils';
+export * from '@renderer/modules/Proxy/shared/utils/proxy.utils';

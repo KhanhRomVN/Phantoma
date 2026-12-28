@@ -1,5 +1,5 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
-import { terminalClient } from '../../../shared/services/terminal.client';
+import { terminalClient } from '../../../shared/services/terminal.service';
 import { toastService } from '@renderer/components/ui/Toast';
 import { useEffect, useRef, useState } from 'react';
 import { Terminal as XTerm } from '@xterm/xterm';

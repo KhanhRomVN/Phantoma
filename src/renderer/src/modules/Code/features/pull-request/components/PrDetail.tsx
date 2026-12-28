@@ -1,5 +1,6 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── React ──
+import { ipcService } from '@renderer/services/ipc.service';
 import { memo, useState } from 'react';
 
 // ── UI ──
@@ -27,7 +28,6 @@ import { PrConversation } from './PrConversation';
 import { PrFiles } from './PrFiles';
 
 // ── Services ──
-import { shellIpc } from '@renderer/ipc/shell.ipc';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';
@@ -174,7 +174,7 @@ export const PrDetail = memo(function PrDetail({
         <div className={'flex flex-wrap items-center gap-2'}>
           <button
             className={BTN}
-            onClick={() => void shellIpc.openExternal(detail.url)}
+            onClick={() => void ipcService.shell.openExternal(detail.url)}
           >
             <ExternalLink className={'w-3.5 h-3.5'} />
             Open on GitHub

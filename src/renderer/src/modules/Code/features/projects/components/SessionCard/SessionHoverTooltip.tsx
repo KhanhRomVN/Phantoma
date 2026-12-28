@@ -3,7 +3,7 @@ import { TOOLTIP_CLASS } from '../../../../app/layout/FooterBar';
 import { useCodeStore } from '../../../../shared/stores/code.store';
 import { useSessionTasks } from '../../hooks/useSessionTasks';
 import { useWorkflowSubTasks } from '../../hooks/useWorkflowSubTasks';
-import type { StoredTask } from '../../../../shared/services/task.service';
+import type { StoredTask } from '../../../../features/tasks/services/task.service';
 import { SessionInfo } from '../../types/session.types';
 import {
   STATUS_LABELS,

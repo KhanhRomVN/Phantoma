@@ -19,7 +19,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { toastService } from '@renderer/components/ui/Toast';
 
 // ── Services ──
-import { dataService } from '../../../shared/services/emulate-api.service';
+import { dataService } from '@renderer/modules/Emulate/shared/emulate.api';
 
 // ── Types ──
 import { TargetTab } from '@renderer/modules/Emulate/features/targets/types/target.types';
@@ -148,7 +148,11 @@ export function useTargetData(options: UseTargetDataOptions = {}): UseTargetData
       try {
         const created = await dataService.createTarget(input);
         setTargets((prev) => [...prev, created]);
-        toastService.show({ variant: 'success', title: 'Target created', description: created.title });
+        toastService.show({
+          variant: 'success',
+          title: 'Target created',
+          description: created.title,
+        });
         return created;
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to create target');

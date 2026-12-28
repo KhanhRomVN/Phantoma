@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * ListTabsHandler — Xử lý tool list_tabs
  * Gọi IPC browser:listTabs và format kết quả dạng text table cho LLM.
@@ -6,7 +7,7 @@
 export class ListTabsHandler {
   public async handle(targetId: string): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:listTabs', targetId);
+      const result = await ipcService.invoke('browser:listTabs', targetId);
 
       if (!result.success) {
         return { success: false, error: result.error || 'Failed to list tabs' };

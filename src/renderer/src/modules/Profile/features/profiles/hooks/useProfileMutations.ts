@@ -1,5 +1,5 @@
 import { toastService } from '@renderer/components/ui/Toast';
-import { profileApi } from '../../../shared/api/profile.api';
+import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
 import type { Profile as ProfileRecord, ProfileSource } from '../../../shared/types';
 import type { ProfileDraft } from '../components/modals/CreateProfileModal/create-profile-modal.types';
 import type { GroupDraft } from '../components/modals/GroupModal';
@@ -45,7 +45,11 @@ export function useProfileMutations({
       setSelectedId(record.id);
       setQueryDrawer(null);
       setDialog(null);
-      toastService.show({ variant: 'success', title: 'Profile created', description: record.email });
+      toastService.show({
+        variant: 'success',
+        title: 'Profile created',
+        description: record.email,
+      });
     });
   };
 
@@ -138,5 +142,13 @@ export function useProfileMutations({
     });
   };
 
-  return { createProfile, importProfiles, assignGroup, renameGroup, deleteGroup, confirmDelete, openProfileFolder };
+  return {
+    createProfile,
+    importProfiles,
+    assignGroup,
+    renameGroup,
+    deleteGroup,
+    confirmDelete,
+    openProfileFolder,
+  };
 }

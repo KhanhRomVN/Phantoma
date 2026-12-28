@@ -15,8 +15,8 @@ import { CAPABILITIES as RECON_WEB_CAPABILITIES } from './agent/prompts/web-coll
 import { CAPABILITIES as RECON_LOCAL_CAPABILITIES } from './agent/prompts/local-operator/config';
 import { CAPABILITIES as RECON_VERIFIER_CAPABILITIES } from './agent/prompts/verifier/config';
 import { CAPABILITIES as RECON_SYNTH_CAPABILITIES } from './agent/prompts/synthesizer/config';
-import { ZenModule } from '@renderer/components/Widgets/Zen/features/chat/types/zen_module.types';
-import { rendererMapFromGlob } from '@renderer/components/Widgets/Zen/features/chat/utils/renderer_helpers';
+import { ZenModule } from '@renderer/widgets/Zen/features/chat/types/agent/zen_module.types';
+import { rendererMapFromGlob } from '@renderer/widgets/Zen/features/chat/utils/renderer_helpers';
 
 const unwrap =
   (fn: any): ZenModule['executors'][string] =>
@@ -136,3 +136,5 @@ export const reconModule: ZenModule = {
     ]),
   },
 };
+
+export default reconModule;

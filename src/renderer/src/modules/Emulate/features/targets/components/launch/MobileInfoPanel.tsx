@@ -5,8 +5,8 @@
 
 import { Smartphone, SmartphoneNfc } from 'lucide-react';
 
-import { CenteredState } from '@renderer/components/common/LaunchConfig/detail/CenteredState';
-import { DetailCard, KV } from '@renderer/components/common/LaunchConfig/detail/DetailBits';
+import { CenteredState } from '@renderer/modules/Emulate/features/targets/components/launch/detail/CenteredState';
+import { DetailCard, KV } from '@renderer/components/common/DetailBits';
 
 import type { TargetTab } from '@renderer/modules/Emulate/features/targets/types/target.types';
 import type { DeviceItem } from './TargetPanel';

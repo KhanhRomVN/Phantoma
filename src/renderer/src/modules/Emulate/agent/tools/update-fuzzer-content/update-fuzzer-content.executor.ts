@@ -1,17 +1,13 @@
 import type { UpdateFuzzerContentParams } from './update-fuzzer-content.parser';
-import {
-  UpdateFuzzerContentHandler,
-  type FuzzerTarget,
-} from './update-fuzzer-content.handler';
+import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
 import { resolveFuzzer } from '../../../features/fuzzer/utils/fuzzer-resolver.util';
 import { runTool } from '../shared/tool-result.util';
 import { FuzzyMatcher } from '@renderer/utils/fuzzy-matcher.util';
 
-const handler = new UpdateFuzzerContentHandler();
 const TOOL = '[update_fuzzer_content]';
 const MAX_FUZZY_SCORE = 0.3;
 
-/** Execute update_fuzzer_content tool — replace text trong file fuzzer qua handler IPC */
+/** Execute update_fuzzer_content tool — replace text trong nội dung fuzzer qua API của emulate */
 export async function executeUpdateFuzzerContent(
   params: UpdateFuzzerContentParams,
   contextTargetId?: string | null,
@@ -20,7 +16,7 @@ export async function executeUpdateFuzzerContent(
     if (!params.fuzzer_id) throw new Error('fuzzer_id is required');
     if (!params.target) throw new Error('target is required');
 
-    const target = params.target as FuzzerTarget;
+    const target = params.target as 'params' | 'headers' | 'body';
     const oldContent = params.old_content || '';
     const newContent = params.new_content || '';
 
@@ -31,23 +27,7 @@ export async function executeUpdateFuzzerContent(
     );
     if (resolved.error !== undefined) return resolved.error;
 
-    const filePath = await handler.getFilePath(resolved.targetId, resolved.req.id, target);
-
-    let fileContent: string;
-    try {
-      fileContent = await handler.readFile(filePath);
-    } catch (readErr: any) {
-      console.warn(
-        `[UpdateFuzzerContentExecutor] File not found: ${filePath} (${readErr.message || String(readErr)})`,
-      );
-      const defaultContent = target === 'body' ? '' : '[]';
-      try {
-        await handler.writeFile(filePath, defaultContent);
-        fileContent = defaultContent;
-      } catch (writeErr: any) {
-        return `${TOOL} Error: Cannot create file: ${writeErr.message || String(writeErr)}`;
-      }
-    }
+    const fileContent = resolved.req[target] ?? '';
 
     const normalizedContent = fileContent.replace(/\r\n/g, '\n');
     const normalizedOld = oldContent.replace(/\r\n/g, '\n');
@@ -77,21 +57,14 @@ export async function executeUpdateFuzzerContent(
         finalContent = JSON.stringify(JSON.parse(updatedContent), null, 2);
       } catch (parseErr) {
         const reason = parseErr instanceof Error ? parseErr.message : String(parseErr);
-        return `${TOOL} Error: Result is not valid JSON\n\nInvalid content:\n${updatedContent}\n\nParse error: ${reason}\n\n⚠️ Original file content has been preserved.\n\nSuggestion: Check your new_content syntax.`;
+        return `${TOOL} Error: Result is not valid JSON\n\nInvalid content:\n${updatedContent}\n\nParse error: ${reason}\n\n⚠️ Original content has been preserved.\n\nSuggestion: Check your new_content syntax.`;
       }
     }
 
-    try {
-      await handler.writeFile(filePath, finalContent);
-    } catch (writeErr: any) {
-      const reason = writeErr.message || String(writeErr);
-      try {
-        await handler.writeFile(filePath, fileContent);
-        return `${TOOL} Error: Failed to write file: ${reason}\n\n⚠️ Original content has been restored.`;
-      } catch {
-        return `${TOOL} Error: Failed to write file: ${reason}\n\n⚠️ CRITICAL: Could not restore backup. Manual recovery may be needed.`;
-      }
-    }
+    const saved = await emulateApi.updateRequest(resolved.targetId, resolved.req.id, {
+      [target]: finalContent,
+    });
+    if (!saved.success) return `${TOOL} Error: Failed to update ${target}: ${saved.error}`;
 
     window.dispatchEvent(new CustomEvent('fuzzer-updated'));
     return `${TOOL} Updated ${params.fuzzer_id} ${target}`;

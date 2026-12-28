@@ -1,8 +1,9 @@
+import { ipcService } from '@renderer/services/ipc.service';
 import type { KitsuApp } from '../../../shared/types/kitsu.types';
 import { useState } from 'react';
 import { Modal } from '@renderer/components/ui/Modal';
 import { getFileIconPath, getFolderIconPath } from '../../../../../utils/file-icon';
-import { kitsuApi } from '../../../shared/infrastructure/api/kitsu.api';
+import { kitsuApi } from '@renderer/modules/Kitsu/shared/kitsu.api';
 import { loadProjects } from '../infrastructure/project.loader';
 import { Btn } from '../../../shared/components/buttons/btn';
 import { Icon } from '../../../shared/components/icons/icon';
@@ -16,7 +17,7 @@ import { baseName, slug } from '../../../shared/utils/paths';
 import { GENRES } from '../constants/project.constants';
 
 const TREE =
-  "[&>*]:relative [&>*]:flex-none [&>*]:!py-1 [&>*]:!pl-[22px] [&>*]:!pr-2 [&>*]:before:absolute [&>*]:before:left-0 [&>*]:before:top-0 [&>*]:before:box-border [&>*]:before:h-1/2 [&>*]:before:w-4 [&>*]:before:rounded-bl-lg [&>*]:before:border-b [&>*]:before:border-l [&>*]:before:border-border [&>*:not(:last-child)]:after:absolute [&>*:not(:last-child)]:after:bottom-0 [&>*:not(:last-child)]:after:left-0 [&>*:not(:last-child)]:after:top-0 [&>*:not(:last-child)]:after:border-l [&>*:not(:last-child)]:after:border-border";
+  '[&>*]:relative [&>*]:flex-none [&>*]:!py-1 [&>*]:!pl-[22px] [&>*]:!pr-2 [&>*]:before:absolute [&>*]:before:left-0 [&>*]:before:top-0 [&>*]:before:box-border [&>*]:before:h-1/2 [&>*]:before:w-4 [&>*]:before:rounded-bl-lg [&>*]:before:border-b [&>*]:before:border-l [&>*]:before:border-border [&>*:not(:last-child)]:after:absolute [&>*:not(:last-child)]:after:bottom-0 [&>*:not(:last-child)]:after:left-0 [&>*:not(:last-child)]:after:top-0 [&>*:not(:last-child)]:after:border-l [&>*:not(:last-child)]:after:border-border';
 
 export function AddProjectDialog({ app, onClose }: { app: KitsuApp; onClose: () => void }) {
   const [step, setStep] = useState(0),
@@ -44,12 +45,14 @@ export function AddProjectDialog({ app, onClose }: { app: KitsuApp; onClose: () 
     loadTree(path.replace(/[\\/][^\\/]+$/, ''));
   };
   const browse = async (apply: any) => {
-    const res = await window.api.invoke('dialog:select-paths', { kind: 'folder' });
+    const res = await ipcService.invoke('dialog:select-paths', { kind: 'folder' });
     if (res.success && res.paths[0]) apply(res.paths[0]);
   };
   const loadTree = async (path: any) => {
     try {
-      const list = await window.api.invoke('fs:read-dir', path);
+      const list = await kitsuApi.get<{ name: string; type: 'file' | 'folder' }[]>(
+        `/fs/read-dir?path=${encodeURIComponent(path)}`,
+      );
       const visible = list
         .filter((x: any) => !x.name.startsWith('.'))
         .sort((a: any, b: any) =>
@@ -207,7 +210,9 @@ export function AddProjectDialog({ app, onClose }: { app: KitsuApp; onClose: () 
                             Choose another folder
                           </button>
                         </div>
-                        <div className={`${TREE} ml-2.5 flex min-h-0 flex-col overflow-auto font-mono text-[12.5px]`}>
+                        <div
+                          className={`${TREE} ml-2.5 flex min-h-0 flex-col overflow-auto font-mono text-[12.5px]`}
+                        >
                           {mode === 'new' && (
                             <div className="flex items-center gap-2 px-2 py-0.5 text-primary">
                               <img

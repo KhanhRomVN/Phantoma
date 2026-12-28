@@ -12,7 +12,7 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Services ──
-import { terminalClient } from '../../../shared/services/terminal.client';
+import { terminalClient } from '../../../shared/services/terminal.service';
 
 // ─── Interfaces ─────────────────────────────────────────────────────────
 

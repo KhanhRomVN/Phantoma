@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * BackHandler — Xử lý tool back
  * Gọi IPC browser:back và format kết quả.
@@ -6,7 +7,7 @@
 export class BackHandler {
   public async handle(targetId: string, tabId?: string): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:back', {
+      const result = await ipcService.invoke('browser:back', {
         targetId,
         tabId,
       });

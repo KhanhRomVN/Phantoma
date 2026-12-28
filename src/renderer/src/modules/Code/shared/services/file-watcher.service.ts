@@ -1,4 +1,3 @@
-import { watchIpc } from '../ipc/watch.ipc';
 /**
  * ------------------------------------------------------------------
  * File Watcher Service
@@ -31,13 +30,13 @@ import { watchIpc } from '../ipc/watch.ipc';
 
 // ─── Imports ────────────────────────────────────────────────────────────
 
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
+import { getCodeServiceUrl } from '@renderer/modules/Code/code.api';
 
 // ─── Interfaces ─────────────────────────────────────────────────────────
 interface WatchedFile {
   filePath: string;
   language: string;
-  unsubscribe: () => void;
   lastContent: string;
   lastAccessTime: number;
   cleanupTimer?: NodeJS.Timeout;
@@ -60,6 +59,8 @@ class FileWatcherService {
   private watchedFiles: Map<string, WatchedFile> = new Map();
   private changeListeners: Set<FileChangeListener> = new Set();
   private isInitialized = false;
+  private source: EventSource | null = null;
+  private connectTimer?: NodeJS.Timeout;
 
   initialize() {
     if (this.isInitialized) return;
@@ -132,73 +133,57 @@ class FileWatcherService {
     this.scheduleCleanup(filePath);
   }
 
+  // Một stream cho mọi file: trình duyệt giới hạn số kết nối HTTP/1.1 tới cùng host
+  private scheduleConnect() {
+    clearTimeout(this.connectTimer);
+    this.connectTimer = setTimeout(() => void this.connect(), 100);
+  }
+
+  private async connect() {
+    const base = await getCodeServiceUrl();
+    this.source?.close();
+    this.source = null;
+    if (this.watchedFiles.size === 0) return;
+
+    const query = new URLSearchParams(this.getWatchedFiles().map((filePath) => ['path', filePath]));
+    this.source = new EventSource(`${base}/api/v1/fs/watch-file?${query}`);
+    this.source.addEventListener('file-changed', (e) => {
+      void this.handleChange(JSON.parse((e as MessageEvent<string>).data));
+    });
+  }
+
+  private async handleChange({ filePath, mtime }: { filePath: string; mtime: number }) {
+    if (!this.watchedFiles.has(filePath)) return;
+    this.touchFile(filePath);
+    try {
+      const content = await codeApi.fs.readFile(filePath, true);
+      const watched = this.watchedFiles.get(filePath);
+      if (!watched || watched.lastContent === content) return;
+      watched.lastContent = content;
+      this.notifyListeners({ filePath, content, mtime });
+    } catch (err) {
+      console.error('[FileWatcherService] Error handling file change:', filePath, err);
+    }
+  }
+
   /**
    * Start watching a file for external changes
    * If already watching, just touch it and return
    */
   async watchFile(filePath: string, language: string, initialContent: string) {
-    // Already watching this file - just touch it
     if (this.watchedFiles.has(filePath)) {
       this.touchFile(filePath);
       return;
     }
 
-    // Register watcher with main process
-    try {
-      await watchIpc.watchFile(filePath);
-    } catch (err) {
-      console.error('[FileWatcherService] ❌ Failed to start watch:', filePath, err);
-      return;
-    }
-
-    // Listen for file changes
-    const unsubscribe = watchIpc.onFileChanged(
-      async (_event: any, data: { filePath: string; mtime: number }) => {
-        if (data.filePath !== filePath) return;
-
-        // Touch file to reset cleanup timer
-        this.touchFile(filePath);
-
-        try {
-          // Read new content
-          const newContent = await codeApi.fs.readFile(filePath, true);
-
-          const watched = this.watchedFiles.get(filePath);
-          if (!watched) return;
-
-          // Skip if content hasn't actually changed
-          if (watched.lastContent === newContent) {
-            return;
-          }
-
-          // Update stored content
-          watched.lastContent = newContent;
-
-          // Notify UI listeners (for updating editor content)
-          this.notifyListeners({
-            filePath,
-            content: newContent,
-            mtime: data.mtime,
-          });
-        } catch (err) {
-          console.error('[FileWatcherService] ❌ Error handling file change:', err);
-        }
-      },
-    );
-
-    // Store watcher info
-    const watched: WatchedFile = {
+    this.watchedFiles.set(filePath, {
       filePath,
       language,
-      unsubscribe,
       lastContent: initialContent,
       lastAccessTime: Date.now(),
-    };
-
-    this.watchedFiles.set(filePath, watched);
-
-    // Schedule initial cleanup
+    });
     this.scheduleCleanup(filePath);
+    this.scheduleConnect();
   }
 
   /**
@@ -225,17 +210,8 @@ class FileWatcherService {
       clearTimeout(watched.cleanupTimer);
     }
 
-    // Unsubscribe from IPC events
-    watched.unsubscribe();
-
-    // Unregister from main process
-    try {
-      await watchIpc.unwatchFile(filePath);
-    } catch (err) {
-      console.error('[FileWatcherService] ❌ Error unwatching:', err);
-    }
-
     this.watchedFiles.delete(filePath);
+    this.scheduleConnect();
   }
 
   /**

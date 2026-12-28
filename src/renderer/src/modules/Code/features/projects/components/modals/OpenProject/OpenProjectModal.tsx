@@ -1,5 +1,6 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── React ──
+import { ipcService } from '@renderer/services/ipc.service';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 
 // ── UI ──
@@ -29,8 +30,7 @@ import { LanguageBadgeIcon } from './LanguageBadgeIcon';
 import { SectionTitle, EmptyState, ProjectDetailPanel } from './ProjectDetailPanel';
 
 // ── Services ──
-import { dialogIpc } from '@renderer/ipc/dialog.ipc';
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../../../../../shared/stores/code.store';
@@ -125,7 +125,8 @@ export function OpenProjectModal({ isOpen, onClose, onProjectAdded }: OpenProjec
     codeApi.fs
       .listDir(dir)
       .then((res) => {
-        if (!cancelled) setDestEntries(Array.isArray(res) ? res.map((f: any) => f.name || f) : null);
+        if (!cancelled)
+          setDestEntries(Array.isArray(res) ? res.map((f: any) => f.name || f) : null);
       })
       .catch(() => {
         if (!cancelled) setDestEntries(null);
@@ -137,12 +138,16 @@ export function OpenProjectModal({ isOpen, onClose, onProjectAdded }: OpenProjec
 
   // ── Derived ──
   const cloneLogoCandidates = remoteLogos[cloneUrl.trim()] ?? [];
-  const effectiveCloneLogo = cloneLogoCandidates.some((c) => c.path === cloneLogo) ? cloneLogo : null;
+  const effectiveCloneLogo = cloneLogoCandidates.some((c) => c.path === cloneLogo)
+    ? cloneLogo
+    : null;
   const finalCloneDest = `${cloneDest.trim().replace(/\/+$/, '')}/${cloneFolderName.trim()}`;
   const folderConflict: 'exists' | 'added' | null =
     cloneFolderName.trim() && destEntries?.includes(cloneFolderName.trim())
       ? 'exists'
-      : cloneFolderName.trim() && cloneDest.trim() && projects.some((p) => p.path === finalCloneDest)
+      : cloneFolderName.trim() &&
+          cloneDest.trim() &&
+          projects.some((p) => p.path === finalCloneDest)
         ? 'added'
         : null;
   const suggestedFolderName = (() => {
@@ -304,7 +309,7 @@ export function OpenProjectModal({ isOpen, onClose, onProjectAdded }: OpenProjec
   // ── Derived ──
   const pickDirectory = async (_title: string): Promise<string | null> => {
     try {
-      const result = await dialogIpc.selectPaths({ kind: 'folder' });
+      const result = await ipcService.dialog.selectPaths({ kind: 'folder' });
       return result?.success && result.paths?.[0] ? result.paths[0] : null;
     } catch (err) {
       console.error('[OpenProjectModal] Browse failed:', err);
@@ -331,7 +336,6 @@ export function OpenProjectModal({ isOpen, onClose, onProjectAdded }: OpenProjec
     const picked = await pickDirectory('Select Clone Destination');
     if (picked) setCloneDest(picked);
   };
-
 
   // ── State ──
   const [pendingDup, setPendingDup] = useState<{
@@ -647,16 +651,28 @@ export function OpenProjectModal({ isOpen, onClose, onProjectAdded }: OpenProjec
           )}
         >
           {opts.logoSrc ? (
-            <img src={opts.logoSrc} alt="" className="w-full h-full object-contain" draggable={false} />
+            <img
+              src={opts.logoSrc}
+              alt=""
+              className="w-full h-full object-contain"
+              draggable={false}
+            />
           ) : opts.logoPath ? (
-            <ProjectLogoImage path={opts.logoPath} side={64} className="w-full h-full object-contain" />
+            <ProjectLogoImage
+              path={opts.logoPath}
+              side={64}
+              className="w-full h-full object-contain"
+            />
           ) : (
             <LanguageBadgeIcon stack={opts.stack} />
           )}
         </div>
         <div className="flex-1 min-w-0 text-left">
           <div className="font-medium text-[13px] text-text-primary truncate">{opts.name}</div>
-          <small className="block text-[11px] font-mono text-text-secondary truncate" title={opts.path}>
+          <small
+            className="block text-[11px] font-mono text-text-secondary truncate"
+            title={opts.path}
+          >
             {opts.path}
           </small>
         </div>
@@ -803,7 +819,8 @@ export function OpenProjectModal({ isOpen, onClose, onProjectAdded }: OpenProjec
                         selected: true,
                         stack: remoteStack[cloneUrl.trim()],
                         logoPath: null,
-                        logoSrc: cloneLogoCandidates.find((c) => c.path === effectiveCloneLogo)?.src,
+                        logoSrc: cloneLogoCandidates.find((c) => c.path === effectiveCloneLogo)
+                          ?.src,
                         onSelect: () => {},
                       })}
                     </div>
@@ -863,7 +880,11 @@ export function OpenProjectModal({ isOpen, onClose, onProjectAdded }: OpenProjec
                 : 'bg-primary/10 text-primary/40 cursor-not-allowed hover:bg-primary/10',
             )}
           >
-            {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+            {loading ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Sparkles className="w-3.5 h-3.5" />
+            )}
             {actionLabel}
           </Button>
         </div>

@@ -8,7 +8,7 @@ import { X, AlertCircle } from 'lucide-react';
 import { Button } from '@renderer/components/ui/Button';
 
 // ── Services ──
-import type { TaskStatus } from '../../../../../shared/services/task.service';
+import type { TaskStatus } from '../../../../../features/tasks/services/task.service';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';

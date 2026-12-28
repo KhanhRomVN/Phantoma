@@ -1,4 +1,4 @@
-export { sourcesApi } from './api/source.api';
+export { sourcesApi } from '@renderer/modules/Proxy/shared/proxy.api';
 export { useSources } from './hooks/useSources';
 export { SourceBar } from './components/SourceBar/SourceBar';
 export { SourceModal } from './modals/SourceModal/SourceModal';

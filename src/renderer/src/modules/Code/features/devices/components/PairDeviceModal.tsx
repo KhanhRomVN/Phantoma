@@ -1,5 +1,6 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── React ──
+import { ipcService } from '@renderer/services/ipc.service';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 // ── UI ──
@@ -65,7 +66,7 @@ export function PairDeviceModal({ isOpen, onClose, onPaired }: PairDeviceModalPr
     setSession(null);
     setPending(null);
     try {
-      const next = (await window.api.invoke('devices:pair-start')) as PairingSession;
+      const next = (await ipcService.invoke('devices:pair-start')) as PairingSession;
       setSession(next);
       setAddress(next.addresses[0] ?? '');
     } catch (e) {
@@ -78,26 +79,26 @@ export function PairDeviceModal({ isOpen, onClose, onPaired }: PairDeviceModalPr
     void start();
     // Bạn có thể xóa dòng này nếu chắc chắn không còn cần nữa
     console.log('[PairDebug] modal listening devices:paired');
-    const off = window.api.on('devices:paired', (_event: unknown, device: PairedMobile) => {
+    const off = ipcService.on('devices:paired', (_event: unknown, device: PairedMobile) => {
       // Bạn có thể xóa dòng này nếu chắc chắn không còn cần nữa
       console.log('[PairDebug] modal received devices:paired', device.ip);
       callbacks.current.onPaired(device);
       callbacks.current.onClose();
     });
-    const offPending = window.api.on(
+    const offPending = ipcService.on(
       'devices:pair-pending',
       (_event: unknown, payload: NonNullable<typeof pending>) => {
         setPending(payload);
       },
     );
-    const offRejected = window.api.on('devices:pair-rejected', () => {
+    const offRejected = ipcService.on('devices:pair-rejected', () => {
       void start();
     });
     return () => {
       off();
       offPending();
       offRejected();
-      void window.api.invoke('devices:pair-stop');
+      void ipcService.invoke('devices:pair-stop');
     };
   }, [isOpen, start]);
 

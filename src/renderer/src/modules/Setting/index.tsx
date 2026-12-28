@@ -4,7 +4,7 @@ import { GROUPS, TABS, TAB_TONE, getTab } from './nav';
 import type { SettingTabId } from './types';
 import { Badge, TONE, TabToneContext } from './components/shared';
 import type { Tone } from './components/shared';
-import General from './components/General';
+import Connection from './components/Connection';
 import Interface from './components/Interface';
 import Notifications from './components/Notifications';
 import Shortcuts from './components/Shortcuts';
@@ -16,7 +16,7 @@ import Security from './components/Security';
 import About from './components/About';
 
 const VIEWS: Record<SettingTabId, React.FC> = {
-  general: General,
+  connection: Connection,
   interface: Interface,
   notifications: Notifications,
   shortcuts: Shortcuts,
@@ -59,7 +59,7 @@ const ACTIVE_OUTLINE: Record<Tone, string> = {
 };
 
 const Setting: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<SettingTabId>('general');
+  const [activeTab, setActiveTab] = useState<SettingTabId>('connection');
   const imagesUri = ((window as any).__zenImagesUri as string | undefined) || '/images';
 
   const tab = getTab(activeTab);

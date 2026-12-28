@@ -1,4 +1,4 @@
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 // ─── Imports ────────────────────────────────────────────────────────────
 import {
   ListTree,
@@ -345,12 +345,7 @@ export function Search() {
   const handleReplaceFile = useCallback(
     async (file: string) => {
       try {
-        await codeApi.fs.replaceAll(
-          [file],
-          query.trim(),
-          replaceQuery,
-          replaceOptions,
-        );
+        await codeApi.fs.replaceAll([file], query.trim(), replaceQuery, replaceOptions);
         setRefreshKey((k) => k + 1);
       } catch (e: any) {
         setActionError(e?.message || 'Replace failed');

@@ -8,7 +8,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 interface BaseParams {
@@ -38,7 +38,9 @@ interface ListedNode {
 }
 
 // ─── Functions ───────────────────────────────────────────────────────────────
-const toListed = (nodes: Array<{ name: string; type: 'file' | 'folder'; size?: number; children?: any[] }>): ListedNode[] =>
+const toListed = (
+  nodes: Array<{ name: string; type: 'file' | 'folder'; size?: number; children?: any[] }>,
+): ListedNode[] =>
   nodes.map((n) =>
     n.type === 'folder'
       ? { name: n.name, type: 'folder', children: toListed(n.children ?? []) }

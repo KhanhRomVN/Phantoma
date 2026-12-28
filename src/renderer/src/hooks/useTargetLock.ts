@@ -14,6 +14,7 @@
  */
 
 // ─── Imports ────────────────────────────────────────────────────────────
+import { ipcService } from '@renderer/services/ipc.service';
 import { useEffect, useMemo, useRef } from 'react';
 import { create } from 'zustand';
 
@@ -37,10 +38,10 @@ let initialized = false;
 function ensureInitialized(): void {
   if (initialized) return;
   initialized = true;
-  window.api.on('target:claims-changed', (_event: unknown, claims: TargetClaim[]) => {
+  ipcService.on('target:claims-changed', (_event: unknown, claims: TargetClaim[]) => {
     useTargetLockStore.setState({ claims });
   });
-  window.api
+  ipcService
     .invoke('target:get-state')
     .then((state: TargetLockState) => useTargetLockStore.setState(state))
     .catch((err) => console.error('[TargetLock] get-state failed:', err));
@@ -63,13 +64,13 @@ export function useTargetLock(
   }, []);
 
   useEffect(() => {
-    window.api
+    ipcService
       .invoke('target:claim', module, targetId)
       .catch((err) => console.error('[TargetLock] claim failed:', err));
   }, [module, targetId]);
 
   useEffect(() => {
-    const off = window.api.on(
+    const off = ipcService.on(
       'target:force-release',
       (_event: unknown, payload: { module: string; targetId: string }) => {
         if (payload.module === module && payload.targetId === targetRef.current) {
@@ -125,21 +126,21 @@ export function useIsLateClaimant(module: string, targetId: string | null): bool
 
 /** Chuyển focus sang cửa sổ khác đang giữ target này. */
 export function focusTargetOwner(module: string, targetId: string): void {
-  window.api
+  ipcService
     .invoke('target:focus-owner', module, targetId)
     .catch((err) => console.error('[TargetLock] focus-owner failed:', err));
 }
 
 /** Đóng các cửa sổ khác đang giữ target này. */
 export function closeTargetOwner(module: string, targetId: string): void {
-  window.api
+  ipcService
     .invoke('target:close-owner', module, targetId)
     .catch((err) => console.error('[TargetLock] close-owner failed:', err));
 }
 
 /** Yêu cầu các cửa sổ khác đang giữ target này bỏ chọn nó. */
 export function forceReleaseTarget(module: string, targetId: string): void {
-  window.api
+  ipcService
     .invoke('target:force-release', module, targetId)
     .catch((err) => console.error('[TargetLock] force-release failed:', err));
 }

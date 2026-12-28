@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -50,7 +51,7 @@ const intervalLabel = (min: number): string =>
   INTERVAL_OPTIONS.find((o) => o.min === min)?.label ?? `${min} min`;
 
 const invoke = <T,>(channel: string, ...args: unknown[]): Promise<T> =>
-  window.api.invoke(channel, ...args);
+  ipcService.invoke(channel, ...args);
 
 const ago = (iso: string | null): string => {
   if (!iso) return 'Never';

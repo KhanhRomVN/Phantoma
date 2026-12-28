@@ -10,7 +10,7 @@ import { toBranchTargetId } from '../components/ProjectPanel/modals/ProjectConfl
 import { useBusyTargetIds } from '@renderer/hooks/useTargetLock';
 
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 import { toastService } from '@renderer/components/ui/Toast';
 
 // ── Stores ──

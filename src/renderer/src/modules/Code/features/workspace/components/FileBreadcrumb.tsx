@@ -7,7 +7,7 @@ import { ChevronRight, Loader } from 'lucide-react';
 import { Dropdown, DropdownTrigger, DropdownContent } from '@renderer/components/ui/Dropdown';
 
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';

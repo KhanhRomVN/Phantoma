@@ -1,4 +1,4 @@
-import { debugClient } from '../../../shared/services/debug.client';
+import { debugClient } from '../../../shared/services/debug.service';
 /**
  * ------------------------------------------------------------------
  * Debug Store (DAP Client)

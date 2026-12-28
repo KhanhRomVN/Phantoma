@@ -1,4 +1,5 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
+import { ipcService } from '@renderer/services/ipc.service';
 import { create } from 'zustand';
 import {
   DEFAULT_PORT,
@@ -13,6 +14,8 @@ import {
   type TailscaleScan,
   type ZeroTierScan,
 } from '../data/devices.types';
+
+import { getCodeServiceUrl } from '@renderer/modules/Code/code.api';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 import type { NetworkDevice } from '../data/network-devices.types';
@@ -42,6 +45,17 @@ interface DevicesState {
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
+async function requestNetwork<T>(provider: string, body?: object): Promise<T> {
+  const response = await fetch(`${await getCodeServiceUrl()}/api/v1/network/${provider}`, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json' },
+    body: body && JSON.stringify(body),
+  });
+  const result = await response.json();
+  if (!result.success) throw new Error(result.error);
+  return result.data as T;
+}
+
 const SCAN_PREFIX = 'ts-';
 const SELF_ID = `${SCAN_PREFIX}self`;
 const ZT_PREFIX = 'zt-';
@@ -60,10 +74,17 @@ const zeroTierEndpoints = (scan: ZeroTierScan): HostEndpoint[] =>
       deviceName: scan.nodeId,
       peers: scan.peers,
       // ASSUMED: this machine is local, so its latency is 0 ms
-      self: { id: scan.nodeId ?? '', name: scan.nodeId ?? '', ip: '', online: true, detail: '0 ms' },
+      self: {
+        id: scan.nodeId ?? '',
+        name: scan.nodeId ?? '',
+        ip: '',
+        online: true,
+        detail: '0 ms',
+      },
     }));
 
-const uid = (prefix: string) => `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+const uid = (prefix: string) =>
+  `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
 const isMobile = (p: TailscalePeer) => p.os === 'ios' || p.os === 'android';
 
@@ -82,7 +103,8 @@ const ago = (iso: string | null, online: boolean): string => {
   return `${Math.round(hours / 24)} d ago`;
 };
 
-const peerStatus = (p: TailscalePeer): DeviceStatus => (p.online ? (p.active ? 'online' : 'idle') : 'offline');
+const peerStatus = (p: TailscalePeer): DeviceStatus =>
+  p.online ? (p.active ? 'online' : 'idle') : 'offline';
 
 const peerToDevice = (p: TailscalePeer): MobileDevice => ({
   id: `${SCAN_PREFIX}${p.id}`,
@@ -96,7 +118,10 @@ const peerToDevice = (p: TailscalePeer): MobileDevice => ({
   appVersion: '—',
 });
 
-const selfEndpoint = (self: NonNullable<TailscaleScan['self']>, peers: HostEndpoint['peers']): HostEndpoint => ({
+const selfEndpoint = (
+  self: NonNullable<TailscaleScan['self']>,
+  peers: HostEndpoint['peers'],
+): HostEndpoint => ({
   id: SELF_ID,
   label: self.tailnet || self.name,
   provider: 'tailscale',
@@ -121,24 +146,33 @@ export const useDevicesStore = create<DevicesState>()((set) => ({
     set({ scanStatus: 'loading', scanMessage: undefined });
     let scan: TailscaleScan;
     try {
-      scan = (await window.api.invoke('devices:scan-tailscale')) as TailscaleScan;
+      scan = await requestNetwork<TailscaleScan>('tailscale');
     } catch (e) {
       scan = { state: 'error', message: e instanceof Error ? e.message : String(e), peers: [] };
     }
     const scanZeroTier = async (pw?: string): Promise<ZeroTierScan> => {
       try {
-        return (await window.api.invoke('devices:scan-zerotier', pw)) as ZeroTierScan;
+        return await requestNetwork<ZeroTierScan>('zerotier', { sudoPassword: pw });
       } catch (e) {
-        return { state: 'error', message: e instanceof Error ? e.message : String(e), networks: [] };
+        return {
+          state: 'error',
+          message: e instanceof Error ? e.message : String(e),
+          networks: [],
+        };
       }
     };
     let zt = await scanZeroTier(sudoPassword);
     if (zt.state === 'needs-sudo' && !sudoPassword) {
-      const saved = (await window.api.invoke('app:get-sudo-password')) as string | null;
+      const saved = (await ipcService.invoke('app:get-sudo-password')) as string | null;
       if (saved) zt = await scanZeroTier(saved);
     }
     // Bạn có thể xóa dòng này nếu chắc chắn không còn cần nữa
-    console.log('[PairDebug] refresh result', { ts: scan.state, peers: scan.peers.length, mobilePeers: scan.peers.filter(isMobile).length, zt: zt.state });
+    console.log('[PairDebug] refresh result', {
+      ts: scan.state,
+      peers: scan.peers.length,
+      mobilePeers: scan.peers.filter(isMobile).length,
+      zt: zt.state,
+    });
     set((s) => ({
       needsSudo: zt.state === 'needs-sudo',
       sudoMessage: zt.state === 'needs-sudo' ? zt.message : undefined,
@@ -151,7 +185,13 @@ export const useDevicesStore = create<DevicesState>()((set) => ({
           ? [
               selfEndpoint(
                 scan.self,
-                scan.peers.map((p) => ({ id: p.id, name: p.name, ip: p.ip, online: p.online, os: p.os })),
+                scan.peers.map((p) => ({
+                  id: p.id,
+                  name: p.name,
+                  ip: p.ip,
+                  online: p.online,
+                  os: p.os,
+                })),
               ),
             ]
           : []),
@@ -170,7 +210,9 @@ export const useDevicesStore = create<DevicesState>()((set) => ({
   removeEndpoint: (id) =>
     set((s) => ({
       endpoints: s.endpoints.filter((e) => e.id !== id),
-      devices: s.devices.map((d) => (d.endpointId === id ? { ...d, endpointId: null, status: 'offline' } : d)),
+      devices: s.devices.map((d) =>
+        d.endpointId === id ? { ...d, endpointId: null, status: 'offline' } : d,
+      ),
     })),
   addDevice: (draft) =>
     set((s) => ({
@@ -184,13 +226,18 @@ export const useDevicesStore = create<DevicesState>()((set) => ({
   removeDevice: (id) => set((s) => ({ devices: s.devices.filter((d) => d.id !== id) })),
   addNetworkDevice: (device) => set((s) => ({ networkDevices: [...s.networkDevices, device] })),
   updateNetworkDevice: (id, patch) =>
-    set((s) => ({ networkDevices: s.networkDevices.map((d) => (d.id === id ? { ...d, ...patch } : d)) })),
-  removeNetworkDevice: (id) => set((s) => ({ networkDevices: s.networkDevices.filter((d) => d.id !== id) })),
+    set((s) => ({
+      networkDevices: s.networkDevices.map((d) => (d.id === id ? { ...d, ...patch } : d)),
+    })),
+  removeNetworkDevice: (id) =>
+    set((s) => ({ networkDevices: s.networkDevices.filter((d) => d.id !== id) })),
   markClientSeen: (ip) => {
     if (!ip) return;
     clientSeenAt.set(ip, Date.now());
     set((s) => {
-      const known = s.networkDevices.some((d) => d.connections.some((c) => c.kind === 'lan' && c.address === ip));
+      const known = s.networkDevices.some((d) =>
+        d.connections.some((c) => c.kind === 'lan' && c.address === ip),
+      );
       if (!known) return s;
       return {
         networkDevices: s.networkDevices.map((d) =>

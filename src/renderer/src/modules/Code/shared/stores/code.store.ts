@@ -36,7 +36,7 @@ import type { MCP, MCPInput } from '../types/mcp.types';
 // ─── Interfaces ────────────────────────────────────────────────────────
 import type { BranchInfo } from '../../features/projects/types/session.types';
 import { useBranchScopeStore } from './branch-scope.store';
-import { codeApi, type CodeProject } from '@renderer/api/code/code.api';
+import { codeApi, type CodeProject } from '@renderer/modules/Code/code.api';
 import type { PanelType } from '../utils/workspace-layout.util';
 
 // ─── Workspace Panel Types (Persisted) ────────────────────────────────
@@ -350,8 +350,7 @@ function createDefaultPerProject() {
 
 // ─── Store Interface ────────────────────────────────────────────────────
 
-export type ContentViewMode =
-  'files' | 'tasks' | 'workspace' | 'git' | 'pullrequests' | 'settings';
+export type ContentViewMode = 'files' | 'tasks' | 'workspace' | 'git' | 'pullrequests' | 'settings';
 
 interface CodeState {
   projects: Project[];
@@ -1000,7 +999,6 @@ export const useCodeStore = create<CodeState>()(
             action();
           }
         },
-
 
         // ── Task Actions removed — now managed via SQLite IPC in task.service.ts ──
 

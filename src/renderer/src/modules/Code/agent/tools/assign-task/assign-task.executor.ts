@@ -12,7 +12,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import { taskService } from '../../../shared/services/task.service';
+import { taskService } from '../../../features/tasks/services/task.service';
 
 // ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';

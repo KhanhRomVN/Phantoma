@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * FillInputHandler — Xử lý tool fill_input
  * Gọi IPC browser:fillInput và format kết quả.
@@ -6,7 +7,7 @@
 export class FillInputHandler {
   public async handle(targetId: string, ref: string, value: string, tabId?: string): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:fillInput', {
+      const result = await ipcService.invoke('browser:fillInput', {
         targetId,
         tabId,
         ref,

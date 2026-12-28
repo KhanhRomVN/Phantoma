@@ -1,6 +1,6 @@
-import { terminalIpc } from '../../../../shared/ipc/terminal.ipc';
-import { fsIpc } from '../../../../shared/ipc/fs.ipc';
-import { shellIpc } from '@renderer/ipc/shell.ipc';
+import { ipcService } from '@renderer/services/ipc.service';
+import { terminalClient } from '../../../../shared/services/terminal.service';
+
 // ─── Imports ───────────────────────────────────────────────────────────
 import { useState, useRef, useCallback, useMemo, useEffect, memo } from 'react';
 // ── Icons ──
@@ -23,12 +23,12 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 import { Settings as SettingsIcon } from 'lucide-react';
 // ── Hooks & Store ──
 import { useCodeStore } from '../../../../shared/stores/code.store';
 import { useBranchScopeStore, toScopeKey } from '../../../../shared/stores/branch-scope.store';
-import { taskService } from '../../../../shared/services/task.service';
+import { taskService } from '../../../../features/tasks/services/task.service';
 import { toBranchTargetId } from './modals/ProjectConflictModal';
 
 // ── Utils ──
@@ -610,7 +610,7 @@ export const ProjectPanel = memo(function ProjectPanel() {
     (sessionId: string, index: number) => {
       const target = findProcess(sessionId, index);
       if (target?.terminalId && target.status !== 'crashed') {
-        terminalIpc.killForeground(target.terminalId).catch(() => {});
+        terminalClient.killForeground(target.terminalId).catch(() => {});
       }
       patchSession(sessionId, (s) => ({
         ...s,
@@ -1231,8 +1231,10 @@ export const ProjectPanel = memo(function ProjectPanel() {
                     const projectId = activeProject.id;
                     closeDropdown();
                     try {
-                      const home = await fsIpc.getHomedir();
-                      const err = await shellIpc.openPath(`${home}/.phantoma/code/${projectId}`);
+                      const home = await codeApi.fs.homedir();
+                      const err = await ipcService.shell.openPath(
+                        `${home}/.phantoma/code/${projectId}`,
+                      );
                       if (err) showToast(`Cannot open folder: ${err}`);
                     } catch (e) {
                       console.error(' open-data-folder invoke failed', e);
@@ -1265,7 +1267,7 @@ export const ProjectPanel = memo(function ProjectPanel() {
                     const target = activeBranch.path ?? activeProject.path;
                     closeDropdown();
                     try {
-                      const err = await shellIpc.openPath(target);
+                      const err = await ipcService.shell.openPath(target);
                       if (err) showToast(`Cannot open folder: ${err}`);
                     } catch (e) {
                       console.error(' open-folder invoke failed', e);

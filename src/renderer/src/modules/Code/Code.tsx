@@ -1,12 +1,13 @@
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── React ──
+import { ipcService } from '@renderer/services/ipc.service';
 import { useEffect, useRef, useState } from 'react';
 
 // ── Services ──
-import { dialogIpc } from '@renderer/ipc/dialog.ipc';
 
 import './shared/services/unsaved.service';
-import { codeApi } from '@renderer/api/code/code.api';
+import { UnsavedProvider } from './shared/providers/UnsavedProvider';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Stores ──
 import { useCodeStore, type FileNode } from './shared/stores/code.store';
@@ -165,7 +166,7 @@ export function Code() {
           const ext = dotIdx > 0 ? baseName.substring(dotIdx) : '';
           const defaultPath = dir ? dir + '/' + stem + '_copy' + ext : stem + '_copy' + ext;
 
-          const result = await dialogIpc.showSave({ defaultPath });
+          const result = await ipcService.dialog.showSave({ defaultPath });
           if (!result || result.canceled || !result.filePath) return;
           await codeApi.fs.writeFile(result.filePath, content, false, result.grantId);
         } catch (err) {
@@ -206,6 +207,7 @@ export function Code() {
       </div>
       <FooterBar />
       <QuickOpenModal isOpen={quickOpenOpen} onClose={() => setQuickOpenOpen(false)} />
+      <UnsavedProvider />
     </div>
   );
 }

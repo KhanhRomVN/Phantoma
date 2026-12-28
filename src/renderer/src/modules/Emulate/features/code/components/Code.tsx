@@ -1,9 +1,11 @@
+import { ipcService } from '@renderer/services/ipc.service';
+import type { DirEntry } from '@renderer/services/ipc.service';
 /**
  * ------------------------------------------------------------------
  * Code Workspace Panel
  * ------------------------------------------------------------------
  * Panel hiển thị file explorer và nội dung file được chọn.
- * Gọi trực tiếp Code server qua codeApi (không phụ thuộc useCodeStore).
+ * Đọc file qua ipcService.fs (không phụ thuộc useCodeStore).
  * UI/UX tham khảo modules/Code: icon theo loại file, chevron, spinner,
  * context menu, và Monaco viewer (CodeBlock) ở chế độ read-only.
  *
@@ -25,11 +27,7 @@ import {
   DropdownItem,
   DropdownSeparator,
 } from '@renderer/components/ui/Dropdown';
-import CodeBlock from '@renderer/components/common/CodeBlock';
-import { dialogIpc } from '@renderer/ipc/dialog.ipc';
-import { shellIpc } from '@renderer/ipc/shell.ipc';
-import { codeApi } from '@renderer/api/code/code.api';
-import type { DirEntry } from '@renderer/api/code/types/fs.types';
+import CodeBlock from '@renderer/components/block/CodeBlock';
 
 interface CodeWorkspacePanelProps {
   className?: string;
@@ -88,7 +86,7 @@ const TreeItem = memo(function TreeItem({
     if (!entry.isDirectory || !expanded || children !== null) return;
     let cancelled = false;
     setLoading(true);
-    codeApi.fs
+    ipcService.fs
       .listDir(entry.path)
       .then((list) => {
         if (!cancelled) setChildren(sortEntries(list ?? []));
@@ -115,7 +113,7 @@ const TreeItem = memo(function TreeItem({
   };
 
   const handleOpenFolder = () => {
-    shellIpc.openPath(entry.path).catch(() => {});
+    ipcService.shell.openPath(entry.path).catch(() => {});
   };
 
   const isActive = selectedFile === entry.path;
@@ -228,7 +226,7 @@ const CodeWorkspacePanel: React.FC<CodeWorkspacePanelProps> = ({
 
   const handleSelectFolder = useCallback(async () => {
     try {
-      const result = await dialogIpc.selectPaths({ kind: 'folder', multiple: false });
+      const result = await ipcService.dialog.selectPaths({ kind: 'folder', multiple: false });
       if (result?.success && result.paths && result.paths.length > 0) {
         const folderPath = result.paths[0];
         setSelectedFolder(folderPath);
@@ -251,7 +249,7 @@ const CodeWorkspacePanel: React.FC<CodeWorkspacePanelProps> = ({
     }
     let cancelled = false;
     setRootEntries(null);
-    codeApi.fs
+    ipcService.fs
       .listDir(selectedFolder)
       .then((list) => {
         if (!cancelled) setRootEntries(sortEntries(list ?? []));
@@ -271,7 +269,7 @@ const CodeWorkspacePanel: React.FC<CodeWorkspacePanelProps> = ({
       setOpenTabs((tabs) => (tabs.includes(filePath) ? tabs : [...tabs, filePath]));
       if (contents[filePath] !== undefined) return;
       try {
-        const content = await codeApi.fs.readFile(filePath);
+        const content = await ipcService.fs.readFile(filePath);
         setContents((prev) => ({ ...prev, [filePath]: content ?? '' }));
       } catch (error) {
         console.error('[CodeWorkspace] Failed to load file:', error);

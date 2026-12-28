@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * ListFramesHandler — Xử lý tool list_frames
  * Gọi IPC browser:listFrames và format kết quả.
@@ -9,7 +10,7 @@ export class ListFramesHandler {
     tabId?: string,
   ): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:listFrames', {
+      const result = await ipcService.invoke('browser:listFrames', {
         targetId,
         tabId,
       });

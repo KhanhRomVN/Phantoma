@@ -1,5 +1,6 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── React ──
+import { ipcService } from '@renderer/services/ipc.service';
 import { memo, useEffect, useMemo, useState } from 'react';
 
 // ── UI ──
@@ -22,8 +23,7 @@ import {
 } from '@renderer/components/ui/Dropdown';
 
 // ── Services ──
-import { shellIpc } from '@renderer/ipc/shell.ipc';
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Utils ──
 import { parseRefs, type Commit } from '../utils/graph.util';
@@ -96,10 +96,7 @@ export const CommitContextMenu = memo(function CommitContextMenu({
     };
   }, [projectPath]);
 
-  const tags = useMemo(
-    () => parseRefs(commit.refs).filter((c) => c.kind === 'tag'),
-    [commit.refs],
-  );
+  const tags = useMemo(() => parseRefs(commit.refs).filter((c) => c.kind === 'tag'), [commit.refs]);
 
   const copy = (text: string, label: string) => {
     void navigator.clipboard
@@ -115,7 +112,7 @@ export const CommitContextMenu = memo(function CommitContextMenu({
   };
 
   const openUrl = (url: string) => {
-    void Promise.resolve(shellIpc.openExternal(url)).catch((e: any) =>
+    void Promise.resolve(ipcService.shell.openExternal(url)).catch((e: any) =>
       onNotice('Cannot open link', 'error', e?.message),
     );
   };
@@ -136,7 +133,10 @@ export const CommitContextMenu = memo(function CommitContextMenu({
 
       <DropdownContent>
         <MenuLabel>Copy</MenuLabel>
-        <DropdownItem icon={<Hash className={ICON} />} onClick={() => copy(commit.hash, 'commit hash')}>
+        <DropdownItem
+          icon={<Hash className={ICON} />}
+          onClick={() => copy(commit.hash, 'commit hash')}
+        >
           Copy commit hash
         </DropdownItem>
         <DropdownItem
@@ -158,13 +158,13 @@ export const CommitContextMenu = memo(function CommitContextMenu({
         <DropdownSeparator />
 
         <MenuLabel>Branch</MenuLabel>
-        <DropdownItem
-          icon={<Download className={ICON} />}
-          onClick={() => onApplyToBranch(commit)}
-        >
+        <DropdownItem icon={<Download className={ICON} />} onClick={() => onApplyToBranch(commit)}>
           Apply commit to local branch...
         </DropdownItem>
-        <DropdownItem icon={<FolderOutput className={ICON} />} onClick={() => onExportSource(commit)}>
+        <DropdownItem
+          icon={<FolderOutput className={ICON} />}
+          onClick={() => onExportSource(commit)}
+        >
           Export source to folder...
         </DropdownItem>
 

@@ -25,7 +25,6 @@
     "react",
     "typescript",
     "dashboard",
-    "system-monitor",
     "desktop-app"
   ],
   "homepage": "https://github.com/KhanhRomVN/Phantoma#readme",
@@ -122,6 +121,7 @@
     "framer-motion": "^12.35.1",
     "highlight.js": "^11.11.1",
     "http-mitm-proxy": "^1.1.0",
+    "js-tiktoken": "^1.0.21",
     "jsqr": "^1.4.0",
     "jszip": "^3.10.2",
     "lodash.debounce": "^4.0.8",

@@ -15,8 +15,9 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Services ──
-import { FileLockManager } from '../../services/file-lock.service';
-import { codeApi } from '@renderer/api/code/code.api';
+import { ipcService } from '@renderer/services/ipc.service';
+import { FileLockManager } from '../shared/file-lock.service';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Utils ──
 import { SecurityValidator } from '../../../shared/utils/security.util';
@@ -94,7 +95,7 @@ export class ReplaceInFileHandler {
     // Resolve relative path against workspace root (same as ReadFileHandler).
     const pathValue = await resolveWorkspacePath(inputPath, (message as any).basePath);
 
-    const api = (window as any).api;
+    const api = ipcService;
     if (!api?.invoke) {
       return {
         command: 'replaceInFileResult',
@@ -201,7 +202,7 @@ export class ReplaceInFileHandler {
 
   /** Validate fuzzy match — kiểm tra search block có khớp không */
   public async handleValidateFuzzy(message: ValidateFuzzyParams): Promise<ValidateFuzzyResult> {
-    const api = (window as any).api;
+    const api = ipcService;
     if (!api?.invoke) {
       return {
         command: 'validateFuzzyMatchResult',

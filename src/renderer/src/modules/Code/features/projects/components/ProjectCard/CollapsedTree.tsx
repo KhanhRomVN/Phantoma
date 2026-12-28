@@ -12,7 +12,7 @@ import { BranchScopeButton } from './BranchScopeButton';
 import { BranchBlock } from './BranchBlock';
 
 // ── Services ──
-import { type StoredTask } from '../../../../shared/services/task.service';
+import { type StoredTask } from '../../../../features/tasks/services/task.service';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { FootprintPreset } from '@renderer/services/fingerprint-generator';
+import type { FootprintPreset } from '@renderer/services/fingerprint-generator.service';
 import { DEFAULT_FLAGS } from '../constants/launch.constants';
-import { profileApi } from '../../../shared/api/profile.api';
+import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
 import type {
   BrowserEngine,
   DetailTab,
@@ -13,7 +13,9 @@ import type {
 
 function latestFootprint(profile: Profile): NetworkFootprint | null {
   if (profile.footprints.length === 0) return null;
-  return [...profile.footprints].sort((a, b) => Date.parse(b.lastSeenAt) - Date.parse(a.lastSeenAt))[0];
+  return [...profile.footprints].sort(
+    (a, b) => Date.parse(b.lastSeenAt) - Date.parse(a.lastSeenAt),
+  )[0];
 }
 
 function useBrowserForks() {
@@ -45,7 +47,11 @@ export function useLaunchConfig(profile: Profile) {
   const { forks, loading: loadingForks } = useBrowserForks();
 
   const isChrome = engine === 'chrome';
-  const fork = forks.find((f) => f.id === selectedForkId) ?? forks.find((f) => f.installed) ?? forks[0] ?? null;
+  const fork =
+    forks.find((f) => f.id === selectedForkId) ??
+    forks.find((f) => f.installed) ??
+    forks[0] ??
+    null;
   const forkId = fork?.id ?? '';
   const footprint = useMemo(() => latestFootprint(profile), [profile]);
 
@@ -58,7 +64,11 @@ export function useLaunchConfig(profile: Profile) {
 
   const summary = isChrome
     ? ['Chrome', 'Real footprint', 'No proxy']
-    : [fork?.name ?? 'Chromium', proxy ? `${proxy.protocol} ${proxy.host}` : 'Direct', preset?.name ?? 'System footprint'];
+    : [
+        fork?.name ?? 'Chromium',
+        proxy ? `${proxy.protocol} ${proxy.host}` : 'Direct',
+        preset?.name ?? 'System footprint',
+      ];
 
   return {
     isChrome,

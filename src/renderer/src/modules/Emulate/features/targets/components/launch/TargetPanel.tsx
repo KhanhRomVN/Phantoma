@@ -7,7 +7,7 @@
 import { Check, FolderOpen, Monitor, Smartphone } from 'lucide-react';
 
 import { cn } from '@renderer/utils/cn';
-import { Pill } from '@renderer/components/common/LaunchConfig/picker/ConfigBits';
+import { Pill } from '@renderer/modules/Emulate/features/targets/components/launch/picker/ConfigBits';
 
 import {
   LaunchPlatform,

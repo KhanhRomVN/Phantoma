@@ -13,7 +13,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import { fileLockManager } from '../../services/file-lock.service';
+import { fileLockManager } from '../shared/file-lock.service';
 
 // ── Utils ──
 import { WriteToFileHandler } from './write-to-file.handler';
@@ -32,9 +32,6 @@ export async function executeWriteToFile(
   actionId?: string,
 ): Promise<string | null> {
   const filePath = (params as any).path || params.file_path || '';
-  // Resolve the project root so relative paths write to the same place
-  // that read_file resolves against. Without this, fs:write-file would
-  // create the file relative to the Electron main process CWD.
   const { useCodeStore } = await import('../../../shared/stores/code.store');
   const state = useCodeStore.getState();
   const project = state.projects.find((p) => p.id === state.currentProjectId);

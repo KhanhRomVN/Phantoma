@@ -4,7 +4,7 @@
  * ------------------------------------------------------------------
  * Creates or overwrites a file in the workspace with serialized write
  * queue, file locking, and security validation. Adapted from Zen's
- * vscode.workspace.fs to window.api.invoke IPC. CheckpointManager is
+ * vscode.workspace.fs to ipcService.invoke IPC. CheckpointManager is
  * omitted — the Code module uses its own unsaved-changes mechanism.
  *
  * Main functions:
@@ -14,8 +14,8 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Services ──
-import { FileLockManager } from '../../services/file-lock.service';
-import { codeApi } from '@renderer/api/code/code.api';
+import { FileLockManager } from '../shared/file-lock.service';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Utils ──
 import { SecurityValidator } from '../../../shared/utils/security.util';
@@ -87,9 +87,6 @@ export class WriteToFileHandler {
     }
 
     try {
-      // Resolve relative path → absolute path (giống ReadFileHandler).
-      // Nếu không resolve, fs:write-file sẽ ghi theo CWD của Electron main,
-      // khác hoàn toàn nơi read_file đọc được file.
       let resolvedPath = pathValue;
       if (!isAbsolute(pathValue)) {
         let baseDir: string | undefined = (message as any).basePath;

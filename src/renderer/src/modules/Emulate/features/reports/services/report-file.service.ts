@@ -2,8 +2,8 @@
  * ------------------------------------------------------------------
  * Report File Service
  * ------------------------------------------------------------------
- * Quản lý file code (.html, .css, .js) bên trong mỗi report.
- * Dùng filesystem qua IPC (window.api.invoke) với cấu trúc:
+ * Quản lý file code (.html, .css, .js) bên trong mỗi report qua
+ * HTTP API của emulate server:
  *
  *   ~/.phantoma/emulate/{targetId}/reports/report:{reportId}/code/
  *     ├── index.html
@@ -16,7 +16,8 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Services ──
-import { emulateApi } from '../../../shared/services/emulate-api.service';
+import { ipcService } from '@renderer/services/ipc.service';
+import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
 
 // ─── Types ──────────────────────────────────────────────────────────────
 export interface ReportFileEntry {
@@ -36,18 +37,6 @@ function validateFileName(fileName: string): boolean {
   const lower = fileName.toLowerCase();
   const isValid = ALLOWED_EXTENSIONS.some((ext) => lower.endsWith(ext));
   return isValid;
-}
-
-function getApi(): any {
-  const api = (window as any).api;
-  if (!api?.invoke) {
-    throw new Error('IPC not available');
-  }
-  return api;
-}
-
-async function getHomedir(): Promise<string> {
-  return await getApi().invoke('fs:get-homedir');
 }
 
 /**
@@ -75,34 +64,41 @@ async function resolveReportId(targetId: string, reportRef: string): Promise<str
   return resolvedId;
 }
 
-/** Trả về đường dẫn tuyệt đối tới thư mục code của report (đã resolve index mapping). */
-export async function getReportCodeDir(targetId: string, reportId: string): Promise<string> {
-  const home = await getHomedir();
+async function reportUrl(targetId: string, reportId: string): Promise<string> {
   const actualId = await resolveReportId(targetId, reportId);
-  const dir = `${home}/.phantoma/emulate/${targetId}/reports/report:${actualId}/code`;
-  return dir;
+  return `/api/v1/targets/${encodeURIComponent(targetId)}/reports/${encodeURIComponent(actualId)}`;
+}
+
+async function fileUrl(targetId: string, reportId: string, fileName: string): Promise<string> {
+  if (!validateFileName(fileName)) {
+    throw new Error('Invalid file name: ' + fileName);
+  }
+  return `${await reportUrl(targetId, reportId)}/files/${encodeURIComponent(fileName)}`;
+}
+
+/** Trả về đường dẫn tuyệt đối tới thư mục code của report (tạo nếu chưa có). */
+export async function getReportCodeDir(targetId: string, reportId: string): Promise<string> {
+  const url = `${await reportUrl(targetId, reportId)}/code-dir`;
+  return (await emulateApi.client.get<{ path: string }>(url)).path;
 }
 
 export const reportFileService = {
   /** Liệt kê toàn bộ file code trong report (chỉ file, bỏ folder). */
   async listFiles(targetId: string, reportId: string): Promise<ReportFileEntry[]> {
-    const dir = await getReportCodeDir(targetId, reportId);
+    const url = `${await reportUrl(targetId, reportId)}/files`;
     try {
-      const entries = await getApi().invoke('fs:read-dir', dir);
+      const entries = await emulateApi.client.get<ReportFileEntry[]>(url);
       if (!Array.isArray(entries)) return [];
-      return entries.filter((e: any) => e.type === 'file' && validateFileName(e.name));
+      return entries.filter((e) => e.type === 'file' && validateFileName(e.name));
     } catch {
-      return []; // Thư mục chưa tồn tại
+      return [];
     }
   },
 
   /** Đọc nội dung file code. */
   async readFile(targetId: string, reportId: string, fileName: string): Promise<string> {
-    if (!validateFileName(fileName)) {
-      throw new Error('Invalid file name: ' + fileName);
-    }
-    const dir = await getReportCodeDir(targetId, reportId);
-    return await getApi().invoke('fs:read-file', `${dir}/${fileName}`);
+    const url = await fileUrl(targetId, reportId, fileName);
+    return (await emulateApi.client.get<{ content: string }>(url)).content;
   },
 
   /** Ghi nội dung file code (tạo mới hoặc ghi đè). */
@@ -112,28 +108,20 @@ export const reportFileService = {
     fileName: string,
     content: string,
   ): Promise<boolean> {
-    if (!validateFileName(fileName)) {
-      throw new Error('Invalid file name: ' + fileName);
-    }
-    const dir = await getReportCodeDir(targetId, reportId);
-    await getApi().invoke('fs:write-file', `${dir}/${fileName}`, content);
+    await emulateApi.client.put(await fileUrl(targetId, reportId, fileName), { content });
     return true;
   },
 
   /** Xóa file code. */
   async deleteFile(targetId: string, reportId: string, fileName: string): Promise<boolean> {
-    if (!validateFileName(fileName)) {
-      throw new Error('Invalid file name: ' + fileName);
-    }
-    const dir = await getReportCodeDir(targetId, reportId);
-    await getApi().invoke('fs:delete-file', `${dir}/${fileName}`);
+    await emulateApi.client.del(await fileUrl(targetId, reportId, fileName));
     return true;
   },
 
   /** Mở folder chứa code của report bằng file manager của OS. */
   async openFolder(targetId: string, reportId: string): Promise<boolean> {
     const dir = await getReportCodeDir(targetId, reportId);
-    await getApi().invoke('shell:open-path', dir);
+    await ipcService.invoke('shell:open-path', dir);
     return true;
   },
 };

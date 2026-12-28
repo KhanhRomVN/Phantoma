@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 
 // ── Services ──
-import { TASKS_CHANGED_EVENT } from '../../../shared/services/task.service';
-import { workflowService } from '../../../agent/services/workflow.service';
+import { TASKS_CHANGED_EVENT } from '../../../features/tasks/services/task.service';
+import { workflowService } from '../../tasks/services/workflow.service';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 export interface WorkflowSubTask {

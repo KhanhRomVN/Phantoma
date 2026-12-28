@@ -3,12 +3,12 @@
  * Runtime WebSocket Bridge & Event Bus
  * ------------------------------------------------------------------
  * Quản lý kết nối WebSocket tới Emulate Server và phân phối sự kiện.
- * Cung cấp API tương thích `on/off` thông qua wsBus thay vì window.api
+ * Cung cấp API tương thích `on/off` thông qua wsBus thay vì ipcService
  * để tránh xung đột với Electron Preload Script (frozen properties).
  * ------------------------------------------------------------------
  */
 
-import { resolveEmulateBaseUrl } from './emulate-base-url';
+import { getEmulateServiceUrl } from '@renderer/modules/Emulate/shared/emulate.api';
 
 type Listener = (event: unknown, data: unknown) => void;
 
@@ -58,12 +58,6 @@ let reconnectAttempts = 0;
 const MAX_RECONNECT_ATTEMPTS = 5;
 const RECONNECT_DELAY_MS = 2000;
 
-function resolveWsUrl(): string {
-  const base = resolveEmulateBaseUrl();
-  const wsBase = base.replace(/^http:/, 'ws:').replace(/^https:/, 'wss:');
-  return `${wsBase}/ws/events`;
-}
-
 function safeJsonParse<T>(data: string | ArrayBufferLike | Blob | ArrayBufferView, fallback: T): T {
   if (typeof data !== 'string') return fallback;
   try {
@@ -88,19 +82,25 @@ function scheduleReconnect(): void {
   setTimeout(() => connect(), delay);
 }
 
-function connect(): void {
-  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+let connecting = false;
+
+async function connect(): Promise<void> {
+  if (
+    connecting ||
+    (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING))
+  ) {
     return;
   }
 
-  const url = resolveWsUrl();
-
+  connecting = true;
   try {
-    ws = new WebSocket(url);
+    ws = new WebSocket(`${(await getEmulateServiceUrl()).replace(/^http/, 'ws')}/ws/events`);
   } catch (err) {
     console.error('[RuntimeWsBridge] Failed to create WS:', err);
     scheduleReconnect();
     return;
+  } finally {
+    connecting = false;
   }
 
   ws.onopen = () => {
@@ -112,7 +112,7 @@ function connect(): void {
     const message = safeJsonParse<{ type: string; data: any }>(event.data, null as any);
     if (!message || !message.type) return;
 
-    // Dispatch via internal bus instead of window.api
+    // Dispatch via internal bus instead of ipcService
     wsBus.emit(message.type, message.data);
   };
 

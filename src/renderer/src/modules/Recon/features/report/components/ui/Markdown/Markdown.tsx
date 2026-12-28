@@ -1,4 +1,4 @@
-import MarkdownBlock from '@renderer/components/common/MarkdownBlock';
+import MarkdownBlock from '@renderer/components/block/MarkdownBlock';
 
 interface Props {
   content: string;

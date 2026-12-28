@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import type { Profile, ServiceLink, ServiceLinkInput } from '../../../shared/types';
 import type { ServicePreset } from '../constants/service.constants';
 import { useServiceStore } from '../stores/service.store';
-import { profileApi } from '../../../shared/api/profile.api';
+import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
 import { toastService } from '@renderer/components/ui/Toast';
 import { findTemplate } from '../utils/service.util';
 import { ServiceList } from './ServiceList';
@@ -30,7 +30,9 @@ export function ServicesTab({ profile, focus, onFocusDone }: ServicesTabProps) {
   const setLinks = useServiceStore((s) => s.setLinks);
   const saveTemplate = useServiceStore((s) => s.saveTemplate);
   const removeTemplate = useServiceStore((s) => s.removeTemplate);
-  const [view, setView] = useState<View>(focus ? { kind: 'detail', id: focus.target } : { kind: 'list' });
+  const [view, setView] = useState<View>(
+    focus ? { kind: 'detail', id: focus.target } : { kind: 'list' },
+  );
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -66,10 +68,11 @@ export function ServicesTab({ profile, focus, onFocusDone }: ServicesTabProps) {
     templateId: templates.some((t) => t.id === l.templateId) ? l.templateId : null,
   });
 
-
   const detailLink = view.kind === 'detail' ? links.find((l) => l.id === view.id) : undefined;
   const editingTemplate =
-    view.kind === 'template' && view.editId ? (templates.find((t) => t.id === view.editId) ?? null) : null;
+    view.kind === 'template' && view.editId
+      ? (templates.find((t) => t.id === view.editId) ?? null)
+      : null;
   const viewKey = view.kind === 'detail' ? `detail-${view.id}` : view.kind;
 
   return (
@@ -81,7 +84,9 @@ export function ServicesTab({ profile, focus, onFocusDone }: ServicesTabProps) {
       className="flex flex-1 flex-col"
     >
       {error && (
-        <div className="mb-3 rounded-md bg-error/10 px-2.5 py-1.5 text-[11px] text-error">{error}</div>
+        <div className="mb-3 rounded-md bg-error/10 px-2.5 py-1.5 text-[11px] text-error">
+          {error}
+        </div>
       )}
       {view.kind === 'detail' && detailLink ? (
         <ServiceDetail
@@ -111,11 +116,15 @@ export function ServicesTab({ profile, focus, onFocusDone }: ServicesTabProps) {
           template={editingTemplate}
           initialPreset={view.preset}
           existingNames={templates.filter((t) => t.id !== editingTemplate?.id).map((t) => t.name)}
-          onCancel={() => (view.from === 'link' ? setView({ kind: 'link', templateId: view.editId }) : toList())}
+          onCancel={() =>
+            view.from === 'link' ? setView({ kind: 'link', templateId: view.editId }) : toList()
+          }
           onSave={(t) =>
             void run(async () => {
               const saved = await saveTemplate(t);
-              setView(view.from === 'link' ? { kind: 'link', templateId: saved.id } : { kind: 'list' });
+              setView(
+                view.from === 'link' ? { kind: 'link', templateId: saved.id } : { kind: 'list' },
+              );
             })
           }
           onDelete={
@@ -135,14 +144,20 @@ export function ServicesTab({ profile, focus, onFocusDone }: ServicesTabProps) {
           initialTemplateId={view.templateId}
           onCancel={toList}
           onNewTemplate={() => setView({ kind: 'template', editId: null, from: 'link' })}
-          onPickPreset={(preset) => setView({ kind: 'template', editId: null, from: 'link', preset })}
+          onPickPreset={(preset) =>
+            setView({ kind: 'template', editId: null, from: 'link', preset })
+          }
           onEditTemplate={(id) => setView({ kind: 'template', editId: id, from: 'link' })}
           onCreate={(link) =>
             void run(async () => {
               const saved = await profileApi.serviceEmails.create(profile.id, toInput(link));
               setLinks(profile.id, [saved, ...links]);
               setView({ kind: 'detail', id: saved.id });
-              toastService.show({ variant: 'success', title: 'Service linked', description: saved.name });
+              toastService.show({
+                variant: 'success',
+                title: 'Service linked',
+                description: saved.name,
+              });
             })
           }
         />

@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * ClearInputHandler — Xử lý tool clear_input
  * Gọi IPC browser:clearInput và format kết quả.
@@ -10,7 +11,7 @@ export class ClearInputHandler {
     tabId?: string,
   ): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:clearInput', {
+      const result = await ipcService.invoke('browser:clearInput', {
         targetId,
         tabId,
         ref,

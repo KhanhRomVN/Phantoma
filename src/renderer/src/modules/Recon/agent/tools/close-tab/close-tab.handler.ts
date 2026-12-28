@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * CloseTabHandler — Xử lý tool close_tab
  * Gọi IPC browser:closeTab và format kết quả.
@@ -6,7 +7,7 @@
 export class CloseTabHandler {
   public async handle(targetId: string, tabId: string): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:closeTab', {
+      const result = await ipcService.invoke('browser:closeTab', {
         targetId,
         tabId,
       });

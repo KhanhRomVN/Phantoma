@@ -22,7 +22,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Stores ──
 import { create } from 'zustand';
@@ -79,24 +79,24 @@ export const useBranchScopeStore = create<BranchScopeState>((set, get) => ({
     const running = inflight.get(projectId);
     if (running) return running;
     const task = (async () => {
-    try {
-      const worktrees = await codeApi.worktrees.list(projectId);
-      const results = await Promise.all(
-        worktrees.map(async (w) => ({
-          branch: w.branch,
-          paths: (await codeApi.scopes.list(w.id)).map((s) => s.path),
-        })),
-      );
-      const scopes = { ...get().scopes };
-      for (const r of results) {
-        const key = toScopeKey(projectId, r.branch);
-        if (r.paths.length > 0) scopes[key] = r.paths;
-        else delete scopes[key];
+      try {
+        const worktrees = await codeApi.worktrees.list(projectId);
+        const results = await Promise.all(
+          worktrees.map(async (w) => ({
+            branch: w.branch,
+            paths: (await codeApi.scopes.list(w.id)).map((s) => s.path),
+          })),
+        );
+        const scopes = { ...get().scopes };
+        for (const r of results) {
+          const key = toScopeKey(projectId, r.branch);
+          if (r.paths.length > 0) scopes[key] = r.paths;
+          else delete scopes[key];
+        }
+        set({ scopes, loaded: { ...get().loaded, [projectId]: true } });
+      } catch (err) {
+        console.warn('[scopeStore.refreshFromServer] failed:', err);
       }
-      set({ scopes, loaded: { ...get().loaded, [projectId]: true } });
-    } catch (err) {
-      console.warn('[scopeStore.refreshFromServer] failed:', err);
-    }
     })().finally(() => inflight.delete(projectId));
     inflight.set(projectId, task);
     return task;

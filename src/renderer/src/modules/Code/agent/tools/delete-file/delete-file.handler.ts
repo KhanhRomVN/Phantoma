@@ -8,7 +8,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Utils ──
 import { resolveWorkspacePath } from '../../../shared/utils/path-resolver.util';
@@ -26,7 +26,11 @@ export class DeleteFileHandler {
   public async handle(message: any): Promise<BaseResult> {
     const inputPath = message.file_path;
     if (!inputPath) {
-      return { command: 'deleteFileResult', requestId: message.requestId, error: "'file_path' is required" };
+      return {
+        command: 'deleteFileResult',
+        requestId: message.requestId,
+        error: "'file_path' is required",
+      };
     }
 
     try {
@@ -38,7 +42,11 @@ export class DeleteFileHandler {
       );
       return { command: 'deleteFileResult', requestId: message.requestId, success: true };
     } catch (e: any) {
-      return { command: 'deleteFileResult', requestId: message.requestId, error: e.message || String(e) };
+      return {
+        command: 'deleteFileResult',
+        requestId: message.requestId,
+        error: e.message || String(e),
+      };
     }
   }
 }

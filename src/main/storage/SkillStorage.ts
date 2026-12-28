@@ -1,25 +1,18 @@
-/**
- * ------------------------------------------------------------------
- * Skill Storage
- * ------------------------------------------------------------------
- * 1. Fetch chi tiết skill từ mcp.directory (leaderboard marketplace).
- * 2. Quản lý skill đã cài local (~/.phantoma/skills/).
- * 3. Quản lý group skill (~/.phantoma/skills/groups.json).
- * ------------------------------------------------------------------
- */
-
-// ─── Imports ────────────────────────────────────────────────────────────
-import * as fs from 'fs';
-import * as path from 'path';
-import * as os from 'os';
-import * as JSZip from 'jszip';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import JSZip from 'jszip';
 import { logger } from '../utils/logger';
 
-const SKILL_DOWNLOAD_URL = 'https://mcp.directory/api/skills/download';
+const MCP_DIRECTORY_BASE = 'https://mcp.directory';
+const SKILL_DOWNLOAD_URL = `${MCP_DIRECTORY_BASE}/api/skills/download`;
 const SKILL_ENTRY_FILE = 'SKILL.md';
 const DOWNLOAD_TIMEOUT_MS = 60000;
+const PHANTOMA_DIR = path.join(os.homedir(), '.phantoma');
+const SKILLS_DIR = path.join(PHANTOMA_DIR, 'skills');
+const WORKSPACE_STATE_FILE = path.join(SKILLS_DIR, 'groups.json');
+const LEGACY_WORKSPACE_STATE_FILE = path.join(PHANTOMA_DIR, 'skill-workspace-state.json');
 
-// ─── Types ──────────────────────────────────────────────────────────────
 export interface SkillDetail {
   id: string;
   name: string;
@@ -52,122 +45,70 @@ export interface SkillWorkspaceState {
   }>;
 }
 
-// ─── Constants ──────────────────────────────────────────────────────────
-const MCP_DIRECTORY_BASE = 'https://mcp.directory';
-const PHANTOMA_DIR = path.join(os.homedir(), '.phantoma');
-const SKILLS_DIR = path.join(PHANTOMA_DIR, 'skills');
-const WORKSPACE_STATE_FILE = path.join(SKILLS_DIR, 'groups.json');
-const LEGACY_WORKSPACE_STATE_FILE = path.join(PHANTOMA_DIR, 'skill-workspace-state.json');
-
-const DEFAULT_WORKSPACE_STATE: SkillWorkspaceState = {
-  groups: [],
-};
-
-// ─── Class ──────────────────────────────────────────────────────────────
-export class SkillStorage {
-  /**
-   * Fetch skill detail by id from mcp.directory.
-   */
+class SkillStorage {
   async fetchSkillDetail(skillId: string): Promise<SkillDetail> {
     if (!skillId) throw new Error('skill_id is required');
 
-    const url = `${MCP_DIRECTORY_BASE}/api/skills/${encodeURIComponent(skillId)}`;
+    const res = await fetch(`${MCP_DIRECTORY_BASE}/api/skills/${encodeURIComponent(skillId)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status} when fetching skill '${skillId}'`);
+    const json: any = await res.json();
+    const data = json?.data ?? json;
 
-    try {
-      const res = await fetch(url);
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status} when fetching skill '${skillId}'`);
-      }
-      const json: any = await res.json();
-      const data = json?.data ?? json;
-
-      return {
-        id: data.id ?? skillId,
-        name: data.name ?? skillId,
-        description: data.description ?? '',
-        author: data.author,
-        views: data.views,
-        installs: data.installs,
-        content: data.content ?? data.body ?? '',
-      };
-    } catch (err: any) {
-      logger.error(`[SkillStorage] Failed to fetch skill '${skillId}':`, err.message);
-      throw err;
-    }
+    return {
+      id: data.id ?? skillId,
+      name: data.name ?? skillId,
+      description: data.description ?? '',
+      author: data.author,
+      views: data.views,
+      installs: data.installs,
+      content: data.content ?? data.body ?? '',
+    };
   }
 
-  /** Đảm bảo thư mục skills tồn tại. */
   private ensureSkillsDir(): void {
-    if (!fs.existsSync(SKILLS_DIR)) {
-      fs.mkdirSync(SKILLS_DIR, { recursive: true });
-    }
+    fs.mkdirSync(SKILLS_DIR, { recursive: true });
   }
 
-  /**
-   * Liệt kê toàn bộ skill đã cài (mỗi skill là 1 thư mục con có
-   * metadata.json hoặc skill.json).
-   */
   listInstalledSkills(): InstalledSkill[] {
-    try {
-      this.ensureSkillsDir();
-      const entries = fs.readdirSync(SKILLS_DIR, { withFileTypes: true });
-      const skills: InstalledSkill[] = [];
+    this.ensureSkillsDir();
+    const skills: InstalledSkill[] = [];
 
-      for (const entry of entries) {
-        if (!entry.isDirectory()) continue;
-        const slug = entry.name;
-        const dirPath = path.join(SKILLS_DIR, slug);
-        const metaPath = path.join(dirPath, 'metadata.json');
-        const skillJsonPath = path.join(dirPath, 'skill.json');
-        const skillMdPath = path.join(dirPath, 'SKILL.md');
+    for (const entry of fs.readdirSync(SKILLS_DIR, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const slug = entry.name;
+      const dirPath = path.join(SKILLS_DIR, slug);
+      const metaFile = [`${slug}.json`, 'metadata.json', 'skill.json']
+        .map((name) => path.join(dirPath, name))
+        .find((p) => fs.existsSync(p));
 
-        let meta: any = {};
-        const namedJsonPath = path.join(dirPath, `${slug}.json`);
-        const metaFile =
-          [namedJsonPath, metaPath, skillJsonPath].find((p) => fs.existsSync(p)) ?? null;
-        if (metaFile) {
-          try {
-            meta = JSON.parse(fs.readFileSync(metaFile, 'utf-8'));
-          } catch {
-            meta = {};
-          }
+      let meta: any = {};
+      if (metaFile) {
+        try {
+          meta = JSON.parse(fs.readFileSync(metaFile, 'utf-8'));
+        } catch (error) {
+          logger.warn(`[SkillStorage] Invalid metadata, using folder name: ${slug}`, error);
         }
-
-        let content: string | undefined;
-        if (fs.existsSync(skillMdPath)) {
-          try {
-            content = fs.readFileSync(skillMdPath, 'utf-8');
-          } catch {
-            content = undefined;
-          }
-        }
-
-        skills.push({
-          slug,
-          name: meta.name || slug,
-          author: meta.author,
-          description: meta.description || '',
-          content,
-          sourceUrl: meta.sourceUrl,
-          category: meta.category,
-          views: meta.views,
-          installs: meta.installs,
-        });
       }
 
-      return skills;
-    } catch (err: any) {
-      logger.error('[SkillStorage] listInstalledSkills error:', err.message);
-      return [];
+      skills.push({
+        slug,
+        name: meta.name || slug,
+        author: meta.author,
+        description: meta.description || '',
+        content: this.readSkillContent(slug) ?? undefined,
+        sourceUrl: meta.sourceUrl,
+        category: meta.category,
+        views: meta.views,
+        installs: meta.installs,
+      });
     }
+
+    return skills;
   }
 
-  /** Đọc SKILL.md của 1 skill. */
   readSkillContent(slug: string): string | null {
     try {
-      const skillMdPath = path.join(SKILLS_DIR, slug, 'SKILL.md');
-      if (!fs.existsSync(skillMdPath)) return null;
-      return fs.readFileSync(skillMdPath, 'utf-8');
+      return fs.readFileSync(path.join(this.getSkillDir(slug), SKILL_ENTRY_FILE), 'utf-8');
     } catch {
       return null;
     }
@@ -175,10 +116,9 @@ export class SkillStorage {
 
   private toSafeName(slug: string): string {
     const safe = slug.replace(/[^a-zA-Z0-9._-]/g, '_');
-    return /^\.+$/.test(safe) ? '_' : safe;
+    return /^\.*$/.test(safe) ? '_' : safe;
   }
 
-  /** Thư mục của 1 skill: ~/.phantoma/skills/{slug}/ (toàn cục cho mọi module). */
   getSkillDir(slug: string): string {
     return path.join(SKILLS_DIR, this.toSafeName(slug));
   }
@@ -189,9 +129,7 @@ export class SkillStorage {
       (f) => !f.dir && !f.name.startsWith('__MACOSX/'),
     );
     const entry = files
-      .filter(
-        (f) => path.posix.basename(f.name).toLowerCase() === SKILL_ENTRY_FILE.toLowerCase(),
-      )
+      .filter((f) => path.posix.basename(f.name).toLowerCase() === SKILL_ENTRY_FILE.toLowerCase())
       .sort((a, b) => a.name.split('/').length - b.name.split('/').length)[0];
     if (!entry) throw new Error(`Skill archive does not contain ${SKILL_ENTRY_FILE}`);
 
@@ -207,7 +145,6 @@ export class SkillStorage {
     }
   }
 
-  /** Tải zip từ mcp.directory, giải nén vào thư mục tạm rồi đổi tên để tránh skill dở dang. */
   async installSkill(skill: Record<string, any>): Promise<void> {
     if (!skill?.slug) throw new Error('installSkill requires a skill with slug');
     if (skill.id === undefined || skill.id === null) {
@@ -234,10 +171,9 @@ export class SkillStorage {
       );
       fs.rmSync(finalDir, { recursive: true, force: true });
       fs.renameSync(tmpDir, finalDir);
-    } catch (err: any) {
+    } catch (error) {
       fs.rmSync(tmpDir, { recursive: true, force: true });
-      logger.error(`[SkillStorage] installSkill '${skill.slug}' failed:`, err.message);
-      throw err;
+      throw error;
     }
   }
 
@@ -245,41 +181,28 @@ export class SkillStorage {
     fs.rmSync(this.getSkillDir(slug), { recursive: true, force: true });
   }
 
-  /** Đọc workspace state (groups, toggles) từ file JSON. */
   loadWorkspaceState(): SkillWorkspaceState {
+    const file = fs.existsSync(WORKSPACE_STATE_FILE)
+      ? WORKSPACE_STATE_FILE
+      : LEGACY_WORKSPACE_STATE_FILE;
+    if (!fs.existsSync(file)) return { groups: [] };
     try {
-      const file = fs.existsSync(WORKSPACE_STATE_FILE)
-        ? WORKSPACE_STATE_FILE
-        : LEGACY_WORKSPACE_STATE_FILE;
-      if (!fs.existsSync(file)) {
-        return DEFAULT_WORKSPACE_STATE;
-      }
-      const raw = fs.readFileSync(file, 'utf-8');
-      const data = JSON.parse(raw);
-      return {
-        groups: Array.isArray(data.groups) ? data.groups : [],
-      };
-    } catch (err: any) {
-      logger.error('[SkillStorage] loadWorkspaceState error:', err.message);
-      return DEFAULT_WORKSPACE_STATE;
+      const data = JSON.parse(fs.readFileSync(file, 'utf-8'));
+      return { groups: Array.isArray(data.groups) ? data.groups : [] };
+    } catch (error) {
+      logger.warn('[SkillStorage] Invalid workspace state, using empty groups:', error);
+      return { groups: [] };
     }
   }
 
-  /** Ghi workspace state ra file JSON. */
   saveWorkspaceState(state: SkillWorkspaceState): void {
-    try {
-      this.ensureSkillsDir();
-      fs.writeFileSync(
-        WORKSPACE_STATE_FILE,
-        JSON.stringify({ groups: state.groups }, null, 2),
-        'utf-8',
-      );
-    } catch (err: any) {
-      logger.error('[SkillStorage] saveWorkspaceState error:', err.message);
-      throw err;
-    }
+    this.ensureSkillsDir();
+    fs.writeFileSync(
+      WORKSPACE_STATE_FILE,
+      JSON.stringify({ groups: state.groups }, null, 2),
+      'utf-8',
+    );
   }
 }
 
-// ─── Singleton ──────────────────────────────────────────────────────────
 export const skillStorage = new SkillStorage();

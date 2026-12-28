@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * ForwardHandler — Xử lý tool forward
  * Gọi IPC browser:forward và format kết quả.
@@ -6,7 +7,7 @@
 export class ForwardHandler {
   public async handle(targetId: string, tabId?: string): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:forward', {
+      const result = await ipcService.invoke('browser:forward', {
         targetId,
         tabId,
       });

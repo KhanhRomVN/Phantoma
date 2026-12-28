@@ -64,7 +64,7 @@ export function Field({ label, hint, error, optional, className, children }: Fie
   );
 }
 
-export { NativeSelect } from '@renderer/components/common/LaunchConfig/FormBits';
+export { NativeSelect } from './LaunchFormBits';
 
 interface FormSectionProps {
   title: string;

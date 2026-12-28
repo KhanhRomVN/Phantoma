@@ -24,7 +24,7 @@ import type { useProjectMutations } from '../../hooks/useProjectMutations';
 import type { useProjectSelection } from '../../hooks/useProjectSelection';
 
 // ── Services ──
-import { taskService } from '../../../../shared/services/task.service';
+import { taskService } from '../../../../features/tasks/services/task.service';
 
 // ── Stores ──
 import type { useCodeStore } from '../../../../shared/stores/code.store';

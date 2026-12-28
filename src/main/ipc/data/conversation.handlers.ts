@@ -30,6 +30,11 @@ import { ipcMain, shell } from 'electron';
 
 // ── Internal ──
 import { ConversationStorage } from '../../storage/ConversationStorage';
+import {
+  createCheckpoint,
+  deleteCheckpoints,
+  revertCheckpoints,
+} from '../../storage/CheckpointStorage';
 import { logger } from '@main/utils/logger';
 
 // ─── Constants ──────────────────────────────────────────────────────────
@@ -78,12 +83,17 @@ export function setupConversationHandlers(): void {
   ipcMain.handle('conversation:delete', async (_, { moduleId, conversationId, folderPath }) => {
     try {
       await storage.deleteConversation(moduleId, conversationId, folderPath);
+      await deleteCheckpoints(conversationId);
       return { success: true };
     } catch (error) {
       logger.error('[IPC] Failed to delete conversation:', error);
       throw error;
     }
   });
+
+  ipcMain.handle('checkpoint:create', (_, { conversationId, filePath, mustExist }) =>
+    createCheckpoint(conversationId, filePath, mustExist),
+  );
 
   // Revert conversation to before a message (truncate history, notify renderer)
   ipcMain.handle(
@@ -95,6 +105,9 @@ export function setupConversationHandlers(): void {
 
         const index = data.messages.findIndex((m) => m.id === messageId);
         if (index === -1) throw new Error(`Message with ID ${messageId} not found in history`);
+
+        const since = data.messages[index].timestamp;
+        if (since) await revertCheckpoints(conversationId, since);
 
         data.messages = data.messages.slice(0, index);
         await storage.saveConversation(moduleId, conversationId, data, folderPath);

@@ -8,7 +8,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Utils ──
 import { resolveWorkspacePath } from '../../../shared/utils/path-resolver.util';
@@ -39,11 +39,14 @@ export class FindFilesHandler {
     const folderPath = message.folderPath || message.folder_path;
 
     if (!fileName) {
-      return { command: 'findFilesResult', requestId: message.requestId, error: 'No file name provided' };
+      return {
+        command: 'findFilesResult',
+        requestId: message.requestId,
+        error: 'No file name provided',
+      };
     }
 
     try {
-
       // Resolve relative folder against workspace root so search hits the project.
       const resolvedFolder = await resolveWorkspacePath(
         folderPath || '.',

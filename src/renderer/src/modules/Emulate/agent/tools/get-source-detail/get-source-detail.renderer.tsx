@@ -2,17 +2,17 @@ import React from 'react';
 import { cn } from '@renderer/utils/cn';
 
 // ── Constants ──
-import { getToolLabel } from '@renderer/components/Widgets/Zen/features/chat/registries/tag.registry';
+import { getToolLabel } from '@renderer/widgets/Zen/features/chat/registries/tag.registry';
 
 // ── Types ──
-import { BaseRendererProps } from '@renderer/components/Widgets/Zen/features/chat/types/renderer.types';
+import { BaseRendererProps } from '@renderer/widgets/Zen/features/chat/types/tool/renderer.types';
 
 // ── Utils ──
 import { getFileIconPath } from '@renderer/utils/file-icon';
 
 // ── Components ──
 import { ToolRow } from '@renderer/modules/Code/agent/tools/shared/tool-row';
-import ErrorBlock from '@renderer/components/Widgets/Zen/features/chat/tools/error/ErrorBlock';
+import ErrorBlock from '@renderer/widgets/Zen/features/chat/tools/error/ErrorBlock';
 
 export const GetSourceDetailRenderer: React.FC<BaseRendererProps> = ({
   action,

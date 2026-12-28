@@ -9,7 +9,6 @@ const SRC = path.resolve(CODE_DIR, '../..');
 const SOURCE_EXT = /\.(ts|tsx|js|jsx|mjs)$/;
 const ALIASES = [
   ['@renderer/', SRC + path.sep],
-  ['@shared/', path.join(SRC, 'shared') + path.sep]
 ];
 
 const args = new Set(process.argv.slice(2));

@@ -8,7 +8,7 @@ import { Modal, ModalHeader, ModalBody, ModalFooter } from '@renderer/components
 import { Button } from '@renderer/components/ui/Button';
 
 // ── Components ──
-import { ProjectIcon, getProjectIdentity } from '../../ProjectCard/ProjectIcon';
+import { ProjectIcon, useProjectIdentity } from '../../ProjectCard/ProjectIcon';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';
@@ -47,6 +47,7 @@ export const NewGroupModal = memo(function NewGroupModal({
   onSave,
   onCancel,
 }: NewGroupModalProps) {
+  const getProjectIdentity = useProjectIdentity();
   const [name, setName] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
   const [query, setQuery] = useState('');

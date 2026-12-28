@@ -7,11 +7,11 @@ import { ChevronRight, ChevronLeft } from 'lucide-react';
 import { ModalBody } from '@renderer/components/ui/Modal/ModalBody';
 
 // ── Components ──
-import { DiffBlock } from '@renderer/components/common/DiffBlock';
+import { DiffBlock } from '@renderer/components/ui/Diff';
 import { Counts } from './SyncBranchControls';
 
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';

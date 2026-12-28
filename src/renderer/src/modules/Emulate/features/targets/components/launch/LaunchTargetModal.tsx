@@ -9,16 +9,15 @@ import { Play, Rocket, X } from 'lucide-react';
 
 import { Button } from '@renderer/components/ui/Button';
 import { cn } from '@renderer/utils/cn';
-import { ModalShell } from '@renderer/components/common/LaunchConfig/ModalShell';
+import { ModalShell } from '@renderer/modules/Emulate/features/targets/components/launch/ModalShell';
 import { Favicon, getFaviconUrl } from '@renderer/utils/favicon';
-import { DetailPanel } from '@renderer/components/common/LaunchConfig/detail/DetailPanel';
-import { TONE_CLASS } from '@renderer/components/common/LaunchConfig/constants/tone';
-import type { DetailTab, ProxyItem } from '@renderer/components/common/LaunchConfig/types';
-import type { FootprintPreset } from '@renderer/services/fingerprint-generator';
+import { DetailPanel } from '@renderer/modules/Emulate/features/targets/components/launch/detail/DetailPanel';
+import type { DetailTab, ProxyItem } from '@renderer/modules/Proxy/shared';
+import type { FootprintPreset } from '@renderer/services/fingerprint-generator.service';
 
 import { LaunchPlatform } from '@renderer/modules/Emulate/shared/constants/launch-platforms';
 import { TargetTab } from '@renderer/modules/Emulate/features/targets/types/target.types';
-import { emulateApi } from '@renderer/modules/Emulate/shared/services/emulate-api.service';
+import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
 import { secureStorage } from '@renderer/modules/Emulate/shared/services/secure-storage.service';
 import { MethodPanel, METHOD_RGB, TONE_STYLE, getMethodTone } from './MethodPanel';
 import type { CaptureMethodMeta } from './MethodPanel';
@@ -29,7 +28,7 @@ import type { DeviceItem } from './TargetPanel';
 import { logger } from '@renderer/modules/Emulate/shared/utils/logger.util';
 import { useDeviceFingerprint } from '@renderer/modules/Profile/features/browser/hooks/useDeviceFingerprint';
 import { Fork } from '@renderer/modules/Profile/shared/types';
-import { profileApi } from '@renderer/modules/Profile/shared/api/profile.api';
+import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
 
 const CANCEL_CLASS =
   'bg-primary/10 text-text-secondary hover:bg-primary/20 hover:text-text-primary active:bg-primary/30 disabled:hover:bg-primary/10';
@@ -303,7 +302,7 @@ export function LaunchTargetModal({
             <span
               className={cn(
                 'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
-                !faviconSrc && TONE_CLASS.primary.icon,
+                !faviconSrc && 'bg-primary/10 text-primary',
               )}
             >
               <Favicon

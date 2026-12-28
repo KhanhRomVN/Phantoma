@@ -38,23 +38,10 @@ import { ConfirmForceStartTaskModal } from './ConfirmForceStartTaskModal';
 import { ConfirmDiscardTaskModal } from './ConfirmDiscardTaskModal';
 
 // ── Services ──
-import {
-  dialogService,
-  type StoredTask,
-  type CreateTaskInput,
-  type UpdateTaskInput,
-  type TaskStatus,
-  type TaskPriority,
-  type TaskTag,
-  type TaskChecklistItem,
-  type TaskAttachment,
-  getAncestorIds,
-  getDescendantIds,
-  getBlockers,
-  getUnfinishedChain,
-  formatTaskRange,
-} from '../../../../shared/services/task.service';
-import { workflowService } from '../../../../agent/services/workflow.service';
+import { type StoredTask, type CreateTaskInput, type UpdateTaskInput, type TaskStatus, type TaskPriority, type TaskTag, type TaskChecklistItem, type TaskAttachment } from '../../../../features/tasks/services/task.service';
+import { getAncestorIds, getDescendantIds, getBlockers, getUnfinishedChain, formatTaskRange } from '../../../../features/tasks/utils/schedule.util';
+import { dialogService } from '../../../../shared/services/dialog.service';
+import { workflowService } from '../../services/workflow.service';
 
 // ── Stores ──
 import { useCodeStore } from '../../../../shared/stores/code.store';

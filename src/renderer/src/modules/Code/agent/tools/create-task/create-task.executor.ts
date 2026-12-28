@@ -12,7 +12,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import { taskService, type CreateTaskInput } from '../../../shared/services/task.service';
+import { taskService, type CreateTaskInput } from '../../../features/tasks/services/task.service';
 
 // ── Utils ──
 import {

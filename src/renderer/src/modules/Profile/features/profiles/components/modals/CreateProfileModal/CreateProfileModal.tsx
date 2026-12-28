@@ -18,7 +18,7 @@ import { Modal } from '@renderer/components/ui/Modal/Modal';
 import { ModalBody } from '@renderer/components/ui/Modal/ModalBody';
 import { ModalFooter } from '@renderer/components/ui/Modal/ModalFooter';
 import { TONE_CLASS } from '../../../../../shared/constants/tone.constants';
-import { profileApi } from '../../../../../shared/api/profile.api';
+import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
 import {
   CANCEL_BTN,
   CONFIRM_BTN,
@@ -30,7 +30,13 @@ import {
   splitCodes,
 } from '../../../../../shared/components/FormBits';
 import { CreateProfileModalProps, FormState } from './create-profile-modal.types';
-import { STRENGTH, BACKUP_TONES, INPUT, INPUT_ERROR, ICON_BTN } from './create-profile-modal.constants';
+import {
+  STRENGTH,
+  BACKUP_TONES,
+  INPUT,
+  INPUT_ERROR,
+  ICON_BTN,
+} from './create-profile-modal.constants';
 import { Section, TotpPreview } from './CreateProfileParts';
 
 export function CreateProfileModal({
@@ -90,7 +96,6 @@ export function CreateProfileModal({
     }
   };
 
-
   const set = <K extends keyof FormState>(key: K, value: FormState[K]): void =>
     setF((prev) => ({ ...prev, [key]: value }));
 
@@ -130,9 +135,12 @@ export function CreateProfileModal({
         : null,
   };
   const liveError =
-    errors.email === 'This email already exists' || errors.recoveryEmail?.startsWith('Recovery email must');
+    errors.email === 'This email already exists' ||
+    errors.recoveryEmail?.startsWith('Recovery email must');
   const show = (key: keyof typeof errors): string | null => {
-    const live = (key === 'email' && errors.email === 'This email already exists') || (key === 'recoveryEmail' && !!liveError);
+    const live =
+      (key === 'email' && errors.email === 'This email already exists') ||
+      (key === 'recoveryEmail' && !!liveError);
     return touched || live ? errors[key] : null;
   };
   const valid = Object.values(errors).every((e) => e === null);
@@ -160,13 +168,18 @@ export function CreateProfileModal({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className='max-w-[820px]'>
-      <div className='flex shrink-0 items-center gap-3 border-b border-border px-5 py-3'>
-        <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', TONE_CLASS.primary.icon)}>
-          <UserRound className='h-4 w-4' />
+    <Modal isOpen={isOpen} onClose={onClose} className="max-w-[820px]">
+      <div className="flex shrink-0 items-center gap-3 border-b border-border px-5 py-3">
+        <span
+          className={cn(
+            'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
+            TONE_CLASS.primary.icon,
+          )}
+        >
+          <UserRound className="h-4 w-4" />
         </span>
-        <div className='min-w-0 flex-1'>
-          <h3 className='flex flex-wrap items-center gap-2 text-base font-bold text-text-primary'>
+        <div className="min-w-0 flex-1">
+          <h3 className="flex flex-wrap items-center gap-2 text-base font-bold text-text-primary">
             New profile for
             <span
               className={cn(
@@ -174,247 +187,289 @@ export function CreateProfileModal({
                 TONE_CLASS.primary.pill,
               )}
             >
-              <HardDrive className='h-3 w-3' />
+              <HardDrive className="h-3 w-3" />
               {source?.name ?? 'Unknown source'}
             </span>
           </h3>
-          <p className='mt-0.5 truncate text-xs text-text-secondary'>
+          <p className="mt-0.5 truncate text-xs text-text-secondary">
             Store an account with its recovery and two-factor details
           </p>
         </div>
         <button
-          type='button'
+          type="button"
           onClick={onClose}
-          className='shrink-0 cursor-pointer rounded-md bg-card-background p-1.5 text-text-secondary transition-colors hover:bg-error/15 hover:text-error'
+          className="shrink-0 cursor-pointer rounded-md bg-card-background p-1.5 text-text-secondary transition-colors hover:bg-error/15 hover:text-error"
         >
-          <X className='h-4 w-4' />
+          <X className="h-4 w-4" />
         </button>
       </div>
-      <ModalBody className='flex flex-col py-4'>
+      <ModalBody className="flex flex-col py-4">
         <div
-          className='flex flex-col'
+          className="flex flex-col"
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !adding && (e.target as HTMLElement).tagName === 'INPUT') submit();
+            if (e.key === 'Enter' && !adding && (e.target as HTMLElement).tagName === 'INPUT')
+              submit();
           }}
         >
-              <Section title='Account' desc='Where this profile lives and how it signs in' icon={UserRound} tone='primary'>
+          <Section
+            title="Account"
+            desc="Where this profile lives and how it signs in"
+            icon={UserRound}
+            tone="primary"
+          >
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Email" error={show('email')}>
+                <input
+                  autoFocus
+                  value={f.email}
+                  onChange={(e) => set('email', e.target.value)}
+                  placeholder="name@gmail.com"
+                  className={cn(INPUT, show('email') && INPUT_ERROR)}
+                />
+              </Field>
+              <Field label="Display name" optional>
+                <input
+                  value={f.displayName}
+                  onChange={(e) => set('displayName', e.target.value)}
+                  placeholder={email ? email.split('@')[0] : 'Defaults to the email name'}
+                  className={INPUT}
+                />
+              </Field>
+            </div>
+            <Field
+              label="Password"
+              error={show('password')}
+              hint={
+                reuse > 0 ? (
+                  <span className="text-warn">
+                    Already used by {reuse} other {reuse === 1 ? 'profile' : 'profiles'}
+                  </span>
+                ) : undefined
+              }
+            >
+              <div className="relative">
+                <input
+                  type={showPw ? 'text' : 'password'}
+                  value={f.password}
+                  onChange={(e) => set('password', e.target.value)}
+                  placeholder="Account password"
+                  className={cn(INPUT, 'pr-[72px] font-mono', show('password') && INPUT_ERROR)}
+                />
+                <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
+                  <button
+                    type="button"
+                    title="Generate password"
+                    className={ICON_BTN}
+                    onClick={() => {
+                      set('password', generatePassword());
+                      setShowPw(true);
+                    }}
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    title={showPw ? 'Hide' : 'Reveal'}
+                    className={ICON_BTN}
+                    onClick={() => setShowPw((v) => !v)}
+                  >
+                    {showPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  </button>
+                </div>
+              </div>
+              {f.password && (
+                <div className="flex items-center gap-2">
+                  <div className="flex flex-1 gap-1">
+                    {[0, 1, 2].map((i) => (
+                      <span
+                        key={i}
+                        className={cn(
+                          'h-1 flex-1 rounded-full',
+                          i <= strength.level
+                            ? TONE_CLASS[strength.tone].dot
+                            : 'bg-text-secondary/15',
+                        )}
+                      />
+                    ))}
+                  </div>
+                  <span
+                    className={cn(
+                      'text-[11px] font-medium',
+                      TONE_CLASS[strength.tone].pill.split(' ')[1],
+                    )}
+                  >
+                    {strength.label}
+                  </span>
+                </div>
+              )}
+            </Field>
+          </Section>
 
-                <div className='grid grid-cols-2 gap-3'>
-                  <Field label='Email' error={show('email')}>
+          <Section
+            title="Recovery"
+            desc="Ways to get back into the account"
+            icon={Mail}
+            tone="info"
+          >
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Recovery email" optional error={show('recoveryEmail')}>
+                <input
+                  value={f.recoveryEmail}
+                  onChange={(e) => set('recoveryEmail', e.target.value)}
+                  placeholder="backup@mail.com"
+                  className={cn(INPUT, show('recoveryEmail') && INPUT_ERROR)}
+                />
+              </Field>
+              <Field label="Phone number" optional error={show('phone')}>
+                <input
+                  value={f.phone}
+                  onChange={(e) => set('phone', e.target.value)}
+                  placeholder="+84 912 345 678"
+                  className={cn(INPUT, 'font-mono', show('phone') && INPUT_ERROR)}
+                />
+              </Field>
+            </div>
+          </Section>
+
+          <Section
+            title="Two-factor authentication"
+            desc="Authenticator secret and one-time backup codes"
+            icon={ShieldCheck}
+            tone="success"
+          >
+            <Field
+              label="TOTP secret"
+              optional
+              error={show('totpSecret') || scanError || null}
+              hint="Spaces are removed automatically. Paste (Ctrl+V) or upload a QR image to fill it in."
+            >
+              <div className="relative">
+                <input
+                  value={f.totpSecret}
+                  onChange={(e) => {
+                    setScanError('');
+                    set('totpSecret', e.target.value);
+                  }}
+                  onPaste={(e) => {
+                    const item = Array.from(e.clipboardData.items).find((i) =>
+                      i.type.startsWith('image/'),
+                    );
+                    const file = item?.getAsFile();
+                    if (file) {
+                      e.preventDefault();
+                      void handleQr(file);
+                    }
+                  }}
+                  spellCheck={false}
+                  placeholder="JBSW Y3DP EHPK 3PXP"
+                  className={cn(
+                    INPUT,
+                    'pr-[104px] font-mono uppercase tracking-wider',
+                    show('totpSecret') && INPUT_ERROR,
+                  )}
+                />
+                <label
+                  title="Upload a QR code image"
+                  className="absolute right-1.5 top-1/2 flex h-7 -translate-y-1/2 cursor-pointer items-center gap-1.5 rounded-md bg-text-secondary/10 px-2 text-[11px] font-medium text-text-secondary transition-colors hover:bg-text-secondary/15 hover:text-text-primary"
+                >
+                  <QrCode className="h-3.5 w-3.5" />
+                  Scan QR
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void handleQr(file);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              </div>
+            </Field>
+            {totp && <TotpPreview secret={totp} />}
+
+            <Field
+              label="Backup codes"
+              optional
+              hint={
+                f.codes.length > 0
+                  ? `${f.codes.length} unique ${f.codes.length === 1 ? 'code' : 'codes'} · Click a badge's x to remove it`
+                  : 'Click + to add codes one by one, or paste a whole list.'
+              }
+            >
+              <div className="grid grid-cols-4 gap-2">
+                {f.codes.map((c, idx) => (
+                  <span
+                    key={c}
+                    className={cn(
+                      'group relative flex items-center justify-between gap-1.5 rounded-md px-2 py-1.5 font-mono text-xs',
+                      TONE_CLASS[BACKUP_TONES[idx % BACKUP_TONES.length]].pill,
+                    )}
+                  >
+                    <span className="text-[9px] tabular-nums opacity-50">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span>{c}</span>
+                    <button
+                      type="button"
+                      title="Remove"
+                      onClick={() => removeCode(c)}
+                      className="absolute -right-1.5 -top-1.5 hidden h-4 w-4 items-center justify-center rounded-full bg-background text-text-secondary shadow group-hover:flex hover:text-error"
+                    >
+                      <X className="h-2.5 w-2.5" />
+                    </button>
+                  </span>
+                ))}
+                {adding ? (
+                  <div className="flex items-center gap-1.5 rounded-md border border-dashed border-primary/50 bg-input-background px-2 py-1.5">
+                    <span className="text-[9px] tabular-nums text-text-secondary/50">
+                      {String(f.codes.length + 1).padStart(2, '0')}
+                    </span>
                     <input
                       autoFocus
-                      value={f.email}
-                      onChange={(e) => set('email', e.target.value)}
-                      placeholder='name@gmail.com'
-                      className={cn(INPUT, show('email') && INPUT_ERROR)}
-                    />
-                  </Field>
-                  <Field label='Display name' optional>
-                    <input
-                      value={f.displayName}
-                      onChange={(e) => set('displayName', e.target.value)}
-                      placeholder={email ? email.split('@')[0] : 'Defaults to the email name'}
-                      className={INPUT}
-                    />
-                  </Field>
-                </div>
-                <Field
-                  label='Password'
-                  error={show('password')}
-                  hint={
-                    reuse > 0 ? (
-                      <span className='text-warn'>
-                        Already used by {reuse} other {reuse === 1 ? 'profile' : 'profiles'}
-                      </span>
-                    ) : undefined
-                  }
-                >
-                  <div className='relative'>
-                    <input
-                      type={showPw ? 'text' : 'password'}
-                      value={f.password}
-                      onChange={(e) => set('password', e.target.value)}
-                      placeholder='Account password'
-                      className={cn(INPUT, 'pr-[72px] font-mono', show('password') && INPUT_ERROR)}
-                    />
-                    <div className='absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5'>
-                      <button
-                        type='button'
-                        title='Generate password'
-                        className={ICON_BTN}
-                        onClick={() => {
-                          set('password', generatePassword());
-                          setShowPw(true);
-                        }}
-                      >
-                        <RefreshCw className='h-3.5 w-3.5' />
-                      </button>
-                      <button type='button' title={showPw ? 'Hide' : 'Reveal'} className={ICON_BTN} onClick={() => setShowPw((v) => !v)}>
-                        {showPw ? <EyeOff className='h-3.5 w-3.5' /> : <Eye className='h-3.5 w-3.5' />}
-                      </button>
-                    </div>
-                  </div>
-                  {f.password && (
-                    <div className='flex items-center gap-2'>
-                      <div className='flex flex-1 gap-1'>
-                        {[0, 1, 2].map((i) => (
-                          <span
-                            key={i}
-                            className={cn('h-1 flex-1 rounded-full', i <= strength.level ? TONE_CLASS[strength.tone].dot : 'bg-text-secondary/15')}
-                          />
-                        ))}
-                      </div>
-                      <span className={cn('text-[11px] font-medium', TONE_CLASS[strength.tone].pill.split(' ')[1])}>{strength.label}</span>
-                    </div>
-                  )}
-                </Field>
-              </Section>
-
-              <Section title='Recovery' desc='Ways to get back into the account' icon={Mail} tone='info'>
-                <div className='grid grid-cols-2 gap-3'>
-                  <Field label='Recovery email' optional error={show('recoveryEmail')}>
-                    <input
-                      value={f.recoveryEmail}
-                      onChange={(e) => set('recoveryEmail', e.target.value)}
-                      placeholder='backup@mail.com'
-                      className={cn(INPUT, show('recoveryEmail') && INPUT_ERROR)}
-                    />
-                  </Field>
-                  <Field label='Phone number' optional error={show('phone')}>
-                    <input
-                      value={f.phone}
-                      onChange={(e) => set('phone', e.target.value)}
-                      placeholder='+84 912 345 678'
-                      className={cn(INPUT, 'font-mono', show('phone') && INPUT_ERROR)}
-                    />
-                  </Field>
-                </div>
-              </Section>
-
-              <Section title='Two-factor authentication' desc='Authenticator secret and one-time backup codes' icon={ShieldCheck} tone='success'>
-                <Field
-                  label='TOTP secret'
-                  optional
-                  error={show('totpSecret') || scanError || null}
-                  hint='Spaces are removed automatically. Paste (Ctrl+V) or upload a QR image to fill it in.'
-                >
-                  <div className='relative'>
-                    <input
-                      value={f.totpSecret}
-                      onChange={(e) => {
-                        setScanError('');
-                        set('totpSecret', e.target.value);
-                      }}
-                      onPaste={(e) => {
-                        const item = Array.from(e.clipboardData.items).find((i) => i.type.startsWith('image/'));
-                        const file = item?.getAsFile();
-                        if (file) {
+                      value={codeDraft}
+                      onChange={(e) => setCodeDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ',' || e.key === ' ') {
                           e.preventDefault();
-                          void handleQr(file);
+                          addCodes(codeDraft);
+                          setCodeDraft('');
+                        } else if (e.key === 'Escape') {
+                          e.stopPropagation();
+                          setCodeDraft('');
+                          setAdding(false);
+                        } else if (e.key === 'Backspace' && !codeDraft && f.codes.length > 0) {
+                          removeCode(f.codes[f.codes.length - 1]);
                         }
                       }}
+                      onPaste={(e) => {
+                        e.preventDefault();
+                        addCodes(e.clipboardData.getData('text'));
+                      }}
+                      onBlur={() => {
+                        addCodes(codeDraft);
+                        setCodeDraft('');
+                        setAdding(false);
+                      }}
                       spellCheck={false}
-                      placeholder='JBSW Y3DP EHPK 3PXP'
-                      className={cn(INPUT, 'pr-[104px] font-mono uppercase tracking-wider', show('totpSecret') && INPUT_ERROR)}
+                      placeholder="code"
+                      className="min-w-0 flex-1 bg-transparent text-right font-mono text-xs text-text-primary outline-none placeholder:text-text-secondary/50"
                     />
-                    <label
-                      title='Upload a QR code image'
-                      className='absolute right-1.5 top-1/2 flex h-7 -translate-y-1/2 cursor-pointer items-center gap-1.5 rounded-md bg-text-secondary/10 px-2 text-[11px] font-medium text-text-secondary transition-colors hover:bg-text-secondary/15 hover:text-text-primary'
-                    >
-                      <QrCode className='h-3.5 w-3.5' />
-                      Scan QR
-                      <input
-                        type='file'
-                        accept='image/*'
-                        className='hidden'
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) void handleQr(file);
-                          e.target.value = '';
-                        }}
-                      />
-                    </label>
                   </div>
-                </Field>
-                {totp && <TotpPreview secret={totp} />}
-
-                <Field
-                  label='Backup codes'
-                  optional
-                  hint={
-                    f.codes.length > 0
-                      ? `${f.codes.length} unique ${f.codes.length === 1 ? 'code' : 'codes'} · Click a badge's x to remove it`
-                      : 'Click + to add codes one by one, or paste a whole list.'
-                  }
-                >
-                  <div className='grid grid-cols-4 gap-2'>
-                    {f.codes.map((c, idx) => (
-                      <span
-                        key={c}
-                        className={cn(
-                          'group relative flex items-center justify-between gap-1.5 rounded-md px-2 py-1.5 font-mono text-xs',
-                          TONE_CLASS[BACKUP_TONES[idx % BACKUP_TONES.length]].pill,
-                        )}
-                      >
-                        <span className='text-[9px] tabular-nums opacity-50'>{String(idx + 1).padStart(2, '0')}</span>
-                        <span>{c}</span>
-                        <button
-                          type='button'
-                          title='Remove'
-                          onClick={() => removeCode(c)}
-                          className='absolute -right-1.5 -top-1.5 hidden h-4 w-4 items-center justify-center rounded-full bg-background text-text-secondary shadow group-hover:flex hover:text-error'
-                        >
-                          <X className='h-2.5 w-2.5' />
-                        </button>
-                      </span>
-                    ))}
-                    {adding ? (
-                      <div className='flex items-center gap-1.5 rounded-md border border-dashed border-primary/50 bg-input-background px-2 py-1.5'>
-                        <span className='text-[9px] tabular-nums text-text-secondary/50'>{String(f.codes.length + 1).padStart(2, '0')}</span>
-                        <input
-                          autoFocus
-                          value={codeDraft}
-                          onChange={(e) => setCodeDraft(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ',' || e.key === ' ') {
-                              e.preventDefault();
-                              addCodes(codeDraft);
-                              setCodeDraft('');
-                            } else if (e.key === 'Escape') {
-                              e.stopPropagation();
-                              setCodeDraft('');
-                              setAdding(false);
-                            } else if (e.key === 'Backspace' && !codeDraft && f.codes.length > 0) {
-                              removeCode(f.codes[f.codes.length - 1]);
-                            }
-                          }}
-                          onPaste={(e) => {
-                            e.preventDefault();
-                            addCodes(e.clipboardData.getData('text'));
-                          }}
-                          onBlur={() => {
-                            addCodes(codeDraft);
-                            setCodeDraft('');
-                            setAdding(false);
-                          }}
-                          spellCheck={false}
-                          placeholder='code'
-                          className='min-w-0 flex-1 bg-transparent text-right font-mono text-xs text-text-primary outline-none placeholder:text-text-secondary/50'
-                        />
-                      </div>
-                    ) : (
-                      <button
-                        type='button'
-                        title='Add backup code'
-                        onClick={() => setAdding(true)}
-                        className='flex items-center justify-center rounded-md border border-dashed border-text-secondary/30 px-2 py-1.5 text-text-secondary transition-colors hover:border-primary/50 hover:bg-primary/10 hover:text-primary'
-                      >
-                        <Plus className='h-4 w-4' />
-                      </button>
-                    )}
-                  </div>
-                </Field>
-              </Section>
+                ) : (
+                  <button
+                    type="button"
+                    title="Add backup code"
+                    onClick={() => setAdding(true)}
+                    className="flex items-center justify-center rounded-md border border-dashed border-text-secondary/30 px-2 py-1.5 text-text-secondary transition-colors hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            </Field>
+          </Section>
         </div>
       </ModalBody>
       <ModalFooter>

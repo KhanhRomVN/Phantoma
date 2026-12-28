@@ -11,7 +11,7 @@ import { PayloadPreviewModal, type PayloadMode } from './modals/PayloadPreviewMo
 import { ProgressModal } from './modals/ProgressModal';
 import { ResultsModal } from './modals/ResultsModal';
 import { RequestBar } from './RequestBar';
-import { CodeBlockRef } from '@renderer/components/common/CodeBlock';
+import { CodeBlockRef } from '@renderer/components/block/CodeBlock';
 
 // ── Types ──
 import { NetworkRequest } from '../../../network/components/Home/FilterPanel';
@@ -27,7 +27,7 @@ import type {
 import { useFuzzerPersistence } from '../../hooks/useFuzzerPersistence';
 
 // ── Services ──
-import { emulateApi } from '../../../../shared/services/emulate-api.service';
+import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';

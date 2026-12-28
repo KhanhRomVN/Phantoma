@@ -37,7 +37,7 @@ import { HeadersDetails } from './RequestDetail/Headers';
 import { BodyDetails, BodyDetailsRef } from './RequestDetail/Body';
 import { NetworkDetails } from './RequestDetail/Network';
 import { ValuesDetails } from './RequestDetail/Values';
-import CodeBlock from '@renderer/components/common/CodeBlock';
+import CodeBlock from '@renderer/components/block/CodeBlock';
 
 import { RequestTable } from './RequestTable';
 import { ResizableSplit } from '@renderer/components/ui/ResizableSplit/ResizableSplit';

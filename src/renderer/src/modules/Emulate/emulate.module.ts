@@ -48,8 +48,8 @@ import { parseListReports } from './agent/tools/list-reports/list-reports.parser
 import { parseCreateReport } from './agent/tools/create-report/create-report.parser';
 import { parseReadReport } from './agent/tools/read-report/read-report.parser';
 import { parseUpdateReport } from './agent/tools/update-report/update-report.parser';
-import { ZenModule } from '@renderer/components/Widgets/Zen/features/chat/types/zen_module.types';
-import { rendererMapFromGlob } from '@renderer/components/Widgets/Zen/features/chat/utils/renderer_helpers';
+import { ZenModule } from '@renderer/widgets/Zen/features/chat/types/agent/zen_module.types';
+import { rendererMapFromGlob } from '@renderer/widgets/Zen/features/chat/utils/renderer_helpers';
 
 export const emulateModule: ZenModule = {
   tagRegistry: EMULATE_TAG_REGISTRY,
@@ -117,3 +117,5 @@ export const emulateModule: ZenModule = {
     ]),
   },
 };
+
+export default emulateModule;

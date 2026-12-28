@@ -10,7 +10,7 @@
  * ------------------------------------------------------------------
  */
 
-import { TagDefinition } from '@renderer/components/Widgets/Zen/features/chat/types/tag.types';
+import { TagDefinition } from '@renderer/widgets/Zen/features/chat/types/tool/tag.types';
 
 // ─── Imports ────────────────────────────────────────────────────────────
 

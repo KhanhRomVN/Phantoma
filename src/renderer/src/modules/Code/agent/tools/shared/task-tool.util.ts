@@ -22,7 +22,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import type { StoredTask, TaskPriority, TaskStatus } from '../../../shared/services/task.service';
+import type { StoredTask, TaskPriority, TaskStatus } from '../../../features/tasks/services/task.service';
 
 // ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';

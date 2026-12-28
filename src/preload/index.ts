@@ -16,10 +16,15 @@ const api = {
   },
   runtime: {
     getPorts: () => electronAPI.ipcRenderer.invoke('runtime:get-ports'),
+    startService: (name: string) => electronAPI.ipcRenderer.invoke('runtime:start-service', name),
+    getServices: () => electronAPI.ipcRenderer.invoke('runtime:get-services'),
+    startProxy: () => electronAPI.ipcRenderer.invoke('runtime:start-proxy'),
     startEmulate: () => electronAPI.ipcRenderer.invoke('runtime:start-emulate'),
     startProfile: () => electronAPI.ipcRenderer.invoke('runtime:start-profile'),
     startCode: () => electronAPI.ipcRenderer.invoke('runtime:start-code'),
-    getDeviceFingerprint: () => electronAPI.ipcRenderer.invoke('runtime:get-device-fingerprint'),
+    startKitsu: () => electronAPI.ipcRenderer.invoke('runtime:start-kitsu'),
+    startRecon: () => electronAPI.ipcRenderer.invoke('runtime:start-recon'),
+
     getChromeDefaultDir: () => electronAPI.ipcRenderer.invoke('runtime:get-chrome-default-dir'),
   },
 

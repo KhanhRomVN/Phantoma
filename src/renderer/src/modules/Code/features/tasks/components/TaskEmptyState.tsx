@@ -6,7 +6,7 @@ import { memo, type ComponentType } from 'react';
 import { ClipboardList, Circle, Loader, CheckCircle2, Plus } from 'lucide-react';
 
 // ── Services ──
-import type { TaskStatus } from '../../../shared/services/task.service';
+import type { TaskStatus } from '../../../features/tasks/services/task.service';
 
 const STATUS_META: Record<
   TaskStatus,

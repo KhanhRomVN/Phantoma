@@ -19,12 +19,8 @@ import {
 } from 'lucide-react';
 
 // ── Services ──
-import {
-  isTaskOverdue,
-  type StoredTask,
-  type TaskPriority,
-  type TaskStatus,
-} from '../../../shared/services/task.service';
+import { type StoredTask, type TaskPriority, type TaskStatus } from '../../../features/tasks/services/task.service';
+import { isTaskOverdue } from '../../../features/tasks/utils/schedule.util';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';

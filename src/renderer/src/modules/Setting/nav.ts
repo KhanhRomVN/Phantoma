@@ -5,8 +5,8 @@ import {
   HardDrive,
   Info,
   Keyboard,
+  Network,
   Palette,
-  Settings,
   ShieldCheck,
   UserRound,
 } from 'lucide-react';
@@ -22,11 +22,11 @@ export const GROUPS: { id: SettingGroupId; label: string }[] = [
 
 export const TABS: SettingTabMeta[] = [
   {
-    id: 'general',
-    label: 'General',
+    id: 'connection',
+    label: 'Connection',
     description: 'Runtime services, ports and connection health.',
     group: 'workspace',
-    icon: Settings,
+    icon: Network,
   },
   {
     id: 'interface',
@@ -104,7 +104,7 @@ export const getTab = (id: SettingTabId): SettingTabMeta =>
   TABS.find((t) => t.id === id) ?? TABS[0];
 
 export const TAB_TONE: Record<SettingTabId, Tone> = {
-  general: 'blue',
+  connection: 'blue',
   interface: 'purple',
   notifications: 'warn',
   shortcuts: 'teal',

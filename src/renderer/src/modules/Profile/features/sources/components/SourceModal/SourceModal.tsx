@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 import { useEffect, useState, type DragEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, FolderInput, FolderOpen, HardDrive } from 'lucide-react';
@@ -8,7 +9,7 @@ import { ModalHeader } from '@renderer/components/ui/Modal/ModalHeader';
 import { ModalBody } from '@renderer/components/ui/Modal/ModalBody';
 import { ModalFooter } from '@renderer/components/ui/Modal/ModalFooter';
 import { TONE_CLASS } from '../../../../shared/constants/tone.constants';
-import { profileApi } from '../../../../shared/api/profile.api';
+import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
 import { type SourcePreview } from '../../../../shared/types';
 import { CANCEL_BTN, CONFIRM_BTN, Field, InputField } from '../../../../shared/components/FormBits';
 import { SourceMode, View, StatusTone, SourceModalProps } from './source-modal.types';
@@ -125,7 +126,7 @@ export function SourceModal({
   };
 
   const browse = async (): Promise<void> => {
-    const res = await window.api.invoke('dialog:select-paths', { kind: 'folder' });
+    const res = await ipcService.invoke('dialog:select-paths', { kind: 'folder' });
     if (res?.success && res.paths?.[0]) changeLocation(res.paths[0]);
   };
 
@@ -217,7 +218,7 @@ export function SourceModal({
     e.preventDefault();
     setDragging(false);
     const file = e.dataTransfer.files?.[0] as (File & { path?: string }) | undefined;
-    const bridge = window.api as unknown as { getPathForFile?: (f: File) => string };
+    const bridge = ipcService as unknown as { getPathForFile?: (f: File) => string };
     const dropped = file ? (bridge.getPathForFile?.(file) ?? file.path ?? '') : '';
     if (dropped) {
       setTouched(true);

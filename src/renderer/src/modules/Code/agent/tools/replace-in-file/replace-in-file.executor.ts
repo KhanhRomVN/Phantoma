@@ -12,7 +12,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import { fileLockManager } from '../../services/file-lock.service';
+import { fileLockManager } from '../shared/file-lock.service';
 
 // ── Utils ──
 import { ReplaceInFileHandler } from './replace-in-file.handler';

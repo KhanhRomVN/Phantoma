@@ -25,37 +25,64 @@ extraResources:
     to: images
     filter:
       - '**/*'
-  # server (shell backend) — dist + package.json + node_modules
-  - from: kistu/dist
-    to: kistu/dist
-  - from: kistu/package.json
-    to: kistu/package.json
-  - from: kistu/node_modules
-    to: kistu/node_modules
-  - from: server/dist
-    to: server/dist
-  - from: server/package.json
-    to: server/package.json
-  - from: server/node_modules
-    to: server/node_modules
+  # gateway (shell backend) — dist + package.json + node_modules
+  - from: services/kitsu/dist
+    to: kitsu/dist
+  - from: services/kitsu/package.json
+    to: kitsu/package.json
+  - from: services/kitsu/node_modules
+    to: kitsu/node_modules
+  - from: services/gateway/dist
+    to: gateway/dist
+  - from: services/gateway/package.json
+    to: gateway/package.json
+  - from: services/gateway/node_modules
+    to: gateway/node_modules
     filter:
       - '**/*'
   # emulate (emulate service) — dist + package.json + node_modules
-  - from: emulate/dist
+  - from: services/emulate/dist
     to: emulate/dist
-  - from: emulate/package.json
+  - from: services/emulate/package.json
     to: emulate/package.json
-  - from: emulate/node_modules
+  - from: services/emulate/node_modules
     to: emulate/node_modules
     filter:
       - '**/*'
+  # recon (Recon module backend) — dist + package.json + node_modules
+  - from: services/recon/dist
+    to: recon/dist
+  - from: services/recon/package.json
+    to: recon/package.json
+  - from: services/recon/node_modules
+    to: recon/node_modules
+    filter:
+      - '**/*'
   # profile-server (Profile module backend) — dist + package.json + node_modules
-  - from: profile-server/dist
+  - from: services/profile/dist
     to: profile-server/dist
-  - from: profile-server/package.json
+  - from: services/profile/package.json
     to: profile-server/package.json
-  - from: profile-server/node_modules
+  - from: services/profile/node_modules
     to: profile-server/node_modules
+    filter:
+      - '**/*'
+  # code (Code module backend)
+  - from: services/code/dist
+    to: code/dist
+  - from: services/code/package.json
+    to: code/package.json
+  - from: services/code/node_modules
+    to: code/node_modules
+    filter:
+      - '**/*'
+  # proxy (Proxy module backend)
+  - from: services/proxy/dist
+    to: proxy/dist
+  - from: services/proxy/package.json
+    to: proxy/package.json
+  - from: services/proxy/node_modules
+    to: proxy/node_modules
     filter:
       - '**/*'
 

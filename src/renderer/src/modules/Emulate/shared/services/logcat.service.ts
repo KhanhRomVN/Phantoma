@@ -25,7 +25,7 @@
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Types ──
 import { LogEntry, LogLevel } from '../../features/network/types/log.types';
-import { runtimeApi } from './runtime-api.service';
+import { runtimeApi } from '@renderer/modules/Emulate/shared/emulate.api';
 import { wsBus } from './runtime-ws-bridge';
 
 // ─── Class ──────────────────────────────────────────────────────────────
@@ -59,7 +59,10 @@ export class LogcatService {
       if (entry) callback(entry);
     };
 
-    const unsubscribe = wsBus.on('mobile:logcat-output', handler as (e: unknown, d: unknown) => void);
+    const unsubscribe = wsBus.on(
+      'mobile:logcat-output',
+      handler as (e: unknown, d: unknown) => void,
+    );
 
     this.listeners.set(serial, handler);
 
@@ -169,7 +172,6 @@ export class LogcatService {
       throw new Error(`Failed to detect emulators: ${error}`);
     }
   }
-
 
   getLevelColor(level: LogLevel): string {
     const colors: Record<LogLevel, string> = {

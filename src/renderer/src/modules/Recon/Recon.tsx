@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { ReconController, ReconTarget } from './app/recon.controller';
-import { useAgentFeature } from '../../components/Widgets/Zen/context/FeatureContext';
+import { useAgentFeature } from '../../widgets/Zen/context/FeatureContext';
 
 // ── Components
 import LeftPanel from './app/layout/LeftPanel';

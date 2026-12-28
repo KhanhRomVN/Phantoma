@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 
 export type SettingTabId =
-  | 'general'
+  | 'connection'
   | 'interface'
   | 'notifications'
   | 'shortcuts'

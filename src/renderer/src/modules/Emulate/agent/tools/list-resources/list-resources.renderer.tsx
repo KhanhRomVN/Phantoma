@@ -1,10 +1,10 @@
 import React from 'react';
 import { cn } from '@renderer/utils/cn';
-import { getToolLabel } from '@renderer/components/Widgets/Zen/features/chat/registries/tag.registry';
+import { getToolLabel } from '@renderer/widgets/Zen/features/chat/registries/tag.registry';
 import { ToolRow } from '@renderer/modules/Code/agent/tools/shared/tool-row';
-import { BaseRendererProps } from '@renderer/components/Widgets/Zen/features/chat/types/renderer.types';
-import TreeBlock, { parseResourceTable } from '@renderer/components/common/TreeBlock';
-import ErrorBlock from '@renderer/components/Widgets/Zen/features/chat/tools/error/ErrorBlock';
+import { BaseRendererProps } from '@renderer/widgets/Zen/features/chat/types/tool/renderer.types';
+import TreeBlock, { parseResourceTable } from '@renderer/components/ui/Explore';
+import ErrorBlock from '@renderer/widgets/Zen/features/chat/tools/error/ErrorBlock';
 
 export const ListResourcesRenderer: React.FC<BaseRendererProps> = ({
   actionIndex,

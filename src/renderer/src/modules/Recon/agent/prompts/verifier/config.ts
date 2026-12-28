@@ -1,4 +1,4 @@
-import { ZenModuleCapabilities } from '@renderer/components/Widgets/Zen/features/chat/types/zen_module.types';
+import { ZenModuleCapabilities } from '@renderer/widgets/Zen/features/chat/types/agent/zen_module.types';
 
 /**
  * Capabilities for the Recon Verifier workflow agent.

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { emulateApi } from '../../Emulate/services/emulate-api.service';
+import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
 import { TableInfo, TableData, FilterCondition, Operator } from '../types/database';
 
 export function useDatabase() {

@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * ListElementsHandler — Xử lý tool list_elements
  * Gọi IPC browser:listElements và format kết quả dạng text table cho LLM.
@@ -14,7 +15,7 @@ export class ListElementsHandler {
     offset?: number,
   ): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:listElements', {
+      const result = await ipcService.invoke('browser:listElements', {
         targetId,
         tabId,
         elementType,

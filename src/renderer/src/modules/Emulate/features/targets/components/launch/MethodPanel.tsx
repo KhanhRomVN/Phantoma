@@ -23,12 +23,12 @@ import {
 } from 'lucide-react';
 
 import { cn } from '@renderer/utils/cn';
-import { flagEmoji } from '@renderer/components/common/LaunchConfig/utils/proxy';
-import { Block } from '@renderer/components/common/LaunchConfig/picker/ConfigBits';
-import { ProxyPicker } from '@renderer/components/common/LaunchConfig/picker/ProxyPicker';
-import { FootprintPicker } from '@renderer/components/common/LaunchConfig/picker/FootprintPicker';
-import type { ProxyItem } from '@renderer/components/common/LaunchConfig/types';
-import type { FootprintPreset } from '@renderer/services/fingerprint-generator';
+import { flagEmoji } from '@renderer/modules/Proxy/shared';
+import { Block } from '@renderer/modules/Emulate/features/targets/components/launch/picker/ConfigBits';
+import { ProxyPicker } from '@renderer/modules/Emulate/features/targets/components/launch/picker/ProxyPicker';
+import { FootprintPicker } from '@renderer/modules/Emulate/features/targets/components/launch/picker/FootprintPicker';
+import type { ProxyItem } from '@renderer/modules/Proxy/shared';
+import type { FootprintPreset } from '@renderer/services/fingerprint-generator.service';
 
 import { ProfilePicker } from './ProfilePicker';
 

@@ -26,10 +26,9 @@ import {
 // ── Components ──
 import { ProjectLogoImage } from '../ProjectLogo';
 
-// ── Utils ──
-import {
-  PROJECT_IDENTITY_COLORS as PROJECT_COLORS,
-} from '../../../../shared/constants/project-colors';
+// ── Hooks ──
+import { useCallback } from 'react';
+import { useAccentColors } from '@renderer/hooks/useAccentColors';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 export const PROJECT_ICONS: LucideIcon[] = [
@@ -56,17 +55,23 @@ export const PROJECT_ICONS: LucideIcon[] = [
 
 // ─── Functions ───────────────────────────────────────────────────────────────
 /** Stable pseudo-random icon + color per project (same seed → same result). */
-export function getProjectIdentity(seed: string): { color: string; Icon: LucideIcon } {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    hash = (hash << 5) - hash + seed.charCodeAt(i);
-    hash |= 0;
-  }
-  const abs = Math.abs(hash);
-  return {
-    color: PROJECT_COLORS[abs % PROJECT_COLORS.length],
-    Icon: PROJECT_ICONS[Math.floor(abs / PROJECT_COLORS.length) % PROJECT_ICONS.length],
-  };
+export function useProjectIdentity() {
+  const { accentColors } = useAccentColors();
+  return useCallback(
+    (seed: string): { color: string; Icon: LucideIcon } => {
+      let hash = 0;
+      for (let i = 0; i < seed.length; i++) {
+        hash = (hash << 5) - hash + seed.charCodeAt(i);
+        hash |= 0;
+      }
+      const abs = Math.abs(hash);
+      return {
+        color: accentColors[abs % accentColors.length],
+        Icon: PROJECT_ICONS[Math.floor(abs / accentColors.length) % PROJECT_ICONS.length],
+      };
+    },
+    [accentColors],
+  );
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────

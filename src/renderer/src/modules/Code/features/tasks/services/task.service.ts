@@ -1,6 +1,6 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import { codeApi, type CodeTask } from '@renderer/api/code/code.api';
+import { codeApi, type CodeTask } from '@renderer/modules/Code/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';
@@ -145,7 +145,11 @@ export const taskService = {
     return mapCodeTaskToStored(task);
   },
 
-  update: async (projectPath: string, taskId: string, updates: UpdateTaskInput): Promise<StoredTask> => {
+  update: async (
+    projectPath: string,
+    taskId: string,
+    updates: UpdateTaskInput,
+  ): Promise<StoredTask> => {
     const projectId = await getProjectIdByPath(projectPath);
     const task = await codeApi.tasks.update(projectId, taskId, updates);
     notifyChanged(projectPath);

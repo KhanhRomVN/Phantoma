@@ -169,7 +169,7 @@ export function setupDialogHandlers(): void {
         let grantId: string | undefined;
         try {
           const { getPorts, getGrantSecret } = await import('../../services/server-spawner');
-          const res = await fetch(`http://127.0.0.1:${getPorts().code}/api/v1/fs/write-grants`, {
+          const res = await fetch(`http://127.0.0.1:${(await getPorts()).code}/api/v1/fs/write-grants`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-Grant-Secret': getGrantSecret() },
             body: JSON.stringify({ path: result.filePath }),

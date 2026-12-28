@@ -13,7 +13,7 @@ import { getPanelMeta } from '../WorkspacePanes';
 import { useGitFileStatus } from '../../hooks/useGitFileStatus';
 
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Stores ──
 import { useCodeStore, type StoredWorkspacePanel } from '../../../../shared/stores/code.store';
@@ -259,7 +259,11 @@ export function QuickOpenModal({ isOpen, onClose }: QuickOpenModalProps) {
         state.requestFocusPanel(activeSessionId, row.panel.id);
       } else {
         const name = row.rel.split('/').pop() || row.rel;
-        state.requestOpenFile(activeSessionId, `${projectPath.replace(/\/+$/, '')}/${row.rel}`, name);
+        state.requestOpenFile(
+          activeSessionId,
+          `${projectPath.replace(/\/+$/, '')}/${row.rel}`,
+          name,
+        );
       }
     }
     onClose();
@@ -404,9 +408,15 @@ export function QuickOpenModal({ isOpen, onClose }: QuickOpenModalProps) {
                       )}
                     >
                       {row.open ? (
-                        <ChevronDown className="w-4 h-4 shrink-0 text-text-secondary" strokeWidth={1.5} />
+                        <ChevronDown
+                          className="w-4 h-4 shrink-0 text-text-secondary"
+                          strokeWidth={1.5}
+                        />
                       ) : (
-                        <ChevronRight className="w-4 h-4 shrink-0 text-text-secondary" strokeWidth={1.5} />
+                        <ChevronRight
+                          className="w-4 h-4 shrink-0 text-text-secondary"
+                          strokeWidth={1.5}
+                        />
                       )}
                       <img
                         src={getFolderIconPath(row.label.split('/').pop() || row.label, row.open)}
@@ -425,46 +435,53 @@ export function QuickOpenModal({ isOpen, onClose }: QuickOpenModalProps) {
               const treeDepth = row.depth;
               const name = rel.split('/').pop() || rel;
               const dir =
-                treeDepth === undefined && rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '';
+                treeDepth === undefined && rel.includes('/')
+                  ? rel.slice(0, rel.lastIndexOf('/'))
+                  : '';
               const status = gitStatus[`${projectPath.replace(/\/+$/, '')}/${rel}`];
               return (
                 <div key={`file-${rel}`}>
-                {label}
-                <div
-                  data-idx={idx}
-                  onClick={() => openResult(row)}
-                  onMouseMove={() => setActive(idx)}
-                  style={
-                    treeDepth === undefined ? undefined : { paddingLeft: 14 + 20 + treeDepth * 14 }
-                  }
-                  className={cn(
-                    'flex items-center gap-2.5 py-1.5 cursor-pointer',
-                    treeDepth === undefined ? 'px-3.5' : 'pr-3.5',
-                    idx === active ? 'bg-text-secondary/[0.12]' : '',
-                  )}
-                >
-                  <img
-                    src={getFileIconPath(name)}
-                    alt=""
-                    className="w-4 h-4 shrink-0 object-contain"
-                    draggable={false}
-                  />
-                  <span
+                  {label}
+                  <div
+                    data-idx={idx}
+                    onClick={() => openResult(row)}
+                    onMouseMove={() => setActive(idx)}
+                    style={
+                      treeDepth === undefined
+                        ? undefined
+                        : { paddingLeft: 14 + 20 + treeDepth * 14 }
+                    }
                     className={cn(
-                      'text-[13px] truncate shrink-0 max-w-[60%]',
-                      status === 'added'
-                        ? 'text-emerald-500'
-                        : status === 'modified'
-                          ? 'text-orange-400'
-                          : 'text-text-primary',
+                      'flex items-center gap-2.5 py-1.5 cursor-pointer',
+                      treeDepth === undefined ? 'px-3.5' : 'pr-3.5',
+                      idx === active ? 'bg-text-secondary/[0.12]' : '',
                     )}
                   >
-                    {name}
-                  </span>
-                  <span className="text-[11px] font-mono text-text-secondary/60 truncate min-w-0" title={rel}>
-                    {dir}
-                  </span>
-                </div>
+                    <img
+                      src={getFileIconPath(name)}
+                      alt=""
+                      className="w-4 h-4 shrink-0 object-contain"
+                      draggable={false}
+                    />
+                    <span
+                      className={cn(
+                        'text-[13px] truncate shrink-0 max-w-[60%]',
+                        status === 'added'
+                          ? 'text-emerald-500'
+                          : status === 'modified'
+                            ? 'text-orange-400'
+                            : 'text-text-primary',
+                      )}
+                    >
+                      {name}
+                    </span>
+                    <span
+                      className="text-[11px] font-mono text-text-secondary/60 truncate min-w-0"
+                      title={rel}
+                    >
+                      {dir}
+                    </span>
+                  </div>
                 </div>
               );
             })

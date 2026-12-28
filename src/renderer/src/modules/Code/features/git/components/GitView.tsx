@@ -8,12 +8,11 @@ import { CommitContextMenu } from './CommitContextMenu';
 import { ExportCommitModal } from './modals/ExportCommitModal';
 import { SyncBranchModal } from './modals/SyncBranchModal';
 import { CommitDetail } from './CommitDetail';
-import { EmptyState } from './EmptyState';
 import { DiffView } from './DiffView';
 import { ConfirmFileChangeModal } from './modals/ConfirmFileChangeModal';
 import { ConfirmDeleteRemoteBranchModal } from './modals/ConfirmDeleteRemoteBranchModal';
 import { RemoteBranchContextMenu } from './RemoteBranchContextMenu';
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 import type { Commit } from '../utils/graph.util';
 import { VIRTUAL_PREFIX } from '../constants/git-view.constants';
 import { VirtualRow } from './graph/VirtualRow';
@@ -70,8 +69,9 @@ export const GitView = memo(function GitView() {
     closeDiff,
   } = useGitSelection({ projectPath });
 
-  const { query, setQuery, showNotice, hover, handleHover, matchSet, searchRef } =
-    useGitUI({ commits });
+  const { query, setQuery, showNotice, hover, handleHover, matchSet, searchRef } = useGitUI({
+    commits,
+  });
 
   const mainTip = useMemo(() => {
     if (!defaultBranch) return null;
@@ -91,10 +91,13 @@ export const GitView = memo(function GitView() {
   const selectedVirtual =
     localChanges.find((lc) => VIRTUAL_PREFIX + lc.name === selectedHash) ?? null;
 
-  const selectHash = useCallback((hash: string, block: ScrollLogicalPosition = 'nearest') => {
-    setSelectedHash(hash);
-    document.getElementById(`git-row-${hash}`)?.scrollIntoView({ block });
-  }, [setSelectedHash]);
+  const selectHash = useCallback(
+    (hash: string, block: ScrollLogicalPosition = 'nearest') => {
+      setSelectedHash(hash);
+      document.getElementById(`git-row-${hash}`)?.scrollIntoView({ block });
+    },
+    [setSelectedHash],
+  );
 
   const {
     currentBranch,
@@ -113,23 +116,16 @@ export const GitView = memo(function GitView() {
     currentBranch: null,
   });
 
-  const {
-    busyBranch,
-    pushing,
-    activeBranch,
-    jumpToBranch,
-    handleCheckout,
-    handlePush,
-    runFileOp,
-  } = useGitActions({
-    projectPath,
-    commits,
-    localChanges,
-    cloneBranchPaths,
-    refresh,
-    showNotice,
-    selectHash,
-  });
+  const { busyBranch, pushing, activeBranch, jumpToBranch, handleCheckout, handlePush, runFileOp } =
+    useGitActions({
+      projectPath,
+      commits,
+      localChanges,
+      cloneBranchPaths,
+      refresh,
+      showNotice,
+      selectHash,
+    });
 
   useEffect(() => {
     if (navItems.length === 0) return;
@@ -139,20 +135,19 @@ export const GitView = memo(function GitView() {
     setSelectedHash(keyOf(navItems[0]));
   }, [navItems, selectedHash]);
 
-
-
   const localRoot = selectedVirtual
     ? (cloneBranchPaths[selectedVirtual.name] ?? worktreePaths[selectedVirtual.name] ?? projectPath)
     : projectPath;
 
-  const { pendingOp, setPendingOp, fileActions, localCommit, confirmPendingOp } =
-    useGitLocalCommit({
+  const { pendingOp, setPendingOp, fileActions, localCommit, confirmPendingOp } = useGitLocalCommit(
+    {
       localRoot,
       selectedVirtual,
       refresh,
       showNotice,
       runFileOp,
-    });
+    },
+  );
 
   const [commitMenu, setCommitMenu] = useState<{
     commit: Commit;
@@ -331,15 +326,21 @@ export const GitView = memo(function GitView() {
             {/* ── Graph list ── */}
             {error ? (
               <div className={'flex-1 min-h-0'}>
-                <EmptyState icon={AlertCircle} text={'Cannot load commits'} desc={error} />
+                <div className="h-full flex flex-col items-center justify-center gap-2 px-6 text-center">
+                  <AlertCircle className="w-6 h-6 text-error" />
+                  <span className="text-[13px] font-semibold text-text-primary">Cannot load commits</span>
+                  <span className="text-[11.5px] text-text-secondary">{error}</span>
+                </div>
               </div>
             ) : commits.length === 0 && !loading ? (
               <div className={'flex-1 min-h-0'}>
-                <EmptyState
-                  icon={GitCommit}
-                  text={'No commits yet'}
-                  desc={'Commits will appear here once you make your first commit.'}
-                />
+                <div className="h-full flex flex-col items-center justify-center gap-2 px-6 text-center">
+                  <GitCommit className="w-6 h-6 text-primary" />
+                  <span className="text-[13px] font-semibold text-text-primary">No commits yet</span>
+                  <span className="text-[11.5px] text-text-secondary">
+                    Commits will appear here once you make your first commit.
+                  </span>
+                </div>
               </div>
             ) : (
               <div
@@ -400,7 +401,6 @@ export const GitView = memo(function GitView() {
         </section>
       )}
 
-
       {hover && !commitMenu && (
         <div
           style={{ top: hover.y + 14, left: Math.min(hover.x + 14, window.innerWidth - 380) }}
@@ -450,7 +450,11 @@ export const GitView = memo(function GitView() {
         }
         targets={syncTargets}
         onApplied={(count, source) => {
-          showNotice('Applied files', 'success', `${count} file${count === 1 ? '' : 's'} from ${source}`);
+          showNotice(
+            'Applied files',
+            'success',
+            `${count} file${count === 1 ? '' : 's'} from ${source}`,
+          );
           void refresh();
         }}
       />

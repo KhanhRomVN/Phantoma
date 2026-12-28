@@ -1,10 +1,8 @@
-import { emulateApi } from '../../../shared/services/emulate-api.service';
+import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
 import { runTool } from '../shared/tool-result.util';
 
 /** Execute list_fuzzers tool — gọi emulateApi trực tiếp */
-export async function executeListFuzzers(
-  contextTargetId?: string | null,
-): Promise<string | null> {
+export async function executeListFuzzers(contextTargetId?: string | null): Promise<string | null> {
   return runTool('list_fuzzers', async () => {
     if (!contextTargetId) {
       return '[list_fuzzers] Error: targetId is required to query database';

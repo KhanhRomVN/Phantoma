@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * WaitForHandler — Xử lý tool wait_for
  * Gọi IPC browser:waitFor và format kết quả.
@@ -13,7 +14,7 @@ export class WaitForHandler {
     tabId?: string,
   ): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const ipcResult = await (window as any).electron.ipcRenderer.invoke('browser:waitFor', {
+      const ipcResult = await ipcService.invoke('browser:waitFor', {
         targetId,
         tabId,
         condition,

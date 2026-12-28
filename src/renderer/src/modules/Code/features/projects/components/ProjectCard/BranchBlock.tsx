@@ -12,8 +12,8 @@ import { KebabButton } from './KebabButton';
 import { BranchScopeButton } from './BranchScopeButton';
 
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
-import { taskService, type StoredTask } from '../../../../shared/services/task.service';
+import { codeApi } from '@renderer/modules/Code/code.api';
+import { taskService, type StoredTask } from '../../../../features/tasks/services/task.service';
 
 // ── Stores ──
 import { useCodeStore } from '../../../../shared/stores/code.store';
@@ -128,7 +128,10 @@ export const BranchBlock = memo(function BranchBlock({
 
   const deleteFolder = async () => {
     if (!branch.path) return;
-    if (!window.confirm(`Delete folder ${branch.path} and all local changes? This cannot be undone.`)) return;
+    if (
+      !window.confirm(`Delete folder ${branch.path} and all local changes? This cannot be undone.`)
+    )
+      return;
     setGone({ busy: true });
     const res = await codeApi.fs.removeDir(branch.path).catch((e) => ({ error: String(e) }));
     if (res && 'error' in res && res.error) {
@@ -176,8 +179,8 @@ export const BranchBlock = memo(function BranchBlock({
         {project.defaultBranch === branch.name && <DefaultBadge />}
 
         {(branch.name === NO_BRANCH_NAME || branch.name === NO_GIT_NAME) && (
-                  <TempBranchBadge name={branch.name} />
-                )}
+          <TempBranchBadge name={branch.name} />
+        )}
 
         {isGone && <RemoteGoneBadge />}
 

@@ -28,7 +28,7 @@ import { ReportCard } from './ReportCard';
 import { useReportStore } from '../stores/report.store';
 
 // ── Services ──
-import { emulateApi } from '../../../shared/services/emulate-api.service';
+import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
 
 // ── Types ──
 import type { Report } from '../stores/report.store';

@@ -1,12 +1,12 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── React ──
+import { ipcService } from '@renderer/services/ipc.service';
 import { memo, useMemo, useState } from 'react';
 
 // ── UI ──
 import { AlertTriangle, ExternalLink, Search, X } from 'lucide-react';
 
 // ── Services ──
-import { shellIpc } from '@renderer/ipc/shell.ipc';
 
 // ── Utils ──
 import { getFileIconPath } from '@renderer/utils/file-icon';
@@ -73,7 +73,7 @@ export const PrFiles = memo(function PrFiles({ files, totalFiles, url }: PrFiles
           </span>
           <button
             className={BTN}
-            onClick={() => void shellIpc.openExternal(`${url}/files`)}
+            onClick={() => void ipcService.shell.openExternal(`${url}/files`)}
           >
             <ExternalLink className={'w-3.5 h-3.5'} />
             View all

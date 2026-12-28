@@ -21,8 +21,8 @@ import React, { useState } from 'react';
 import { FileText, Eye, Pencil, Copy, Check } from 'lucide-react';
 
 // ── Components ──
-import MarkdownBlock from '@renderer/components/common/MarkdownBlock';
-import CodeBlock from '@renderer/components/common/CodeBlock';
+import MarkdownBlock from '@renderer/components/block/MarkdownBlock';
+import CodeBlock from '@renderer/components/block/CodeBlock';
 
 // ── Types ──
 import type { Report } from '../stores/report.store';
@@ -31,7 +31,7 @@ import type { Report } from '../stores/report.store';
 import { useReportStore } from '../stores/report.store';
 
 // ── Services ──
-import { emulateApi } from '../../../shared/services/emulate-api.service';
+import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
 
 // ─── Types ──────────────────────────────────────────────────────────────
 interface ReportViewPanelProps {

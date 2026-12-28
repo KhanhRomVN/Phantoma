@@ -1,4 +1,3 @@
-
 // ─── Imports ────────────────────────────────────────────────────────────
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
@@ -20,8 +19,8 @@ import {
 import { cn } from '@renderer/utils/cn';
 import { Tooltip } from '@renderer/components/ui/Tooltip';
 import { useCodeStore } from '../../shared/stores/code.store';
-import { codeApi } from '@renderer/api/code/code.api';
-import { gitSnapshots } from '../../shared/services/git-snapshot.client';
+import { codeApi } from '@renderer/modules/Code/code.api';
+import { gitSnapshots } from '../../shared/services/git-snapshot.service';
 import { useDebugStore } from '../../features/debug/stores/debug.store';
 import { SCOPE_DIFF_DOT, useScopeStats } from '../../shared/stores/scope-stats.store';
 import type { GitChangeKind } from '../../shared/utils/git-status-parser.util';
@@ -52,21 +51,22 @@ interface GitGroups {
 // ─── Tooltip building blocks ────────────────────────────────────────────
 export const TOOLTIP_CLASS = 'p-0 max-w-none overflow-hidden';
 
-const GROUP_META: Record<GitGroupKey, { label: string; hint: string; dot: string; text: string }> = {
-  unstaged: {
-    label: 'Not added',
-    hint: 'needs git add',
-    dot: 'bg-amber-400',
-    text: 'text-amber-400',
-  },
-  staged: { label: 'Added', hint: 'ready to commit', dot: 'bg-sky-400', text: 'text-sky-400' },
-  committed: {
-    label: 'Committed',
-    hint: 'not pushed yet',
-    dot: 'bg-emerald-400',
-    text: 'text-emerald-400',
-  },
-};
+const GROUP_META: Record<GitGroupKey, { label: string; hint: string; dot: string; text: string }> =
+  {
+    unstaged: {
+      label: 'Not added',
+      hint: 'needs git add',
+      dot: 'bg-amber-400',
+      text: 'text-amber-400',
+    },
+    staged: { label: 'Added', hint: 'ready to commit', dot: 'bg-sky-400', text: 'text-sky-400' },
+    committed: {
+      label: 'Committed',
+      hint: 'not pushed yet',
+      dot: 'bg-emerald-400',
+      text: 'text-emerald-400',
+    },
+  };
 
 const KIND_META: Record<GitChangeKind, { tag: string; cls: string }> = {
   added: { tag: 'A', cls: 'text-emerald-400 bg-emerald-400/10' },
@@ -155,7 +155,9 @@ function Bar({ parts }: { parts: { value: number; className: string }[] }) {
 
 function Chip({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <span className={cn('rounded px-1.5 py-0.5 font-mono font-semibold', className)}>{children}</span>
+    <span className={cn('rounded px-1.5 py-0.5 font-mono font-semibold', className)}>
+      {children}
+    </span>
   );
 }
 
@@ -354,7 +356,9 @@ function UnpushedTooltip({ unpushed, files }: { unpushed: number; files: number 
   return (
     <Panel width={230} icon={<ArrowUp className="w-3 h-3 text-sky-400" />} title="Waiting to push">
       <div className="flex items-end gap-1.5">
-        <span className="font-mono text-[22px] leading-none font-bold text-sky-400">{unpushed}</span>
+        <span className="font-mono text-[22px] leading-none font-bold text-sky-400">
+          {unpushed}
+        </span>
         <span className="text-text-secondary pb-0.5">local commit{unpushed === 1 ? '' : 's'}</span>
       </div>
       <Row dot="bg-emerald-400" label="Files touched" value={files} valueClass="text-emerald-400" />
@@ -390,7 +394,9 @@ function ProjectsTooltip({ count }: { count: number }) {
   return (
     <Panel width={200} icon={<Layers className="w-3 h-3 text-violet-400" />} title="Projects">
       <div className="flex items-end gap-1.5">
-        <span className="font-mono text-[22px] leading-none font-bold text-violet-400">{count}</span>
+        <span className="font-mono text-[22px] leading-none font-bold text-violet-400">
+          {count}
+        </span>
         <span className="text-text-secondary pb-0.5">loaded in workspace</span>
       </div>
     </Panel>
@@ -413,8 +419,20 @@ function ScopeTooltip({
 }) {
   const edited = diff - deleted;
   const rows = [
-    { label: 'Clash', sub: 'also changed in another branch', n: error, dot: 'bg-error', text: 'text-error' },
-    { label: 'Drift', sub: `${edited} edited · ${deleted} deleted`, n: diff, dot: 'bg-[#f97316]', text: 'text-[#f97316]' },
+    {
+      label: 'Clash',
+      sub: 'also changed in another branch',
+      n: error,
+      dot: 'bg-error',
+      text: 'text-error',
+    },
+    {
+      label: 'Drift',
+      sub: `${edited} edited · ${deleted} deleted`,
+      n: diff,
+      dot: 'bg-[#f97316]',
+      text: 'text-[#f97316]',
+    },
     { label: 'Outside', sub: 'same as default branch', n: warn, dot: 'bg-warn', text: 'text-warn' },
     { label: 'Inside', sub: 'this branch', n: primary, dot: 'bg-primary', text: 'text-primary' },
   ];
@@ -505,7 +523,9 @@ function ViewTooltip({ views, current }: { views: Record<string, string>; curren
             key={key}
             className={cn(
               'flex items-center gap-2 rounded px-2 py-1',
-              key === current ? 'bg-pink-400/15 text-pink-400 font-semibold' : 'text-text-secondary',
+              key === current
+                ? 'bg-pink-400/15 text-pink-400 font-semibold'
+                : 'text-text-secondary',
             )}
           >
             <span
@@ -529,7 +549,12 @@ function TimeTooltip({ now }: { now: Date }) {
         {now.toLocaleTimeString()}
       </span>
       <span className="text-text-secondary">
-        {now.toLocaleDateString([], { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}
+        {now.toLocaleDateString([], {
+          weekday: 'long',
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric',
+        })}
       </span>
     </Panel>
   );
@@ -550,7 +575,6 @@ interface GitInfo {
   topDiffs: DiffEntry[];
   unpushed: number;
 }
-
 
 const VIEW_LABELS: Record<string, string> = {
   files: 'Files',
@@ -574,7 +598,9 @@ function formatTime(d: Date): string {
 
 function Segment({ count, total, className }: { count: number; total: number; className: string }) {
   if (count <= 0 || total <= 0) return null;
-  return <span className={cn('h-full', className)} style={{ width: `${(count / total) * 100}%` }} />;
+  return (
+    <span className={cn('h-full', className)} style={{ width: `${(count / total) * 100}%` }} />
+  );
 }
 
 function Tip({
@@ -701,7 +727,13 @@ export function FooterBar({ className }: FooterBarProps) {
           <>
             <Sep />
             <Tip
-              content={<BranchTooltip branch={git.branch} unpushed={git.unpushed} dirty={nUnstaged + nStaged} />}
+              content={
+                <BranchTooltip
+                  branch={git.branch}
+                  unpushed={git.unpushed}
+                  dirty={nUnstaged + nStaged}
+                />
+              }
             >
               <span
                 className={cn(item, 'text-primary', clickable)}
@@ -869,13 +901,23 @@ export function FooterBar({ className }: FooterBarProps) {
               <Row
                 dot={mobileRunning ? 'bg-emerald-400' : 'bg-border'}
                 label="Mobile server"
-                value={mobileRunning ? `${mobileEndpoints.filter((e) => e.enabled).length} endpoints` : 'stopped'}
+                value={
+                  mobileRunning
+                    ? `${mobileEndpoints.filter((e) => e.enabled).length} endpoints`
+                    : 'stopped'
+                }
                 valueClass={mobileRunning ? 'text-emerald-400' : 'text-text-secondary'}
               />
               {mobileDevices.map((d) => (
                 <Row
                   key={d.id}
-                  dot={d.status === 'online' ? 'bg-emerald-400' : d.status === 'idle' ? 'bg-amber-400' : 'bg-border'}
+                  dot={
+                    d.status === 'online'
+                      ? 'bg-emerald-400'
+                      : d.status === 'idle'
+                        ? 'bg-amber-400'
+                        : 'bg-border'
+                  }
                   label={d.name}
                   sub={mobileEndpoints.find((e) => e.id === d.endpointId)?.label ?? 'unassigned'}
                   value={d.ip || '—'}

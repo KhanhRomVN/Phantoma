@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 
-import { AgentPanel } from '@renderer/components/Widgets/Zen';
-import { SettingsProvider } from '@renderer/components/Widgets/Zen/context/SettingsContext';
+import { AgentPanel } from '@renderer/widgets/Zen';
+import { SettingsProvider } from '@renderer/widgets/Zen/context/SettingsContext';
 import { cn } from '@renderer/utils/cn';
 
 const MIN_WIDTH = 300;

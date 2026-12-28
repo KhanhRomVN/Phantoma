@@ -1,5 +1,5 @@
-import { codeEvents } from '../../../shared/services/code-events.client';
-import { debugClient } from '../../../shared/services/debug.client';
+import { codeEvents } from '../../../shared/services/code-events.service';
+import { debugClient } from '../../../shared/services/debug.service';
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── React ──
 import { useCallback, useEffect, useState } from 'react';

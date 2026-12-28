@@ -1,15 +1,14 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── React ──
+import { ipcService } from '@renderer/services/ipc.service';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 
 // ── Components ──
-import CodeBlock from '@renderer/components/common/CodeBlock';
+import CodeBlock from '@renderer/components/block/CodeBlock';
 import { FileBreadcrumb } from './FileBreadcrumb';
 
 // ── Services ──
-import { fsIpc } from '../../../shared/ipc/fs.ipc';
-import { dialogIpc } from '@renderer/ipc/dialog.ipc';
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../../../shared/stores/code.store';
@@ -66,12 +65,12 @@ export const CodeFile = memo(function CodeFile({ filePath, fileId, cwd }: CodeFi
     if (savingRef.current) return;
     savingRef.current = true;
     try {
-      const result = await dialogIpc.showSave({
+      const result = await ipcService.dialog.showSave({
         defaultPath: cwd ? `${cwd}/Untitled.md` : 'Untitled.md',
       });
       if (!result || result.canceled || !result.filePath) return;
       const content: string = editorRef.current?.getValue() ?? '';
-      await fsIpc.writeFile(result.filePath, content);
+      await codeApi.fs.writeFile(result.filePath, content, false, result.grantId);
       if (fileId) {
         markFileAsSaved(fileId);
         setOriginalContent(fileId, content);

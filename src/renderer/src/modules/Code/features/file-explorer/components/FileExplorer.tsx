@@ -1,4 +1,4 @@
-import { codeEvents } from '../../../shared/services/code-events.client';
+import { codeEvents } from '../../../shared/services/code-events.service';
 // ─── Imports ────────────────────────────────────────────────────────────
 
 // ── React ──
@@ -15,7 +15,7 @@ import {
   useBranchScopeStore,
   isInScope,
 } from '../../../shared/stores/branch-scope.store';
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Utils ──
 
@@ -98,7 +98,6 @@ export function FileExplorer() {
     const projectPath = project?.explorerRoot ?? project?.path;
     if (!projectPath || projectPath === projectPathRef.current) return;
     projectPathRef.current = projectPath;
-
 
     const normalize = (p: string) => p.replace(/\/+$/, '');
     const normalizedRoot = normalize(projectPath);
@@ -693,7 +692,9 @@ export function FileExplorer() {
       clearTimeout(timer);
       let tries = 0;
       const scrollToNode = () => {
-        const el = treeScrollRef.current?.querySelector<HTMLElement>(`[data-node-id="${CSS.escape(id)}"]`);
+        const el = treeScrollRef.current?.querySelector<HTMLElement>(
+          `[data-node-id="${CSS.escape(id)}"]`,
+        );
         if (el) {
           el.scrollIntoView({ block: 'nearest' });
           return;
@@ -753,7 +754,6 @@ export function FileExplorer() {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeFilePath, revealTick, project?.id, project?.explorerRoot, project?.path]);
-
 
   const handleCollapseAll = useCallback(() => {
     if (currentProjectId) {

@@ -16,12 +16,8 @@ import {
 } from 'lucide-react';
 
 // ── Services ──
-import {
-  formatTaskRange,
-  isTaskOverdue,
-  type StoredTask,
-  type TaskPriority,
-} from '../../../shared/services/task.service';
+import { type StoredTask, type TaskPriority } from '../../../features/tasks/services/task.service';
+import { formatTaskRange, isTaskOverdue } from '../../../features/tasks/utils/schedule.util';
 
 // ── Utils ──
 import { $ } from '@renderer/utils/color';

@@ -1,11 +1,10 @@
-import { terminalIpc } from '../../../shared/ipc/terminal.ipc';
-import { codeEvents } from '../../../shared/services/code-events.client';
-import { dialogIpc } from '@renderer/ipc/dialog.ipc';
+import { ipcService } from '@renderer/services/ipc.service';
+import { terminalClient } from '../../../shared/services/terminal.service';
+import { codeEvents } from '../../../shared/services/code-events.service';
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useCodeStore, type StoredWorkspacePanel } from '../../../shared/stores/code.store';
-import { useWorkflowStore } from '../../../agent/stores/workflow.store';
 import { useDebugStore } from '../../debug';
-import { codeApi, type CodeWorkspacePanel } from '@renderer/api/code/code.api';
+import { codeApi, type CodeWorkspacePanel } from '@renderer/modules/Code/code.api';
 import {
   attachAgentToProject,
   removeAgentFromProject,
@@ -14,7 +13,6 @@ import {
 import type { SessionStatus } from '../../projects';
 import { getPanelMeta, TabBar } from './WorkspacePanes';
 import { WorkspacePanes } from './WorkspacePanes';
-import { SELECT_AGENT_TAB_EVENT } from './AgentGroup';
 import { WorkspaceEmptyState, type EmptyWorkspaceAction } from './WorkspaceEmptyStates';
 import { ConfirmSmartPlaceModal } from './modals/ConfirmSmartPlaceModal';
 import { ConfirmSaveFileModal } from './modals/ConfirmSaveFileModal';
@@ -22,7 +20,6 @@ import {
   useActivityPanelStore,
   useCurrentBranchKey,
 } from '../../../app/stores/activity-panel.store';
-import { ConfirmDeleteOrchestratorModal } from './modals/ConfirmDeleteOrchestratorModal';
 
 import { useWorkspaceInteractions } from '../hooks/useWorkspaceInteractions';
 import { resolvePaneForType, useWorkspaceSettings } from '../hooks/useWorkspaceSettings';
@@ -288,7 +285,6 @@ export const WorkspaceViews = memo(function WorkspaceViews({
         zencliLastActiveAt: p.zencliLastActiveAt ?? null,
         agentConversationId: p.agentConversationId ?? null,
         agentTitle: p.agentTitle ?? null,
-        workflowAgentId: p.workflowAgentId ?? null,
         pinned: !!p.pinned,
       }));
       console.log(
@@ -330,9 +326,7 @@ export const WorkspaceViews = memo(function WorkspaceViews({
       dispatch({ type: 'focus', id: existing.id });
     } else {
       const codeState = useCodeStore.getState();
-      const unsaved = codeState.projects.find(
-        (p) => p.id === currentProjectId,
-      )?.unsavedFiles;
+      const unsaved = codeState.projects.find((p) => p.id === currentProjectId)?.unsavedFiles;
       const previewPanel = useWorkspaceSettings.getState().reusePreviewTab
         ? panels.find((p) => p.type === 'file' && p.preview && !unsaved?.has(p.id))
         : undefined;
@@ -360,51 +354,6 @@ export const WorkspaceViews = memo(function WorkspaceViews({
     }
     clearOpenFileRequest();
   }, [openFileRequest, sessionId, panels, currentProjectPath, clearOpenFileRequest]);
-
-  useEffect(() => {
-    const onOpenAgent = (e: Event) => {
-      const d = (
-        e as CustomEvent<{
-          sessionId: string;
-          agentId: string;
-          title: string;
-          focus?: boolean;
-          done: (ok: boolean) => void;
-        }>
-      ).detail;
-      if (d.sessionId !== sessionId) return;
-      if (d.agentId !== 'orchestrator') {
-        if (d.focus) {
-          window.dispatchEvent(
-            new CustomEvent(SELECT_AGENT_TAB_EVENT, { detail: { agentId: d.agentId } }),
-          );
-        }
-        d.done(true);
-        return;
-      }
-      const existing = panels.find((p) => p.type === 'agent' && p.workflowAgentId === d.agentId);
-      if (existing) {
-        if (d.focus) dispatch({ type: 'focus', id: existing.id });
-      } else {
-        dispatch({
-          type: 'add',
-          background: !d.focus,
-          pane: resolvePaneForType('agent'),
-          panel: {
-            id: createPanelId('agent'),
-            type: 'agent',
-            title: d.title,
-            providerId: null,
-            cwd: currentProjectPath,
-            workflowAgentId: d.agentId,
-          },
-        });
-      }
-      d.done(true);
-    };
-    window.addEventListener('phantoma:open-agent-panel', onOpenAgent);
-    return () => window.removeEventListener('phantoma:open-agent-panel', onOpenAgent);
-  }, [sessionId, panels, currentProjectPath]);
 
   const openTerminalRequest = useCodeStore((s) => s.openTerminalRequest);
   const clearOpenTerminalRequest = useCodeStore((s) => s.clearOpenTerminalRequest);
@@ -537,7 +486,7 @@ export const WorkspaceViews = memo(function WorkspaceViews({
       setSessionProcs(currentProjectId, sessionId, procs);
     };
 
-    const offProcessInfo = terminalIpc.onProcessInfo(onProcessInfo);
+    const offProcessInfo = terminalClient.onProcessInfo(onProcessInfo);
     return () => {
       offProcessInfo();
     };
@@ -705,8 +654,8 @@ export const WorkspaceViews = memo(function WorkspaceViews({
   );
 
   const closePanel = useCallback(
-    (id: string, options?: { notifyOrchestrator?: boolean; keepAgent?: boolean }) => {
-      terminalIpc.historyDelete(id);
+    (id: string) => {
+      terminalClient.history.remove(id);
       useCodeStore.getState().discardFileState(id);
       const closing = panelsRef.current.find((p) => p.id === id);
       if (
@@ -715,89 +664,28 @@ export const WorkspaceViews = memo(function WorkspaceViews({
       ) {
         void useDebugStore.getState().stop();
       }
-      if (closing?.type === 'agent' && closing.workflowAgentId) {
-        const store = useWorkflowStore.getState();
-        const agentId = closing.workflowAgentId;
-        if (agentId === 'orchestrator') {
-          useWorkflowStore.setState((s) => ({ inbox: { ...s.inbox, orchestrator: [] } }));
-        } else {
-          const agent = store.getAgent(agentId);
-          const orchestratorOpen = panelsRef.current.some(
-            (p) => p.type === 'agent' && p.workflowAgentId === 'orchestrator',
-          );
-          if (agent && orchestratorOpen && options?.notifyOrchestrator !== false) {
-            store.deliver(
-              agentId,
-              'orchestrator',
-              `[SYSTEM NOTICE] The user closed the Zen tab of ${agent.type} agent '${agent.name}' (id: ${agentId}). The agent has been removed: any work it was doing is cancelled and any reply from it will not arrive. Create it again with create_agent if you still need it.`,
-            );
-          }
-          if (!options?.keepAgent) store.removeAgent(agentId);
-        }
-      }
       dispatch({ type: 'close', id });
     },
     [],
   );
-
-  useEffect(() => {
-    const onCloseAgent = (e: Event) => {
-      const d = (e as CustomEvent<{ sessionId: string; agentId: string }>).detail;
-      if (d.sessionId !== sessionId) return;
-      const target = panelsRef.current.find(
-        (p) => p.type === 'agent' && p.workflowAgentId === d.agentId,
-      );
-      if (target) closePanel(target.id, { notifyOrchestrator: false });
-    };
-    window.addEventListener('phantoma:close-agent-panel', onCloseAgent);
-    return () => window.removeEventListener('phantoma:close-agent-panel', onCloseAgent);
-  }, [sessionId, closePanel]);
 
   const [pendingCloseId, setPendingCloseId] = useState<string | null>(null);
   const pendingClosePanel = pendingCloseId
     ? panels.find((p) => p.id === pendingCloseId)
     : undefined;
 
-  const [pendingOrchestratorCloseId, setPendingOrchestratorCloseId] = useState<string | null>(null);
-  const workflowAgents = useWorkflowStore((s) => s.agents);
-  const linkedAgentPanels = useMemo(
-    () => workflowAgents.filter((a) => a.id !== 'orchestrator'),
-    [workflowAgents],
-  );
-
-  const closeOrchestratorWorkflow = useCallback(() => {
-    if (!pendingOrchestratorCloseId) return;
-    const workflow = useWorkflowStore.getState();
-    workflow.agents
-      .filter((a) => a.id !== 'orchestrator')
-      .forEach((a) => workflow.removeAgent(a.id));
-    closePanel(pendingOrchestratorCloseId);
-    useWorkflowStore.getState().clearMessages();
-    setPendingOrchestratorCloseId(null);
-  }, [pendingOrchestratorCloseId, closePanel]);
-
   const requestClosePanel = useCallback(
     (id: string) => {
       const state = useCodeStore.getState();
-      const isDirty = state.projects
-        .find((p) => p.id === currentProjectId)
-        ?.unsavedFiles.has(id);
+      const isDirty = state.projects.find((p) => p.id === currentProjectId)?.unsavedFiles.has(id);
       const panel = panels.find((p) => p.id === id);
-      if (
-        panel?.type === 'agent' &&
-        panel.workflowAgentId === 'orchestrator' &&
-        linkedAgentPanels.length > 0
-      ) {
-        setPendingOrchestratorCloseId(id);
-        return;
-      }
       if (panel?.type === 'file' && isDirty) {
         setPendingCloseId(id);
         return;
       }
       closePanel(id);
     },
-    [panels, closePanel, linkedAgentPanels],
+    [panels, closePanel],
   );
 
   const saveAndClosePanel = useCallback(async () => {
@@ -814,18 +702,12 @@ export const WorkspaceViews = memo(function WorkspaceViews({
       ids.forEach((id) => {
         const panel = panelsRef.current.find((p) => p.id === id);
         if (!panel || panel.pinned) return;
-        // ASSUMED: bulk close skips tabs that need a confirm dialog (unsaved file, orchestrator with linked agents)
+        // ASSUMED: bulk close skips tabs that need a confirm dialog (unsaved file)
         if (panel.type === 'file' && unsaved?.has(id)) return;
-        if (
-          panel.type === 'agent' &&
-          panel.workflowAgentId === 'orchestrator' &&
-          linkedAgentPanels.length > 0
-        )
-          return;
         closePanel(id);
       });
     },
-    [closePanel, linkedAgentPanels],
+    [closePanel],
   );
   const togglePinPanel = useCallback((id: string) => {
     const target = panelsRef.current.find((p) => p.id === id);
@@ -852,31 +734,6 @@ export const WorkspaceViews = memo(function WorkspaceViews({
   const updatePanelAgentConversation = useCallback(
     (id: string, conversationId: string | null) => {
       const panel = panelsRef.current.find((p) => p.id === id);
-      if (conversationId && panel?.workflowAgentId === 'orchestrator') {
-        const workflow = useWorkflowStore.getState();
-        workflow.adoptOrphanMessages(conversationId);
-        const subAgentIds = new Set<string>();
-        useWorkflowStore.getState().messages.forEach((m) => {
-          if (m.conversationId !== conversationId) return;
-          [m.from, m.to].forEach((pid) => {
-            if (pid !== 'orchestrator' && workflow.getAgent(pid)) subAgentIds.add(pid);
-          });
-        });
-        subAgentIds.forEach((agentId) => {
-          const agent = workflow.getAgent(agentId);
-          if (!agent) return;
-          window.dispatchEvent(
-            new CustomEvent('phantoma:open-agent-panel', {
-              detail: {
-                sessionId,
-                agentId,
-                title: `${agent.type.charAt(0).toUpperCase()}${agent.type.slice(1)} - ${agent.name}`,
-                done: () => {},
-              },
-            }),
-          );
-        });
-      }
       console.log('[DEBUG][WorkspaceViews] updatePanelAgentConversation', {
         id,
         conversationId,
@@ -1097,7 +954,7 @@ export const WorkspaceViews = memo(function WorkspaceViews({
       if (e.ctrlKey && !e.shiftKey && !e.altKey && e.key === 'o') {
         e.preventDefault();
         e.stopPropagation();
-        dialogIpc
+        ipcService.dialog
           .selectPaths({
             kind: 'file',
             multiple: false,
@@ -1238,15 +1095,6 @@ export const WorkspaceViews = memo(function WorkspaceViews({
             addPanel(pendingAdd.type, pendingAdd.target);
             setPendingAdd(null);
           }}
-        />
-      )}
-
-      {pendingOrchestratorCloseId && (
-        <ConfirmDeleteOrchestratorModal
-          isOpen
-          linkedAgentCount={linkedAgentPanels.length}
-          onClose={() => setPendingOrchestratorCloseId(null)}
-          onConfirm={closeOrchestratorWorkflow}
         />
       )}
 

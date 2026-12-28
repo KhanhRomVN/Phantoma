@@ -2,9 +2,6 @@
 // ── Stores ──
 import type { Project } from '../../../shared/stores/code.store';
 
-// ── Utils ──
-import { PROJECT_SEED_COLORS } from '../../../shared/constants/project-colors';
-
 // ── Types ──
 import type { BranchInfo } from '../types/session.types';
 import type { ProjectExtended } from '../types/project-panel.types';
@@ -14,7 +11,7 @@ export const LAYOUT_STORAGE_KEY = 'phantoma_code_project_layout_v2';
 
 // ─── Functions ───────────────────────────────────────────────────────────────
 /** Adds the UI-only fields (color, group, hidden, branches) to a store project */
-export function seedProject(p: Project, index: number): ProjectExtended {
+export function seedProject(p: Project, index: number, colors: string[]): ProjectExtended {
   const raw = p as any;
   const branches = (raw.branches ?? []) as BranchInfo[];
 
@@ -22,7 +19,7 @@ export function seedProject(p: Project, index: number): ProjectExtended {
     ...p,
     defaultBranch: raw.defaultBranch ?? 'main',
     hidden: raw.hidden ?? false,
-    color: raw.color ?? PROJECT_SEED_COLORS[index % PROJECT_SEED_COLORS.length],
+    color: raw.color ?? colors[index % colors.length],
     groupId: raw.groupId ?? null,
     branches,
   };

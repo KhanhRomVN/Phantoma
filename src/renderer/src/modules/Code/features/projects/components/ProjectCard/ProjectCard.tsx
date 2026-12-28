@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useState, useMemo } from 'react';
 import { useCodeStore } from '../../../../shared/stores/code.store';
 import { useSessionTasks } from '../../hooks/useSessionTasks';
-import { taskService, type StoredTask } from '../../../../shared/services/task.service';
+import { taskService, type StoredTask } from '../../../../features/tasks/services/task.service';
 import { GitPullRequest, ChevronRight, ChevronDown, Kanban, GitGraph } from 'lucide-react';
 
 // ── Utils ─
@@ -12,7 +12,7 @@ import { AssignTaskModal } from '../ProjectPanel/modals/AssignTaskModal';
 import { ConfirmUnlinkTaskModal } from '../ProjectPanel/modals/ConfirmUnlinkTaskModal';
 import { getVisibleBranches } from '../../utils/project-card.util';
 
-import { getProjectIdentity, ProjectIcon } from './ProjectIcon';
+import { useProjectIdentity, ProjectIcon } from './ProjectIcon';
 import { KebabButton } from './KebabButton';
 import { ProjectCardProps } from '../../types/project-card.types';
 import { BranchBlock } from './BranchBlock';
@@ -58,9 +58,10 @@ export const ProjectCard = memo(function ProjectCard({
     void loadTasks(projectPath);
   }, [loadTasks, projectPath]);
   const visBranches = getVisibleBranches(project);
+  const getProjectIdentity = useProjectIdentity();
   const identity = useMemo(
     () => getProjectIdentity(project.id + project.name),
-    [project.id, project.name],
+    [getProjectIdentity, project.id, project.name],
   );
 
   const [taskStatusModalOpen, setTaskStatusModalOpen] = useState(false);

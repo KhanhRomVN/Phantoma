@@ -12,13 +12,7 @@ import { TaskModal } from './TaskModal';
 import { ArchivedTaskCard } from '../ArchivedTaskCard';
 
 // ── Services ──
-import {
-  taskService,
-  TASKS_CHANGED_EVENT,
-  type StoredTask,
-  type CreateTaskInput,
-  type UpdateTaskInput,
-} from '../../../../shared/services/task.service';
+import { taskService, TASKS_CHANGED_EVENT, type StoredTask, type CreateTaskInput, type UpdateTaskInput } from '../../../../features/tasks/services/task.service';
 
 // ─── Interfaces ──────────────────────────────────────────────────────────────
 interface ArchivedTasksModalProps {

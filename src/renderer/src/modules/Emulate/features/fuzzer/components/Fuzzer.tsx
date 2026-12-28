@@ -10,17 +10,14 @@ import { RequestList } from './RequestList';
 import type { NetworkRequest } from '../../network/components/Home/FilterPanel';
 
 // Services
-import emulateApi, { FuzzerRequest } from '../../../shared/services/emulate-api.service';
+import { emulateApi, FuzzerRequest } from '@renderer/modules/Emulate/shared/emulate.api';
 
 /**
  * Add request to fuzzer by creating a DB record.
  * @param request - NetworkRequest object containing method, url, headers, body
  * @param targetId - Target ID
  */
-export const addToFuzzer = async (
-  request: NetworkRequest,
-  targetId: string,
-): Promise<boolean> => {
+export const addToFuzzer = async (request: NetworkRequest, targetId: string): Promise<boolean> => {
   try {
     // Parse headers từ NetworkRequest format
     let headers: any[] = [];

@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * ------------------------------------------------------------------
  * Secure Storage Service
@@ -29,10 +30,10 @@ const CHANNEL_SET_PASSWORD = 'app:set-sudo-password';
 // ─── Service Implementation ──────────────────────────────────────────────
 class SecureStorageService {
   private getApi() {
-    if (!window.api?.invoke) {
-      throw new Error('[SecureStorage] window.api is not available. Ensure preload script is loaded.');
+    if (!ipcService.invoke) {
+      throw new Error('[SecureStorage] ipcService is not available. Ensure preload script is loaded.');
     }
-    return window.api;
+    return ipcService;
   }
 
   /**

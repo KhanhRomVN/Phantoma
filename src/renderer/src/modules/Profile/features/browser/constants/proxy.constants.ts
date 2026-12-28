@@ -1,2 +1,2 @@
 // Re-export from shared location to maintain backward compatibility
-export * from '@shared/constants/proxy.constants';
+export * from '@renderer/modules/Proxy/shared/constants/proxy.constants';

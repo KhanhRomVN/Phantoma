@@ -10,7 +10,6 @@ const SOURCE_EXT = /\.(ts|tsx|js|jsx|mjs)$/;
 const RESOLVE_EXT = ['', '.ts', '.tsx', '.d.ts', '.js', '.jsx', '.json'];
 const ALIASES = [
   ['@renderer/', SRC + path.sep],
-  ['@shared/', path.join(SRC, 'shared') + path.sep]
 ];
 
 const argList = process.argv.slice(2);

@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from 'react';
 import { toastService } from '@renderer/components/ui/Toast';
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 import { getFileIconPath, getFolderIconPath } from '@renderer/utils/file-icon';
 
 // ─── InlineNewInput ─────────────────────────────────────────────────────────
@@ -12,7 +12,13 @@ export interface InlineNewInputProps {
   onCancel: () => void;
 }
 
-export function InlineNewInput({ type, parentPath, depth, onCreated, onCancel }: InlineNewInputProps) {
+export function InlineNewInput({
+  type,
+  parentPath,
+  depth,
+  onCreated,
+  onCancel,
+}: InlineNewInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const submittedRef = useRef(false);
@@ -42,7 +48,9 @@ export function InlineNewInput({ type, parentPath, depth, onCreated, onCancel }:
       } else {
         await codeApi.fs.mkdir(fullPath);
       }
-      window.dispatchEvent(new CustomEvent('explorer:created', { detail: { path: fullPath, type } }));
+      window.dispatchEvent(
+        new CustomEvent('explorer:created', { detail: { path: fullPath, type } }),
+      );
       onCreated();
     } catch (err) {
       console.error(`[FileExplorer] Failed to create ${type}:`, err);

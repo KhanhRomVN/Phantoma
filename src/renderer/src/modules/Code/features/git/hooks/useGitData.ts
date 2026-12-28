@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Utils ──
 import type { Commit } from '../utils/graph.util';
@@ -33,10 +33,7 @@ interface UseGitDataReturn {
 }
 
 // ─── Hook ────────────────────────────────────────────────────────────────────
-export function useGitData({
-  projectPath,
-  projectBranches,
-}: UseGitDataProps): UseGitDataReturn {
+export function useGitData({ projectPath, projectBranches }: UseGitDataProps): UseGitDataReturn {
   // ── State ──
   const [commits, setCommits] = useState<Commit[]>([]);
   const [branches, setBranches] = useState<string[]>([]);

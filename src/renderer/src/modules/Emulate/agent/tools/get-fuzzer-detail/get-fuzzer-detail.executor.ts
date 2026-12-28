@@ -1,5 +1,5 @@
 import type { GetFuzzerDetailParams } from './get-fuzzer-detail.parser';
-import { emulateApi } from '../../../shared/services/emulate-api.service';
+import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
 import { resolveFuzzer } from '../../../features/fuzzer/utils/fuzzer-resolver.util';
 import { runTool } from '../shared/tool-result.util';
 
@@ -32,11 +32,7 @@ export async function executeGetFuzzerDetail(
   return runTool('get_fuzzer_detail', async () => {
     if (!params.fuzzer_id) throw new Error('fuzzer_id is required');
 
-    const resolved = await resolveFuzzer(
-      'get_fuzzer_detail',
-      params.fuzzer_id,
-      contextTargetId,
-    );
+    const resolved = await resolveFuzzer('get_fuzzer_detail', params.fuzzer_id, contextTargetId);
     if (resolved.error !== undefined) return resolved.error;
 
     const { req, targetId } = resolved;

@@ -12,7 +12,7 @@
 import {
   electronWidgetBridge,
   messageDispatcher,
-} from '@renderer/components/Widgets/Zen/shared/platform/electron-widget-bridge.service';
+} from '@renderer/widgets/Zen/shared/platform/electron-widget-bridge.service';
 import {
   finalizeAllRunCommands,
   finalizeRunCommand,

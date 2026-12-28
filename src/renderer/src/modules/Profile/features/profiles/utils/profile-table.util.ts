@@ -2,7 +2,7 @@ import type { Profile, ServiceLink, SyncState } from '../../../shared/types';
 import { computeSecurity } from '../../security';
 import { getActivities } from '../../activity';
 import { SERVICE_STATUS } from '../../services';
-import type { SortDir } from '@shared/types/sort.types';
+import type { SortDir } from '@renderer/types/sort.types';
 
 export type SortKey = 'profile' | 'security' | 'chrome';
 

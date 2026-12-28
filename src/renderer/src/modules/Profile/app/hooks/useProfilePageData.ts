@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toastService } from '@renderer/components/ui/Toast';
-import { profileApi } from '../../shared/api/profile.api';
+import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
 import type { Profile as ProfileRecord, ProfileSource, SourceStats } from '../../shared/types';
 import { useProfileViewStore } from '../../features/profiles';
 import { computeSecurity } from '../../features/security';

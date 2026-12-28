@@ -17,7 +17,11 @@
 import { useMemo, memo, createElement, FC, useState, useEffect, useRef } from 'react';
 
 // ── UI ──
-import { RequestTable, RequestDetails, WebSocketUI } from '../../features/network/components/Home/Home';
+import {
+  RequestTable,
+  RequestDetails,
+  WebSocketUI,
+} from '../../features/network/components/Home/Home';
 import type { RequestTableApi } from '../../features/network/components/Home/RequestTable';
 import { ResourcesPanel } from '../../features/resources/components/Resources';
 import { PayloadPanel } from '../../features/fuzzer/components/Fuzzer';
@@ -34,7 +38,7 @@ import { detectResourceType } from '../../shared/constants/resource';
 import { useNetworkStore } from '../../features/network/stores/network.store';
 
 // ── Services ──
-import emulateApi from '../../shared/services/emulate-api.service';
+import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
 
 // ── Hooks ──
 import { CdpScriptUnpackedData } from '../../features/network/hooks/useNetworkEvents';

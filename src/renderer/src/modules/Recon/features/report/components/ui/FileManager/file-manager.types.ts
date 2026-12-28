@@ -42,7 +42,7 @@ export type FsNode = FolderNode | FileNode;
 
 // --- View / sort / filter ---
 
-import type { SortDir } from '@shared/types/sort.types';
+import type { SortDir } from '@renderer/types/sort.types';
 
 /** Two views: grid (cards) and tree (detail rows). */
 export type FileView = 'grid' | 'tree';

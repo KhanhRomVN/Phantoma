@@ -16,7 +16,7 @@ import { useState, useRef, useEffect, type RefObject } from 'react';
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── UI ──
 import { FileCode, AlignLeft, Loader2 } from 'lucide-react';
-import CodeBlock, { CodeBlockRef } from '@renderer/components/common/CodeBlock';
+import CodeBlock, { CodeBlockRef } from '@renderer/components/block/CodeBlock';
 
 // ── Utils ──
 

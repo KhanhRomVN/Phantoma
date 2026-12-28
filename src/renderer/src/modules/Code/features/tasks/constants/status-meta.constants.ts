@@ -3,7 +3,7 @@
 import { Circle, Loader, CheckCircle2, type LucideIcon } from 'lucide-react';
 
 // ── Services ──
-import type { TaskStatus } from '../../../shared/services/task.service';
+import type { TaskStatus } from '../../../features/tasks/services/task.service';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 export const STATUS_META: Record<TaskStatus, { label: string; icon: LucideIcon; color: string }> = {

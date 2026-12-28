@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from 'react';
 import type { FileChangeAction } from '../components/modals/ConfirmFileChangeModal';
 
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 import { toastService } from '@renderer/components/ui/Toast';
 
 // ── Utils ──

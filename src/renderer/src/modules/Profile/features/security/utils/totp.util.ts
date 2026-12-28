@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
-import { TOTP_PERIOD } from '@shared/constants/totp.constants';
-export { TOTP_PERIOD };
+export const TOTP_PERIOD = 30;
 
 function base32Decode(input: string): Uint8Array<ArrayBuffer> {
   const clean = input.replace(/=+$/, '').replace(/\s+/g, '').toUpperCase();

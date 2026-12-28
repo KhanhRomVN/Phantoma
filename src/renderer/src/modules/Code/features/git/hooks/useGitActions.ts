@@ -6,8 +6,7 @@ import { useCallback, useState } from 'react';
 import { toastService, type ToastVariant } from '@renderer/components/ui/Toast';
 
 // ── Services ──
-import { codeApi } from '@renderer/api/code/code.api';
-import { gitIpc } from '../../../shared/ipc/git.ipc';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Utils ──
 import type { Commit } from '../utils/graph.util';
@@ -152,7 +151,12 @@ export function useGitActions({
         toastService.show(
           res?.error
             ? { id, variant: 'error', title: 'Push failed', description: firstLine(res.error) }
-            : { id, variant: 'success', title: 'Pushed', description: 'Commits were pushed to remote' },
+            : {
+                id,
+                variant: 'success',
+                title: 'Pushed',
+                description: 'Commits were pushed to remote',
+              },
         );
         await refresh();
       } finally {
@@ -164,9 +168,15 @@ export function useGitActions({
 
   const runFileOp = useCallback(
     async (channel: string, payload: unknown, okMsg: string, opts?: unknown, root?: string) => {
-      const res: any = await gitIpc
-        .invoke(channel, root ?? projectPath, payload, ...(opts === undefined ? [] : [opts]))
-        .catch((e: any) => ({ error: e?.message || String(e) }));
+      const target = root ?? projectPath;
+      const files = payload as string[];
+      const request =
+        channel === 'git:stage'
+          ? codeApi.git.stage(target, files)
+          : channel === 'git:unstage'
+            ? codeApi.git.unstage(target, files)
+            : codeApi.git.discard(target, files, opts as { staged?: boolean; untracked?: boolean });
+      const res: any = await request.catch((e: any) => ({ error: e?.message || String(e) }));
       if (res?.error) showNotice('Git operation failed', 'error', firstLine(res.error));
       else showNotice(okMsg, 'success');
       await refresh();

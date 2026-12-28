@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { toastService } from '@renderer/components/ui/Toast';
-import { profileApi } from '../../shared/api/profile.api';
+import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
 import type { Profile as ProfileRecord, SavedQuery } from '../../shared/types';
 import { useProfileViewStore } from '../../features/profiles';
-import { compileQuery, DEFAULT_QUICK_FILTERS, matchQuickFilters, savedQueryText } from '../../features/queries';
+import {
+  compileQuery,
+  DEFAULT_QUICK_FILTERS,
+  matchQuickFilters,
+  savedQueryText,
+} from '../../features/queries';
 import type { QuickFilters } from '../../features/queries';
 
 interface FilterDeps {
@@ -61,7 +66,9 @@ export function useProfilePageFilters({ run, sourceProfiles }: FilterDeps) {
         ? await profileApi.queries.update(q.id, input)
         : await profileApi.queries.create(input);
       setQueries((prev) =>
-        prev.some((x) => x.id === saved.id) ? prev.map((x) => (x.id === saved.id ? saved : x)) : [...prev, saved],
+        prev.some((x) => x.id === saved.id)
+          ? prev.map((x) => (x.id === saved.id ? saved : x))
+          : [...prev, saved],
       );
       setActiveQueryId(saved.id);
       setQueryDrawer(null);

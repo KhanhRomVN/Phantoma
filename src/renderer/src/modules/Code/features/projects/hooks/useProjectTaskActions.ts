@@ -6,13 +6,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useSessionTasks } from './useSessionTasks';
 
 // ── Services ──
-import {
-  taskService,
-  getBlockers,
-  getUnfinishedChain,
-  type StoredTask,
-  type UpdateTaskInput,
-} from '../../../shared/services/task.service';
+import { taskService, type StoredTask, type UpdateTaskInput } from '../../../features/tasks/services/task.service';
+import { getBlockers, getUnfinishedChain } from '../../../features/tasks/utils/schedule.util';
 
 // ── Types ──
 import type { TaskStatus } from '../types/session.types';

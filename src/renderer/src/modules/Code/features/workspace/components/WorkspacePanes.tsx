@@ -13,7 +13,6 @@ import {
   memo,
   useCallback,
   useEffect,
-  useMemo,
   useState,
   useRef,
   type CSSProperties,
@@ -37,7 +36,6 @@ import { CodeTerminal } from './Terminal';
 
 import { CodeFile } from './File';
 import { CodeAgent } from './Zen';
-import { AgentGroup } from './AgentGroup';
 
 import {
   Dropdown,
@@ -626,8 +624,6 @@ interface PanelBodyProps {
   onAgentConversationChange?: (panelId: string, conversationId: string | null) => void;
   onAgentTitleChange?: (panelId: string, title: string | null) => void;
   onPanelPatch?: (panelId: string, patch: Partial<WorkspacePanel>) => void;
-  /** True when some Zen tab of this branch is already the Orchestrator. */
-  orchestratorTaken?: boolean;
 }
 
 const PanelBody = memo(function PanelBody({
@@ -639,8 +635,6 @@ const PanelBody = memo(function PanelBody({
   onResetConversation,
   onAgentConversationChange,
   onAgentTitleChange,
-  onPanelPatch,
-  orchestratorTaken = false,
 }: PanelBodyProps) {
   const handleProvider = useCallback(
     (providerId: string | null, status?: 'running' | 'idle') =>
@@ -674,22 +668,6 @@ const PanelBody = memo(function PanelBody({
   );
 
 
-  const isOrchestrator = panel.workflowAgentId === 'orchestrator';
-  const multiAgent = useMemo(
-    () => ({
-      enabled: isOrchestrator,
-      blocked: orchestratorTaken && !isOrchestrator,
-      toggle: () =>
-        onPanelPatch?.(
-          panel.id,
-          isOrchestrator
-            ? { workflowAgentId: null, title: 'Zen' }
-            : { workflowAgentId: 'orchestrator', title: 'Zen' },
-        ),
-    }),
-    [isOrchestrator, orchestratorTaken, onPanelPatch, panel.id],
-  );
-
   switch (panel.type) {
     case 'terminal': {
       // Use the panel's stored CWD if available, otherwise fallback to the current workspace path.
@@ -714,23 +692,11 @@ const PanelBody = memo(function PanelBody({
       return <CodeFile filePath={panel.filePath} fileId={panel.id} cwd={panel.cwd} />;
 
     case 'agent':
-      if (isOrchestrator) {
-        return (
-          <AgentGroup
-            initialConversationId={panel.agentConversationId}
-            onConversationChange={handleAgentConversation}
-            onTitleChange={handleAgentTitle}
-            multiAgent={multiAgent}
-          />
-        );
-      }
       return (
         <CodeAgent
           initialConversationId={panel.agentConversationId}
           onConversationChange={handleAgentConversation}
           onTitleChange={handleAgentTitle}
-          workflowAgentId={panel.workflowAgentId ?? undefined}
-          multiAgent={multiAgent}
         />
       );
 
@@ -848,7 +814,6 @@ export const WorkspacePanes = memo(function WorkspacePanes({
   const leftRect = rects.tl ?? rects.bl;
   const rightRect = rects.tr ?? rects.br;
   const hasColumnDivider = !!leftRect && !!rightRect;
-  const orchestratorTaken = panels.some((p) => p.workflowAgentId === 'orchestrator');
 
   return (
     <>
@@ -880,7 +845,6 @@ export const WorkspacePanes = memo(function WorkspacePanes({
                   onAgentConversationChange={onAgentConversationChange}
                   onAgentTitleChange={onAgentTitleChange}
                   onPanelPatch={onPanelPatch}
-                  orchestratorTaken={orchestratorTaken}
                 />
               </div>
             </div>

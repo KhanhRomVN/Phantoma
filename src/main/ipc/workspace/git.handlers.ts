@@ -3,16 +3,13 @@
  * IPC Git Handlers
  * ------------------------------------------------------------------
  * Giao diện IPC cho việc quản lý repository Git cục bộ. Bao bọc trực tiếp
- * Git CLI thông qua child_process để quét repo, xem trạng thái,
- * staging, unstaging và discard changes.
+ * Git CLI thông qua child_process để quét repo, xem trạng thái và
+ * kiểm tra sẵn sàng commit. Stage/unstage/discard nằm ở code/src.
  *
  * Channels:
- * - scanGitRepos         : Quét các repo Git
+ * - git:scan-repos       : Quét các repo Git
  * - git:status           : Lấy trạng thái working tree, diff stats và unpushed commits
  * - git:check-ready      : Kiểm tra repo đã sẵn sàng
- * - git:stage            : Thêm các file đã chọn vào staging area
- * - git:unstage          : Bỏ staging cho các file đã chọn
- * - git:discard          : Khôi phục file về trạng thái HEAD (bỏ thay đổi)
  *
  * Functions:
  * - setupGitHandlers() : Entry point đăng ký toàn bộ IPC handler nhóm 'git:'
@@ -60,28 +57,6 @@ function runGit(
       },
     );
   });
-}
-
-// ASSUMED: workaround an toàn nếu path vẫn đến dưới dạng C-quoted của git ("...\341\273...")
-function decodeQuotedGitPath(p: string): string {
-  if (p.length < 2 || !p.startsWith('"') || !p.endsWith('"')) return p;
-  const body = p.slice(1, -1);
-  const bytes: number[] = [];
-  for (let i = 0; i < body.length; i++) {
-    if (body[i] !== '\\') {
-      bytes.push(...Buffer.from(body[i]));
-      continue;
-    }
-    i++;
-    const oct = /^[0-7]{1,3}/.exec(body.slice(i))?.[0];
-    if (oct) {
-      bytes.push(parseInt(oct, 8));
-      i += oct.length - 1;
-    } else {
-      bytes.push(...Buffer.from(body[i] === 'n' ? '\n' : body[i] === 't' ? '\t' : body[i]));
-    }
-  }
-  return Buffer.from(bytes).toString('utf8');
 }
 
 const SCAN_MAX_DEPTH = 4;
@@ -159,13 +134,13 @@ async function scanGitRepos(root: string) {
 
 export function setupGitHandlers(): void {
   // ── Scan git repos trong workspace ──
-  ipcMain.handle('scanGitRepos', async (_event, payload?: { rootPath?: string }) => {
+  ipcMain.handle('git:scan-repos', async (_event, payload?: { rootPath?: string }) => {
     const root = payload?.rootPath || process.cwd();
     try {
       const repos = await scanGitRepos(root);
       return { repos };
     } catch (e: any) {
-      logger.error('[scanGitRepos] Error:', e);
+      logger.error('[git:scan-repos] Error:', e);
       return { repos: [], error: e.message || String(e) };
     }
   });
@@ -229,24 +204,6 @@ export function setupGitHandlers(): void {
       return { output: statusResult.stdout, diffStats, unpushedCommits, committedFiles, branch };
     } catch (e: any) {
       logger.error('[git:status] Error:', e);
-      return { error: e.message || String(e) };
-    }
-  });
-
-  // ── Stage ──
-  ipcMain.handle('git:stage', async (_event, projectPath: string, files: string[]) => {
-    try {
-      const cwd = projectPath || process.cwd();
-      if (!files || files.length === 0) return { success: true };
-      const paths = files.map(decodeQuotedGitPath);
-      const result = await runGit(['add', '--', ...paths], cwd);
-      if (result.error) {
-        console.error('[git:stage:main] failed', result.stderr);
-        return { error: result.stderr || result.error.message };
-      }
-      return { success: true };
-    } catch (e: any) {
-      logger.error('[git:stage] Error:', e);
       return { error: e.message || String(e) };
     }
   });
@@ -316,54 +273,6 @@ exit 0
       return { hasGit: false, hasStaged: false, reason: e.message || String(e) };
     }
   });
-
-  // ── Unstage ──
-  ipcMain.handle('git:unstage', async (_event, projectPath: string, files: string[]) => {
-    try {
-      const cwd = projectPath || process.cwd();
-      if (!files || files.length === 0) return { success: true };
-      const result = await runGit(['restore', '--staged', '--', ...files], cwd);
-      if (result.error) return { error: result.stderr || result.error.message };
-      return { success: true };
-    } catch (e: any) {
-      logger.error('[git:unstage] Error:', e);
-      return { error: e.message || String(e) };
-    }
-  });
-
-  // ── Discard ──
-  ipcMain.handle(
-    'git:discard',
-    async (
-      _event,
-      projectPath: string,
-      files: string[],
-      opts: { staged?: boolean; untracked?: boolean } = {},
-    ) => {
-      try {
-        const cwd = projectPath || process.cwd();
-        if (!files || files.length === 0) return { success: true };
-
-        if (opts.staged) {
-          // Bỏ staging + reset working tree
-          const result = await runGit(['restore', '--staged', '--worktree', '--', ...files], cwd);
-          if (result.error) return { error: result.stderr || result.error.message };
-        } else if (opts.untracked) {
-          // Xóa file untracked
-          const result = await runGit(['clean', '-f', '-d', '--', ...files], cwd);
-          if (result.error) return { error: result.stderr || result.error.message };
-        } else {
-          // Reset working tree về HEAD
-          const result = await runGit(['restore', '--', ...files], cwd);
-          if (result.error) return { error: result.stderr || result.error.message };
-        }
-        return { success: true };
-      } catch (e: any) {
-        logger.error('[git:discard] Error:', e);
-        return { error: e.message || String(e) };
-      }
-    },
-  );
 
   const LANGUAGE_BY_EXT = new Map<string, string>(
     Object.entries({

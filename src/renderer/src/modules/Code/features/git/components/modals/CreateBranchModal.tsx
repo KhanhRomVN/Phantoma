@@ -1,14 +1,10 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── React ──
+import { ipcService } from '@renderer/services/ipc.service';
 import { useEffect, useId, useRef, useState } from 'react';
 
 // ── UI ──
-import {
-  AlertCircle,
-  Folder,
-  GitBranch,
-  Loader2,
-} from 'lucide-react';
+import { AlertCircle, Folder, GitBranch, Loader2 } from 'lucide-react';
 import { Modal } from '@renderer/components/ui/Modal';
 import { ModalHeader } from '@renderer/components/ui/Modal/ModalHeader';
 import { Button } from '@renderer/components/ui/Button/Button';
@@ -25,8 +21,7 @@ import { TreeUIPreview } from './TreeUIPreview';
 
 // ── Services ──
 
-import { dialogIpc } from '@renderer/ipc/dialog.ipc';
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';
@@ -167,15 +162,13 @@ export function CreateBranchModal({
       .status(projectPath)
       .then((res: any) => setCurrentBranch(res?.branch ?? ''))
       .catch(() => setCurrentBranch(''));
-
   }, [isOpen]);
 
   // ── Derived ──
   const trimmedName = name.trim();
   const slug = trimmedName.replace(/\//g, '-');
   const bareName = trimmedName.replace(/^origin\//, '');
-  const takenRemote =
-    !existingBranch && bareName !== '' && remoteBranches.includes(bareName);
+  const takenRemote = !existingBranch && bareName !== '' && remoteBranches.includes(bareName);
   const takenLocal =
     !existingBranch && bareName !== '' && !takenRemote && localNames.includes(bareName);
   const nameTaken = takenLocal || takenRemote;
@@ -192,13 +185,12 @@ export function CreateBranchModal({
 
   const pickFolder = async () => {
     try {
-      const res = await dialogIpc.selectPaths({ kind: 'folder' });
+      const res = await ipcService.dialog.selectPaths({ kind: 'folder' });
       if (res?.success && res.paths?.[0]) setTargetDir(res.paths[0]);
     } catch {
       setError('Không thể mở hộp thoại chọn thư mục');
     }
   };
-
 
   // ── State ──
   const [scanProgress, setScanProgress] = useState<ScanProgress | null>(null);
@@ -354,8 +346,8 @@ export function CreateBranchModal({
                   {takenRemote && (
                     <>
                       <p className="mt-1.5 text-[13px] text-error">
-                        A remote branch named origin/{bareName} already exists. Open it from the project menu
-                        instead.
+                        A remote branch named origin/{bareName} already exists. Open it from the
+                        project menu instead.
                       </p>
                       <button
                         type="button"
@@ -383,7 +375,9 @@ export function CreateBranchModal({
                 folderExists && 'outline outline-1 -outline-offset-1 outline-dashed outline-error',
               )}
             >
-              <span className="truncate font-mono text-[13.5px] text-text-primary">{folderName}</span>
+              <span className="truncate font-mono text-[13.5px] text-text-primary">
+                {folderName}
+              </span>
             </div>
           </div>
 
@@ -393,7 +387,8 @@ export function CreateBranchModal({
               <div
                 className={cn(
                   'flex h-9 min-w-0 flex-1 items-center rounded-md bg-input-background px-3',
-                  folderExists && 'outline outline-1 -outline-offset-1 outline-dashed outline-error',
+                  folderExists &&
+                    'outline outline-1 -outline-offset-1 outline-dashed outline-error',
                 )}
               >
                 <span

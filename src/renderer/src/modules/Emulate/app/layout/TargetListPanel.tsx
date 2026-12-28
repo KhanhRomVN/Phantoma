@@ -44,7 +44,7 @@ import { toLaunchPlatform } from '../../shared/constants/launch-platforms';
 import { AppPlatform, PLATFORMS } from '../../shared/constants/platforms';
 
 // ── Services ──
-import { runtimeApi } from '../../shared/services/runtime-api.service';
+import { runtimeApi } from '@renderer/modules/Emulate/shared/emulate.api';
 import { logcatService } from '../../shared/services/logcat.service';
 
 // ── Types ──
@@ -393,9 +393,7 @@ const TargetListPanel: React.FC<TargetListPanelProps> = ({
           {!effectiveCollapsed && (
             <>
               <span className="text-sm font-medium text-text-secondary">TARGETS</span>
-              <span className="ml-2 text-text-secondary text-xs">
-                [{allTargets.length}]
-              </span>
+              <span className="ml-2 text-text-secondary text-xs">[{allTargets.length}]</span>
             </>
           )}
           <button
@@ -468,9 +466,7 @@ const TargetListPanel: React.FC<TargetListPanelProps> = ({
                 >
                   <span className="w-2 h-2 rounded-full bg-success shrink-0" />
                   Running
-                  <span className="ml-0.5 text-[10px]">
-                    [{runningCount}]
-                  </span>
+                  <span className="ml-0.5 text-[10px]">[{runningCount}]</span>
                 </button>
               )}
               {(Object.keys(PLATFORMS) as AppPlatform[]).map((pid) => {
@@ -491,9 +487,7 @@ const TargetListPanel: React.FC<TargetListPanelProps> = ({
                   >
                     <Icon className={cn('w-3 h-3 shrink-0', tone.icon)} />
                     {label}
-                    <span className="ml-0.5 text-[10px]">
-                      [{platformCounts[pid]}]
-                    </span>
+                    <span className="ml-0.5 text-[10px]">[{platformCounts[pid]}]</span>
                   </button>
                 );
               })}
@@ -566,7 +560,10 @@ const TargetListPanel: React.FC<TargetListPanelProps> = ({
                         <div key={group.pid}>
                           <div className="pt-1 pb-0.5 flex items-center gap-1 text-xs text-text-secondary">
                             <GroupIcon
-                              className={cn('w-3 h-3 shrink-0', PLATFORM_BADGE_TONE[group.pid].icon)}
+                              className={cn(
+                                'w-3 h-3 shrink-0',
+                                PLATFORM_BADGE_TONE[group.pid].icon,
+                              )}
                             />
                             <span className="font-medium">{PLATFORMS[group.pid].label}</span>
                             <span>{group.tabs.length + group.devices.length}</span>

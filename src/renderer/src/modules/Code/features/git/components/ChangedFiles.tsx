@@ -6,9 +6,6 @@ import { createContext, memo, useContext, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, FileX, Minus, Plus, Undo2 } from 'lucide-react';
 import { Checkbox } from '@renderer/components/ui/Checkbox/Checkbox';
 
-// ── Components ──
-import { EmptyState } from './EmptyState';
-
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';
 import { getFileIconPath, getFolderIconPath } from '@renderer/utils/file-icon';
@@ -322,7 +319,12 @@ const ChangedFilesBody = memo(function ChangedFilesBody({
 
   if (files.length === 0) {
     // ── Render ──
-    return <EmptyState icon={FileX} text={'No files'} desc={'There are no changed files to show here.'} />;
+    return (
+      <div className="flex items-center justify-center gap-2 py-6 text-[12px] text-text-secondary">
+        <FileX className="w-4 h-4" />
+        No changed files
+      </div>
+    );
   }
 
   if (view === 'tree') {

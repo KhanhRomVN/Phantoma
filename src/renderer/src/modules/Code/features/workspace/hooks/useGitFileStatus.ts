@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 
 // ── Services ──
-import { gitSnapshots } from '../../../shared/services/git-snapshot.client';
+import { gitSnapshots } from '../../../shared/services/git-snapshot.service';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 export type GitFileStatus = 'added' | 'modified';

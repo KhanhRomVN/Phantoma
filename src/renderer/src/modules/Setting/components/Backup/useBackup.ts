@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 import { useCallback, useEffect, useState } from 'react';
 import { toastService } from '@renderer/components/ui/Toast';
 
@@ -28,7 +29,7 @@ export const COMMIT_MESSAGE = 'Backup Phantoma configuration';
 const SYNC_TOAST_ID = 'backup-sync';
 
 const invoke = <T,>(channel: string, ...args: unknown[]): Promise<T> =>
-  window.api.invoke(channel, ...args);
+  ipcService.invoke(channel, ...args);
 
 export function useBackup() {
   const [status, setStatus] = useState<BackupStatus | null>(null);
@@ -49,7 +50,7 @@ export function useBackup() {
   }, [refresh]);
 
   useEffect(() => {
-    const off = window.api.on('backup:state', (_e: unknown, p: SyncPayload) => {
+    const off = ipcService.on('backup:state', (_e: unknown, p: SyncPayload) => {
       setSyncState(p.state);
       if (p.state === 'loading') {
         toastService.show({

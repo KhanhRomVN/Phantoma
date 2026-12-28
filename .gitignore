@@ -23,15 +23,15 @@ worktrees/
 release-build
 
 # Server
-server/package-lock.json
-server/pnpm-lock.yaml
-server/yarn.lock
-server/jspm_packages/
-server/build/
-server/.tsup/
-server/src/scratch/
-server/dist-bin/
-server/.git_disabled/
+gateway/package-lock.json
+gateway/pnpm-lock.yaml
+gateway/yarn.lock
+gateway/jspm_packages/
+gateway/build/
+gateway/.tsup/
+gateway/src/scratch/
+gateway/dist-bin/
+gateway/.git_disabled/
 
 # Logs
 logs/
@@ -56,3 +56,9 @@ Thumbs.db
 
 temp
 # AIWeb2API
+
+# Tauri
+src-tauri/target/
+src-tauri/gen/
+
+Zen

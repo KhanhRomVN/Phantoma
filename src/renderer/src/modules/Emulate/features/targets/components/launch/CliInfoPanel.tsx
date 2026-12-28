@@ -7,7 +7,7 @@ import { AlertTriangle, Check, Gauge, ShieldCheck, Terminal, X } from 'lucide-re
 
 import { cn } from '@renderer/utils/cn';
 import { Favicon, getFaviconUrl } from '@renderer/utils/favicon';
-import { DetailCard, KV } from '@renderer/components/common/LaunchConfig/detail/DetailBits';
+import { DetailCard, KV } from '@renderer/components/common/DetailBits';
 
 import type { TargetTab } from '@renderer/modules/Emulate/features/targets/types/target.types';
 import { TONE_STYLE, getMethodTone } from './MethodPanel';

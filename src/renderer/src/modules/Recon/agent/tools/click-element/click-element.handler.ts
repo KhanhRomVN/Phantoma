@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * ClickElementHandler — Xử lý tool click_element
  * Gọi IPC browser:clickElement và format kết quả.
@@ -11,7 +12,7 @@ export class ClickElementHandler {
     clickType?: 'single' | 'double' | 'right',
   ): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:clickElement', {
+      const result = await ipcService.invoke('browser:clickElement', {
         targetId,
         tabId,
         ref,

@@ -1,3 +1,4 @@
+import { ipcService } from '@renderer/services/ipc.service';
 /**
  * HoverHandler — Xử lý tool hover
  * Gọi IPC browser:hover và format kết quả.
@@ -10,7 +11,7 @@ export class HoverHandler {
     tabId?: string,
   ): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
-      const result = await (window as any).electron.ipcRenderer.invoke('browser:hover', {
+      const result = await ipcService.invoke('browser:hover', {
         targetId,
         tabId,
         ref,

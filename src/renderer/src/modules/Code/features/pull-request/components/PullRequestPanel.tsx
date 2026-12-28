@@ -2,7 +2,6 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Loader2, RefreshCw, Search, X } from 'lucide-react';
 
-
 import { PrBlocker } from './PrBlocker';
 import { PrCard } from './PrCard';
 import { PrCreateForm, type CreateFormState } from './PrCreateForm';
@@ -18,7 +17,7 @@ import {
   type StatusInfo,
 } from '../types/pull-request.types';
 import { BTN } from '../utils/pull-request.util';
-import { codeApi } from '@renderer/api/code/code.api';
+import { codeApi } from '@renderer/modules/Code/code.api';
 
 interface PullRequestPanelProps {
   projectPath: string;
@@ -131,7 +130,12 @@ export const PullRequestPanel = memo(function PullRequestPanel({
       if (selected === null) return;
       setBusy(true);
       try {
-        const res = await codeApi.pr.action(projectPath, selected, channel.replace(/^pr:/, ''), args);
+        const res = await codeApi.pr.action(
+          projectPath,
+          selected,
+          channel.replace(/^pr:/, ''),
+          args,
+        );
         if (res?.error) {
           onNotice(String(res.error).split('\n')[0]);
           return;
@@ -280,18 +284,26 @@ export const PullRequestPanel = memo(function PullRequestPanel({
       <div className={'w-[400px] shrink-0 min-h-0 flex flex-col border-r border-border'}>
         <div className={'shrink-0 px-3 py-2'}>
           <div className={'relative'}>
-            <Search className={'absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-secondary/60 pointer-events-none'} />
+            <Search
+              className={
+                'absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-secondary/60 pointer-events-none'
+              }
+            />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={'Search title, author, branch...'}
               spellCheck={false}
-              className={'w-full h-8 pl-8 pr-8 text-xs bg-input-background rounded-md text-text-primary placeholder:text-text-secondary/50 outline-none border-none focus:outline-none'}
+              className={
+                'w-full h-8 pl-8 pr-8 text-xs bg-input-background rounded-md text-text-primary placeholder:text-text-secondary/50 outline-none border-none focus:outline-none'
+              }
             />
             {query && (
               <button
                 onClick={() => setQuery('')}
-                className={'absolute right-2 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer'}
+                className={
+                  'absolute right-2 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer'
+                }
               >
                 <X className={'w-3.5 h-3.5'} />
               </button>
@@ -310,7 +322,11 @@ export const PullRequestPanel = memo(function PullRequestPanel({
             <PrListSkeleton />
           ) : error ? (
             <div className={'flex flex-col items-center gap-3 px-6 py-12 text-center'}>
-              <div className={'w-12 h-12 rounded-2xl bg-error/10 border border-error/30 grid place-items-center'}>
+              <div
+                className={
+                  'w-12 h-12 rounded-2xl bg-error/10 border border-error/30 grid place-items-center'
+                }
+              >
                 <AlertCircle className={'w-6 h-6 text-error'} />
               </div>
               <p className={'text-xs leading-relaxed text-error break-words'}>{error}</p>

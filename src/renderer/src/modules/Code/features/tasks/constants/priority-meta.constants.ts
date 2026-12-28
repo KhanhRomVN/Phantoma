@@ -1,6 +1,6 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import type { TaskPriority } from '../../../shared/services/task.service';
+import type { TaskPriority } from '../../../features/tasks/services/task.service';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 export const PRIORITY_META: Record<TaskPriority, { label: string; color: string }> = {
