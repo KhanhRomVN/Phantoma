@@ -1,6 +1,5 @@
-import { filterRequestsByConfig } from '../../../features/network/hooks/useRequestFilter';
+import { queryRequests } from '../../../shared/services/network-query.service';
 import { useFilterStore } from '../../../features/network/stores/filter.store';
-import { useNetworkStore } from '../../../features/network/stores/network.store';
 import { runTool } from '../shared/tool-result.util';
 
 export interface ListHttpsParams {
@@ -10,13 +9,13 @@ export interface ListHttpsParams {
 
 /** Execute list_https tool — đọc trực tiếp network/filter store */
 export async function executeListHttps(params: ListHttpsParams): Promise<string | null> {
-  return runTool('list_https', () => {
+  return runTool('list_https', async () => {
     const { method, host, path, status } = params.filter || {};
     const limit = params.limit || 50;
 
-    const allRequests = useNetworkStore.getState().requests;
+    const { items: allRequests } = await queryRequests();
     const uiFilter = useFilterStore.getState().filter;
-    const requests = uiFilter ? filterRequestsByConfig(allRequests, uiFilter, '') : allRequests;
+    const requests = uiFilter ? (await queryRequests(uiFilter)).items : allRequests;
 
     const stableIndexMap = new Map<string, number>();
     allRequests.forEach((r, idx) => stableIndexMap.set(r.id, idx + 1));

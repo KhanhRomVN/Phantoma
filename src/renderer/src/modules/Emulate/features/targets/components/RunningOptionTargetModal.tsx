@@ -32,7 +32,7 @@ import { Button } from '@renderer/components/ui/Button';
 
 import { AppPlatform, PLATFORMS } from '../../../shared/constants/platforms';
 import { TargetTab } from '../types/target.types';
-import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
 import { secureStorage } from '../../../shared/services/secure-storage.service';
 import { cn } from '@renderer/utils/cn';
 import { getTargetFavicon } from '../../../app/layout/TargetListPanel';

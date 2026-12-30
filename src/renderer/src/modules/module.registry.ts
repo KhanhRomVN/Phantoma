@@ -8,10 +8,16 @@ const manifests = import.meta.glob<ModuleManifest>('./*/*.manifest.ts', {
   import: 'default',
 });
 
-export const MODULE_DEFINITIONS: ModuleDefinition[] = Object.values(manifests)
-  .sort((a, b) => a.order - b.order)
-  .map(({ order: _order, Component, ...definition }) => ({
+const logos = import.meta.glob<string>('./*/assets/logo.ts', {
+  eager: true,
+  import: 'LOGO',
+});
+
+export const MODULE_DEFINITIONS: ModuleDefinition[] = Object.entries(manifests)
+  .sort(([, a], [, b]) => a.order - b.order)
+  .map(([path, { order: _order, Component, ...definition }]) => ({
     ...definition,
+    logo: logos[`./${path.split('/')[1]}/assets/logo.ts`],
     component: createElement(Component),
   }));
 

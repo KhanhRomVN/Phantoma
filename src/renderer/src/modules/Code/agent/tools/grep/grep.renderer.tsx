@@ -228,7 +228,7 @@ const GrepBlock: React.FC<GrepBlockProps> = ({
   // Loading state: show spinner placeholder
   if (isPartial && !isCompleted) {
     return (
-      <div className="flex items-center justify-center gap-1.5 py-2 text-secondary text-xs opacity-60">
+      <div className="flex items-center justify-center gap-1.5 py-2 text-xs opacity-60">
         <span className="codicon codicon-loading codicon-modifier-spin text-xs" />
         <span>Searching...</span>
       </div>
@@ -261,7 +261,7 @@ const GrepBlock: React.FC<GrepBlockProps> = ({
 
   if (!hasResults) {
     return (
-      <div className="mt-1 px-3 py-2 pl-[29px] bg-background/50 rounded-[4px] text-[11px] text-secondary text-left">
+      <div className="mt-1 px-3 py-2 pl-[29px] bg-background/50 rounded-[4px] text-[11px] text-left">
         <span className="codicon codicon-search-stop mr-1.5" />
         No results for "{grepResult.searchTerm}" in {grepResult.totalFilesSearched} files
       </div>
@@ -311,7 +311,7 @@ const GrepBlock: React.FC<GrepBlockProps> = ({
               <span className="font-mono text-[11px] font-medium text-text-primary">
                 {displayFilePath}
               </span>
-              <span className="text-[10px] text-secondary opacity-50 ml-auto">
+              <span className="text-[10px] opacity-50 ml-auto">
                 {matches.length} {matches.length === 1 ? 'line' : 'lines'}
               </span>
             </div>
@@ -333,7 +333,7 @@ const GrepBlock: React.FC<GrepBlockProps> = ({
                       e.currentTarget.style.backgroundColor = 'transparent';
                     }}
                   >
-                    <span className="min-w-[32px] text-secondary opacity-65 text-right shrink-0">
+                    <span className="min-w-[32px] opacity-65 text-right shrink-0">
                       {match.lineNumber}
                     </span>
                     <span className="flex-1 whitespace-pre-wrap break-all text-text-primary opacity-90">

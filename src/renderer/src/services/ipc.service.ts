@@ -44,6 +44,7 @@ export const ipcService = {
   fs: {
     listDir: (dirPath: string): Promise<DirEntry[]> => api().invoke('fs:list-dir', dirPath),
     readFile: (filePath: string): Promise<string> => api().invoke('fs:read-file', filePath),
+    readImage: (filePath: string): Promise<string | null> => api().invoke('fs:read-image', filePath),
     writeFile: (filePath: string, content: string): Promise<boolean> =>
       api().invoke('fs:write-file', filePath, content),
   },

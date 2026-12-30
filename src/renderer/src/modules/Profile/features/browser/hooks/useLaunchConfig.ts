@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FootprintPreset } from '@renderer/services/fingerprint-generator.service';
 import { DEFAULT_FLAGS } from '../constants/launch.constants';
-import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
+import { profileApi } from '@renderer/modules/Profile/profile.api';
 import type {
   BrowserEngine,
   DetailTab,

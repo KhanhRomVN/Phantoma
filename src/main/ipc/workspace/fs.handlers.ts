@@ -27,6 +27,15 @@ import * as path from 'path';
 
 export function setupFSHandlers() {
   // File read/write
+  ipcMain.handle('fs:read-image', async (_, filePath: string) => {
+    const ext = filePath.slice(filePath.lastIndexOf('.') + 1).toLowerCase();
+    const mime = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' }[ext];
+    if (!mime) return null;
+    const { readFile, stat } = await import('fs/promises');
+    if ((await stat(filePath)).size > 5 * 1024 * 1024) return null;
+    return `data:${mime};base64,${(await readFile(filePath)).toString('base64')}`;
+  });
+
   ipcMain.handle('fs:read-file', async (_, filePath: string) => {
     if (!fs.existsSync(filePath)) throw new Error('File not found: ' + filePath);
     for (let attempt = 0; attempt < 5; attempt++) {

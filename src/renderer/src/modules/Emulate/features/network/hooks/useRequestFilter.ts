@@ -3,10 +3,6 @@
  * useRequestFilter
  * ------------------------------------------------------------------
  * Hook quản lý bộ lọc network requests trong Inspector.
- * Bao gồm function thuần filterRequestsByConfig và hook React.
- *
- * Các functions chính:
- * - filterRequestsByConfig() : Lọc requests theo filter + search term
  *
  * Các hooks chính:
  * - useRequestFilter() : Quản lý filter state và các toggle actions
@@ -19,92 +15,9 @@ import { useState, useCallback } from 'react';
 
 // ── Types ──
 import { InspectorFilter } from '../types/filter.types';
-import { NetworkRequest } from '../types/inspector.types';
 
 // ── Constants ──
 import { DEFAULT_FILTER_STATE } from '../../../shared/constants/defaults';
-
-// ── Utils ──
-import { getRequestCategory } from '../utils/request-classifier.util';
-
-// ─── Functions ──────────────────────────────────────────────────────────
-export function filterRequestsByConfig(
-  requests: NetworkRequest[],
-  filter: InspectorFilter,
-  searchTerm: string,
-): NetworkRequest[] {
-  const result = requests.filter((req) => {
-    if (!req.host || req.host.trim() === '' || !req.url || req.url.trim() === '') {
-      return false;
-    }
-
-    const method = req.method?.toUpperCase() || '';
-    const methodKey = method as keyof typeof filter.methods;
-    if (method && filter.methods[methodKey] === false) {
-      return false;
-    }
-
-    if (filter.host.whitelist.length > 0) {
-      const hostMatch = filter.host.whitelist.some((h) =>
-        req.host?.toLowerCase().includes(h.toLowerCase()),
-      );
-      if (!hostMatch) return false;
-    }
-
-    const status = req.status;
-    const failedStatus = status === 0 && req.responseHeaders?.['X-Request-Status'] === 'Failed';
-    if (failedStatus) {
-      if (filter.status['failed'] === false) {
-        return false;
-      }
-    } else if (typeof status === 'number' && filter.status[status] === false) {
-      return false;
-    }
-
-    const type = getRequestCategory(req);
-    if (filter.type[type as keyof typeof filter.type] === false) {
-      return false;
-    }
-
-    if (searchTerm) {
-      const term = searchTerm.toLowerCase();
-      const searchable = [
-        req.id,
-        req.method,
-        req.host,
-        req.path,
-        req.url,
-        req.type,
-        req.status?.toString(),
-        req.size,
-        req.time,
-        req.requestBody,
-        req.responseBody,
-      ]
-        .filter(Boolean)
-        .map((s) => String(s).toLowerCase());
-
-      const headerEntries = [req.requestHeaders, req.responseHeaders].flatMap(
-        (headers) => (headers ? Object.entries(headers) : []),
-      );
-      const headerSearchable = headerEntries
-        .flatMap(([k, v]) => [k, String(v)])
-        .map((s) => s.toLowerCase());
-
-      const matchesSearch =
-        searchable.some((s) => s.includes(term)) ||
-        headerSearchable.some((s) => s.includes(term));
-
-      if (!matchesSearch) {
-        return false;
-      }
-    }
-
-    return true;
-  });
-
-  return result;
-}
 
 // ─── Types ──────────────────────────────────────────────────────────────
 interface UseRequestFilterOptions {
@@ -130,13 +43,6 @@ export function useRequestFilter(options: UseRequestFilterOptions = {}) {
       });
     },
     [onFilterChange],
-  );
-
-  const filterRequests = useCallback(
-    (requests: NetworkRequest[]): NetworkRequest[] => {
-      return filterRequestsByConfig(requests, filter, searchTerm);
-    },
-    [filter, searchTerm],
   );
 
   const resetFilter = useCallback(() => {
@@ -213,7 +119,6 @@ export function useRequestFilter(options: UseRequestFilterOptions = {}) {
     searchTerm,
     setSearchTerm,
     updateFilter,
-    filterRequests,
     resetFilter,
     toggleMethod,
     toggleStatus,

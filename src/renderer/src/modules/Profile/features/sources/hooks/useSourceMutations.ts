@@ -1,5 +1,5 @@
 import { toastService } from '@renderer/components/ui/Toast';
-import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
+import { profileApi } from '@renderer/modules/Profile/profile.api';
 import type { Profile as ProfileRecord, ProfileSource } from '../../../shared/types';
 import type { ImportSourceDraft, SourceDraft } from '../components/SourceModal/source-modal.types';
 import { ALL_SOURCES_ID } from '../constants/source.constants';

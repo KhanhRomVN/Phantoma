@@ -28,6 +28,7 @@ import { createTargetFilterRoutes } from './target-filter.routes';
 import { createFuzzerRoutes } from './fuzzer.routes';
 import { createReportRoutes } from './report.routes';
 import { createCaptureMethodRoutes } from './capture-method.routes';
+import { createNetworkRoutes } from './network.routes';
 import { createRuntimeRoutes } from './runtime';
 
 
@@ -48,6 +49,7 @@ function createApiV1Router(container: Container): Router {
   router.use('/targets', targets);
 
   router.use('/capture-methods', createCaptureMethodRoutes());
+  router.use('/network', createNetworkRoutes());
   router.use('/runtime', createRuntimeRoutes());
   router.get('/events', runtimeEventsController.stream);
 

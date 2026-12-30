@@ -40,6 +40,12 @@ export class NodeProjectFileSystem implements ProjectFileSystemPort {
     }
   }
 
+  async writeFile(relativePath: string, data: Uint8Array): Promise<void> {
+    const target = await resolveInside(this.root, relativePath);
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.writeFile(target, data, { flag: 'wx' });
+  }
+
   async listDirectories(relativePath: string): Promise<string[]> {
     const target = await resolveInside(this.root, relativePath);
     const entries = await fs.readdir(target, { withFileTypes: true });

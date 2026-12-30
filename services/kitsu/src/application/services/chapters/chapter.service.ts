@@ -53,6 +53,14 @@ export class ChapterService {
     return chapter;
   }
 
+  async addRaw(projectId: string, chapterId: string, name: string, data: unknown): Promise<{ name: string }> {
+    if (/[\\/]/.test(name) || !/\.(png|jpe?g|webp)$/i.test(name)) throw new AppError('File name is invalid');
+    if (!Buffer.isBuffer(data) || data.length === 0) throw new AppError('File is empty');
+    const { path } = await this.locate(projectId, chapterId);
+    await this.files.writeFile(`${path}/00_raw/${name}`, data);
+    return { name };
+  }
+
   async update(projectId: string, chapterId: string, body: unknown): Promise<Chapter> {
     const input = asObject(body);
     const { chapter, path } = await this.locate(projectId, chapterId);

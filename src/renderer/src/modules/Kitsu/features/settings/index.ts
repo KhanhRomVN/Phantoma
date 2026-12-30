@@ -1,1 +1,1 @@
-export { SettingsDialog } from "./components/settings-dialog";
+export { SettingsModal } from "./components/SettingsModal";

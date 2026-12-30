@@ -21,7 +21,7 @@ export function BodyTab({
   const loadBody = async () => {
     if (targetId) {
       try {
-        const { emulateApi } = await import('@renderer/modules/Emulate/shared/emulate.api');
+        const { emulateApi } = await import('@renderer/modules/Emulate/emulate.api');
         const res = await emulateApi.listRequests(targetId);
         if (res.success && res.data && res.data.length > 0) {
           const req = res.data[0];
@@ -60,7 +60,7 @@ export function BodyTab({
       if (!targetId) return;
 
       try {
-        const { emulateApi } = await import('@renderer/modules/Emulate/shared/emulate.api');
+        const { emulateApi } = await import('@renderer/modules/Emulate/emulate.api');
         const res = await emulateApi.listRequests(targetId);
 
         if (res.success && res.data && res.data.length > 0) {
@@ -82,7 +82,7 @@ export function BodyTab({
     // Initial content snapshot
     (async () => {
       try {
-        const { emulateApi } = await import('@renderer/modules/Emulate/shared/emulate.api');
+        const { emulateApi } = await import('@renderer/modules/Emulate/emulate.api');
         const res = await emulateApi.listRequests(targetId);
         if (res.success && res.data && res.data.length > 0) {
           lastKnownContent = res.data[0].body || '';

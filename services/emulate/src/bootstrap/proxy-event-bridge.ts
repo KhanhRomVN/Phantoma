@@ -14,6 +14,8 @@ import { cdpService } from '../services/browser/cdp.service';
 import { wssHub } from '../services/realtime/wss-hub.service';
 import { networkNormalizer } from '../services/realtime/network-normalizer.service';
 
+import { webSocketStore } from '../services/realtime/websocket-store.service';
+
 interface ProxyServerEvent {
   channel: string;
   data: unknown;
@@ -21,9 +23,11 @@ interface ProxyServerEvent {
 }
 
 export function bridgeProxyEventsToHub(): void {
-  proxyManager.onSessionCreated((_sessionId, session) => {
+  proxyManager.onSessionCreated((sessionId, session) => {
     session.server.on('event', (evt: ProxyServerEvent) => {
-      if (networkNormalizer.handle(evt.channel, evt.data)) return;
+      // ASSUMED: proxy session id is the target id
+      if (networkNormalizer.handle(evt.channel, evt.data, sessionId)) return;
+      if (evt.channel.startsWith('ws:')) webSocketStore.handle(evt.channel, evt.data, sessionId);
       wssHub.broadcast({ type: evt.channel, data: evt.data });
     });
   });

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 
-import { Search } from 'lucide-react';
+import { Search, Crosshair } from 'lucide-react';
+import { TabEmptyState } from '@renderer/modules/Emulate/app/layout/TabEmptyState';
 
 // ── Components ──
 import { RequestPanel } from './RequestPanel/RequestPanel';
@@ -10,7 +11,7 @@ import { RequestList } from './RequestList';
 import type { NetworkRequest } from '../../network/components/Home/FilterPanel';
 
 // Services
-import { emulateApi, FuzzerRequest } from '@renderer/modules/Emulate/shared/emulate.api';
+import { emulateApi, FuzzerRequest } from '@renderer/modules/Emulate/emulate.api';
 
 /**
  * Add request to fuzzer by creating a DB record.
@@ -262,6 +263,17 @@ export function PayloadPanel({ selectedRequestId, targetId, isTargetRunning }: P
     }
   };
 
+  if (allRequests.length === 0) {
+    return (
+      <TabEmptyState
+        icon={Crosshair}
+        chips={['FUZZ', '{id}', '403']}
+        title="No requests in Fuzzer"
+        description='Right-click a request and select "Send to Fuzzer".'
+      />
+    );
+  }
+
   return (
     <div className="flex h-full overflow-hidden">
       <div className="w-80 shrink-0 border-r border-border flex flex-col bg-background">
@@ -287,25 +299,16 @@ export function PayloadPanel({ selectedRequestId, targetId, isTargetRunning }: P
         />
       </div>
       <div className="flex-1 flex flex-col min-w-0 bg-muted/5">
-        {allRequests.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-text-secondary">
-            <p className="text-sm">No requests in Fuzzer</p>
-            <p className="text-xs mt-1 opacity-60">
-              Right-click a request and select "Send to Fuzzer"
-            </p>
-          </div>
-        ) : (
-          <RequestPanel
-            request={selectedRequest}
-            lastRunTimestamp={lastRunTimestamp}
-            saveToHistory={saveToHistory}
-            onSaveToggle={() => setSaveToHistory(!saveToHistory)}
-            onRun={() => setLastRunTimestamp(Date.now())}
-            onSaveSession={() => setLastRunTimestamp(null)}
-            onSwitchTab={() => {}}
-            targetId={targetId}
-          />
-        )}
+        <RequestPanel
+          request={selectedRequest}
+          lastRunTimestamp={lastRunTimestamp}
+          saveToHistory={saveToHistory}
+          onSaveToggle={() => setSaveToHistory(!saveToHistory)}
+          onRun={() => setLastRunTimestamp(Date.now())}
+          onSaveSession={() => setLastRunTimestamp(null)}
+          onSwitchTab={() => {}}
+          targetId={targetId}
+        />
       </div>
     </div>
   );

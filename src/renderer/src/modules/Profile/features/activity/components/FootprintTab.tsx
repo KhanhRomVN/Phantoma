@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { MapPin, Repeat } from 'lucide-react';
 import { cn } from '@renderer/utils/cn';
 import type { BrowserSession, NetworkFootprint, Profile, SessionSite } from '../../../shared/types';
-import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
+import { profileApi } from '@renderer/modules/Profile/profile.api';
 import { formatDateTime, timeAgo } from '../../../shared/utils/format.util';
 import { mergeSessionSites, sessionToFootprint } from '../utils/footprint.util';
 import { Pill } from '../../../shared/components/Pill';

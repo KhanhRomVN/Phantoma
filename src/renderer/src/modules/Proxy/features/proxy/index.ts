@@ -1,4 +1,4 @@
-export { proxiesApi } from '@renderer/modules/Proxy/shared/proxy.api';
+export { proxiesApi } from '@renderer/modules/Proxy/proxy.api';
 export { useProxies } from './hooks/useProxies';
 export { useProxyFilters } from './hooks/useProxyFilters';
 export { useProxySelection } from './hooks/useProxySelection';

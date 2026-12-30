@@ -17,7 +17,7 @@ import { listFilesLogic } from './list-files/list-files.logic';
 import { findFilesLogic } from './find-files/find-files.logic';
 import { grepLogic } from './grep/grep.logic';
 import { readSkillLogic } from './read-skill/read-skill.logic';
-import { conversationTitleLogic } from './conversation-title/conversation-title.logic';
+
 import { runCommandLogic } from './run-command/run-command.logic';
 
 export const CODE_TOOL_LOGICS: CodeToolLogic[] = [
@@ -29,7 +29,7 @@ export const CODE_TOOL_LOGICS: CodeToolLogic[] = [
   findFilesLogic,
   grepLogic,
   readSkillLogic,
-  conversationTitleLogic,
+
   runCommandLogic,
 ];
 

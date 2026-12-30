@@ -1,9 +1,11 @@
-import { lazy } from 'react';
+import { createElement, lazy } from 'react';
 import { Activity } from 'lucide-react';
 import type { ModuleManifest } from '@renderer/types/module';
+import { MonitorSplash } from './components/splash/monitor-splash';
 
 export default {
   order: 90,
+  skeleton: createElement(MonitorSplash, { loaded: false, onDone: () => {} }),
   id: 'monitor',
   title: 'Monitor',
   description: 'Social monitoring, alerts, audit and reports',

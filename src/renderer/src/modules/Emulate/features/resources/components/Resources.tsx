@@ -21,6 +21,8 @@ import { useState, useEffect, useMemo } from 'react';
 // ── UI ──
 import { ResourceList } from './ResourceList';
 import { ResourcePreview } from './ResourcePreview';
+import { FolderOpen } from 'lucide-react';
+import { TabEmptyState } from '@renderer/modules/Emulate/app/layout/TabEmptyState';
 
 // ── Constants ──
 import { detectResourceType } from '../../../shared/constants/resource';
@@ -223,6 +225,17 @@ export function ResourcesPanel({ onCountChange }: ResourcesPanelProps) {
   };
 
   const totalCount = resourceItems.length;
+
+  if (totalCount === 0) {
+    return (
+      <TabEmptyState
+        icon={FolderOpen}
+        chips={['IMG', 'WASM', 'JSON']}
+        title="No resources found"
+        description="Start a session and load a page to see its assets here."
+      />
+    );
+  }
 
   return (
     <div className="flex h-full overflow-hidden">

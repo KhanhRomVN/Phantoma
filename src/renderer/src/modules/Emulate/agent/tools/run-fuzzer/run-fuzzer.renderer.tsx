@@ -6,7 +6,7 @@ import { MethodBadge, tryFormatJson } from '../shared/http-render.utils';
 import { getToolLabel } from '@renderer/widgets/Zen/features/chat/registries/tag.registry';
 import { ToolRow } from '@renderer/modules/Code/agent/tools/shared/tool-row';
 import { BaseRendererProps } from '@renderer/widgets/Zen/features/chat/types/tool/renderer.types';
-import ErrorBlock from '@renderer/widgets/Zen/features/chat/tools/error/ErrorBlock';
+import ErrorBlock from '@renderer/widgets/Zen/features/chat/blocks/error/ErrorBlock';
 
 interface RunFuzzerBlockProps {
   content: string;

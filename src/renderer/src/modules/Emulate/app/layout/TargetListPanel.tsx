@@ -44,7 +44,7 @@ import { toLaunchPlatform } from '../../shared/constants/launch-platforms';
 import { AppPlatform, PLATFORMS } from '../../shared/constants/platforms';
 
 // ── Services ──
-import { runtimeApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { runtimeApi } from '@renderer/modules/Emulate/emulate.api';
 import { logcatService } from '../../shared/services/logcat.service';
 
 // ── Types ──
@@ -53,6 +53,7 @@ import type { TargetTab } from '../../features/targets/types/target.types';
 // ── Utils ──
 
 import { cn } from '@renderer/utils/cn';
+import { TabEmptyState } from './TabEmptyState';
 import { getFaviconUrl } from '@renderer/utils/favicon';
 
 // ─── Constants ──────────────────────────────────────────────────────────
@@ -517,6 +518,26 @@ const TargetListPanel: React.FC<TargetListPanelProps> = ({
             ) : (
               <div className="space-y-0.5">{deviceList.map(renderDevice)}</div>
             )
+          ) : visibleTargets.length === 0 && runningDevices.length === 0 && !effectiveCollapsed ? (
+            <TabEmptyState
+              icon={targetSearchQuery || filterPlatform !== 'all' ? Search : Crosshair}
+              chips={['WEB', 'APP', 'CLI']}
+              title={
+                targetSearchQuery || filterPlatform !== 'all'
+                  ? 'No matching targets'
+                  : 'No targets found'
+              }
+              description={
+                targetSearchQuery || filterPlatform !== 'all'
+                  ? 'Try a different keyword or platform filter.'
+                  : 'Add a target to start inspecting.'
+              }
+              action={
+                targetSearchQuery || filterPlatform !== 'all'
+                  ? undefined
+                  : { label: 'Add target', onClick: () => onOpenAddModal(null) }
+              }
+            />
           ) : visibleTargets.length === 0 && runningDevices.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center p-3 text-center gap-3 opacity-70">
               <div className="w-12 h-12 rounded-xl bg-card-hover border border-border grid place-items-center text-text-secondary">

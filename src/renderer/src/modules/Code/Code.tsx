@@ -11,12 +11,15 @@ import { codeApi } from '@renderer/modules/Code/code.api';
 
 // ── Stores ──
 import { useCodeStore, type FileNode } from './shared/stores/code.store';
+import { useCodeLayoutStore } from './shared/stores/code-layout.store';
 
 // ── Components ──
 import { ContentPanel } from './app/layout/ContentPanel';
+import { FocusHome } from './app/layout/FocusHome';
 import { ActivityPanel } from './app/layout/ActivityPanel';
 
 import { FooterBar } from './app/layout/FooterBar';
+import { CodeSplash } from './app/splash/code-splash';
 import { ProjectPanel } from './features/projects';
 import { QuickOpenModal } from './features/workspace';
 
@@ -64,6 +67,8 @@ export function Code() {
   const hydrateProjectFiles = useCodeStore((s) => s.hydrateProjectFiles);
   // ── State ──
   const [quickOpenOpen, setQuickOpenOpen] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [splash, setSplash] = useState(true);
   // ── Refs ──
   const hydratedRef = useRef(false);
 
@@ -74,21 +79,20 @@ export function Code() {
     if (hydratedRef.current) return;
     hydratedRef.current = true;
 
-    useCodeStore.getState().projects.forEach((project) => {
+    const scans = useCodeStore.getState().projects.map((project) => {
       const scanRoot = project.explorerRoot ?? project.path;
       const shouldScan = !!scanRoot && project.files.length === 0;
-      if (shouldScan) {
-        scanDirectory(scanRoot)
-          .then((files: FileNode[]) => {
-            hydrateProjectFiles(project.id, files);
-          })
-
-          .catch((err: unknown) => {
-            console.error(`[Code.hydrate] FAILED scanning project=${project.id}:`, err);
-            console.error('[Code] Failed to scan directory:', err);
-          });
-      }
+      if (!shouldScan) return Promise.resolve();
+      return scanDirectory(scanRoot)
+        .then((files: FileNode[]) => {
+          hydrateProjectFiles(project.id, files);
+        })
+        .catch((err: unknown) => {
+          console.error(`[Code.hydrate] FAILED scanning project=${project.id}:`, err);
+          console.error('[Code] Failed to scan directory:', err);
+        });
     });
+    Promise.all(scans).then(() => setLoaded(true));
   }, []);
 
   // Keyboard shortcuts
@@ -195,19 +199,42 @@ export function Code() {
     (s) => s.contentViewMode === 'git' || s.contentViewMode === 'pullrequests',
   );
 
+  const isVsCode = useCodeLayoutStore((s) => s.layout === 'vscode');
+  const isFocus = useCodeLayoutStore((s) => s.layout === 'zen');
+  const activeSessionId = useCodeStore((s) => s.activeWorkspaceSessionId);
+  const isMainView = useCodeStore(
+    (s) => !['git', 'pullrequests', 'tasks', 'settings'].includes(s.contentViewMode),
+  );
+  const [startedIds, setStartedIds] = useState<(string | null)[]>([]);
+  const hasProject = useCodeStore((s) => s.projects.some((p) => p.id === s.currentProjectId));
+  const showFocusHome =
+    isFocus && hasProject && isMainView && !(activeSessionId && startedIds.includes(activeSessionId));
+
   // ── Render ──
   return (
     <div className="flex flex-col h-full w-full bg-background relative">
       <div className="flex flex-1 min-h-0">
-        <ProjectPanel />
-        <div className="flex-1 flex flex-col min-w-0 relative">
-          <ContentPanel />
+        {/* ProjectPanel stays mounted in VS Code layout: the header project switcher relies on its listeners and dialogs */}
+        <div className={isVsCode ? 'hidden' : 'contents'}>
+          <ProjectPanel />
         </div>
-        {!isGitView && <ActivityPanel />}
+        <div className="flex-1 flex flex-col min-w-0 relative">
+          {showFocusHome && (
+            <FocusHome
+              sessionId={activeSessionId}
+              onStart={() => setStartedIds((prev) => [...prev, activeSessionId])}
+            />
+          )}
+          <div className={showFocusHome ? 'hidden' : 'contents'}>
+            <ContentPanel />
+          </div>
+        </div>
+        {!isGitView && !isFocus && <ActivityPanel side={isVsCode ? 'left' : 'right'} />}
       </div>
       <FooterBar />
       <QuickOpenModal isOpen={quickOpenOpen} onClose={() => setQuickOpenOpen(false)} />
       <UnsavedProvider />
+      {splash && <CodeSplash loaded={loaded} onDone={() => setSplash(false)} />}
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { buildFileSystem } from './features/report/components/ui/FileManager/fil
 import type { RawFsEntry } from './features/report/components/ui/FileManager/file-manager.store';
 import { ReconSettingsProvider } from './features/settings';
 import SettingsView from './app/layout/SettingsView';
+import { ReconSplash } from './app/splash/recon-splash';
 
 export interface ReconProps {
   activeAppId?: string;
@@ -22,6 +23,8 @@ export function Recon({}: ReconProps) {
   const [targetFiles, setTargetFiles] = useState<Record<string, string>>({});
   const [targetFsEntries, setTargetFsEntries] = useState<RawFsEntry[]>([]);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [splash, setSplash] = useState(true);
+  const [loaded, setLoaded] = useState(false);
 
   // Initialize Controller Subscriptions
   useEffect(() => {
@@ -36,7 +39,7 @@ export function Recon({}: ReconProps) {
     });
 
     // Nạp danh sách target từ ~/.phantoma/recon/{targetId}
-    void controller.loadTargets();
+    void controller.loadTargets().finally(() => setLoaded(true));
 
     return () => {
       unsubTargets?.();
@@ -110,7 +113,8 @@ export function Recon({}: ReconProps) {
   return (
     <ReconSettingsProvider>
       <ReconFsContext.Provider value={targetFs}>
-      <div className="flex h-full w-full overflow-hidden bg-background">
+      <div className="relative flex h-full w-full overflow-hidden bg-background">
+        {splash && <ReconSplash loaded={loaded} onDone={() => setSplash(false)} />}
         {/* Left Panel - Target List */}
         <LeftPanel
           targets={targets}

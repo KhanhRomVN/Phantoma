@@ -21,6 +21,7 @@ import { resolveLivePid, resolveTlsBinary } from './tls-target-resolver.service'
 import { ebpfSniffer } from './ebpf-sniffer.service';
 import { processManager } from '../runtime/process-manager.service';
 import { wssHub } from '../realtime/wss-hub.service';
+import { networkNormalizer } from '../realtime/network-normalizer.service';
 
 // ─── Constants ─────────────────────────────────────────────────────────
 const logger = createLogger('EbpfCapture');
@@ -80,6 +81,7 @@ class EbpfCaptureService {
       // Single simple command only — upgrade path: parse the command line to support pipes and &&.
       pid = await launchInTerminal(executablePath, platform !== 'application');
       processManager.register(targetId, pid, 0);
+      this.ownerTargetId = targetId;
 
       // Drop old listeners first so restarts do not duplicate forwarded events
       this.forwardEventsToHub();
@@ -111,7 +113,6 @@ class EbpfCaptureService {
       );
     }
 
-    this.ownerTargetId = targetId;
     return { pid };
   }
 
@@ -140,7 +141,7 @@ class EbpfCaptureService {
     ebpfSniffer.removeAllListeners('ebpf:data');
     ebpfSniffer.removeAllListeners('ebpf:error');
     ebpfSniffer.on('ebpf:data', (event) => {
-      wssHub.broadcast({ type: 'ebpf:https-event', data: event });
+      networkNormalizer.handle('ebpf:https-event', event, this.ownerTargetId ?? undefined);
     });
     ebpfSniffer.on('ebpf:error', (errorData) => {
       wssHub.broadcast({ type: 'ebpf:error', data: errorData });

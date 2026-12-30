@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Proxy } from '../../../shared/types/proxy-domain.types';
-import { proxiesApi } from '@renderer/modules/Proxy/shared/proxy.api';
+import { proxiesApi } from '@renderer/modules/Proxy/proxy.api';
 
 /**
  * Owns the proxy list and keeps it in sync with the server-sent status events.

@@ -11,6 +11,7 @@
  */
 
 import { wssHub } from './wss-hub.service';
+import { networkStore } from './network-store.service';
 import {
   buildCdpRequest,
   buildProxyRequest,
@@ -40,16 +41,22 @@ export const NORMALIZED_CHANNELS = new Set([
   'proxy:response',
   'proxy:response-body',
   'proxy:ssl-bypass',
+  'ebpf:https-event',
 ]);
 
 class NetworkNormalizer {
   private tracked = new Map<string, Tracked>();
 
-  private emitRequest(req: NetworkRequestDto): void {
+  private targetId?: string;
+
+  private emitRequest(request: NetworkRequestDto): void {
+    const req = { ...request, targetId: this.targetId };
+    networkStore.add(req);
     wssHub.broadcast({ type: 'net:request', data: req });
   }
 
   private emitUpdate(id: string, updates: Partial<NetworkRequestDto>): void {
+    networkStore.update(id, updates);
     wssHub.broadcast({ type: 'net:update', data: { id, updates } });
   }
 
@@ -119,8 +126,10 @@ class NetworkNormalizer {
     this.release(data.id);
   }
 
-  handle(channel: string, data: any): boolean {
+  handle(channel: string, data: any, targetId: string | undefined = data?.targetId): boolean {
     if (!NORMALIZED_CHANNELS.has(channel)) return false;
+    // 'default' is the shared proxy session, not a real target
+    this.targetId = targetId === 'default' ? undefined : targetId;
     try {
       switch (channel) {
         case 'cdp:request': {
@@ -163,6 +172,24 @@ class NetworkNormalizer {
             decodeBinaryBody(data.body || '', data.isBinary, 'Binary Data'),
             formatResponseSize(data.size),
           );
+          break;
+        case 'ebpf:https-event':
+          if (!data?.id) break;
+          if (data.type === 'request') {
+            const req: NetworkRequestDto = {
+              ...buildProxyRequest({ ...data, headers: { ...data.headers, 'X-Capture-Method': 'eBPF' } }),
+              protocol: 'https',
+              host: data.headers?.['Host'] || '',
+              path: data.url || '',
+              type: 'xhr',
+              requestBody: data.body || '',
+            };
+            this.track(req.id, req.timestamp);
+            this.emitRequest(req);
+          } else if (data.type === 'response' && this.tracked.has(data.id)) {
+            this.onResponse(data);
+            this.onBody(data, data.body || '', formatResponseSize(data.body?.length));
+          }
           break;
         case 'proxy:ssl-bypass':
           this.emitRequest(buildSslBypassRequest(data));

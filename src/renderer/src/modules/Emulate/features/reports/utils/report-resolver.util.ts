@@ -12,7 +12,7 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Services ──
-import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
 
 // ─── Types ──────────────────────────────────────────────────────────────
 type Report = NonNullable<Awaited<ReturnType<typeof emulateApi.listReports>>['data']>[number];

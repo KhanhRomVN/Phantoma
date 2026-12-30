@@ -7,6 +7,7 @@ import {
   searchSkills,
 } from '../../services/skill-marketplace';
 import { logger } from '../../utils/logger';
+import { setupMcpHandlers } from './mcp.handlers';
 
 function handle(channel: string, action: (payload: any) => unknown): void {
   ipcMain.handle(channel, async (_, payload) => {
@@ -28,6 +29,7 @@ async function openSkillFolder(slug: string): Promise<boolean> {
 }
 
 export function setupSkillHandlers(): void {
+  setupMcpHandlers();
   handle('skill:read', (p) => skillStorage.fetchSkillDetail(p.skill_id));
   handle('skill:fetch-leaderboard', () => fetchLeaderboard());
   handle('skill:search', (p) =>

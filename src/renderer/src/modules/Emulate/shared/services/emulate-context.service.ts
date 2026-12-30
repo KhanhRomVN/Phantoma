@@ -18,7 +18,7 @@ import { useFilterStore } from '../../features/network/stores/filter.store';
 import { useNetworkStore } from '../../features/network/stores/network.store';
 
 // ── Types ──
-import type { TrafficSummary } from '../../agent/prompts/filter-agent';
+import type { TrafficSummary } from '../../agent/prompts/standard/emulate';
 import type { InspectorFilter } from '../../features/network/types/filter.types';
 import type { NetworkRequest } from '../../features/network/types/inspector.types';
 

@@ -31,7 +31,8 @@ import type { Report } from '../stores/report.store';
 import { useReportStore } from '../stores/report.store';
 
 // ── Services ──
-import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
+import { TabEmptyState } from '@renderer/modules/Emulate/app/layout/TabEmptyState';
 
 // ─── Types ──────────────────────────────────────────────────────────────
 interface ReportViewPanelProps {
@@ -47,12 +48,12 @@ export const ReportViewPanel: React.FC<ReportViewPanelProps> = ({ report, target
 
   if (!report) {
     return (
-      <div className="h-full flex items-center justify-center text-text-secondary">
-        <div className="text-center">
-          <FileText className="w-12 h-12 mx-auto mb-3 opacity-30" strokeWidth={1.5} />
-          <p className="text-sm">Select a report to view content</p>
-        </div>
-      </div>
+      <TabEmptyState
+        icon={FileText}
+        chips={['MD', 'POC', 'CVE']}
+        title="Select a report to view content"
+        description="Pick a report from the list or create a new markdown report."
+      />
     );
   }
 

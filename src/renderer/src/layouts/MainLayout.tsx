@@ -53,7 +53,6 @@ const MainLayoutContent = () => {
   useGlobalCopyShortcut();
 
   // ── State ─
-  const [isRightPanelOpen, setIsRightPanelOpen] = useState(true);
   const [isQuickNavOpen, setIsQuickNavOpen] = useState(false);
   const [isReconModalOpen, setIsReconModalOpen] = useState(false);
   const [crashNotice, setCrashNotice] = useState<{ reason: string; exitCode: number } | null>(null);
@@ -143,6 +142,7 @@ const MainLayoutContent = () => {
     description: m.description,
     icon: <m.icon className="h-4 w-4" strokeWidth={1.3} />,
     color: m.color,
+    logo: m.logo,
     action: () => {
       setActiveModule(m.id as PhantomModule);
       setIsQuickNavOpen(false);
@@ -153,8 +153,6 @@ const MainLayoutContent = () => {
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-background font-mono text-xs text-text-primary">
       <HeaderBar
-        isRightPanelOpen={isRightPanelOpen}
-        onToggleRightPanel={() => setIsRightPanelOpen(!isRightPanelOpen)}
         onOpenQuickNav={() => setIsQuickNavOpen(true)}
       />
       <div className="flex flex-1 min-h-0 overflow-hidden">

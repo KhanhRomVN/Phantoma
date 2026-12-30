@@ -15,7 +15,8 @@ import { useState, useRef, useEffect, type RefObject } from 'react';
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── UI ──
-import { FileCode, AlignLeft, Loader2 } from 'lucide-react';
+import { AlignLeft, Loader2 } from 'lucide-react';
+import { SourceEmptyState } from './SourceEmptyState';
 import CodeBlock, { CodeBlockRef } from '@renderer/components/block/CodeBlock';
 
 // ── Utils ──
@@ -78,12 +79,10 @@ function SourceView({
 
   if (!content)
     return (
-      <div className="h-full flex items-center justify-center text-text-secondary">
-        <div className="text-center">
-          <FileCode className="w-12 h-12 mx-auto mb-3 opacity-30" />
-          <p className="text-sm">Select a file to view source</p>
-        </div>
-      </div>
+      <SourceEmptyState
+        title="Pick a file to read"
+        description="Choose a file from the tree to view its source."
+      />
     );
   if (isFormatting)
     return (
@@ -161,7 +160,7 @@ export function FileContentSection({ selectedContent }: FileContentSectionProps)
               console.warn('[FileContentSection] Format action failed');
             }
           }}
-          className="p-1 hover:bg-secondary rounded text-text-secondary hover:text-text-primary transition-colors"
+          className="p-1 rounded text-text-secondary hover:text-text-primary transition-colors"
           title="Format Document (Ctrl+Shift+F)"
         >
           <AlignLeft className="w-3 h-3" />

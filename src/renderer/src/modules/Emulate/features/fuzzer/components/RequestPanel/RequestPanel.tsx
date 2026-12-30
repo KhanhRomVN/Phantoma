@@ -1,3 +1,4 @@
+import { sendViaServer } from '@renderer/modules/Emulate/shared/services/send-request.service';
 import { useState, useEffect, useRef } from 'react';
 import { Code, TextAlignJustify, Trash2 } from 'lucide-react';
 
@@ -27,7 +28,7 @@ import type {
 import { useFuzzerPersistence } from '../../hooks/useFuzzerPersistence';
 
 // ── Services ──
-import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';
@@ -352,18 +353,16 @@ export function RequestPanel({
     try {
       let result: SendRequestResult;
       try {
-        const response = await fetch(executionUrl, {
+        const response = await sendViaServer(executionUrl, {
           method,
           headers: finalHeaders,
           body: method !== 'GET' && finalBody ? finalBody : undefined,
         });
 
         const respHeaders: Record<string, string> = {};
-        response.headers.forEach((value, key) => {
-          respHeaders[key] = value;
-        });
+        Object.assign(respHeaders, response.headers);
 
-        const respBody = await response.text();
+        const respBody = response.body;
 
         result = {
           status: response.status,
@@ -601,18 +600,16 @@ export function RequestPanel({
       const reqStart = Date.now();
       let sendResult: SendRequestResult;
       try {
-        const response = await fetch(executionUrl, {
+        const response = await sendViaServer(executionUrl, {
           method,
           headers: finalHeaders,
           body: method !== 'GET' && finalBody ? finalBody : undefined,
         });
 
         const respHeaders: Record<string, string> = {};
-        response.headers.forEach((value, key) => {
-          respHeaders[key] = value;
-        });
+        Object.assign(respHeaders, response.headers);
 
-        const respBody = await response.text();
+        const respBody = response.body;
 
         sendResult = {
           status: response.status,

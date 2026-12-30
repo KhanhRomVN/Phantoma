@@ -38,10 +38,10 @@ import { detectResourceType } from '../../shared/constants/resource';
 import { useNetworkStore } from '../../features/network/stores/network.store';
 
 // ── Services ──
-import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
 
 // ── Hooks ──
-import { CdpScriptUnpackedData } from '../../features/network/hooks/useNetworkEvents';
+import { CdpScriptUnpackedData } from '../../features/network/types/network.types';
 
 // ── Types ──
 import { NetworkRequest } from '../../features/network/types/inspector.types';
@@ -50,7 +50,48 @@ import { NetworkRequest } from '../../features/network/types/inspector.types';
 import { cn } from '@renderer/utils/cn';
 
 // ── Icons ──
-import { Crosshair } from 'lucide-react';
+import { TabEmptyState } from './TabEmptyState';
+
+const NO_TARGET_STATES: Record<
+  ToolType,
+  { chips: [string, string, string]; title: string; description: string }
+> = {
+  home: {
+    chips: ['GET', 'POST', '200'],
+    title: 'No traffic to inspect',
+    description: 'Select a target and start a session to capture its requests.',
+  },
+  fuzzer: {
+    chips: ['FUZZ', '{id}', '403'],
+    title: 'Nothing to fuzz yet',
+    description: 'Select a target to replay and fuzz its requests.',
+  },
+  resource: {
+    chips: ['IMG', 'WASM', 'JSON'],
+    title: 'No resources yet',
+    description: 'Select a target to browse the assets it loads.',
+  },
+  source: {
+    chips: ['JS', 'CSS', 'HTML'],
+    title: 'No source files yet',
+    description: 'Select a target to explore its captured source code.',
+  },
+  report: {
+    chips: ['MD', 'POC', 'CVE'],
+    title: 'No reports yet',
+    description: 'Select a target to view or write its reports.',
+  },
+  log: {
+    chips: ['INFO', 'WARN', 'ERROR'],
+    title: 'No logs yet',
+    description: 'Session logs will appear here.',
+  },
+  code: {
+    chips: ['TS', 'JS', '{ }'],
+    title: 'No code folder yet',
+    description: 'Select a target, then open a folder to explore its code.',
+  },
+};
 
 // ── Toolbar ──
 import { RequestToolbar } from '../../features/network/components/Home/RequestToolbar';
@@ -245,26 +286,15 @@ const WorkspacePanel: FC<WorkspacePanelProps> = ({
       {TabBar}
 
       {!activeTargetId || activeTargetId === 'default' ? (
-        <div className="w-full h-full flex items-center justify-center bg-background relative overflow-hidden p-6">
-          <div className="absolute inset-0 pointer-events-none opacity-[0.05]">
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-primary blur-[130px]" />
-          </div>
-          <div className="relative z-10 text-center max-w-[740px] w-full flex flex-col items-center justify-center">
-            <div className="relative w-[92px] h-[92px] mb-5">
-              <i className="absolute inset-0 rounded-[22px] border border-border bg-card-background transform rotate-[-8deg]" />
-              <i className="absolute inset-0 rounded-[22px] border border-transparent bg-card-hover transform rotate-[5deg]" />
-              <i className="absolute inset-0 rounded-[22px] border border-primary/50 bg-card-background shadow-[0_8px_30px_rgba(255,106,31,0.2)] grid place-items-center text-primary">
-                <Crosshair className="w-9 h-9 stroke-[1.4]" />
-              </i>
-            </div>
-            <h1 className="text-[17px] font-semibold text-text-primary mb-1.5">
-              No target selected
-            </h1>
-            <p className="text-[12.5px] max-w-[420px] text-text-secondary leading-relaxed">
-              Select a target from the left panel, then start a CDP or MITM session to inspect
-              requests, replay them and generate reports.
-            </p>
-          </div>
+        <div className="flex-1 min-h-0">
+          {selectedTool === 'log' ? (
+            <LogViewer />
+          ) : (
+            <TabEmptyState
+              icon={TOOLS[selectedTool].icon}
+              {...NO_TARGET_STATES[selectedTool]}
+            />
+          )}
         </div>
       ) : (
         <>

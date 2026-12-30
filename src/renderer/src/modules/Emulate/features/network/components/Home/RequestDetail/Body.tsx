@@ -296,18 +296,18 @@ function BodyTypeBadge({
   }
   if (!contentType && language && language !== 'text') {
     return (
-      <span className="bg-secondary px-1.5 py-0.5 rounded font-bold uppercase text-text-secondary">
+      <span className="px-1.5 py-0.5 rounded font-bold uppercase text-text-secondary">
         {language}
       </span>
     );
   }
   if (contentType) {
     return (
-      <span className="bg-secondary px-1.5 py-0.5 rounded text-text-secondary">{contentType}</span>
+      <span className="px-1.5 py-0.5 rounded text-text-secondary">{contentType}</span>
     );
   }
   return (
-    <span className="bg-secondary px-1.5 py-0.5 rounded font-bold uppercase text-text-secondary">
+    <span className="px-1.5 py-0.5 rounded font-bold uppercase text-text-secondary">
       UNKNOWN
     </span>
   );
@@ -445,7 +445,7 @@ export const BodyDetails = forwardRef<BodyDetailsRef, BodyDetailsProps>(
               <div className="flex gap-1.5 text-[10px] items-center">
                 <button
                   onClick={() => requestBlockRef.current?.format()}
-                  className="p-1 hover:bg-secondary rounded text-text-secondary hover:text-text-primary transition-colors"
+                  className="p-1 rounded text-text-secondary hover:text-text-primary transition-colors"
                   title="Format Document"
                 >
                   <AlignLeft className="w-3 h-3" />
@@ -461,7 +461,7 @@ export const BodyDetails = forwardRef<BodyDetailsRef, BodyDetailsProps>(
                   isJson={isRequestJson}
                   language={requestLanguage}
                 />
-                <span className="bg-secondary px-1.5 py-0.5 rounded text-text-secondary">
+                <span className="px-1.5 py-0.5 rounded text-text-secondary">
                   {body?.request?.size || '0 B'}
                 </span>
               </div>
@@ -489,7 +489,7 @@ export const BodyDetails = forwardRef<BodyDetailsRef, BodyDetailsProps>(
                 {!isResponseBinary && (
                   <button
                     onClick={() => responseBlockRef.current?.format()}
-                    className="p-1 hover:bg-secondary rounded text-text-secondary hover:text-text-primary transition-colors"
+                    className="p-1 rounded text-text-secondary hover:text-text-primary transition-colors"
                     title="Format Document"
                   >
                     <AlignLeft className="w-3 h-3" />
@@ -511,7 +511,7 @@ export const BodyDetails = forwardRef<BodyDetailsRef, BodyDetailsProps>(
                   isJson={isResponseJson}
                   language={responseLanguage}
                 />
-                <span className="bg-secondary px-1.5 py-0.5 rounded text-text-secondary">
+                <span className="px-1.5 py-0.5 rounded text-text-secondary">
                   {body?.response?.size || '0 B'}
                 </span>
               </div>

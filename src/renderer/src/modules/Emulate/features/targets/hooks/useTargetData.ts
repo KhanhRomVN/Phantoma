@@ -19,7 +19,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { toastService } from '@renderer/components/ui/Toast';
 
 // ── Services ──
-import { dataService } from '@renderer/modules/Emulate/shared/emulate.api';
+import { dataService } from '@renderer/modules/Emulate/emulate.api';
 
 // ── Types ──
 import { TargetTab } from '@renderer/modules/Emulate/features/targets/types/target.types';

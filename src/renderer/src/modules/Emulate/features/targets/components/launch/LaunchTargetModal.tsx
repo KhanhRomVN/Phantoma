@@ -17,7 +17,7 @@ import type { FootprintPreset } from '@renderer/services/fingerprint-generator.s
 
 import { LaunchPlatform } from '@renderer/modules/Emulate/shared/constants/launch-platforms';
 import { TargetTab } from '@renderer/modules/Emulate/features/targets/types/target.types';
-import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
 import { secureStorage } from '@renderer/modules/Emulate/shared/services/secure-storage.service';
 import { MethodPanel, METHOD_RGB, TONE_STYLE, getMethodTone } from './MethodPanel';
 import type { CaptureMethodMeta } from './MethodPanel';
@@ -28,7 +28,7 @@ import type { DeviceItem } from './TargetPanel';
 import { logger } from '@renderer/modules/Emulate/shared/utils/logger.util';
 import { useDeviceFingerprint } from '@renderer/modules/Profile/features/browser/hooks/useDeviceFingerprint';
 import { Fork } from '@renderer/modules/Profile/shared/types';
-import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
+import { profileApi } from '@renderer/modules/Profile/profile.api';
 
 const CANCEL_CLASS =
   'bg-primary/10 text-text-secondary hover:bg-primary/20 hover:text-text-primary active:bg-primary/30 disabled:hover:bg-primary/10';

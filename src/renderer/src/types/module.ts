@@ -10,6 +10,7 @@ export interface ModuleDefinition {
   title: string;
   description: string;
   icon: LucideIcon;
+  logo?: string;
   component: ReactNode;
   /** Fallback shown while the lazy component loads */
   skeleton?: ReactNode;

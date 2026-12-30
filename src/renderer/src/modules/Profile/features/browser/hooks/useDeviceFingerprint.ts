@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FootprintPreset } from '@renderer/services/fingerprint-generator.service';
-import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
+import { profileApi } from '@renderer/modules/Profile/profile.api';
 
 export function useDeviceFingerprint(enabled: boolean) {
   const [preset, setPreset] = useState<FootprintPreset | null>(null);

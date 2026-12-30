@@ -144,7 +144,7 @@ function HeaderSections({ sections, searchTerm, emptyText }: HeaderSectionsProps
             {(headers as any[]).map((h, i) => (
               <div
                 key={i}
-                className="flex flex-col sm:flex-row border-b border-border/40 last:border-0 hover:bg-secondary/30 transition-colors"
+                className="flex flex-col sm:flex-row border-b border-border/40 last:border-0 transition-colors"
               >
                 <div className="w-full sm:w-[140px] flex-shrink-0 p-1.5 sm:border-r border-border/40">
                   <div className="flex items-center gap-1.5 mb-1">
@@ -171,7 +171,7 @@ function HeaderSections({ sections, searchTerm, emptyText }: HeaderSectionsProps
                     </CopyText>
                   </div>
                   {h.parsed && Object.keys(h.parsed).length > 0 && (
-                    <div className="mt-1.5 text-[10px] bg-secondary/30 p-1.5 rounded border border-border/20">
+                    <div className="mt-1.5 text-[10px] p-1.5 rounded border border-border/20">
                       <div className="font-semibold text-text-secondary/70 mb-1 pointer-events-none select-none">
                         Parsed Values
                       </div>

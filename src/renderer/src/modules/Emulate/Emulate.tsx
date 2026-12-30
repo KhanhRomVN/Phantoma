@@ -20,7 +20,6 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 
 // ── Utils ──
 
-import { formatResponseSize } from './features/network/utils/network-event-parser.util';
 
 // ── Hooks ──
 import { useAccentColors } from '@renderer/hooks/useAccentColors';
@@ -30,8 +29,8 @@ import useNetworkEvents from './features/network/hooks/useNetworkEvents';
 import useHealthCheck from './features/network/hooks/useHealthCheck';
 
 // ── Services ──
-import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
-import { runtimeApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
+import { runtimeApi } from '@renderer/modules/Emulate/emulate.api';
 import { toastService } from '@renderer/components/ui/Toast';
 import { installRuntimeWsBridge, wsBus } from './shared/services/runtime-ws-bridge';
 import { useFilterStore } from './features/network/stores/filter.store';
@@ -44,6 +43,7 @@ import WorkspacePanel from './app/layout/WorkspacePanel';
 import { TargetModal } from './features/targets/components/TargetModal';
 import TargetSidebar from './app/layout/TargetListPanel';
 import { FooterBar } from './app/layout/FooterBar';
+import { EmulateSplash } from './app/splash/emulate-splash';
 
 // ── Stores ──
 import { useTimerStore } from './features/network/stores/timer.store';
@@ -110,12 +110,20 @@ export default React.memo(function Emulate({
   // SQLite targets
   const {
     targets,
-    loading: _targetsLoading,
+    loading: targetsLoading,
     saveTarget,
     deleteTarget,
     refresh: refreshTargets,
     createTarget,
   } = useTargetData({ autoLoad: true });
+
+  const [splash, setSplash] = useState(true);
+  const [loaded, setLoaded] = useState(false);
+  const loadStartedRef = useRef(false);
+  useEffect(() => {
+    if (targetsLoading) loadStartedRef.current = true;
+    else if (loadStartedRef.current) setLoaded(true);
+  }, [targetsLoading]);
 
   // Sync targets from SQLite to module state
   useEffect(() => {
@@ -179,12 +187,7 @@ export default React.memo(function Emulate({
         await deleteTarget(id);
         setState((prev) => {
           const newTabs = prev.targetTabs.filter((t) => t.id !== id);
-          const newActiveId =
-            prev.activeTargetId === id
-              ? newTabs.length > 0
-                ? newTabs[0].id
-                : null
-              : prev.activeTargetId;
+          const newActiveId = prev.activeTargetId === id ? null : prev.activeTargetId;
           return { ...prev, targetTabs: newTabs, activeTargetId: newActiveId };
         });
         await refreshTargets();
@@ -207,12 +210,6 @@ export default React.memo(function Emulate({
     [setState],
   );
 
-  // Auto-select first target
-  useEffect(() => {
-    if (targetTabs.length > 0 && activeTargetId === null) {
-      setActiveTarget(targetTabs[0].id);
-    }
-  }, [targetTabs, activeTargetId, setActiveTarget]);
 
   const startTarget = useCallback(
     (targetId: string, mode: 'mitm' | 'cdp' | 'frida') => {
@@ -292,7 +289,7 @@ export default React.memo(function Emulate({
       ).length;
 
       const totalBytes = requests.reduce((sum, r) => {
-        const { sizeBytes } = formatResponseSize(r.size);
+        const sizeBytes = (parseFloat(r.size) || 0) * (r.size.includes('KB') ? 1024 : 1);
         return sum + sizeBytes;
       }, 0);
 
@@ -527,11 +524,11 @@ export default React.memo(function Emulate({
   // ── Health Check: auto-stop targets whose browser process has died ──
   const handleTargetDead = useCallback(
     async (targetId: string) => {
-      console.warn(`[Emulate] Target ${targetId} process is dead — cleaning up.`);
-
       // Only act if the target was previously marked active in our local state.
       const ts = targetStatesRef.current[targetId];
       if (!ts?.isActive) return;
+
+      console.warn(`[Emulate] Target ${targetId} process is dead — cleaning up.`);
 
       try {
         await runtimeApi.terminateApp(targetId);
@@ -824,7 +821,8 @@ export default React.memo(function Emulate({
   const memoizedTargetStates = useMemo(() => targetStates, [targetStates]);
 
   return (
-    <div className="flex h-full bg-background flex-col">
+    <div className="relative flex h-full bg-background flex-col">
+      {splash && <EmulateSplash loaded={loaded} onDone={() => setSplash(false)} />}
       <div className="flex flex-1 min-h-0">
         {/* Target Sidebar */}
         <TargetSidebar

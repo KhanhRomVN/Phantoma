@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { ArchiveSplash } from './components/splash/archive-splash';
 import {
   Search,
   ChevronRight,
@@ -374,6 +375,7 @@ const TREE_WITH_PATHS = withPaths(TREE);
 // Main component
 // ---------------------------------------------------------------------------
 export default function ArchiveModule() {
+  const [splash, setSplash] = useState(true);
   const [query, setQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
   const [activePath, setActivePath] = useState(null);
@@ -417,6 +419,7 @@ export default function ArchiveModule() {
       className="w-full h-full min-h-[760px] flex flex-col font-sans relative"
       style={{ color: C.textPrimary, fontFamily: 'Inter, system-ui, sans-serif', background: C.bg }}
     >
+      {splash && <ArchiveSplash loaded onDone={() => setSplash(false)} />}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{

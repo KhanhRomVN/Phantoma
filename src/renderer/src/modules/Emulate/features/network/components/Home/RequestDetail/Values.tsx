@@ -161,7 +161,7 @@ export function ValuesDetails({ request, searchTerm, onSelectRequest }: ValuesDe
           <div key={group.value} className="border border-border/40 rounded-md overflow-hidden">
             <button
               onClick={() => toggle(group.value)}
-              className="w-full flex items-center gap-2 px-2 py-1.5 text-left hover:bg-secondary/30 transition-colors"
+              className="w-full flex items-center gap-2 px-2 py-1.5 text-left transition-colors"
             >
               <Chevron className="w-3 h-3 flex-shrink-0 text-text-secondary" />
               <span
@@ -182,7 +182,7 @@ export function ValuesDetails({ request, searchTerm, onSelectRequest }: ValuesDe
                     key={`${m.request.id}-${m.location}-${i}`}
                     onClick={() => onSelectRequest?.(m.request.id)}
                     className={cn(
-                      'w-full flex items-center gap-2 px-2 py-1 text-left text-[11px] border-b border-border/30 last:border-0 hover:bg-secondary/30 transition-colors',
+                      'w-full flex items-center gap-2 px-2 py-1 text-left text-[11px] border-b border-border/30 last:border-0 transition-colors',
                       m.request.id === request.id && 'bg-primary/5',
                     )}
                   >

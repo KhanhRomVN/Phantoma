@@ -1,5 +1,5 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
-import { Tip } from './shared/components/overlays/tip';
+import { Tip } from './shared/components/overlays/Tip';
 import type {
   KitsuApp,
   Project,
@@ -12,26 +12,29 @@ import type {
   Chapter,
 } from './shared/types/kitsu.types';
 import { toastService } from '@renderer/components/ui/Toast';
+import { ipcService } from '@renderer/services/ipc.service';
 import { useEffect, useRef, useState } from 'react';
-import { LOGO } from './assets/logo';
+import { createPortal } from 'react-dom';
+import { useActiveModule } from '@renderer/hooks/useActiveModule';
 import { Workspace } from './features/workspace';
-import { AddChapterDialog, AddVolumeDialog } from './features/projects';
+import { AddChapterModal, AddVolumeModal } from './features/projects';
 import { JobsPop } from './features/workspace';
 import { Library } from './features/projects';
 import { STAGES, stageOf } from './features/workspace';
-import { AddProjectDialog, Cover, ProjectView } from './features/projects';
+import { AddProjectModal, Cover, ProjectView } from './features/projects';
 import { loadProjects } from './features/projects/infrastructure/project.loader';
 import { PromptModal } from './features/translation-context';
-import { SettingsDialog } from './features/settings';
-import { Icon } from './shared/components/icons/icon';
+import { SettingsModal } from './features/settings';
+import { Icon } from './shared/components/icons/Icon';
 import { fsAdapter } from './shared/infrastructure/filesystem/filesystem.service';
-import { now, pad } from './shared/utils/format';
+import { pad } from './shared/utils/format';
 import { uid } from './shared/utils/ids';
 
-import { BellMenu } from './app/shell/bell-menu';
-import { ChapterSwitch } from './app/shell/chapter-switch';
-import { CrumbMenu } from './app/shell/crumb-menu';
-import { ProjectSwitch } from './app/shell/project-switch';
+import { BellMenu } from './app/shell/BellMenu';
+import { ChapterSwitch } from './app/shell/ChapterSwitch';
+import { CrumbMenu } from './app/shell/CrumbMenu';
+import { ProjectSwitch } from './app/shell/ProjectSwitch';
+import { KitsuSplash } from './app/splash/KitsuSplash';
 
 export default function Kitsu() {
   useEffect(() => {
@@ -40,15 +43,24 @@ export default function Kitsu() {
       .catch((error) => {
         console.error('[Kitsu] load projects failed', error);
         toast(`Cannot load projects: ${error.message}`, 'bad');
-      });
+      })
+      .finally(() => setLoaded(true));
   }, []); // eslint-disable-line
+  const { activeModule } = useActiveModule();
+  const [loaded, setLoaded] = useState(false);
+  const [splash, setSplash] = useState(true);
+  const [slots, setSlots] = useState<(HTMLElement | null)[]>([]);
+  useEffect(() => {
+    setSlots(['header-nav-slot', 'header-actions-slot'].map((id) => document.getElementById(id)));
+  }, []);
+  const [navSlot, actionsSlot] = activeModule === 'kitsu' ? slots : [];
+
   const [db, setDb] = useState<Project[]>([]),
     [route, setRoute] = useState<Route>({ view: 'library' }),
     [pages, setPagesState] = useState<Record<string, Page[]>>({}),
     [jobs, setJobs] = useState<Job[]>([]);
   const [modal, setModal] = useState<ModalState | null>(null),
-    [pop, setPop] = useState(false),
-    [last, setLast] = useState<{ path: string; t: string } | null>(null);
+    [pop, setPop] = useState(false);
   const [settings, setSettings] = useState({
     filmW: 258,
     libView: 'table',
@@ -66,7 +78,6 @@ export default function Kitsu() {
     finished = useRef(new Set<string>());
   const commit = (...paths: string[]) => {
     paths.forEach((p) => fsAdapter.writeJSON(p, {}));
-    setLast({ path: paths[0], t: now() });
   };
   const toast = (m: string, k = '') => {
     toastService.show({
@@ -131,7 +142,15 @@ export default function Kitsu() {
       setTimeout(() => scanSources(p), i * 400),
     );
   };
-  const openFolder = (path: string) => toast(`Opened in file manager: ${path}`);
+  const openFolder = async (path: string) => {
+    try {
+      const failure = await ipcService.shell.openPath(path);
+      if (failure) toast(`Cannot open ${path}: ${failure}`, 'bad');
+    } catch (error) {
+      console.error('[Kitsu] open folder failed', path, error);
+      toast(`Cannot open ${path}`, 'bad');
+    }
+  };
   const renameFolder = async (proj: Project, to: string) => {
     const locked = proj.locked && !attempts.current[proj.id];
     if (locked) attempts.current[proj.id] = 1;
@@ -244,103 +263,110 @@ export default function Kitsu() {
     running = jobs.filter((j) => j.state === 'running').length;
   return (
     <div className="h-screen overflow-hidden bg-background text-sm leading-[1.45] text-text-primary">
-      
-      <div className="relative grid h-screen min-h-0 min-w-0 grid-rows-[44px_1fr]">
-        <header className="flex min-w-0 items-center gap-2 border-b border-border bg-panel-background px-3">
-          <button
-            className="flex flex-none items-center gap-[9px] rounded-[10px] border-0 bg-transparent py-[3px] pl-[3px] pr-2.5 font-['Bricolage_Grotesque'] text-lg font-extrabold text-text-primary hover:bg-primary/10"
-            aria-label="Kitsu — Library"
-            onClick={() => go({ view: 'library' })}
-          >
-            <img className="block h-[27px] w-auto" src={LOGO} alt="" />
-            Kitsu
-          </button>
-          <span className="mx-2 h-5 w-px flex-none bg-border" />
-          <nav className="flex min-w-0 items-center gap-1 whitespace-nowrap text-text-secondary" aria-label="Breadcrumb">
-            <button
-              className={`flex min-w-0 max-w-[280px] items-center gap-2 whitespace-nowrap rounded-full border-0 px-[11px] py-1 text-[13.5px] hover:bg-card-hover ${route.view === 'library' ? 'bg-primary/10 font-semibold text-primary' : 'bg-transparent text-text-secondary'}`}
-              onClick={() => go({ view: 'library' })}
+      <div className="relative grid h-screen min-h-0 min-w-0 grid-rows-[1fr]">
+      {splash && <KitsuSplash loaded={loaded} onDone={() => setSplash(false)} />}
+        {navSlot &&
+          createPortal(
+            <nav
+              className="flex min-w-0 items-center gap-1 whitespace-nowrap text-text-secondary"
+              aria-label="Breadcrumb"
             >
-              <Icon n="grid" s={14} />
-              Projects
-            </button>
-            {proj && (
-              <>
-                <Icon n="chev" s={12} className="flex-none opacity-45" />
-                <CrumbMenu
-                  trigger={
-                    <button
-                      className={`flex min-w-0 max-w-[280px] items-center gap-2 whitespace-nowrap rounded-full border-0 px-[11px] py-1 text-[13.5px] hover:bg-card-hover ${route.view === 'project' ? 'bg-primary/10 font-semibold text-primary' : 'bg-transparent text-text-secondary'}`}
-                      onClick={() => go({ view: 'project', pid: proj.id, tab: 'chapters' })}
-                    >
-                      <span className="h-[21px] w-[15px] flex-none overflow-hidden rounded-[3px] shadow">
-                        <Cover p={proj} cv={proj.covers.find((c) => c.primary) || proj.covers[0]} />
-                      </span>
-                      <span className="truncate">{proj.name}</span>
-                      <Icon n="caret" s={12} className="flex-none opacity-50" />
-                    </button>
-                  }
-                >
-                  {(close) => <ProjectSwitch app={app} cur={proj.id} close={close} />}
-                </CrumbMenu>
-              </>
-            )}
-            {ch && (
-              <>
-                <Icon n="chev" s={12} className="flex-none opacity-45" />
-                <CrumbMenu
-                  trigger={
-                    <button className="flex min-w-0 max-w-[280px] items-center gap-2 whitespace-nowrap rounded-full border-0 px-[11px] py-1 text-[13.5px] hover:bg-card-hover bg-transparent font-semibold text-text-primary">
-                      <span className="rounded-md bg-card-hover px-1.5 text-[11px] font-semibold text-text-secondary">Vol. {ch.vol}</span>
-                      <span className="truncate">
-                        Chapter {ch.no}
-                        {ch.title ? ` · ${ch.title}` : ''}
-                      </span>
-                      <Icon n="caret" s={12} className="flex-none opacity-50" />
-                    </button>
-                  }
-                >
-                  {(close) => (
-                    <ChapterSwitch
-                      app={app}
-                      proj={proj!}
-                      cur={ch.id}
-                      stage={route.stage}
-                      close={close}
-                    />
-                  )}
-                </CrumbMenu>
-              </>
-            )}
-          </nav>
-          <div className="flex-1" />
-          {last && (
-            <div className="flex items-center gap-[7px] overflow-hidden whitespace-nowrap text-xs text-text-secondary" aria-live="polite"><i className="h-[7px] w-[7px] flex-none rounded-full bg-success" />
-              <code>{last.path.split('/').slice(-2).join('/')}</code>
-            </div>
+              <button
+                className={`flex min-w-0 max-w-[280px] items-center gap-2 whitespace-nowrap rounded-full border-0 px-[11px] py-1 text-[13.5px] hover:bg-card-hover ${route.view === 'library' ? 'bg-primary/10 font-semibold text-primary' : 'bg-transparent text-text-secondary'}`}
+                onClick={() => go({ view: 'library' })}
+              >
+                <Icon n="grid" s={14} />
+                Projects
+              </button>
+              {proj && (
+                <>
+                  <Icon n="chev" s={12} className="flex-none opacity-45" />
+                  <CrumbMenu
+                    trigger={
+                      <button
+                        className={`flex min-w-0 max-w-[280px] items-center gap-2 whitespace-nowrap rounded-full border-0 px-[11px] py-1 text-[13.5px] hover:bg-card-hover ${route.view === 'project' ? 'bg-primary/10 font-semibold text-primary' : 'bg-transparent text-text-secondary'}`}
+                        onClick={() => go({ view: 'project', pid: proj.id, tab: 'chapters' })}
+                      >
+                        <span className="h-[21px] w-[15px] flex-none overflow-hidden rounded-[3px] shadow">
+                          <Cover
+                            p={proj}
+                            cv={proj.covers.find((c) => c.primary) || proj.covers[0]}
+                          />
+                        </span>
+                        <span className="truncate">{proj.name}</span>
+                        <Icon n="caret" s={12} className="flex-none opacity-50" />
+                      </button>
+                    }
+                  >
+                    {(close) => <ProjectSwitch app={app} cur={proj.id} close={close} />}
+                  </CrumbMenu>
+                </>
+              )}
+              {ch && (
+                <>
+                  <Icon n="chev" s={12} className="flex-none opacity-45" />
+                  <CrumbMenu
+                    trigger={
+                      <button className="flex min-w-0 max-w-[280px] items-center gap-2 whitespace-nowrap rounded-full border-0 px-[11px] py-1 text-[13.5px] hover:bg-card-hover bg-transparent font-semibold text-text-primary">
+                        <span className="rounded-md bg-card-hover px-1.5 text-[11px] font-semibold text-text-secondary">
+                          Vol. {ch.vol}
+                        </span>
+                        <span className="truncate">
+                          Chapter {ch.no}
+                          {ch.title ? ` · ${ch.title}` : ''}
+                        </span>
+                        <Icon n="caret" s={12} className="flex-none opacity-50" />
+                      </button>
+                    }
+                  >
+                    {(close) => (
+                      <ChapterSwitch
+                        app={app}
+                        proj={proj!}
+                        cur={ch.id}
+                        stage={route.stage}
+                        close={close}
+                      />
+                    )}
+                  </CrumbMenu>
+                </>
+              )}
+            </nav>,
+            navSlot,
           )}
-          <BellMenu app={app} />
-          <Tip text="Jobs" side="bottom">
-            <button
-              className={`relative grid h-8 w-8 place-items-center rounded-lg border-0 hover:bg-primary/10 hover:text-primary ${pop ? 'bg-primary/10 text-primary' : 'bg-transparent text-text-secondary'}`}
-              aria-label="Jobs"
-              onClick={() => setPop(!pop)}
-            >
-              <Icon n="jobs" s={18} />
-              {running > 0 && <span className="absolute right-0 top-px rounded-[9px] bg-warn px-[5px] text-[10px] font-bold text-white">{running}</span>}
-            </button>
-          </Tip>
-          <Tip text="Settings" side="bottom">
-            <button
-              className="relative grid h-8 w-8 place-items-center rounded-lg border-0 hover:bg-primary/10 hover:text-primary bg-transparent text-text-secondary"
-              aria-label="Settings"
-              onClick={() => setModal({ t: 'settings' })}
-            >
-              <Icon n="gear" s={18} />
-            </button>
-          </Tip>
-        </header>
-        <main className={`min-h-0 min-w-0 ${route.view === 'chapter' ? 'overflow-hidden' : 'overflow-auto'}`}>
+        {actionsSlot &&
+          createPortal(
+            <>
+              <BellMenu app={app} />
+              <Tip text="Jobs" side="bottom">
+                <button
+                  className={`relative grid h-8 w-8 place-items-center rounded-lg border-0 hover:bg-primary/10 hover:text-primary ${pop ? 'bg-primary/10 text-primary' : 'bg-transparent text-text-secondary'}`}
+                  aria-label="Jobs"
+                  onClick={() => setPop(!pop)}
+                >
+                  <Icon n="jobs" s={18} />
+                  {running > 0 && (
+                    <span className="absolute right-0 top-px rounded-[9px] bg-warn px-[5px] text-[10px] font-bold text-white">
+                      {running}
+                    </span>
+                  )}
+                </button>
+              </Tip>
+              <Tip text="Settings" side="bottom">
+                <button
+                  className="relative grid h-8 w-8 place-items-center rounded-lg border-0 hover:bg-primary/10 hover:text-primary bg-transparent text-text-secondary"
+                  aria-label="Settings"
+                  onClick={() => setModal({ t: 'settings' })}
+                >
+                  <Icon n="gear" s={18} />
+                </button>
+              </Tip>
+            </>,
+            actionsSlot,
+          )}
+        <main
+          className={`min-h-0 min-w-0 ${route.view === 'chapter' ? 'overflow-hidden' : 'overflow-auto'}`}
+        >
           {route.view === 'library' && <Library app={app} />}
           {route.view === 'project' && proj && (
             <ProjectView app={app} proj={proj} tab={route.tab} />
@@ -358,24 +384,25 @@ export default function Kitsu() {
         </main>
         {pop && <JobsPop app={app} />}
       </div>
-      {modal?.t === 'addProject' && <AddProjectDialog app={app} onClose={() => setModal(null)} />}
+      {modal?.t === 'addProject' && <AddProjectModal app={app} onClose={() => setModal(null)} />}
       {modal?.t === 'addChapter' && (
-        <AddChapterDialog
+        <AddChapterModal
           app={app}
           proj={db.find((p) => p.id === modal.pid)!}
           prefill={modal.prefill}
+          vol={modal.vol}
           onClose={() => setModal(null)}
         />
       )}
       {modal?.t === 'prompt' && <PromptModal app={app} m={modal} onClose={() => setModal(null)} />}
       {modal?.t === 'addVolume' && (
-        <AddVolumeDialog
+        <AddVolumeModal
           app={app}
           proj={db.find((p) => p.id === modal.pid)!}
           onClose={() => setModal(null)}
         />
       )}
-      {modal?.t === 'settings' && <SettingsDialog app={app} onClose={() => setModal(null)} />}
+      {modal?.t === 'settings' && <SettingsModal app={app} onClose={() => setModal(null)} />}
     </div>
   );
 }

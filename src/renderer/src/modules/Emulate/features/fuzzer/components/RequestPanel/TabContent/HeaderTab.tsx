@@ -53,7 +53,7 @@ export function HeaderTab({
   const loadRawJson = () => {
     if (targetId) {
       setIsLoadingRawJson(true);
-      import('@renderer/modules/Emulate/shared/emulate.api').then(({ emulateApi }) => {
+      import('@renderer/modules/Emulate/emulate.api').then(({ emulateApi }) => {
         emulateApi
           .listRequests(targetId)
           .then((res) => {
@@ -83,7 +83,7 @@ export function HeaderTab({
   // Load headers from DB when entering table view or when fuzzer-updated event fires
   const loadHeaders = () => {
     if (targetId) {
-      import('@renderer/modules/Emulate/shared/emulate.api').then(({ emulateApi }) => {
+      import('@renderer/modules/Emulate/emulate.api').then(({ emulateApi }) => {
         emulateApi
           .listRequests(targetId)
           .then((res) => {
@@ -147,7 +147,7 @@ export function HeaderTab({
       if (!targetId) return;
 
       try {
-        const { emulateApi } = await import('@renderer/modules/Emulate/shared/emulate.api');
+        const { emulateApi } = await import('@renderer/modules/Emulate/emulate.api');
         const res = await emulateApi.listRequests(targetId);
 
         if (res.success && res.data && res.data.length > 0) {
@@ -173,7 +173,7 @@ export function HeaderTab({
     // Initial content snapshot
     (async () => {
       try {
-        const { emulateApi } = await import('@renderer/modules/Emulate/shared/emulate.api');
+        const { emulateApi } = await import('@renderer/modules/Emulate/emulate.api');
         const res = await emulateApi.listRequests(targetId);
         if (res.success && res.data && res.data.length > 0) {
           lastKnownContent = res.data[0].headers || '[]';
@@ -334,7 +334,7 @@ export function HeaderTab({
 
     // Save raw JSON directly to database
     if (targetId) {
-      import('@renderer/modules/Emulate/shared/emulate.api')
+      import('@renderer/modules/Emulate/emulate.api')
         .then(({ emulateApi }) => {
           emulateApi
             .listRequests(targetId)

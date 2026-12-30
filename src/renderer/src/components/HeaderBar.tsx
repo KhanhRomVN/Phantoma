@@ -23,20 +23,12 @@ import { useActiveModule } from '@renderer/hooks/useActiveModule';
 
 // ── UI ─
 import {
-  Bell,
-  Settings,
-  User,
-  PanelRightClose,
-  PanelRightOpen,
   Minus,
   Square,
   X,
-  CloudUpload,
   Download,
   RefreshCw,
   Loader2,
-  Check,
-  AlertCircle,
 } from 'lucide-react';
 
 // ── Components ──
@@ -53,6 +45,13 @@ import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
 import SyncConfirmModal from '@renderer/modules/Setting/components/Backup/SyncConfirmModal';
 import { ToastContainer } from '@renderer/components/ui/Toast';
 import { COMMIT_MESSAGE, useBackup } from '@renderer/modules/Setting/components/Backup/useBackup';
+
+import { ConnectionSummary, useServices } from './ConnectionStatus';
+
+import { getModuleById } from '@renderer/modules/module.registry';
+
+import { BackupBadge } from './BackupBadge';
+import { CodeHeaderControls } from '@renderer/modules/Code/app/layout/CodeHeaderControls';
 
 // ── Utils ─
 import { cn } from '@renderer/utils/cn';
@@ -132,13 +131,11 @@ function summarize(forks: ForkUpdateInfo[] | null) {
 
 // ─── Interfaces ─────────────────────────────────────────────────────────
 interface HeaderBarProps {
-  isRightPanelOpen?: boolean;
-  onToggleRightPanel?: () => void;
   onOpenQuickNav?: () => void;
 }
 
 // ─── Component ──────────────────────────────────────────────────────────
-export function HeaderBar({ isRightPanelOpen = true, onToggleRightPanel }: HeaderBarProps) {
+export function HeaderBar(_props: HeaderBarProps) {
   // ── Hooks ─
   const { activeModule } = useActiveModule();
 
@@ -149,49 +146,11 @@ export function HeaderBar({ isRightPanelOpen = true, onToggleRightPanel }: Heade
   const { label, tone } = summarize(forks);
   const [isSyncConfirmOpen, setIsSyncConfirmOpen] = useState(false);
   const backupChanges = backup.status?.changes ?? 0;
-  const backupDisabled =
-    backup.syncState === 'loading' || (backupChanges === 0 && (backup.status?.unpushed ?? 0) === 0);
 
-  // Emulate Service States
-  const [emulateUrl, setEmulateUrl] = useState('');
-  const [emulateStatus, setEmulateStatus] = useState<'checking' | 'online' | 'offline'>('checking');
+  const serviceUrls = useServices();
 
   // ── Derived
-  const ToggleIcon = isRightPanelOpen ? PanelRightClose : PanelRightOpen;
-  const isEmulateMode = activeModule === 'emulate';
 
-  useEffect(() => {
-    if (!isEmulateMode) return;
-
-    const check = async (silent: boolean) => {
-      const url = (await ipcService.runtime.getServices()).emulate;
-      if (!url) {
-        setEmulateStatus('offline');
-        return;
-      }
-      setEmulateUrl(url.replace('http://', ''));
-      await checkEmulateHealth(url, silent);
-    };
-
-    void check(false);
-    const timer = setInterval(() => void check(true), 5000);
-    return () => clearInterval(timer);
-  }, [isEmulateMode]);
-
-  const checkEmulateHealth = async (url: string, silent = false) => {
-    if (!silent) setEmulateStatus('checking');
-    try {
-      const baseUrl = url.startsWith('http') ? url : `http://${url}`;
-      const res = await fetch(`${baseUrl}/health`, { signal: AbortSignal.timeout(2000) });
-      if (res.ok) {
-        setEmulateStatus('online');
-      } else {
-        setEmulateStatus('offline');
-      }
-    } catch {
-      setEmulateStatus('offline');
-    }
-  };
   // ── Effects ──
   useEffect(() => {
     const checkMaximized = async () => {
@@ -244,29 +203,29 @@ export function HeaderBar({ isRightPanelOpen = true, onToggleRightPanel }: Heade
       <div className="h-10 w-full shrink-0 border-b border-border bg-panel-background/80 backdrop-blur-sm px-4 flex items-center select-none">
         {/* Left Section */}
         <div className="flex items-center gap-3 flex-1">
-          {/* Emulate Service Status & Config - Only visible in Emulate module */}
-          {isEmulateMode && (
-            <div
-              className="ml-2 flex items-center gap-2"
-              title={`Emulate Backend: ${emulateStatus.toUpperCase()} (${emulateUrl})`}
-            >
-              <span
-                className={cn(
-                  'w-2 h-2 rounded-full shrink-0',
-                  emulateStatus === 'online' && 'bg-success',
-                  emulateStatus === 'offline' && 'bg-error',
-                  emulateStatus === 'checking' && 'bg-amber-500',
+          {(() => {
+            const current = getModuleById(activeModule);
+            if (!current) return null;
+            const Icon = current.icon;
+            return (
+              <div className="flex items-center gap-2 text-sm font-extrabold text-text-primary">
+                {current.logo ? (
+                  <img className="block h-6 w-auto" src={current.logo} alt="" />
+                ) : (
+                  <Icon className={cn('w-5 h-5', current.color)} />
                 )}
-              />
-              <span className="text-[11px] font-mono font-semibold text-text-primary whitespace-nowrap">
-                {emulateUrl}
-              </span>
-            </div>
-          )}
+                {current.title}
+              </div>
+            );
+          })()}
+          {activeModule === 'code' && <CodeHeaderControls />}
+          <div id="header-nav-slot" className="flex min-w-0 items-center" />
         </div>
 
         {/* Right Section */}
         <div className="flex items-center gap-3 flex-1 justify-end">
+          <div id="header-actions-slot" className="flex items-center gap-1 empty:hidden" />
+          {(tone !== 'idle' || forks?.some((f) => f.job)) && (
           <div>
             <Dropdown align="end" width={340}>
               <DropdownTrigger asChild>
@@ -355,57 +314,16 @@ export function HeaderBar({ isRightPanelOpen = true, onToggleRightPanel }: Heade
               </DropdownContent>
             </Dropdown>
           </div>
+          )}
+          <ConnectionSummary urls={serviceUrls} activeId={activeModule} />
           {backup.status?.enabled && (
-            <button
+            <BackupBadge
+              status={backup.status}
+              syncState={backup.syncState}
               onClick={() => setIsSyncConfirmOpen(true)}
-              disabled={backupDisabled}
-              title={
-                backup.syncState === 'error'
-                  ? 'Backup failed - click to retry'
-                  : backupChanges > 0
-                    ? `${backupChanges} change(s) - click to back up`
-                    : 'Backup is up to date'
-              }
-              className={cn(
-                'flex h-7 items-center gap-1.5 rounded-md px-2 text-[11px] font-medium transition-colors',
-                backup.syncState === 'success'
-                  ? 'bg-success/10 text-success'
-                  : backup.syncState === 'error'
-                    ? 'bg-error/10 text-error'
-                    : backupChanges > 0
-                      ? 'bg-warn/10 text-warn hover:brightness-125'
-                      : 'text-text-secondary',
-                backupDisabled ? 'cursor-default' : 'cursor-pointer',
-              )}
-            >
-              {backup.syncState === 'loading' ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={2} />
-              ) : backup.syncState === 'success' ? (
-                <Check className="h-3.5 w-3.5" strokeWidth={2} />
-              ) : backup.syncState === 'error' ? (
-                <AlertCircle className="h-3.5 w-3.5" strokeWidth={2} />
-              ) : (
-                <CloudUpload className="h-3.5 w-3.5" strokeWidth={2} />
-              )}
-              <span className="font-mono">{backupChanges}</span>
-            </button>
+            />
           )}
 
-          <button className="w-7 h-7 rounded-md flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-card-hover transition-colors">
-            <Bell className="w-4 h-4" strokeWidth={1.5} />
-          </button>
-          <button className="w-7 h-7 rounded-md flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-card-hover transition-colors">
-            <Settings className="w-4 h-4" strokeWidth={1.5} />
-          </button>
-          <button
-            onClick={onToggleRightPanel}
-            className="w-7 h-7 rounded-md flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-card-hover transition-colors"
-          >
-            <ToggleIcon className="w-4 h-4" strokeWidth={1.5} />
-          </button>
-          <div className="w-6 h-6 rounded-md bg-primary/20 flex items-center justify-center text-primary text-xs font-medium border border-primary/30">
-            <User className="w-3.5 h-3.5" strokeWidth={1.5} />
-          </div>
           {/* Window Controls */}
           <div className="flex items-center gap-1 ml-1 border-l border-border/50 pl-2">
             <button

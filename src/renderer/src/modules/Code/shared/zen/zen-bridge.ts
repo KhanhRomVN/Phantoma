@@ -30,6 +30,10 @@ export {
 } from '@renderer/widgets/Zen/context/SettingsContext';
 export { useAgentFeature } from '@renderer/widgets/Zen/context/FeatureContext';
 export { MultiAgentContext } from '@renderer/widgets/Zen/context/MultiAgentContext';
+export { ProjectProvider } from '@renderer/widgets/Zen/context/ProjectContext';
+export { default as ZenComposerSection } from '@renderer/widgets/Zen/features/home/components/ComposerSection';
+export { default as ZenBrandHeader } from '@renderer/widgets/Zen/features/home/components/BrandHeader';
+export { claimPendingPanel, setPendingHomeSend } from '@renderer/widgets/Zen/shared/pending-home-send';
 export type { MultiAgentControl } from '@renderer/widgets/Zen/context/MultiAgentContext';
 
 

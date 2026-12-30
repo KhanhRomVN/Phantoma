@@ -1,4 +1,4 @@
-import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
+import { profileApi } from '@renderer/modules/Profile/profile.api';
 import type { FoxholeProfileGateway } from '../../features/vpn';
 
 /**

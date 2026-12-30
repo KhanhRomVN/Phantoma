@@ -21,7 +21,7 @@ import { ChevronRight } from 'lucide-react';
 import { getFileIconPath, getFolderIconPath, getIconBaseUri } from '@renderer/utils/file-icon';
 
 // ── Components ──
-import ErrorBlock from '@renderer/widgets/Zen/features/chat/tools/error/ErrorBlock';
+import ErrorBlock from '@renderer/widgets/Zen/features/chat/blocks/error/ErrorBlock';
 
 // ─── Types ──────────────────────────────────────────────────────────────
 export interface FileNode {
@@ -37,6 +37,8 @@ interface TreeBlockProps {
   files: FileNode[];
   onFileClick?: (path: string) => void;
   maxHeight?: string;
+  defaultExpanded?: boolean;
+  bare?: boolean;
 }
 
 /**
@@ -167,9 +169,9 @@ const TreeNode: React.FC<{
   node: FileNode;
   level: number;
   onFileClick?: (path: string) => void;
-}> = ({ node, level, onFileClick }) => {
-  // Expand all folders by default
-  const [isExpanded, setIsExpanded] = useState(true);
+  defaultExpanded: boolean;
+}> = ({ node, level, onFileClick, defaultExpanded }) => {
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
 
   const handleToggle = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -236,6 +238,7 @@ const TreeNode: React.FC<{
               node={child}
               level={level + 1}
               onFileClick={onFileClick}
+              defaultExpanded={defaultExpanded}
             />
           ))}
         </div>
@@ -250,7 +253,13 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export const TreeBlock: React.FC<TreeBlockProps> = ({ files, onFileClick, maxHeight }) => {
+export const TreeBlock: React.FC<TreeBlockProps> = ({
+  files,
+  onFileClick,
+  maxHeight,
+  defaultExpanded = true,
+  bare = false,
+}) => {
   if (!Array.isArray(files)) {
     console.warn('[TreeBlock] Invalid files data - not an array:', files);
     return (
@@ -263,10 +272,16 @@ export const TreeBlock: React.FC<TreeBlockProps> = ({ files, onFileClick, maxHei
   }
 
   return (
-    <div className="mt-1 bg-background border rounded-[4px] overflow-hidden">
-      <div className="py-1" style={maxHeight ? { maxHeight, overflow: 'auto' } : undefined}>
+    <div className={bare ? '' : 'mt-1 bg-background border rounded-[4px] overflow-hidden'}>
+      <div className={bare ? '' : 'py-1'} style={maxHeight ? { maxHeight, overflow: 'auto' } : undefined}>
         {files.map((file, index) => (
-          <TreeNode key={`${file.path}-${index}`} node={file} level={0} onFileClick={onFileClick} />
+          <TreeNode
+            key={`${file.path}-${index}`}
+            node={file}
+            level={0}
+            onFileClick={onFileClick}
+            defaultExpanded={defaultExpanded}
+          />
         ))}
       </div>
     </div>

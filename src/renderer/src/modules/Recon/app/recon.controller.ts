@@ -24,7 +24,7 @@ export interface BrowserSession {
 
 // ── Handler imports ────────────────────────────────────────────────
 import { ipcService } from '@renderer/services/ipc.service';
-import { reconApi } from '@renderer/modules/Recon/shared/recon.api';
+import { reconApi } from '@renderer/modules/Recon/recon.api';
 import { ListTabsHandler } from '../agent/tools/list-tabs/list-tabs.handler';
 import { CreateTabHandler } from '../agent/tools/create-tab/create-tab.handler';
 import { CloseTabHandler } from '../agent/tools/close-tab/close-tab.handler';

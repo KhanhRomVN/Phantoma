@@ -15,7 +15,7 @@ import {
 import type { ProxySource } from '../../../../shared/types/source-domain.types';
 import { toastService } from '@renderer/components/ui/Toast';
 import { errorMessage } from '../../../../shared/utils/error';
-import { sourcesApi } from '@renderer/modules/Proxy/shared/proxy.api';
+import { sourcesApi } from '@renderer/modules/Proxy/proxy.api';
 
 interface SourceModalProps {
   isOpen: boolean;

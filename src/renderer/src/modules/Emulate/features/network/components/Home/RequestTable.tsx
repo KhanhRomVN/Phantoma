@@ -57,11 +57,10 @@ import {
 } from '@renderer/components/ui/Dropdown';
 
 // ── Hooks ──
-import { filterRequestsByConfig } from '../../hooks/useRequestFilter';
+import { useServerFilteredRequests } from '../../hooks/useServerFilteredRequests';
 import { useAccentColors } from '@renderer/hooks/useAccentColors';
 
 // ── Stores ──
-import { useNetworkStore } from '../../stores/network.store';
 
 // ── Types ──
 import { InspectorFilter } from '../../types/filter.types';
@@ -144,10 +143,7 @@ export const RequestTable = React.memo(function RequestTable({
   totalCount,
   tableApiRef,
 }: RequestTableProps) {
-  const storeRequests = useNetworkStore((s) => s.requests);
-  const requests = useMemo(() => {
-    return filter ? filterRequestsByConfig(storeRequests, filter, searchTerm) : storeRequests;
-  }, [storeRequests, filter, searchTerm]);
+  const requests = useServerFilteredRequests(filter, searchTerm);
 
   // Store is only used for persistence, not for real-time UI updates
   const isTargetActive = propsIsTargetActive;

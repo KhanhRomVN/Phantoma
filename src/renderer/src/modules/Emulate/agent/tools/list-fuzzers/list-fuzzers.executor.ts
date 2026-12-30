@@ -1,4 +1,4 @@
-import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
 import { runTool } from '../shared/tool-result.util';
 
 /** Execute list_fuzzers tool — gọi emulateApi trực tiếp */

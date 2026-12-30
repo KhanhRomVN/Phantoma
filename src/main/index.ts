@@ -32,6 +32,7 @@ import { startShellServer, stopServers } from './services/server-spawner';
 
 // Import IPC handlers
 import { setupDialogHandlers } from './ipc/app/dialog.handlers';
+import { setupAIWeb2APIHandlers } from './ipc/app/aiweb2api.handlers';
 import { setupWindowHandlers } from './ipc/app/window.handlers';
 import { setupTargetLockHandlers } from './ipc/app/target-lock.handlers';
 
@@ -75,6 +76,7 @@ app.whenReady().then(() => {
   setupFSHandlers();
   setupShellHandlers();
   setupDialogHandlers();
+setupAIWeb2APIHandlers();
   setupWindowHandlers();
   setupTargetLockHandlers();
   setupGitHandlers();

@@ -53,7 +53,7 @@ export function ParamTab({
   const loadRawJson = () => {
     if (targetId) {
       setIsLoadingRawJson(true);
-      import('@renderer/modules/Emulate/shared/emulate.api').then(({ emulateApi }) => {
+      import('@renderer/modules/Emulate/emulate.api').then(({ emulateApi }) => {
         emulateApi
           .listRequests(targetId)
           .then((res) => {
@@ -83,7 +83,7 @@ export function ParamTab({
   // Load params from DB when entering table view or when fuzzer-updated event fires
   const loadParams = () => {
     if (targetId) {
-      import('@renderer/modules/Emulate/shared/emulate.api').then(({ emulateApi }) => {
+      import('@renderer/modules/Emulate/emulate.api').then(({ emulateApi }) => {
         emulateApi
           .listRequests(targetId)
           .then((res) => {
@@ -146,7 +146,7 @@ export function ParamTab({
       if (!targetId) return;
 
       try {
-        const { emulateApi } = await import('@renderer/modules/Emulate/shared/emulate.api');
+        const { emulateApi } = await import('@renderer/modules/Emulate/emulate.api');
         const res = await emulateApi.listRequests(targetId);
 
         if (res.success && res.data && res.data.length > 0) {
@@ -172,7 +172,7 @@ export function ParamTab({
     // Initial content snapshot
     (async () => {
       try {
-        const { emulateApi } = await import('@renderer/modules/Emulate/shared/emulate.api');
+        const { emulateApi } = await import('@renderer/modules/Emulate/emulate.api');
         const res = await emulateApi.listRequests(targetId);
         if (res.success && res.data && res.data.length > 0) {
           lastKnownContent = res.data[0].params || '[]';
@@ -333,7 +333,7 @@ export function ParamTab({
 
     // Save raw JSON directly to database
     if (targetId) {
-      import('@renderer/modules/Emulate/shared/emulate.api')
+      import('@renderer/modules/Emulate/emulate.api')
         .then(({ emulateApi }) => {
           emulateApi
             .listRequests(targetId)

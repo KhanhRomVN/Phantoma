@@ -7,7 +7,7 @@ import { getToolLabel } from '@renderer/widgets/Zen/features/chat/registries/tag
 // ── Components ──
 import { ToolRow } from '@renderer/modules/Code/agent/tools/shared/tool-row';
 import { BaseRendererProps } from '@renderer/widgets/Zen/features/chat/types/tool/renderer.types';
-import ErrorBlock from '@renderer/widgets/Zen/features/chat/tools/error/ErrorBlock';
+import ErrorBlock from '@renderer/widgets/Zen/features/chat/blocks/error/ErrorBlock';
 
 interface ListHttpsBlockProps {
   /** Raw text output từ list_https (dạng list) */

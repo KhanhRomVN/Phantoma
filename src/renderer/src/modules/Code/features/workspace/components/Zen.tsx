@@ -107,6 +107,7 @@ export const CodeAgent = memo(function CodeAgent({
       <AgentRootContext.Provider value={rootEl}>
         <SettingsProvider>
             <AgentPanel
+              persistByHost
               initialConversationId={initialConversationId}
               onConversationChange={onConversationChange}
               onTitleChange={onTitleChange}

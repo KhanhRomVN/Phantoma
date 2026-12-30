@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from 'react';
 import { AgentPanel } from '@renderer/widgets/Zen';
 import { SettingsProvider } from '@renderer/widgets/Zen/context/SettingsContext';
 import { cn } from '@renderer/utils/cn';
+import { EmulateAgentOverlay } from './EmulateAgentOverlay';
 
 const MIN_WIDTH = 300;
 const MAX_WIDTH = 800;
@@ -59,8 +60,9 @@ export function EmulatePanel() {
         >
           <div className="absolute left-0 top-0 bottom-0 w-4 -translate-x-1.5" />
         </div>
-        <div className="flex-1 min-h-0 overflow-hidden">
+        <div className="relative flex-1 min-h-0 overflow-hidden">
           <AgentPanel feature="emulate" />
+          <EmulateAgentOverlay />
         </div>
       </div>
     </SettingsProvider>

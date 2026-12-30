@@ -35,6 +35,7 @@ export const PhantomNight: ThemeConfig = {
   tailwind: {
     //
     primary: 'rgb(139, 109, 255)',
+    secondary: 'rgb(94, 214, 196)',
     //
     success: 'rgb(52, 211, 153)',
     error: 'rgb(244, 63, 94)',

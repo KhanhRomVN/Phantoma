@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useRef, useCallback } from 'react';
-import { runtimeApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { runtimeApi } from '@renderer/modules/Emulate/emulate.api';
 
 interface HealthCheckOptions {
   /** Interval in milliseconds between polls (default: 5000). */
@@ -45,13 +45,12 @@ export function useHealthCheck({
       if (t.alive) currentAlive.add(t.targetId);
     }
 
-    // Detect transitions: was alive before, but not anymore → notify parent.
+    // Server giữ entry alive:false nên bắt được cả process chết trước lần poll đầu tiên.
+    const dead = new Set(result.data.targets.filter((t) => !t.alive).map((t) => t.targetId));
     for (const tid of prevAliveRef.current) {
-      if (!currentAlive.has(tid)) {
-        console.warn(`[HealthCheck] Target ${tid} process is no longer alive.`);
-        onTargetDeadRef.current(tid);
-      }
+      if (!currentAlive.has(tid)) dead.add(tid);
     }
+    dead.forEach((tid) => onTargetDeadRef.current(tid));
 
     prevAliveRef.current = currentAlive;
   }, []);

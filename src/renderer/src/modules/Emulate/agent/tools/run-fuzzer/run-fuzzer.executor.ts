@@ -1,4 +1,5 @@
-import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { sendViaServer } from '@renderer/modules/Emulate/shared/services/send-request.service';
+import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
 import { resolveFuzzer } from '../../../features/fuzzer/utils/fuzzer-resolver.util';
 import { runTool } from '../shared/tool-result.util';
 
@@ -128,15 +129,13 @@ export async function executeRunFuzzer(
       let headers: Record<string, string> = {};
       let body = '';
       try {
-        const response = await fetch(finalUrl, {
+        const response = await sendViaServer(finalUrl, {
           method: reqData.method,
           headers: finalHeaders,
           body: reqData.method !== 'GET' && finalBody ? finalBody : undefined,
         });
-        response.headers.forEach((value, key) => {
-          headers[key] = value;
-        });
-        body = await response.text();
+        Object.assign(headers, response.headers);
+        body = response.body;
         status = response.status;
       } catch (err) {
         console.error('[RunFuzzerExecutor] Fetch failed:', err);

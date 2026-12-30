@@ -1,53 +1,48 @@
-import { EMULATE_TAG_REGISTRY } from './shared/constants/tag-registry';
+/**
+ * ------------------------------------------------------------------
+ * Emulate Module Definition
+ * ------------------------------------------------------------------
+ * Đăng ký Emulate module vào Zen: tool registry, executor, parser,
+ * renderer, system prompt của từng agent và services.
+ *
+ * Main constants:
+ * - emulateModule : ZenModule chứa tagRegistry, executors, parsers, renderers, prompts
+ * ------------------------------------------------------------------
+ */
+
+// ─── Imports ─────────────────────────────────────────────────────────────────
+import { EMULATE_TAG_REGISTRY } from './agent/tag-registry';
+import { executeListHttps, parseListHttps } from './agent/tools/list-https';
+import { executeListHosts, parseListHosts } from './agent/tools/list-hosts';
+import { executeListSources, parseListSources } from './agent/tools/list-sources';
+import { executeListResources, parseListResources } from './agent/tools/list-resources';
+import { executeGetSourceDetail, parseGetSourceDetail } from './agent/tools/get-source-detail';
+import { executeGetResourceContent, parseGetResourceContent } from './agent/tools/get-resource-content';
+import { executeGetHttpsDetail, parseGetHttpsDetail } from './agent/tools/get-https-detail';
+import { executeApplyFilter, parseApplyFilter } from './agent/tools/apply-filter';
+import { executeSendToFuzzer, parseSendToFuzzer } from './agent/tools/send-to-fuzzer';
+import { executeListFuzzers, parseListFuzzers } from './agent/tools/list-fuzzers';
+import { executeDeleteFuzzer, parseDeleteFuzzer } from './agent/tools/delete-fuzzer';
+import { executeGetFuzzerDetail, parseGetFuzzerDetail } from './agent/tools/get-fuzzer-detail';
+import { executeUpdateFuzzerContent, parseUpdateFuzzerContent } from './agent/tools/update-fuzzer-content';
+import { executeRunFuzzer, parseRunFuzzer } from './agent/tools/run-fuzzer';
+import { executeListReports, parseListReports } from './agent/tools/list-reports';
+import { executeCreateReport, parseCreateReport } from './agent/tools/create-report';
+import { executeReadReport, parseReadReport } from './agent/tools/read-report';
+import { executeUpdateReport, parseUpdateReport } from './agent/tools/update-report';
 import {
   getTrafficSummary,
   getCurrentFilter,
   getFilterText,
 } from './shared/services/emulate-context.service';
-import { CAPABILITIES as EMULATE_CAPABILITIES } from './agent/prompts/filter-agent/config';
+import { buildAgentPrompt } from './agent/agent.registry';
+import { CAPABILITIES as EMULATE_CAPABILITIES } from './agent/prompts/standard/emulate/config';
 import {
-  buildPromptForMode as buildEmulatePrompt,
   buildTrafficContext,
   buildEmptyTrafficContext,
   buildFilterContext,
   buildEmptyFilterContext,
-} from './agent/prompts/filter-agent';
-import { executeListHttps } from './agent/tools/list-https/list-https.executor';
-import { executeListHosts } from './agent/tools/list-hosts/list-hosts.executor';
-import { executeListSources } from './agent/tools/list-sources/list-sources.executor';
-import { executeListResources } from './agent/tools/list-resources/list-resources.executor';
-import { executeGetSourceDetail } from './agent/tools/get-source-detail/get-source-detail.executor';
-import { executeGetResourceContent } from './agent/tools/get-resource-content/get-resource-content.executor';
-import { executeGetHttpsDetail } from './agent/tools/get-https-detail/get-https-detail.executor';
-import { executeApplyFilter } from './agent/tools/apply-filter/apply-filter.executor';
-import { executeSendToFuzzer } from './agent/tools/send-to-fuzzer/send-to-fuzzer.executor';
-import { executeListFuzzers } from './agent/tools/list-fuzzers/list-fuzzers.executor';
-import { executeDeleteFuzzer } from './agent/tools/delete-fuzzer/delete-fuzzer.executor';
-import { executeGetFuzzerDetail } from './agent/tools/get-fuzzer-detail/get-fuzzer-detail.executor';
-import { executeUpdateFuzzerContent } from './agent/tools/update-fuzzer-content/update-fuzzer-content.executor';
-import { executeRunFuzzer } from './agent/tools/run-fuzzer/run-fuzzer.executor';
-import { executeListReports } from './agent/tools/list-reports/list-reports.executor';
-import { executeCreateReport } from './agent/tools/create-report/create-report.executor';
-import { executeReadReport } from './agent/tools/read-report/read-report.executor';
-import { executeUpdateReport } from './agent/tools/update-report/update-report.executor';
-import { parseListHttps } from './agent/tools/list-https/list-https.parser';
-import { parseGetHttpsDetail } from './agent/tools/get-https-detail/get-https-detail.parser';
-import { parseListHosts } from './agent/tools/list-hosts/list-hosts.parser';
-import { parseListSources } from './agent/tools/list-sources/list-sources.parser';
-import { parseListResources } from './agent/tools/list-resources/list-resources.parser';
-import { parseGetSourceDetail } from './agent/tools/get-source-detail/get-source-detail.parser';
-import { parseGetResourceContent } from './agent/tools/get-resource-content/get-resource-content.parser';
-import { parseApplyFilter } from './agent/tools/apply-filter/apply-filter.parser';
-import { parseSendToFuzzer } from './agent/tools/send-to-fuzzer/send-to-fuzzer.parser';
-import { parseListFuzzers } from './agent/tools/list-fuzzers/list-fuzzers.parser';
-import { parseDeleteFuzzer } from './agent/tools/delete-fuzzer/delete-fuzzer.parser';
-import { parseGetFuzzerDetail } from './agent/tools/get-fuzzer-detail/get-fuzzer-detail.parser';
-import { parseUpdateFuzzerContent } from './agent/tools/update-fuzzer-content/update-fuzzer-content.parser';
-import { parseRunFuzzer } from './agent/tools/run-fuzzer/run-fuzzer.parser';
-import { parseListReports } from './agent/tools/list-reports/list-reports.parser';
-import { parseCreateReport } from './agent/tools/create-report/create-report.parser';
-import { parseReadReport } from './agent/tools/read-report/read-report.parser';
-import { parseUpdateReport } from './agent/tools/update-report/update-report.parser';
+} from './agent/prompts/standard/emulate';
 import { ZenModule } from '@renderer/widgets/Zen/features/chat/types/agent/zen_module.types';
 import { rendererMapFromGlob } from '@renderer/widgets/Zen/features/chat/utils/renderer_helpers';
 
@@ -111,7 +106,7 @@ export const emulateModule: ZenModule = {
         'emulate',
         {
           getCapabilities: () => EMULATE_CAPABILITIES,
-          buildPrompt: buildEmulatePrompt,
+          buildPrompt: (config: any) => buildAgentPrompt('emulate', config),
         },
       ],
     ]),

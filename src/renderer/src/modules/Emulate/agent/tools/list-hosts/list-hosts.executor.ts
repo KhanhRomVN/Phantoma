@@ -1,11 +1,11 @@
-import { useNetworkStore } from '../../../features/network/stores/network.store';
+import { queryRequests } from '../../../shared/services/network-query.service';
 import { runTool } from '../shared/tool-result.util';
 
 /** Execute list_hosts tool — đọc trực tiếp network store */
 export async function executeListHosts(): Promise<string | null> {
-  return runTool('list_hosts', () => {
+  return runTool('list_hosts', async () => {
     const hostMap = new Map<string, number>();
-    for (const r of useNetworkStore.getState().requests) {
+    for (const r of (await queryRequests()).items) {
       const host = r.host || '(unknown)';
       hostMap.set(host, (hostMap.get(host) || 0) + 1);
     }

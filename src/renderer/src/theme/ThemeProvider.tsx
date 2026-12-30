@@ -40,6 +40,7 @@ export function ThemeProvider({
     const root = window.document.documentElement;
     const cssVarMap: Record<string, string> = {
       primary: '--primary',
+      secondary: '--secondary',
       success: '--success',
       error: '--error',
       warn: '--warn',
@@ -121,6 +122,7 @@ export function ThemeProvider({
       navy: '59 130 246',
       teal: '45 212 191',
       violet: '167 139 250',
+      secondary: '94 214 196',
     };
     Object.entries(ACCENT_FALLBACK).forEach(([key, triplet]) => {
       if ((themeData as unknown as Record<string, unknown>)[key]) return;

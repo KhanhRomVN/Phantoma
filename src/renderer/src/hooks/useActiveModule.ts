@@ -18,14 +18,19 @@ interface ActiveModuleState {
   setActiveModule: (module: PhantomModule) => void;
 }
 
-const getInitialModule = (): PhantomModule => {
-  const match = window.location.hash.match(/module=(\w+)/);
-  return (match?.[1] as PhantomModule | undefined) ?? 'monitor';
-};
+const LAST_MODULE_KEY = 'phantoma:last-module';
+const hashModule = window.location.hash.match(/module=(\w+)/)?.[1] as PhantomModule | undefined;
+
+const getInitialModule = (): PhantomModule =>
+  hashModule ?? (localStorage.getItem(LAST_MODULE_KEY) as PhantomModule | null) ?? 'monitor';
 
 export const useActiveModuleStore = create<ActiveModuleState>()((set) => ({
   activeModule: getInitialModule(),
-  setActiveModule: (module) => set({ activeModule: module }),
+  setActiveModule: (module) => {
+    // Cửa sổ mở bằng #module= (vd: settings) không ghi đè module đã lưu
+    if (!hashModule) localStorage.setItem(LAST_MODULE_KEY, module);
+    set({ activeModule: module });
+  },
 }));
 
 export function useActiveModule(initial: PhantomModule = 'recon') {

@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { ProxyEmpty } from '../features/proxy';
+import { ProxySplash } from './splash/proxy-splash';
 import { ProxyDrawer } from '../features/proxy-activity';
 import { VpnStatusAction } from '../features/vpn';
 import { ProxyDialogs } from './components/ProxyDialogs';
@@ -7,6 +9,7 @@ import { useProxyPage } from './hooks/useProxyPage';
 
 export function ProxyPage() {
   const page = useProxyPage();
+  const [splash, setSplash] = useState(true);
   const { error, dialogs, sources, proxies, filtering, selection, testing, vpn, actions } = page;
   const activeSource = sources.active;
   const isVpnSource = activeSource?.type === 'vpn';
@@ -29,7 +32,8 @@ export function ProxyPage() {
   const selected = selection.selected;
 
   return (
-    <div className="flex h-full min-h-0 w-full">
+    <div className="relative flex h-full min-h-0 w-full">
+      {splash && <ProxySplash loaded={page.loaded} onDone={() => setSplash(false)} />}
       <ProxyWorkspace
         sources={sources.view}
         activeSourceId={sources.activeId}

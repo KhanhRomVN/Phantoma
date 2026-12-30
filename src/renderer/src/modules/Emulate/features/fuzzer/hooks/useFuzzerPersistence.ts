@@ -19,7 +19,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 // ── Utils ──
 
 // ── Services ──
-import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
 
 // ── Types ──
 import type { ParamItem, PayloadItem, HistoryEntry, RunResult } from '../types/fuzzer.types';

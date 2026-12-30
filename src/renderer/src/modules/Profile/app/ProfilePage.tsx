@@ -33,6 +33,7 @@ import { useProfilePageActions } from './hooks/useProfilePageActions';
 import { useProfilePageData } from './hooks/useProfilePageData';
 import { useProfilePageFilters } from './hooks/useProfilePageFilters';
 import { useProfileViewPersistence } from './hooks/useProfileViewPersistence';
+import { ProfileSplash } from './splash/profile-splash';
 
 export interface ProfileProps {
   activeAppId?: string;
@@ -40,6 +41,7 @@ export interface ProfileProps {
 
 export function ProfilePage({}: ProfileProps) {
   const [drawerFocus, setDrawerFocus] = useState<DrawerFocus | null>(null);
+  const [splash, setSplash] = useState(true);
   const { running, runningIds } = useRunningBrowsers();
 
   const data = useProfilePageData();
@@ -115,7 +117,8 @@ export function ProfilePage({}: ProfileProps) {
   const { confirmStop } = useProfilePageActions({ run, stopId: dialogs.stopId });
 
   return (
-    <div className="flex h-full w-full overflow-hidden bg-background">
+    <div className="relative flex h-full w-full overflow-hidden bg-background">
+      {splash && <ProfileSplash loaded={!loading} onDone={() => setSplash(false)} />}
       <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 [&>*]:animate-in [&>*]:fade-in-0 [&>*]:slide-in-from-bottom-2 [&>*]:duration-300 [&>*]:[animation-fill-mode:backwards] [&>*:nth-child(2)]:[animation-delay:60ms] [&>*:nth-child(3)]:[animation-delay:120ms] [&>*:nth-child(4)]:[animation-delay:180ms]">
         {loading ? (
           <ProfileSkeleton />

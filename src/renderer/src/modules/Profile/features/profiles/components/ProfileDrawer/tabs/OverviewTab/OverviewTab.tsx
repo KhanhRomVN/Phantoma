@@ -3,7 +3,7 @@ import { Check, Loader2, Mail, Pencil, X } from 'lucide-react';
 import { cn } from '@renderer/utils/cn';
 import { Tooltip } from '@renderer/components/ui/Tooltip';
 import type { BackupCode, ProfileInput } from '../../../../../../shared/types';
-import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
+import { profileApi } from '@renderer/modules/Profile/profile.api';
 import {
   BackupCodesCard,
   TotpCard,

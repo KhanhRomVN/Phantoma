@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 
-const DELAY = 1200;
-const DURATION = 6800;
-const HOLD = 800;
-const FADE = 900;
+const DELAY = 300;
+const DURATION = 1700;
+const HOLD = 200;
+const FADE = 225;
 
 const EYES = [250, 296];
 const BODY = [
@@ -92,7 +92,7 @@ const WelcomeScreen = ({ onDone }: WelcomeScreenProps) => {
   // Mực "hiện hình": 0% ở y=390, 100% ở y=10
   const level = 390 - percent * 3.8;
 
-  const enter = `transition duration-1000 ease-out motion-reduce:transition-none ${
+  const enter = `transition duration-[250ms] ease-out motion-reduce:transition-none ${
     shown ? 'opacity-100 blur-0' : 'opacity-0 blur-md'
   }`;
 
@@ -101,7 +101,7 @@ const WelcomeScreen = ({ onDone }: WelcomeScreenProps) => {
       ref={rootRef}
       onClick={skip}
       onPointerMove={track}
-      className={`fixed inset-0 z-[9999] flex cursor-pointer select-none flex-col items-center justify-center overflow-hidden bg-[rgb(var(--background))] text-[rgb(var(--text-primary))] transition-opacity duration-[900ms] ${
+      className={`fixed inset-0 z-[9999] flex cursor-pointer select-none flex-col items-center justify-center overflow-hidden bg-[rgb(var(--background))] text-[rgb(var(--text-primary))] transition-opacity duration-[225ms] ${
         exiting ? 'pointer-events-none opacity-0' : ''
       }`}
     >
@@ -135,7 +135,7 @@ const WelcomeScreen = ({ onDone }: WelcomeScreenProps) => {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
-        className={`relative transition duration-[900ms] ease-in ${exiting && !reduced ? '-translate-y-10 scale-150 blur-md' : ''}`}
+        className={`relative transition duration-[225ms] ease-in ${exiting && !reduced ? '-translate-y-10 scale-150 blur-md' : ''}`}
       >
         <svg
           viewBox="0 0 420 390"
@@ -206,19 +206,19 @@ const WelcomeScreen = ({ onDone }: WelcomeScreenProps) => {
       </div>
 
       <h1
-        className={`relative mt-6 pl-[0.4em] text-2xl font-light uppercase transition-all duration-[1800ms] ease-out motion-reduce:transition-none sm:text-3xl ${
+        className={`relative mt-6 pl-[0.4em] text-2xl font-light uppercase transition-all duration-[450ms] ease-out motion-reduce:transition-none sm:text-3xl ${
           shown ? 'tracking-[0.4em] opacity-100' : 'tracking-[0.9em] opacity-0'
         }`}
       >
         Phantoma
       </h1>
       <p
-        className={`relative mt-5 max-w-xl text-balance px-6 text-center text-xl font-medium leading-relaxed delay-500 sm:text-2xl ${enter}`}
+        className={`relative mt-5 max-w-xl text-balance px-6 text-center text-xl font-medium leading-relaxed delay-[125ms] sm:text-2xl ${enter}`}
       >
         See every surface, trace every weakness, and turn hours of work into minutes.
       </p>
       <span
-        className={`absolute bottom-6 text-xs text-[rgb(var(--text-secondary))] delay-1000 ${enter}`}
+        className={`absolute bottom-6 text-xs text-[rgb(var(--text-secondary))] delay-[250ms] ${enter}`}
       >
         Click or press Esc to skip
       </span>

@@ -305,7 +305,7 @@ function ActivityBar({
 }
 
 // ─── Component ──────────────────────────────────────────────────────────
-export function ActivityPanel() {
+export function ActivityPanel({ side = 'right' }: { side?: 'left' | 'right' }) {
   // ── Store — select riêng activityPanelTab thay vì toàn bộ project ──
   const isAccountPanelOpen = useCodeStore((s) => s.isAccountPanelOpen);
   const setAccountPanelOpen = useCodeStore((s) => s.setAccountPanelOpen);
@@ -362,7 +362,7 @@ export function ActivityPanel() {
     let latest = startWidthRef.current;
     const handleMouseMove = (ev: MouseEvent) => {
       // Inverted delta because we resize from the left edge
-      const delta = startXRef.current - ev.clientX;
+      const delta = (startXRef.current - ev.clientX) * (side === 'left' ? -1 : 1);
       latest = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, startWidthRef.current + delta));
       if (frame) return;
       frame = requestAnimationFrame(() => {
@@ -438,7 +438,10 @@ export function ActivityPanel() {
   // ── Render ──
   return (
     <motion.div
-      className="flex flex-col h-full bg-panel-background border-l border-border relative flex-shrink-0"
+      className={cn(
+        'flex flex-col h-full bg-panel-background border-border relative flex-shrink-0',
+        side === 'left' ? 'order-first border-r' : 'border-l',
+      )}
       initial={false}
       animate={{ width: collapsed ? 44 : (dragWidth ?? activityPanelWidth) }}
       transition={isResizing ? { duration: 0 } : PANEL_SPRING}
@@ -448,7 +451,8 @@ export function ActivityPanel() {
       {/* Resize handle on LEFT edge */}
       <div
         className={cn(
-          'absolute left-0 top-0 h-full w-1 cursor-col-resize transition-colors hover:bg-primary/30',
+          'absolute top-0 h-full w-1 cursor-col-resize transition-colors hover:bg-primary/30',
+          side === 'left' ? 'right-0' : 'left-0',
           isResizing && 'bg-primary/50',
           collapsed && 'hidden',
         )}

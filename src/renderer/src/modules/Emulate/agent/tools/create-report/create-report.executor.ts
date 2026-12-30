@@ -1,5 +1,5 @@
 import type { CreateReportParams } from './create-report.parser';
-import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
 import { runTool } from '../shared/tool-result.util';
 
 /** Execute create_report tool — gọi emulateApi trực tiếp */

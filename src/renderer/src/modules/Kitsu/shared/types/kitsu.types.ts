@@ -44,7 +44,7 @@ export type Layer = {
   strokeColor: string; bold: boolean; italic: boolean; rot: number; vis: boolean; kind: string; ai: boolean;
 };
 export type Page = {
-  id: string; no: number; src: number[]; issues: string[]; bubbles: Bubble[]; sfx: Sfx[]; strokes: any[];
+  id: string; no: number; image?: string; src: number[]; issues: string[]; bubbles: Bubble[]; sfx: Sfx[]; strokes: any[];
   layers: Layer[]; reviewed: boolean; clean: string; versions: string[]; seed: number; hue: number; tpl: number; lang: SourceLang;
 };
 
@@ -59,7 +59,7 @@ export type Toast = { id: string; m: string; k: string };
 export type ModalState =
   | { t: 'addProject' | 'settings' }
   | { t: 'addVolume'; pid: string }
-  | { t: 'addChapter'; pid: string; prefill?: any }
+  | { t: 'addChapter'; pid: string; prefill?: any; vol?: number }
   | { t: 'prompt'; [key: string]: any };
 export type Settings = {
   filmW: number; libView: string; root: string; fonts: string; keep: string; stale: boolean; confirm: boolean;

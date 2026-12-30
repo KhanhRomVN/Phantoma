@@ -3,7 +3,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { toastService } from '@renderer/components/ui/Toast';
 import type { Proxy, ProxyDraft } from '../../../shared/types/proxy-domain.types';
 import { errorMessage } from '../../../shared/utils/error';
-import { proxiesApi } from '@renderer/modules/Proxy/shared/proxy.api';
+import { proxiesApi } from '@renderer/modules/Proxy/proxy.api';
 
 interface UseProxyMutationsOptions {
   setProxies: Dispatch<SetStateAction<Proxy[]>>;

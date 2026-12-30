@@ -7,5 +7,4 @@
  */
 
 // ─── Exports ────────────────────────────────────────────────────────────
-export * from './tag-registry';
 export * from './colors';

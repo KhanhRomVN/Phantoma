@@ -1,0 +1,85 @@
+/**
+ * ------------------------------------------------------------------
+ * Executor Types
+ * ------------------------------------------------------------------
+ * Kiểu dữ liệu cho các executor thực thi tool: port của extension
+ * service, message dispatcher, context dùng chung và options.
+ *
+ * Main types:
+ * - ExtensionServicePort : Các method extension service mà executor dùng
+ * - MessageDispatcherPort: Các method dispatcher mà executor dùng
+ * - ExecutorContext      : State và dependency dùng chung
+ * - ToolExecutor         : Interface cơ sở của executor
+ * - ExecutorOptions      : Tuỳ chọn khi thực thi
+ *
+ * Electron adaptation:
+ * - ExecutorContext giữ thêm activeTargetId/moduleId/folderPath do hệ
+ *   thống đa-module của app electron truyền xuống (VSCode không có).
+ * ------------------------------------------------------------------
+ */
+
+// ─── Imports ────────────────────────────────────────────────────────────
+// ── React ──
+import type React from "react";
+
+// ── Types ──
+import type { ToolAction } from "../chat/response.types";
+import type { ToolOutput } from "./tool_outputs.types";
+
+// ─── Types ──────────────────────────────────────────────────────────────
+export interface ExecutableToolAction extends ToolAction {
+  actionId: string;
+  responseNumber?: number;
+  _index?: number;
+}
+
+// ─── Interfaces ─────────────────────────────────────────────────────────
+export interface ExtensionServicePort {
+  postMessage(message: any): void;
+  addMessageListener(handler: (event: MessageEvent) => void): void;
+  removeMessageListener(handler: (event: MessageEvent) => void): void;
+}
+
+export interface MessageDispatcherPort {
+  register(
+    requestId: string,
+    handler: (msg: any) => boolean | void,
+    timeoutMs: number,
+    onTimeout: () => void,
+  ): () => void;
+}
+
+export interface ExecutorContext {
+  setToolOutputs: React.Dispatch<
+    React.SetStateAction<Record<string, ToolOutput>>
+  >;
+  conversationIdRef?: React.MutableRefObject<string>;
+  getToolTimeout: (actionType: string) => number;
+  extensionService: ExtensionServicePort;
+  messageDispatcher: MessageDispatcherPort;
+  pendingToolResolvers?: Map<string, (result: string | null) => void>;
+  commandStartTimes?: Map<string, number>;
+  earlyCommandResults?: Map<string, any>;
+  responseNumber?: number;
+  workflowAgentId?: string | null;
+  /** Electron: target đang active (tab agent) cho executor context. */
+  activeTargetId?: string | null;
+  /** Electron: module sở hữu conversation (Code/Emulate/Recon...). */
+  moduleId?: string;
+  /** Electron: workspace folder path của module. */
+  folderPath?: string | null;
+}
+
+// Base executor interface
+export interface ToolExecutor {
+  execute(
+    action: ExecutableToolAction,
+    context: ExecutorContext,
+    options?: ExecutorOptions,
+  ): Promise<string | null>;
+}
+
+// Executor options
+export interface ExecutorOptions {
+  bypassIgnore?: boolean;
+}

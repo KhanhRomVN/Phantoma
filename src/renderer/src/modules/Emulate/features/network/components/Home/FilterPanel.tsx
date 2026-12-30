@@ -24,7 +24,7 @@ import { useAccentColors } from '@renderer/hooks/useAccentColors';
 import { useNetworkStore } from '../../stores/network.store';
 
 // ── Services ──
-import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
 
 // ── Types ──
 import { NetworkRequest } from '../../types/inspector.types';

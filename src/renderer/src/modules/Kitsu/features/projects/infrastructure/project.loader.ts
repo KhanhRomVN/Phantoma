@@ -1,46 +1,18 @@
 import type {
   Chapter,
-  Character,
   GlossaryItem,
-  LangCode,
   Project,
-  ReadDir,
-  SourceLang,
   StageKey,
   Stages,
 } from '../../../shared/types/kitsu.types';
-import { kitsuApi } from '@renderer/modules/Kitsu/shared/kitsu.api';
+import {
+  kitsuApi,
+  type ApiChapter,
+  type ApiProject,
+  type ApiVolume,
+} from '@renderer/modules/Kitsu/kitsu.api';
 import { defaultPrompts } from '../../translation-context';
-
-type ApiProject = {
-  id: string;
-  folder: string;
-  name: string;
-  authors: string[];
-  links: { label: string; url: string }[];
-  description: string;
-  tags: string[];
-  sourceLang: SourceLang;
-  targetLang: LangCode;
-  direction: ReadDir;
-  status: string;
-};
-type ApiVolume = { id: string; number: number; title: string };
-type ApiChapter = {
-  id: string;
-  volumeId: string | null;
-  number: number;
-  title: string;
-  folder: string;
-  pageIds: string[];
-  stages: Record<StageKey, { status: string; progress: number }>;
-  note: string;
-};
-type ApiGlossary = { id: string; source: string; target: string; type: string; note: string };
-type ApiCharacter = Omit<Character, 'tr' | 'rels'> & {
-  translatedName: string;
-  relations: { characterId: string; relation: string }[];
-};
+import { toCovers } from '../components/CoverUpload';
 
 const STATE: Record<string, Stages[StageKey]['s']> = {
   running: 'wip',
@@ -73,12 +45,11 @@ function toChapter(c: ApiChapter, volumes: ApiVolume[]): Chapter {
 }
 
 async function loadProject(p: ApiProject): Promise<Project> {
-  const base = `/projects/${p.id}`;
   const [volumes, chapters, glossary, characters] = await Promise.all([
-    kitsuApi.get<ApiVolume[]>(`${base}/volumes`),
-    kitsuApi.get<ApiChapter[]>(`${base}/chapters`),
-    kitsuApi.get<ApiGlossary[]>(`${base}/glossary`),
-    kitsuApi.get<ApiCharacter[]>(`${base}/characters`),
+    kitsuApi.volumes.list(p.id),
+    kitsuApi.chapters.list(p.id),
+    kitsuApi.glossary.list(p.id),
+    kitsuApi.characters.list(p.id),
   ]);
   return {
     id: p.id,
@@ -108,7 +79,10 @@ async function loadProject(p: ApiProject): Promise<Project> {
       tr: translatedName,
       rels: relations.map((r) => ({ with: r.characterId, rel: r.relation })),
     })),
-    covers: [],
+    covers: await kitsuApi.covers.list(p.id).then((list) => toCovers(list, hueOf(p.id))).catch((error) => {
+      console.warn('[Kitsu] covers unavailable, showing none', p.id, error);
+      return [];
+    }),
     sources: [],
     inbox: [],
     prompts: defaultPrompts(),
@@ -117,6 +91,6 @@ async function loadProject(p: ApiProject): Promise<Project> {
 }
 
 export async function loadProjects(): Promise<Project[]> {
-  const list = await kitsuApi.get<ApiProject[]>('/projects');
+  const list = await kitsuApi.projects.list();
   return Promise.all(list.map(loadProject));
 }

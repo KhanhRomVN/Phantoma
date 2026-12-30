@@ -4,7 +4,7 @@ import { getToolLabel } from '@renderer/widgets/Zen/features/chat/registries/tag
 import { ToolRow } from '@renderer/modules/Code/agent/tools/shared/tool-row';
 import { BaseRendererProps } from '@renderer/widgets/Zen/features/chat/types/tool/renderer.types';
 import TreeBlock, { parseSourceTree } from '@renderer/components/ui/Explore';
-import ErrorBlock from '@renderer/widgets/Zen/features/chat/tools/error/ErrorBlock';
+import ErrorBlock from '@renderer/widgets/Zen/features/chat/blocks/error/ErrorBlock';
 
 export const ListSourcesRenderer: React.FC<BaseRendererProps> = ({
   actionIndex,

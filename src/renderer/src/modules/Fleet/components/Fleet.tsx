@@ -5,11 +5,13 @@ import { FleetToolPanel } from './FleetToolPanel';
 import { FleetTable } from './FleetTable';
 import { DeviceCard } from './DeviceCard';
 import { DeviceDrawer } from './drawer/DeviceDrawer';
+import { FleetSplash } from './splash/fleet-splash';
 import { MOCK_DEVICES, MOCK_GROUPS } from '../mock/mockData';
 
 type ViewMode = 'table' | 'grid';
 
 export function Fleet() {
+  const [splash, setSplash] = useState(true);
   const [devices] = useState<Device[]>(MOCK_DEVICES);
   const [groups] = useState<DeviceGroup[]>(MOCK_GROUPS);
   const [searchQuery, setSearchQuery] = useState('');
@@ -94,7 +96,8 @@ export function Fleet() {
   const selectedDevice = selectedId ? devices.find((d) => d.id === selectedId) : null;
 
   return (
-    <div className="flex h-full flex-col gap-2.5 overflow-hidden bg-background p-3">
+    <div className="relative flex h-full flex-col gap-2.5 overflow-hidden bg-background p-3">
+      {splash && <FleetSplash loaded onDone={() => setSplash(false)} />}
       <FleetHeroSection
         devices={devices}
         activeFilter={statusFilter}

@@ -28,6 +28,7 @@ import {
   DropdownSeparator,
 } from '@renderer/components/ui/Dropdown';
 import CodeBlock from '@renderer/components/block/CodeBlock';
+import { CodeEmptyState } from './CodeEmptyState';
 
 interface CodeWorkspacePanelProps {
   className?: string;
@@ -295,33 +296,7 @@ const CodeWorkspacePanel: React.FC<CodeWorkspacePanelProps> = ({
   );
 
   if (!selectedFolder) {
-    return (
-      <div className="w-full h-full flex items-center justify-center bg-background relative overflow-hidden p-6">
-        <div className="absolute inset-0 pointer-events-none opacity-[0.05]">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-primary blur-[130px]" />
-        </div>
-        <div className="relative z-10 text-center max-w-[740px] w-full flex flex-col items-center justify-center">
-          <div className="relative w-[92px] h-[92px] mb-5">
-            <i className="absolute inset-0 rounded-[22px] border border-border bg-card-background transform rotate-[-8deg]" />
-            <i className="absolute inset-0 rounded-[22px] border border-transparent bg-card-hover transform rotate-[5deg]" />
-            <i className="absolute inset-0 rounded-[22px] border border-primary/50 bg-card-background shadow-[0_8px_30px_rgba(255,106,31,0.2)] grid place-items-center text-primary">
-              <FolderOpen className="w-9 h-9 stroke-[1.4]" />
-            </i>
-          </div>
-          <h1 className="text-[17px] font-semibold text-text-primary mb-1.5">No folder selected</h1>
-          <p className="text-[12.5px] max-w-[420px] text-text-secondary leading-relaxed mb-4">
-            Select a folder to explore its files and view code content.
-          </p>
-          <button
-            onClick={handleSelectFolder}
-            className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2"
-          >
-            <FolderOpen size={16} />
-            Select Folder
-          </button>
-        </div>
-      </div>
-    );
+    return <CodeEmptyState onSelectFolder={handleSelectFolder} />;
   }
 
   const toolbarBtn =

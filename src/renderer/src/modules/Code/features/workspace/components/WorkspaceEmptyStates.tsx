@@ -72,21 +72,6 @@ function ActionCard({
   );
 }
 
-function Hints({ items }: { items: [key: string, label: string][] }) {
-  return (
-    <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 mt-6 text-[11px] text-text-secondary">
-      {items.map(([key, label]) => (
-        <span key={key}>
-          <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded border border-border bg-card-background mr-1.5">
-            {key}
-          </kbd>
-          {label}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 /** Stacked-cards artwork with a centered icon. */
 function CardStackArt({ children }: { children: ReactNode }) {
   return (
@@ -116,63 +101,175 @@ function EmptyStateShell({ children }: { children: ReactNode }) {
 
 // ─── No project selected ──────────────────────────────────────────────
 
+const AGENT_LANES = [
+  {
+    role: 'planner',
+    path: 'M40 76C40 112 96 92 120 92H176',
+    y: 92,
+    stroke: 'stroke-info',
+    fill: 'fill-info',
+    delay: 0,
+  },
+  {
+    role: 'executor',
+    path: 'M40 156C40 192 96 180 120 180H176',
+    y: 180,
+    stroke: 'stroke-primary',
+    fill: 'fill-primary',
+    delay: 0.9,
+  },
+  {
+    role: 'reviewer',
+    path: 'M40 236C40 272 96 268 120 268H176',
+    y: 268,
+    stroke: 'stroke-success',
+    fill: 'fill-success',
+    delay: 1.8,
+  },
+];
+
+/** Agents working on their own branches off main, each with a live session window. */
+function AgentBranchesArt() {
+  return (
+    <svg viewBox="0 0 340 340" className="w-full" aria-hidden>
+      <defs>
+        <pattern id="empty-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1" className="fill-text-secondary/25" />
+        </pattern>
+        <radialGradient id="empty-fade">
+          <stop offset="0.45" stopColor="white" />
+          <stop offset="1" stopColor="black" />
+        </radialGradient>
+        <mask id="empty-mask">
+          <rect width="340" height="340" fill="url(#empty-fade)" />
+        </mask>
+      </defs>
+      <rect width="340" height="340" fill="url(#empty-dots)" mask="url(#empty-mask)" />
+
+      <path d="M40 24V316" fill="none" strokeWidth="2" className="stroke-border" />
+      <text x="52" y="30" className="fill-text-secondary text-[11px]">main</text>
+
+      {AGENT_LANES.map(({ role, path, y, stroke, fill, delay }) => (
+        <g key={role}>
+          <path d={path} fill="none" strokeWidth="2" className={`${stroke} opacity-50`} />
+          <circle
+            cx="40"
+            cy={y - 16}
+            r="5"
+            strokeWidth="2"
+            className={`fill-background ${stroke}`}
+          />
+          <g className="motion-reduce:hidden">
+            <circle r="3.5" className={fill}>
+              <animateMotion path={path} dur="2.7s" begin={`${delay}s`} repeatCount="indefinite" />
+            </circle>
+          </g>
+
+          <g transform={`translate(176 ${y - 32})`}>
+            <rect width="148" height="64" rx="10" className="fill-card-background stroke-border" />
+            <circle cx="16" cy="18" r="4" className={`${fill} motion-safe:animate-pulse`} />
+            <text x="27" y="22" className="fill-text-primary text-[11px] font-medium">
+              {role}
+            </text>
+            <rect x="12" y="34" width="104" height="5" rx="2.5" className="fill-text-secondary/25" />
+            <rect x="12" y="46" height="5" rx="2.5" width="72" className={`${fill} opacity-60`}>
+              {!window.matchMedia('(prefers-reduced-motion: reduce)').matches && (
+                <animate
+                  attributeName="width"
+                  values="20;112;20"
+                  dur="5.4s"
+                  begin={`${delay}s`}
+                  repeatCount="indefinite"
+                />
+              )}
+            </rect>
+          </g>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function LaunchRow({
+  icon,
+  title,
+  subtitle,
+  shortcut,
+  onClick,
+}: {
+  icon: ReactNode;
+  title: string;
+  subtitle: string;
+  shortcut?: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="group flex w-full items-center gap-4 rounded-lg px-3 py-3 text-left transition-colors hover:bg-card-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+    >
+      <span className="text-text-secondary group-hover:text-primary">{icon}</span>
+      <span className="flex-1 min-w-0">
+        <strong className="block text-[13px] font-medium text-text-primary">{title}</strong>
+        <small className="block text-[11.5px] text-text-secondary">{subtitle}</small>
+      </span>
+      {shortcut && (
+        <kbd className="shrink-0 rounded border border-border px-1.5 py-0.5 text-[10.5px] text-text-secondary">
+          {shortcut}
+        </kbd>
+      )}
+    </button>
+  );
+}
+
 export const EmptyState = memo(function EmptyState() {
   const [openModalVisible, setOpenModalVisible] = useState(false);
   const [createModalVisible, setCreateModalVisible] = useState(false);
 
   return (
-    <EmptyStateShell>
-      <CardStackArt>
-        <FolderOpen className="w-9 h-9 stroke-[1.4]" />
-      </CardStackArt>
-
-      <h1 className="text-[17px] font-semibold text-text-primary mb-1.5">
-        Select a project to get started
-      </h1>
-      <p className="text-sub text-[12.5px] max-w-[420px] text-text-secondary leading-relaxed">
-        Projects contain your tasks, sessions, and workspace. Open an existing project or create a
-        new one to work with agents.
-      </p>
-
-      <div className="flex flex-wrap justify-center gap-2.5 mt-6 w-full">
-        <ActionCard
-          accent="info"
-          icon={<FolderOpen className="w-4 h-4" />}
-          title="Open Project"
-          subtitle="Choose folder on disk"
-          onClick={() => setOpenModalVisible(true)}
-        />
-        <ActionCard
-          accent="primary"
-          icon={<Plus className="w-4 h-4" />}
-          title="New Project"
-          subtitle="Create from empty template"
-          onClick={() => setCreateModalVisible(true)}
-        />
-        <ActionCard
-          accent="purple"
-          icon={<GitBranch className="w-4 h-4" />}
-          title="Clone from Git"
-          subtitle="Paste repository URL"
-          onClick={() => setOpenModalVisible(true)}
-        />
+    <div className="w-full h-full flex overflow-auto bg-background p-8">
+      <div className="m-auto flex w-full max-w-[820px] items-center gap-12">
+        <div className="hidden xl:flex w-[380px] shrink-0 justify-center">
+          <AgentBranchesArt />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[22px] font-semibold tracking-tight text-text-primary">
+            Select a project to get started
+          </h1>
+          <p className="mt-2 mb-5 text-[12.5px] leading-relaxed text-text-secondary">
+            Pick one in the sidebar, or bring in a new one.
+          </p>
+          <div className="-mx-3 divide-y divide-border/60">
+            <LaunchRow
+              icon={<FolderOpen className="w-[18px] h-[18px]" />}
+              title="Open project"
+              subtitle="Choose a folder on disk"
+              shortcut="Ctrl O"
+              onClick={() => setOpenModalVisible(true)}
+            />
+            <LaunchRow
+              icon={<Plus className="w-[18px] h-[18px]" />}
+              title="New project"
+              subtitle="Start from an empty template"
+              shortcut="Ctrl N"
+              onClick={() => setCreateModalVisible(true)}
+            />
+            <LaunchRow
+              icon={<GitBranch className="w-[18px] h-[18px]" />}
+              title="Clone from Git"
+              subtitle="Paste a repository URL"
+              onClick={() => setOpenModalVisible(true)}
+            />
+          </div>
+        </div>
       </div>
 
-      <Hints
-        items={[
-          ['⌘ O', 'open project'],
-          ['⌘ N', 'new project'],
-          ['⌘ K', 'quick search'],
-        ]}
-      />
-
-      {/* Project Modals */}
       <OpenProjectModal isOpen={openModalVisible} onClose={() => setOpenModalVisible(false)} />
       <CreateProjectModal
         isOpen={createModalVisible}
         onClose={() => setCreateModalVisible(false)}
       />
-    </EmptyStateShell>
+    </div>
   );
 });
 EmptyState.displayName = 'EmptyState';

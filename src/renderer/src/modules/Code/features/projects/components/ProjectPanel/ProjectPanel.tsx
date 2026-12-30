@@ -97,8 +97,6 @@ const SORTS: [SortMode, string][] = [
 /** Fetches real git branches for a project via IPC and maps them to BranchInfo[] */
 async function fetchRealBranches(projectPath: string): Promise<BranchInfo[]> {
   try {
-    // ASSUMED: prune ref remote đã xóa trên GitHub; bỏ qua lỗi khi offline
-    await codeApi.git.fetch(projectPath).catch(() => null);
     const res = await codeApi.git.branches(projectPath);
 
     if (res?.error) {
@@ -343,10 +341,7 @@ export const ProjectPanel = memo(function ProjectPanel() {
 
       if (pending.length === 0) return;
 
-      for (const proj of pending) {
-        // Mark as processing immediately to avoid race conditions in rapid re-renders
-        fetchedBranchesRef.current.add(proj.id);
-
+      const syncBranches = async (proj: (typeof pending)[number]) => {
         try {
           const realBranches = await fetchRealBranches(proj.path);
           setGitBranches((prev) => ({ ...prev, [proj.id]: realBranches }));
@@ -358,8 +353,12 @@ export const ProjectPanel = memo(function ProjectPanel() {
 
               const unlinked = new Set<string>((p as any).unlinkedBranches ?? []);
               // Sidebar chỉ lấy từ server: git chỉ bổ sung thông tin cho branch đã có worktree
+              // ASSUMED: project chưa có branch thật cho thư mục gốc (mới thêm / đang là 'no-branch') → lấy branch đang checkout
+              const hasRootBranch = p.branches.some((b) => b.path === p.path && b.name !== 'no-branch');
               const visibleGitBranches = realBranches.filter(
-                (b) => !unlinked.has(b.name) && existingBranchMap.has(b.name),
+                (b) =>
+                  !unlinked.has(b.name) &&
+                  (existingBranchMap.has(b.name) || (!hasRootBranch && b.path === proj.path)),
               );
               const mergedBranches = visibleGitBranches.map((gitBranch) => {
                 const existing = existingBranchMap.get(gitBranch.name);
@@ -403,10 +402,12 @@ export const ProjectPanel = memo(function ProjectPanel() {
             // ASSUMED: có .git nhưng chưa có commit → branch tạm 'no-branch'; project không có git do seedNoGit xử lý ('no-git')
             const repoRes = await codeApi.git.isRepo(proj.path).catch(() => false);
             if (repoRes) {
+              const status = await codeApi.git.status(proj.path).catch(() => null);
+              const head = status?.branch && status.branch !== 'HEAD' ? status.branch : 'no-branch';
               patchProject(proj.id, (p) => {
-                if (p.branches.length > 0) return p;
+                if (p.branches.some((b) => b.name !== 'no-branch')) return p;
                 const newBranches: BranchInfo[] = [
-                  { name: 'no-branch', visible: true, sessions: [], path: p.path },
+                  { name: head, visible: true, sessions: p.branches[0]?.sessions ?? [], path: p.path },
                 ];
                 updateProject(proj.id, { branches: newBranches });
                 return { ...p, branches: newBranches };
@@ -418,6 +419,17 @@ export const ProjectPanel = memo(function ProjectPanel() {
           // On error, remove from ref so it can be retried on next significant state change?
           // Or keep it to avoid spamming logs. Let's keep it marked as attempted for now.
         }
+      };
+
+      for (const proj of pending) {
+        // Mark as processing immediately to avoid race conditions in rapid re-renders
+        fetchedBranchesRef.current.add(proj.id);
+
+        // ASSUMED: hiện branch local ngay, git fetch (mạng, chậm) chạy nền rồi đồng bộ lại để cập nhật remote đã xóa
+        void syncBranches(proj).then(async () => {
+          await codeApi.git.fetch(proj.path).catch(() => null);
+          await syncBranches(proj);
+        });
       }
     };
 

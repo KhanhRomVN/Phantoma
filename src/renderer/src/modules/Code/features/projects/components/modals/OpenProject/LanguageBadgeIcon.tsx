@@ -36,7 +36,13 @@ export const LANG_EXT: Record<string, string> = {
 };
 
 // ─── Component ───────────────────────────────────────────────────────────────
-export function LanguageBadgeIcon({ stack, className = 'w-4 h-4' }: { stack?: StackInfo; className?: string }) {
+export function LanguageBadgeIcon({
+  stack,
+  className = 'w-4 h-4',
+}: {
+  stack?: StackInfo;
+  className?: string;
+}) {
   const top = stack?.languages?.length
     ? stack.languages.reduce((a, b) => (b.percentage > a.percentage ? b : a))
     : undefined;

@@ -10,16 +10,18 @@
  * - Tìm kiếm module theo tên hoặc mô tả
  * - Điều hướng bằng phím mũi tên, Enter để chọn, Esc để đóng
  * - Hiển thị badge số lượng target đang chạy cho module Emulate
- * - Footer tách riêng (memo) để tránh re-render khi hover item
+ * - Bảng lệnh 2 cột (portal + framer-motion), highlight trượt theo mục đang chọn
  * ------------------------------------------------------------------
  */
 
 // ── Imports ────────────────────────────────────────────────────────────
 // ── React ──
-import { useState, useEffect, useRef, memo } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 // ── UI ──
-import { Search, ArrowUp, ArrowDown, CornerDownLeft, Circle } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { Search, SearchX } from 'lucide-react';
 
 // ── Hooks ──
 import { useRunningTargets } from '@renderer/modules/Emulate/shared/hooks/useRunningTargets';
@@ -30,15 +32,14 @@ import { cn } from '@renderer/utils/cn';
 // ── Config ──
 import { getModulesForQuickNav } from '@renderer/modules/module.registry';
 
-// ── Components ──
-import { Modal, ModalBody, ModalFooter } from '../ui/Modal';
-import { Kbd } from '../ui/Kbd';
+
 // ─── Interfaces ─────────────────────────────────────────────────────────
 interface QuickNavItem {
   id: string;
   title: string;
   description: string;
   icon: React.ReactNode;
+  logo?: string;
   action: () => void;
   color?: string;
 }
@@ -50,43 +51,14 @@ interface ModuleNavigatorModalProps {
   items?: QuickNavItem[];
 }
 
-// ─── Footer Component ───────────────────────────────────────────────────
-// Tách riêng footer để tránh re-render khi hover item (chỉ phụ thuộc vào resultCount)
-const QuickNavFooter = memo(function QuickNavFooter({ resultCount }: { resultCount: number }) {
-  return (
-    <ModalFooter className="px-4 py-3 border-t border-border flex items-center justify-between text-[10px]">
-      <div className="flex items-center gap-3">
-        <div className="flex items-center gap-1">
-          <div className="flex items-center justify-center bg-card-hover/70 rounded p-1">
-            <Kbd>
-              <ArrowUp className="w-3 h-3" strokeWidth={1.5} />
-              <ArrowDown className="w-3 h-3" strokeWidth={1.5} />
-            </Kbd>
-          </div>
-          <span className="text-text-primary">Navigate</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <div className="flex items-center justify-center bg-card-hover/70 rounded p-1">
-            <Kbd>
-              <CornerDownLeft className="w-3 h-3" strokeWidth={1.5} />
-            </Kbd>
-          </div>
-          <span className="text-text-primary">Select</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <Kbd>ESC</Kbd>
-          <span className="text-text-primary">Close</span>
-        </div>
-      </div>
-      <span className="text-text-secondary/60">{resultCount} results</span>
-    </ModalFooter>
-  );
-});
-
 // ─── Component ──────────────────────────────────────────────────────────
-export function ModuleNavigatorModal({ isOpen, onClose, items: customItems }: ModuleNavigatorModalProps) {
+export function ModuleNavigatorModal({
+  isOpen,
+  onClose,
+  items: customItems,
+}: ModuleNavigatorModalProps) {
   // Use custom items if provided, otherwise use registry
-  const items =
+  const items: QuickNavItem[] =
     customItems ??
     getModulesForQuickNav().map((m) => ({
       id: m.id,
@@ -97,16 +69,14 @@ export function ModuleNavigatorModal({ isOpen, onClose, items: customItems }: Mo
         // Module switching is handled by the caller
       },
       color: m.color,
+      logo: m.logo,
     }));
   // ── State ──
   const [search, setSearch] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [isKeyboardNav, setIsKeyboardNav] = useState(false);
 
   // ── Refs ──
   const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
-  const keyboardTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // ── Store ──
   const { runningTargets, count: runningCount } = useRunningTargets();
@@ -127,152 +97,140 @@ export function ModuleNavigatorModal({ isOpen, onClose, items: customItems }: Mo
 
   useEffect(() => {
     if (isOpen) {
+      setSearch('');
+      setSelectedIndex(0);
       setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [isOpen]);
 
   // ── Handlers ──
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      setIsKeyboardNav(true);
-      if (keyboardTimeoutRef.current) {
-        clearTimeout(keyboardTimeoutRef.current);
-      }
-      keyboardTimeoutRef.current = setTimeout(() => {
-        setIsKeyboardNav(false);
-      }, 300);
-    }
+  const select = (item: QuickNavItem) => {
+    item.action();
+    onClose();
+  };
 
-    if (e.key === 'ArrowDown') {
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    const steps: Record<string, number> = { ArrowDown: 2, ArrowUp: -2 };
+    if (!search) Object.assign(steps, { ArrowRight: 1, ArrowLeft: -1 });
+
+    if (e.key in steps) {
       e.preventDefault();
-      const newIndex = Math.min(selectedIndex + 1, filteredItems.length - 1);
-      setSelectedIndex(newIndex);
-      scrollToSelected(newIndex);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      const newIndex = Math.max(selectedIndex - 1, 0);
-      setSelectedIndex(newIndex);
-      scrollToSelected(newIndex);
+      const next = Math.max(0, Math.min(selectedIndex + steps[e.key], filteredItems.length - 1));
+      setSelectedIndex(next);
+      document.getElementById(`module-nav-${filteredItems[next]?.id}`)?.scrollIntoView({ block: 'nearest' });
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (filteredItems[selectedIndex]) {
-        filteredItems[selectedIndex].action();
-        onClose();
-      }
+      if (filteredItems[selectedIndex]) select(filteredItems[selectedIndex]);
     } else if (e.key === 'Escape') {
       e.preventDefault();
       onClose();
     }
   };
 
-  const scrollToSelected = (index: number) => {
-    if (listRef.current) {
-      const items = listRef.current.querySelectorAll('[data-item]');
-      if (items[index]) {
-        items[index].scrollIntoView({ block: 'nearest' });
-      }
-    }
-  };
-
   // ── Render ──
-  return (
-    <Modal isOpen={isOpen} onClose={onClose} className="w-full max-w-2xl">
-      <div className="p-4 border-b border-border">
-        <div className="flex items-center gap-3 bg-card-hover rounded-lg px-3 py-2">
-          <Search className="w-4 h-4 text-text-secondary" strokeWidth={1.5} />
-          <input
-            ref={inputRef}
-            type="text"
-            placeholder="Search modules..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={handleKeyDown}
-            className="flex-1 bg-transparent outline-none text-text-primary placeholder:text-text-secondary/60 text-sm"
-            autoFocus
-          />
-        </div>
-      </div>
+  return createPortal(
+    <MotionConfig reducedMotion="user">
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            className="fixed inset-0 z-[100] flex items-start justify-center px-4 pt-[14vh]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+          >
+            <div className="absolute inset-0 bg-black/55 backdrop-blur-sm" onClick={onClose} />
 
-      <ModalBody className="p-0 max-h-[400px] overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border/50">
-        <div ref={listRef} className="py-2">
-          {filteredItems.length === 0 ? (
-            <div className="text-center py-8 text-text-secondary/60 text-sm">No results found</div>
-          ) : (
-            filteredItems.map((item, index) => (
-              <div
-                key={item.id}
-                data-item
-                className={cn(
-                  'flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors',
-                  index === selectedIndex
-                    ? 'bg-primary/10 text-text-primary'
-                    : 'hover:bg-card-hover text-text-secondary',
-                )}
-                onClick={() => {
-                  item.action();
-                  onClose();
-                }}
-                onMouseEnter={() => {
-                  if (!isKeyboardNav) {
-                    setSelectedIndex(index);
-                  }
-                }}
-              >
-                <div
-                  className={cn(
-                    'shrink-0 w-8 h-8 flex items-center justify-center rounded-md bg-card-hover/50',
-                    item.color || 'text-primary',
-                  )}
-                >
-                  {item.icon}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold">{item.title}</span>
-                    {item.id === 'emulate' && runningCount > 0 && (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                        <Circle className="w-2 h-2 fill-current" />
-                        {runningCount}
-                      </span>
-                    )}
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Module navigator"
+              tabIndex={-1}
+              onKeyDown={handleKeyDown}
+              initial={{ y: -10, scale: 0.98 }}
+              animate={{ y: 0, scale: 1 }}
+              exit={{ y: -6, scale: 0.99 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+              className="relative flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl outline-none"
+            >
+              <label className="flex items-center gap-3 border-b border-border/60 px-5 py-4">
+                <Search className="h-4 w-4 text-text-secondary" />
+                <input
+                  ref={inputRef}
+                  value={search}
+                  placeholder="Search modules..."
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setSelectedIndex(0);
+                  }}
+                  className="flex-1 bg-transparent text-sm text-text-primary outline-none placeholder:text-text-secondary/50"
+                />
+              </label>
+
+              <div className="min-h-0 overflow-y-auto p-2">
+                {filteredItems.length === 0 ? (
+                  <div className="flex flex-col items-center gap-2 py-10 text-sm text-text-secondary/60">
+                    <SearchX className="h-7 w-7" strokeWidth={1.25} />
+                    No results found
                   </div>
-                  <div className="text-xs text-text-secondary/70 truncate">{item.description}</div>
-                  {item.id === 'emulate' && runningTargets.length > 0 && (
-                    <div className="mt-1.5 flex flex-wrap gap-1">
-                      {runningTargets.slice(0, 3).map((target) => (
-                        <div
-                          key={target.id}
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-card-hover border border-border text-text-secondary"
-                          title={target.title}
+                ) : (
+                  <div className="grid grid-cols-2 gap-1">
+                    {filteredItems.map((item, index) => {
+                      const isSelected = index === selectedIndex;
+                      return (
+                        <button
+                          key={item.id}
+                          id={`module-nav-${item.id}`}
+                          type="button"
+                          title={item.description}
+                          onMouseMove={() => setSelectedIndex(index)}
+                          onClick={() => select(item)}
+                          className="relative flex min-w-0 items-center gap-3 rounded-xl px-3 py-2.5 text-left"
                         >
-                          {target.favicon ? (
-                            <img src={target.favicon} alt="" className="w-3 h-3 rounded" />
-                          ) : (
-                            <Circle className="w-2 h-2 fill-current text-emerald-400" />
+                          {isSelected && (
+                            <motion.span
+                              layoutId="module-highlight"
+                              transition={{ type: 'spring', stiffness: 600, damping: 45 }}
+                              className="absolute inset-0 rounded-xl bg-primary/10 ring-1 ring-inset ring-primary/25"
+                            />
                           )}
-                          <span className="max-w-[100px] truncate">{target.title}</span>
-                        </div>
-                      ))}
-                      {runningTargets.length > 3 && (
-                        <div className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-card-hover border border-border text-text-secondary">
-                          +{runningTargets.length - 3} more
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-                {index === selectedIndex && (
-                  <div className="shrink-0 text-text-secondary/50">
-                    <CornerDownLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
+                          <span
+                            className={cn(
+                              'relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-card-hover/60',
+                              item.color || 'text-primary',
+                            )}
+                          >
+                            {item.logo ? (
+                              <img src={item.logo} alt="" className="h-8 w-8 object-contain" />
+                            ) : (
+                              item.icon
+                            )}
+                          </span>
+                          <span className="relative min-w-0 flex-1">
+                            <span className="block text-sm font-medium text-text-primary">{item.title}</span>
+                            <span className="block truncate text-[11px] text-text-secondary/70">{item.description}</span>
+                          </span>
+                          {item.id === 'emulate' && runningCount > 0 && (
+                            <span
+                              title={runningTargets.map((t) => t.title).join(', ')}
+                              className="relative flex items-center gap-1 text-[10px] font-medium text-emerald-400"
+                            >
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                              {runningCount}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
               </div>
-            ))
-          )}
-        </div>
-      </ModalBody>
 
-      <QuickNavFooter resultCount={filteredItems.length} />
-    </Modal>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </MotionConfig>,
+    document.body,
   );
 }

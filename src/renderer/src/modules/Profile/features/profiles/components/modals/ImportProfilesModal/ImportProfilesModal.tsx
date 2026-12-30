@@ -10,7 +10,7 @@ import { ModalBody } from '@renderer/components/ui/Modal/ModalBody';
 import { ModalFooter } from '@renderer/components/ui/Modal/ModalFooter';
 
 import { TONE_CLASS } from '../../../../../shared/constants/tone.constants';
-import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
+import { profileApi } from '@renderer/modules/Profile/profile.api';
 import type { ImportBackupRow, ImportFolderRow } from '../../../../../shared/types';
 import { Pill } from '../../../../../shared/components/Pill';
 import { SyncBadge } from '../../../../../shared/components/SyncBadge';

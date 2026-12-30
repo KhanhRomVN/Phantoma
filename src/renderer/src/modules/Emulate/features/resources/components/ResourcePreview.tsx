@@ -20,6 +20,7 @@ import CodeBlock from '@renderer/components/block/CodeBlock';
 
 // ── Types ──
 import { ResourceItem } from '../types/resource.types';
+import { TabEmptyState } from '@renderer/modules/Emulate/app/layout/TabEmptyState';
 
 // ── Utils ──
 
@@ -136,9 +137,13 @@ interface ResourcePreviewProps {
 export function ResourcePreview({ item }: ResourcePreviewProps) {
   if (!item) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-text-secondary">
-        <FolderOpen className="w-12 h-12 mb-3 opacity-20" />
-        <p className="text-sm">Select a resource to preview</p>
+      <div className="flex-1 min-h-0 min-w-0">
+        <TabEmptyState
+          icon={FolderOpen}
+          chips={['IMG', 'WASM', 'JSON']}
+          title="Select a resource to preview"
+          description="Load a page to capture assets, then pick one from the list."
+        />
       </div>
     );
   }

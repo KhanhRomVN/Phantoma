@@ -15,6 +15,7 @@ import { useProxyDialogs } from './useProxyDialogs';
  */
 export function useProxyPage() {
   const [error, setError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const { proxies, setProxies } = useProxies();
   const { sources, activeSourceId, activeSource, setActiveSourceId, applySources } = useSources();
   const dialogs = useProxyDialogs();
@@ -32,7 +33,7 @@ export function useProxyPage() {
   }, [applySources, setProxies]);
 
   useEffect(() => {
-    void reload();
+    void reload().finally(() => setLoaded(true));
   }, [reload]);
 
   const sourceProxies = useMemo(
@@ -122,6 +123,7 @@ export function useProxyPage() {
   };
 
   return {
+    loaded,
     error,
     dialogs,
     sources: { all: sources, view: sourcesView, stats: sourceStats, active: activeSource, activeId: activeSourceId, edit: editSource, deleting: deleteSource },

@@ -17,6 +17,7 @@ module.exports = {
     extend: {
       colors: {
         primary: 'rgb(var(--primary) / <alpha-value>)',
+        secondary: 'rgb(var(--secondary) / <alpha-value>)',
         success: 'rgb(var(--success) / <alpha-value>)',
         error: 'rgb(var(--error) / <alpha-value>)',
         warn: 'rgb(var(--warn) / <alpha-value>)',

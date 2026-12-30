@@ -52,6 +52,7 @@ import { InspectorFilter, NetworkFilter, NetworkRequest, initialFilterState } fr
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';
 import { $ } from '@renderer/utils/color';
+import { TabEmptyState } from '@renderer/modules/Emulate/app/layout/TabEmptyState';
 
 // ─── Components ─────────────────────────────────────────────────────────
 function Badge({ count, className }: { count: number; className?: string }) {
@@ -487,9 +488,12 @@ export const RequestDetails = React.memo(function RequestDetails({
   const content = (
     <div className="flex-1 overflow-hidden h-full" onContextMenu={handleContextMenu}>
       {!request && !isComposerTab ? (
-        <div className="h-full flex items-center justify-center text-text-secondary">
-          Select a request to view details
-        </div>
+        <TabEmptyState
+          icon={Globe}
+          chips={['GET', 'POST', '200']}
+          title="Select a request to view details"
+          description="Headers, body, network and values of the selected request appear here."
+        />
       ) : isRawMode ? (
         <CodeBlock
           code={JSON.stringify(getTabContent(activeTab), null, 2)}

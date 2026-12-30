@@ -20,9 +20,10 @@ import { useState, useMemo } from 'react';
 import { ResizableSplit } from '@renderer/components/ui/ResizableSplit/ResizableSplit';
 import { FileExplorePanel } from './FileExplorePanel';
 import { FileContentSection, SelectedSourceContent } from './FileContentSection';
+import { SourceEmptyState } from './SourceEmptyState';
 
 // ── Hooks ──
-import type { CdpScriptUnpackedData } from '../../network/hooks/useNetworkEvents';
+import type { CdpScriptUnpackedData } from '../../network/types/network.types';
 
 // ── Stores ──
 import { useNetworkStore } from '../../network/stores/network.store';
@@ -115,6 +116,15 @@ export function SourcesPanel({ unpackedScripts }: SourcesPanelProps) {
     count(sourceTree.roots);
     return { totalFiles, obfuscatedFiles };
   }, [sourceTree]);
+
+  if (sourceTree.roots.length === 0) {
+    return (
+      <SourceEmptyState
+        title="No source files yet"
+        description="Start a session and browse the target. Captured JS, CSS and HTML files show up here."
+      />
+    );
+  }
 
   return (
     <div className="flex h-full w-full flex-col">

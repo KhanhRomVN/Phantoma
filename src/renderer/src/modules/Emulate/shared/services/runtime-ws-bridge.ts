@@ -8,7 +8,7 @@
  * ------------------------------------------------------------------
  */
 
-import { getEmulateServiceUrl } from '@renderer/modules/Emulate/shared/emulate.api';
+import { getEmulateServiceUrl } from '@renderer/modules/Emulate/emulate.api';
 
 type Listener = (event: unknown, data: unknown) => void;
 

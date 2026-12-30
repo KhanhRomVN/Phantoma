@@ -23,6 +23,9 @@ import { ReportViewPanel } from './ReportViewPanel';
 
 // ── Stores ──
 import { useReportStore } from '../stores/report.store';
+import { FileText } from 'lucide-react';
+import { toastService } from '@renderer/components/ui/Toast';
+import { TabEmptyState } from '@renderer/modules/Emulate/app/layout/TabEmptyState';
 
 // ─── Types ──────────────────────────────────────────────────────────────
 interface ReportPanelProps {
@@ -53,6 +56,33 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({ targetId }) => {
   }, [reload]);
 
   const selectedReport = reports.find((r) => r.id === selectedReportId) || null;
+
+  if (reports.length === 0) {
+    const createFirstReport = async () => {
+      if (!targetId) return;
+      try {
+        const report = await useReportStore
+          .getState()
+          .createReport(targetId, '# Untitled 1\n\n## Summary\n\n', 'Untitled 1');
+        setSelectedReportId(report.id);
+      } catch (error) {
+        console.error('[ReportPanel] Failed to create report:', error);
+        toastService.show({ variant: 'error', title: 'Create report failed' });
+      }
+    };
+
+    return (
+      <TabEmptyState
+        icon={FileText}
+        chips={['MD', 'POC', 'CVE']}
+        title="No reports yet"
+        description={
+          targetId ? 'Create a new markdown report.' : 'Select a target to create a report.'
+        }
+        action={targetId ? { label: 'New Report', onClick: createFirstReport } : undefined}
+      />
+    );
+  }
 
   return (
     <div className="flex h-full w-full flex-col">

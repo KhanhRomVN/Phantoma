@@ -5,7 +5,7 @@ import { Modal } from '@renderer/components/ui/Modal/Modal';
 import { ModalBody } from '@renderer/components/ui/Modal/ModalBody';
 import { ModalFooter } from '@renderer/components/ui/Modal/ModalFooter';
 
-import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
+import { profileApi } from '@renderer/modules/Profile/profile.api';
 import { toastService } from '@renderer/components/ui/Toast';
 import type { ImportJob } from '../../../../../shared/types';
 import { Ring, Stat, StateIcon, formatBytes, formatDuration } from '../../../../sources';

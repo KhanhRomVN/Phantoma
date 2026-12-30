@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import { ReverseSplash } from './components/splash/reverse-splash';
 
 /* ============================================================================
  * 2. COLORS — schema chính thức (không dùng màu ngoài schema, trừ alpha variant)
@@ -5616,6 +5617,7 @@ function ComponentShowcase({ onNotify }) {
 
 /* --- 4.15. COMPONENT CHÍNH --------------------------------------------- */
 export default function App() {
+  const [splash, setSplash] = useState(true);
   const [sessionId, setSessionId] = useState('S-118');
   const [targetId, setTargetId] = useState('T-01');
   const [targetType, setTargetType] = useState('binary');
@@ -5661,10 +5663,11 @@ export default function App() {
 
   return (
     <div
-      className="flex h-screen flex-col overflow-hidden"
+      className="relative flex h-screen flex-col overflow-hidden"
       style={{ background: C.background, color: C.textPrimary }}
     >
       <style>{GLOBAL_CSS}</style>
+      {splash && <ReverseSplash loaded onDone={() => setSplash(false)} />}
 
       <TopBar
         targetId={targetId}

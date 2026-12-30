@@ -79,15 +79,11 @@ import {
   UpdateWorkflowRenderer,
 } from './agent/tools/update-workflow';
 import {
-  buildPromptForMode as buildCodePrompt,
   combinePromptsForMode,
   buildToolFormatReminder as buildCodeToolFormatReminder,
   type ToolFormat as CodeToolFormat,
 } from './agent/prompts/code';
-import { buildOrchestratorPrompt } from './agent/prompts/orchestrator';
-import { buildPlannerPrompt } from './agent/prompts/planner';
-import { buildExecutorPrompt } from './agent/prompts/executor';
-import { buildReviewerPrompt } from './agent/prompts/reviewer';
+import { buildAgentPrompt } from './agent/agent.registry';
 import { TOOL_DOCS } from './agent/prompts/code/tools-reference';
 import { ORCHESTRATOR_TOOLS } from './agent/prompts/orchestrator/tools-reference';
 import { PLANNER_TOOLS } from './agent/prompts/planner/tools-reference';
@@ -304,7 +300,7 @@ export const codeModule: ZenModule = {
         'code',
         {
           getCapabilities: () => CODE_CAPABILITIES,
-          buildPrompt: (config: any) => buildCodePrompt(config, config.mode ?? 'balanced'),
+          buildPrompt: (config: any) => buildAgentPrompt('code', config),
           buildToolFormatReminder: (format) =>
             buildCodeToolFormatReminder(format as CodeToolFormat),
         },
@@ -313,7 +309,7 @@ export const codeModule: ZenModule = {
         'orchestrator',
         {
           getCapabilities: () => ORCHESTRATOR_CAPABILITIES,
-          buildPrompt: buildOrchestratorPrompt,
+          buildPrompt: (config: any) => buildAgentPrompt('orchestrator', config),
           buildToolFormatReminder: (format) =>
             buildCodeToolFormatReminder(format as CodeToolFormat),
         },
@@ -322,7 +318,7 @@ export const codeModule: ZenModule = {
         'planner',
         {
           getCapabilities: () => PLANNER_CAPABILITIES,
-          buildPrompt: buildPlannerPrompt,
+          buildPrompt: (config: any) => buildAgentPrompt('planner', config),
           buildToolFormatReminder: (format) =>
             buildCodeToolFormatReminder(format as CodeToolFormat),
         },
@@ -331,7 +327,7 @@ export const codeModule: ZenModule = {
         'executor',
         {
           getCapabilities: () => EXECUTOR_CAPABILITIES,
-          buildPrompt: buildExecutorPrompt,
+          buildPrompt: (config: any) => buildAgentPrompt('executor', config),
           buildToolFormatReminder: (format) =>
             buildCodeToolFormatReminder(format as CodeToolFormat),
         },
@@ -340,7 +336,7 @@ export const codeModule: ZenModule = {
         'reviewer',
         {
           getCapabilities: () => REVIEWER_CAPABILITIES,
-          buildPrompt: buildReviewerPrompt,
+          buildPrompt: (config: any) => buildAgentPrompt('reviewer', config),
           buildToolFormatReminder: (format) =>
             buildCodeToolFormatReminder(format as CodeToolFormat),
         },

@@ -1,6 +1,8 @@
 import { ipcService } from '@renderer/services/ipc.service';
 import { terminalClient } from '../../../shared/services/terminal.service';
 import { codeEvents } from '../../../shared/services/code-events.service';
+import { useCodeLayoutStore } from '../../../shared/stores/code-layout.store';
+import { claimPendingPanel } from '@renderer/widgets/Zen/shared/pending-home-send';
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useCodeStore, type StoredWorkspacePanel } from '../../../shared/stores/code.store';
 import { useDebugStore } from '../../debug';
@@ -521,8 +523,32 @@ export const WorkspaceViews = memo(function WorkspaceViews({
     setSessionProcs(currentProjectId, sessionId, procs);
   }, [panels, currentProjectId, sessionId, setSessionProcs]);
 
-  const occupied = useMemo(() => getOccupiedPanes(paneTabs), [paneTabs]);
-  const rects = useMemo(() => computeRects(occupied, sizes), [occupied, sizes]);
+  // ASSUMED: layout VS Code chỉ đổi cách hiển thị (file trên, terminal dưới, Zen bên phải), không ghi đè pane đã lưu
+  const isVsCode = useCodeLayoutStore((s) => s.layout === 'vscode');
+  const [vsActive, setVsActive] = useState<Partial<Record<PaneId, string>>>({});
+  const regionOf = (type: PanelType): PaneId =>
+    type === 'agent' ? 'tr' : type === 'terminal' ? 'bl' : 'tl';
+
+  useEffect(() => {
+    const panel = panels.find((p) => p.id === focusedActiveId);
+    if (panel) setVsActive((prev) => ({ ...prev, [regionOf(panel.type)]: panel.id }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusedActiveId]);
+
+  let viewTabs = paneTabs;
+  let viewActive = paneActive;
+  if (isVsCode) {
+    viewTabs = { tl: [], tr: [], bl: [], br: [] };
+    for (const p of panels) viewTabs[regionOf(p.type)].push(p.id);
+    const pick = (pane: PaneId) => {
+      const id = vsActive[pane];
+      return id && viewTabs[pane].includes(id) ? id : (viewTabs[pane].at(-1) ?? null);
+    };
+    viewActive = { tl: pick('tl'), tr: pick('tr'), bl: pick('bl'), br: null };
+  }
+
+  const occupied = getOccupiedPanes(viewTabs);
+  const rects = computeRects(occupied, sizes);
 
   // ─── Handlers ───────────────────────────────────────────────────────
 
@@ -557,6 +583,18 @@ export const WorkspaceViews = memo(function WorkspaceViews({
     },
     [addPanel],
   );
+
+  const zenSeededRef = useRef(false);
+  useEffect(() => {
+    if (!isVsCode || !isActive || zenSeededRef.current) return;
+    zenSeededRef.current = true;
+    if (sizes.col === 50) dispatch({ type: 'resize', handle: 'col', value: 68 });
+    if (!panels.some((p) => p.type === 'agent')) addPanel('agent');
+  }, [isVsCode, isActive, panels, sizes.col, addPanel]);
+
+  useEffect(() => {
+    if (isActive && claimPendingPanel(sessionId)) addPanel('agent');
+  }, [isActive, sessionId, addPanel]);
 
   const [fileDropPane, setFileDropPane] = useState<PaneId | null>(null);
   const fileDropRect = fileDropPane ? rects[fileDropPane] : null;
@@ -1115,7 +1153,7 @@ export const WorkspaceViews = memo(function WorkspaceViews({
           occupied.map((pane) => {
             const rect = rects[pane];
             if (!rect) return null;
-            const panePanels = paneTabs[pane]
+            const panePanels = viewTabs[pane]
               .map((id) => panels.find((p) => p.id === id))
               .filter((p): p is WorkspacePanel => !!p);
 
@@ -1132,14 +1170,18 @@ export const WorkspaceViews = memo(function WorkspaceViews({
               >
                 <TabBar
                   panels={panePanels}
-                  activeId={paneActive[pane]}
-                  onSelectTab={(id) => selectTab(pane, id)}
+                  activeId={viewActive[pane]}
+                  onSelectTab={(id) => {
+                    if (!isVsCode) return selectTab(pane, id);
+                    setVsActive((prev) => ({ ...prev, [pane]: id }));
+                    dispatch({ type: 'focus', id });
+                  }}
                   onCloseTab={requestClosePanel}
                   onCloseTabs={requestClosePanels}
                   onTogglePin={togglePinPanel}
                   onKeepOpen={keepOpenPanel}
-                  onDragStart={dnd.startTabDrag}
-                  onAddPanel={(type) => requestAddPanel(type, pane)}
+                  onDragStart={isVsCode ? () => {} : dnd.startTabDrag}
+                  onAddPanel={(type) => (isVsCode ? addPanel(type) : requestAddPanel(type, pane))}
                 />
               </div>
             );
@@ -1180,8 +1222,8 @@ export const WorkspaceViews = memo(function WorkspaceViews({
             <>
               <WorkspacePanes
                 panels={panels}
-                paneTabs={paneTabs}
-                paneActive={paneActive}
+                paneTabs={viewTabs}
+                paneActive={viewActive}
                 rects={rects}
                 cwd={currentProjectPath}
                 dropPreview={dropPreview}

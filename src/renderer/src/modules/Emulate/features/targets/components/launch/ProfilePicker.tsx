@@ -12,7 +12,7 @@ import { cn } from '@renderer/utils/cn';
 
 import { ProfileSelect } from '../TargetModal';
 import { ProfileSource } from '@renderer/modules/Profile/shared/types/source.types';
-import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
+import { profileApi } from '@renderer/modules/Profile/profile.api';
 import { Profile } from '@renderer/modules/Profile/shared/types/profile.types';
 
 const SYSTEM_ID = '__system__';

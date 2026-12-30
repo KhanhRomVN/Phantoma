@@ -1,5 +1,5 @@
 import { toastService } from '@renderer/components/ui/Toast';
-import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
+import { profileApi } from '@renderer/modules/Profile/profile.api';
 import type { Profile as ProfileRecord, ProfileSource } from '../../../shared/types';
 import type { ProfileDraft } from '../components/modals/CreateProfileModal/create-profile-modal.types';
 import type { GroupDraft } from '../components/modals/GroupModal';

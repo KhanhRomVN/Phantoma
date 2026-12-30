@@ -14,7 +14,7 @@ import { Modal } from '@renderer/components/ui/Modal/Modal';
 import { ModalBody } from '@renderer/components/ui/Modal/ModalBody';
 import { ModalFooter } from '@renderer/components/ui/Modal/ModalFooter';
 import { TONE_CLASS } from '../../../../../shared/constants/tone.constants';
-import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
+import { profileApi } from '@renderer/modules/Profile/profile.api';
 import { toastService } from '@renderer/components/ui/Toast';
 import { type TransferJob, type TransferJobItem } from '../../../../../shared/types';
 import type { TransferResult } from '../../SourceTransfer/source-transfer.types';

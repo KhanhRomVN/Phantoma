@@ -1,4 +1,4 @@
-import { useNetworkStore } from '../../../features/network/stores/network.store';
+import { queryRequests } from '../../../shared/services/network-query.service';
 import { runTool } from '../shared/tool-result.util';
 
 export interface GetHttpsDetailParams {
@@ -18,10 +18,10 @@ const stringify = (value: unknown): string => {
 
 /** Execute get_https_detail tool — đọc trực tiếp network store */
 export async function executeGetHttpsDetail(params: GetHttpsDetailParams): Promise<string | null> {
-  return runTool('get_https_detail', () => {
+  return runTool('get_https_detail', async () => {
     if (params.index === undefined) throw new Error('index is required');
 
-    const requests = useNetworkStore.getState().requests;
+    const { items: requests } = await queryRequests();
     const arrayIndex = params.index - 1;
 
     if (arrayIndex < 0 || arrayIndex >= requests.length) {

@@ -19,6 +19,7 @@ import type { Chip } from './components/ContentView/Feed/FeedView';
 import { PostDetailDrawer } from './components/ContentView/Feed/PostDetailDrawer';
 import { MonitorsView } from './components/ContentView/Monitor/MonitorsView';
 import { BookmarkView } from './components/ContentView/Bookmark/BookmarkView';
+import { MonitorSplash } from './components/splash/monitor-splash';
 
 export function Monitor() {
   const [view, setView] = useState<ViewId>('feed');
@@ -32,6 +33,7 @@ export function Monitor() {
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [monitors, setMonitors] = useState<MonitorItem[]>(MOCK_MONITORS);
   const [loading, setLoading] = useState(true);
+  const [splash, setSplash] = useState(true);
   const [newCount, setNewCount] = useState(0);
   const [detail, setDetail] = useState<{ id: string; tab: 'media' | 'diff' } | null>(null);
   const [wizard, setWizard] = useState(false);
@@ -197,6 +199,8 @@ export function Monitor() {
   ];
 
   return (
+    <div className="relative h-full w-full">
+    {splash && <MonitorSplash loaded={!loading} onDone={() => setSplash(false)} />}
     <div
       className={`mn ${focus ? 'focus' : ''}`}
       style={{ ['--pad' as string]: DENS[density], ['--primary' as string]: accent } as CSSProperties}
@@ -302,6 +306,7 @@ export function Monitor() {
           </div>
         ))}
       </div>
+    </div>
     </div>
   );
 }

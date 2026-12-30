@@ -25,7 +25,7 @@
 import { create } from 'zustand';
 
 // ── Services ──
-import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
 
 // ─── Types ──────────────────────────────────────────────────────────────
 export interface Report {

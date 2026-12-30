@@ -1,5 +1,5 @@
 import type { UpdateReportParams } from './update-report.parser';
-import { emulateApi } from '@renderer/modules/Emulate/shared/emulate.api';
+import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
 import { resolveReport } from '../../../features/reports/utils/report-resolver.util';
 import { runTool } from '../shared/tool-result.util';
 
