@@ -81,10 +81,15 @@ async function fetchLatest(): Promise<string | null> {
   return latest;
 }
 
+async function getState() {
+  const running = await findAIWeb2API();
+  return { latest: await fetchLatest(), running };
+}
+
 export function setupAIWeb2APIHandlers(): void {
-  ipcMain.handle('aiweb2api', async (_event, message: { action: 'status' | 'kill' }) => {
-    if (message.action === 'kill') await killAIWeb2API();
-    const running = await findAIWeb2API();
-    return { latest: await fetchLatest(), running };
+  ipcMain.handle('aiweb2api:status', () => getState());
+  ipcMain.handle('aiweb2api:kill', async () => {
+    await killAIWeb2API();
+    return getState();
   });
 }

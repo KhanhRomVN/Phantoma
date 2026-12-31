@@ -96,7 +96,6 @@ function createEmail(input: Input): string {
   const id = toEmailId(String(input.sourceId), folder);
   const now = new Date().toISOString();
   writeFile(id, {
-    email,
     display_name: email.split('@')[0],
     avatar_hue: Math.floor(Math.random() * 360),
     avatar_url: null,
@@ -107,7 +106,7 @@ function createEmail(input: Input): string {
     created_at: now,
     updated_at: now,
     ...buildFilePatch(input),
-    ...{ email },
+    email,
   });
   return id;
 }

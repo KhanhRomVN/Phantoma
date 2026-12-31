@@ -24,7 +24,7 @@ import { printPortInUseGuide } from '../startup/port-guide';
 import { createLogger, logger } from '../utils/logger.util';
 import { createContainer } from './container';
 import { bridgeProxyEventsToHub } from './proxy-event-bridge';
-import { registerToGateway } from '../utils/gateway-register';
+import { isAlreadyRunning, registerToGateway } from '../utils/gateway-register';
 
 const startupLogger = createLogger('Startup');
 
@@ -40,6 +40,8 @@ function registerShutdownHandlers(): void {
 
 export async function startServer(): Promise<void> {
   try {
+    if (await isAlreadyRunning('phantoma-emulate-service')) process.exit(0);
+
     // 1. Show welcome UI and get user-selected address
     const cfg = getConfig();
     const host = DEFAULT_HOST;

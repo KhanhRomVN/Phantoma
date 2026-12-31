@@ -37,7 +37,7 @@ import { setupWindowHandlers } from './ipc/app/window.handlers';
 import { setupTargetLockHandlers } from './ipc/app/target-lock.handlers';
 
 import { setupRuntimeHandlers } from './ipc/app/runtime.handlers';
-import { setupBrowserForkHandlers } from './ipc/app/browser-fork.handlers';
+
 
 import { setupFSHandlers } from './ipc/workspace/fs.handlers';
 import { setupShellHandlers } from './ipc/workspace/shell.handlers';
@@ -85,7 +85,7 @@ setupAIWeb2APIHandlers();
   setupConversationHandlers();
   setupSkillHandlers();
   setupRuntimeHandlers();
-  setupBrowserForkHandlers();
+
 
   // Packaged build: spawn shell server (emulate starts on-demand)
   startShellServer()

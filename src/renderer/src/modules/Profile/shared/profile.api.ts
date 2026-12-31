@@ -45,6 +45,7 @@ import { type IpInfo } from '@renderer/services/ip-lookup.service';
 const SERVICE_NAME = 'profile';
 
 export const profileHttp = createApiClient(SERVICE_NAME);
+const coreHttp = createApiClient('gateway');
 
 // ─── service-base-url.ts ───
 export const getProfileServiceUrl = (): Promise<string> => resolveServiceBaseUrl('profile');
@@ -101,10 +102,10 @@ export const browserApi = {
         installed: boolean;
       }[]
     >('GET', '/browser/forks'),
-  updates: () => profileHttp.send<ForkUpdateInfo[]>('GET', '/browser/updates'),
-  checkUpdates: () => profileHttp.send<ForkUpdateInfo[]>('POST', '/browser/updates/check'),
+  updates: () => coreHttp.send<ForkUpdateInfo[]>('GET', '/browser/updates'),
+  checkUpdates: () => coreHttp.send<ForkUpdateInfo[]>('POST', '/browser/updates/check'),
   installFork: (id: string, version?: string) =>
-    profileHttp.send<ForkUpdateInfo>(
+    coreHttp.send<ForkUpdateInfo>(
       'POST',
       `/browser/updates/${id}/install`,
       version ? { version } : {},

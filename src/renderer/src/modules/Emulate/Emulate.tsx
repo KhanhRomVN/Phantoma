@@ -392,9 +392,9 @@ export default React.memo(function Emulate({
   useEffect(() => {
     // Prod: spawn emulate on-demand, rồi mới cài bridge (bridge đọc port hiện tại).
     const setup = async () => {
-      if (ipcService.runtime?.startEmulate) {
+      if (ipcService.runtime?.startService) {
         try {
-          await ipcService.runtime.startEmulate();
+          await ipcService.runtime.startService('emulate');
         } catch (err) {
           console.warn('[Emulate] startEmulate failed:', err);
         }

@@ -9,16 +9,11 @@ import {
   getRow,
   idOf,
   insertRow,
-  makeChildStore,
   updateRow,
   type ColumnMap,
   type Input,
 } from '../database/sql';
 import {
-  mapBrowsing,
-  mapDevice,
-  mapFootprint,
-  mapScript,
   mapService,
   mapSource,
   type Row,
@@ -176,101 +171,3 @@ export const serviceRepository = {
   remove: (id: string): boolean => deleteRow('services', id),
 };
 
-// ─── email children (footprints, browsing_entries, script_runs, device_activities) ───
-
-export const footprintRepository = makeChildStore({
-  table: 'footprints',
-  mapRow: mapFootprint,
-  orderBy: 'at DESC',
-  required: ['ip'],
-  defaults: (now) => ({ at: now, last_seen_at: now }),
-  map: {
-    ip: ['ip'],
-    country: ['country'],
-    city: ['city'],
-    isp: ['isp'],
-    ipType: ['ip_type'],
-    at: ['at', enc.time],
-    lastSeenAt: ['last_seen_at', enc.time],
-    sessions: ['sessions'],
-    durationMin: ['duration_min'],
-    changed: ['changed', enc.bool],
-    device: ['device'],
-    platform: ['platform'],
-    browser: ['browser'],
-    screen: ['screen'],
-    language: ['language'],
-    timezone: ['timezone'],
-    userAgent: ['user_agent'],
-  },
-});
-
-const browsingStore = makeChildStore({
-  table: 'browsing_entries',
-  mapRow: mapBrowsing,
-  orderBy: 'at DESC',
-  required: ['url'],
-  defaults: (now) => ({ at: now }),
-  map: {
-    url: ['url'],
-    title: ['title'],
-    at: ['at', enc.time],
-    visits: ['visits'],
-    footprintId: ['footprint_id', (v) => v || null],
-  },
-});
-
-function listBrowsingInRange(emailId: string, from?: number, to?: number) {
-  const conds = ['email_id = @emailId'];
-  const params: Record<string, unknown> = { emailId };
-  if (from !== undefined) {
-    conds.push('at >= @from');
-    params.from = from;
-  }
-  if (to !== undefined) {
-    conds.push('at < @to');
-    params.to = to;
-  }
-  const rows = getDb()
-    .prepare(`SELECT * FROM browsing_entries WHERE ${conds.join(' AND ')} ORDER BY at DESC`)
-    .all(params) as Row[];
-  return rows.map(mapBrowsing);
-}
-
-export const browsingEntryRepository = {
-  ...browsingStore,
-  listInRange: listBrowsingInRange,
-  clear: (emailId: string): number =>
-    getDb().prepare('DELETE FROM browsing_entries WHERE email_id = ?').run(emailId).changes,
-};
-
-export const scriptRunRepository = makeChildStore({
-  table: 'script_runs',
-  mapRow: mapScript,
-  orderBy: 'at DESC',
-  required: ['scriptName'],
-  defaults: (now) => ({ at: now }),
-  map: {
-    scriptName: ['script_name'],
-    status: ['status'],
-    at: ['at', enc.time],
-    durationSec: ['duration_sec'],
-    note: ['note'],
-  },
-});
-
-export const deviceActivityRepository = makeChildStore({
-  table: 'device_activities',
-  mapRow: mapDevice,
-  orderBy: 'at DESC',
-  required: ['device'],
-  defaults: (now) => ({ at: now }),
-  map: {
-    device: ['device'],
-    os: ['os'],
-    browser: ['browser'],
-    action: ['action'],
-    at: ['at', enc.time],
-    trusted: ['trusted', enc.bool],
-  },
-});

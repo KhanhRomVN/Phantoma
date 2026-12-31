@@ -2,7 +2,7 @@
  * Automation Service
  * Các thao tác tự động hóa trình duyệt (navigate, click, fill, etc.)
  */
-import type { Page } from 'puppeteer';
+import type { ElementHandle, Page } from 'puppeteer';
 import { browserManager } from './browser-manager.service';
 
 class AutomationService {
@@ -151,7 +151,7 @@ class AutomationService {
    */
   async uploadFile(targetId: string, selector: string, filePath: string, tabId?: string): Promise<string> {
     const page = this.getPage(targetId, tabId);
-    const input = await page.$(selector);
+    const input = (await page.$(selector)) as ElementHandle<HTMLInputElement> | null;
     if (!input) {
       throw new Error(`Input not found for selector: ${selector}`);
     }

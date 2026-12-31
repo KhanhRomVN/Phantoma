@@ -6,7 +6,7 @@
  * ------------------------------------------------------------------
  */
 
-import { ipcService } from '@renderer/services/ipc.service';
+import { resolveServiceBaseUrl } from '@renderer/utils/resolve-service-base-url';
 import { type KitsuHostRequest } from '@renderer/modules/Kitsu/kitsu-dependencies.types';
 import { ApiService } from '@renderer/utils/http-client';
 import type {
@@ -18,8 +18,8 @@ import type {
 } from './shared/types/kitsu.types';
 
 const client = new ApiService(
-  async () => `${(await ipcService.runtime.startKitsu()).baseUrl}/api/v1`,
-  async () => ({ Authorization: `Bearer ${(await ipcService.runtime.startKitsu()).token}` }),
+  async () => `${await resolveServiceBaseUrl('kitsu')}/api/v1`,
+  undefined,
   15000,
   true,
 );
@@ -111,12 +111,12 @@ export const kitsuApi = {
     remove: (projectId: string, chapterId: string) =>
       request<ApiChapter>('DELETE', `/projects/${projectId}/chapters/${chapterId}`),
     uploadRaw: async (projectId: string, chapterId: string, name: string, data: Blob) => {
-      const { baseUrl, token } = await ipcService.runtime.startKitsu();
+      const baseUrl = await resolveServiceBaseUrl('kitsu');
       const res = await fetch(
         `${baseUrl}/api/v1/projects/${projectId}/chapters/${chapterId}/raws/${encodeURIComponent(name)}`,
         {
           method: 'PUT',
-          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream' },
+          headers: { 'Content-Type': 'application/octet-stream' },
           body: data,
         },
       );

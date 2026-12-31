@@ -12,3 +12,15 @@ export function resolveServiceBaseUrl(name: ServiceName): Promise<string> {
   url.catch(() => cache.delete(name));
   return url;
 }
+
+export async function fetchServiceUrls(): Promise<Partial<Record<ServiceName, string>> & Record<string, string>> {
+  const gateway = await resolveServiceBaseUrl('gateway');
+  const res = await fetch(`${gateway}/api/v1/gateway/services`, { signal: AbortSignal.timeout(3000) });
+  const body = (await res.json()) as { data: { service: string; port: number }[] };
+  const urls: Record<string, string> = { gateway };
+  for (const { service, port } of body.data) {
+    const name = service === 'aiweb2api' ? service : /^phantoma-(code|emulate|kitsu|profile|proxy|recon)/.exec(service)?.[1];
+    if (name) urls[name] = `http://127.0.0.1:${port}`;
+  }
+  return urls;
+}

@@ -28,7 +28,7 @@ import { PageService } from '../application/services/workspace/page.service';
 import { jobRoutes } from '../api/routes/job.route';
 import { JobService } from '../application/services/pipeline/job.service';
 import { createApp } from '../app';
-import { registerToGateway } from '../utils/gateway-register';
+import { isAlreadyRunning, registerToGateway } from '../utils/gateway-register';
 import { loadServerConfig } from '../config/server.config';
 import { openDatabase } from '../infrastructure/persistence/sqlite/connection';
 import { JobSqliteRepository } from '../infrastructure/persistence/sqlite/job-sqlite.repository';
@@ -41,7 +41,8 @@ import { createLogger } from '../utils/logger.util';
 const SHUTDOWN_TIMEOUT_MS = 10000;
 const logger = createLogger('Startup');
 
-export function startServer(): void {
+export async function startServer(): Promise<void> {
+  if (await isAlreadyRunning('phantoma-kitsu')) process.exit(0);
   printBanner();
   const config = loadServerConfig();
   logger.info('Initializing database...', { dataDir: config.dataDir });

@@ -249,7 +249,7 @@ class ElectronWidgetBridge {
       const { requestId } = message;
       const reply = (data: any) =>
         window.postMessage({ command: 'aiweb2apiResult', requestId, ...data }, '*');
-      ipcInvoke('aiweb2api', message, 10000)
+      ipcInvoke(`aiweb2api:${message.action}`, message, 10000)
         .then((state) =>
           reply(state ? { state } : { error: 'AIWeb2API: không nhận được phản hồi' }),
         )

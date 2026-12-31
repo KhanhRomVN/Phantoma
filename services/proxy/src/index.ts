@@ -12,7 +12,7 @@ import { errorHandler } from './utils/http';
 import { createLogger } from './utils/logger';
 import { printBanner, printStarted } from './utils/welcome';
 import { printPortInUseGuide } from './utils/port-guide';
-import { registerToGateway } from './utils/gateway-register';
+import { isAlreadyRunning, registerToGateway } from './utils/gateway-register';
 
 dotenv.config();
 
@@ -45,8 +45,9 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok', service: 'phantoma-proxy-server' });
 });
 
-function bootstrap(): void {
+async function bootstrap(): Promise<void> {
   try {
+    if (await isAlreadyRunning('phantoma-proxy-server')) process.exit(0);
     printBanner();
     const cfg = getConfig();
     initDb(cfg.dbPath);

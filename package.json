@@ -40,7 +40,7 @@
     "build": "node scripts/build-interactive.js",
     "typecheck": "tsc --noEmit -p tsconfig.node.json --composite false && tsc --noEmit -p tsconfig.web.json --composite false",
     "lint": "eslint .",
-    "test:build": "node scripts/test-build.js",
+    "test:build": "node scripts/build-interactive.js --linux dir",
     "test:latest": "node scripts/run-latest.js"
   },
   "dependencies": {

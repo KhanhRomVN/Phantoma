@@ -1,10 +1,6 @@
 import express, { Router } from 'express';
 import {
-  browsingEntryService,
-  deviceActivityService,
   emailService,
-  footprintService,
-  scriptRunService,
 } from '../services/email.service';
 import { sourceService } from '../services/source.service';
 import {
@@ -27,44 +23,6 @@ import { getDeviceFingerprint } from '../utils/system';
 
 // ASSUMED: URL paths keep the /profiles prefix because the renderer (profile-api.service.ts) still calls it
 const isFull = (v: unknown): boolean => v === 'true' || v === '1';
-
-interface ChildService {
-  list: (emailId: string) => Promise<unknown>;
-  get: (id: string) => Promise<unknown>;
-  create: (emailId: string, input: Record<string, any>) => Promise<unknown>;
-  update: (id: string, input: Record<string, any>) => Promise<unknown>;
-  remove: (id: string) => Promise<void>;
-}
-
-function mountChild(router: Router, collection: string, service: ChildService): void {
-  router.get(
-    `/profiles/:profileId/${collection}`,
-    handle(async (req, res) => json(res, 200, await service.list(param(req.params.profileId)))),
-  );
-  router.post(
-    `/profiles/:profileId/${collection}`,
-    handle(async (req, res) =>
-      json(res, 201, await service.create(param(req.params.profileId), req.body ?? {})),
-    ),
-  );
-  router.get(
-    `/${collection}/:id`,
-    handle(async (req, res) => json(res, 200, await service.get(param(req.params.id)))),
-  );
-  router.put(
-    `/${collection}/:id`,
-    handle(async (req, res) =>
-      json(res, 200, await service.update(param(req.params.id), req.body ?? {})),
-    ),
-  );
-  router.delete(
-    `/${collection}/:id`,
-    handle(async (req, res) => {
-      await service.remove(param(req.params.id));
-      json(res, 200, { deleted: true });
-    }),
-  );
-}
 
 async function requireEmail(id: string): Promise<string> {
   await emailService.get(id);
@@ -180,31 +138,6 @@ function mountEmails(router: Router): void {
   router.post(
     '/profiles/:id/open-folder',
     handle(async (req, res) => json(res, 200, await emailService.openFolder(param(req.params.id)))),
-  );
-}
-
-function mountChildren(router: Router): void {
-  mountChild(router, 'footprints', footprintService);
-  mountChild(router, 'scripts', scriptRunService);
-  mountChild(router, 'devices', deviceActivityService);
-  mountChild(router, 'activity', browsingEntryService);
-
-  router.get(
-    '/profiles/:profileId/browsing',
-    handle(async (req, res) => {
-      const from = req.query.from !== undefined ? Number(req.query.from) : undefined;
-      const to = req.query.to !== undefined ? Number(req.query.to) : undefined;
-      if ((from !== undefined && Number.isNaN(from)) || (to !== undefined && Number.isNaN(to))) {
-        throw new AppError('from/to must be unix ms timestamps', 400);
-      }
-      json(res, 200, await browsingEntryService.listInRange(param(req.params.profileId), from, to));
-    }),
-  );
-  router.delete(
-    '/profiles/:profileId/browsing',
-    handle(async (req, res) =>
-      json(res, 200, { deleted: await browsingEntryService.clear(param(req.params.profileId)) }),
-    ),
   );
 }
 
@@ -341,7 +274,7 @@ function mountBrowser(router: Router): void {
 export function registerEmailRoutes(): Router {
   const router = express.Router();
   mountEmails(router);
-  mountChildren(router);
+
   mountBrowser(router);
   return router;
 }

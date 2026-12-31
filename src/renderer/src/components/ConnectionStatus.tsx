@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ipcService } from '@renderer/services/ipc.service';
+import { fetchServiceUrls } from '@renderer/utils/resolve-service-base-url';
 import { Tooltip } from '@renderer/components/ui/Tooltip/Tooltip';
 import { cn } from '@renderer/utils/cn';
 
@@ -24,8 +24,7 @@ export function useServices() {
     const update = (next: Record<string, string>) =>
       setUrls((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
     const load = () =>
-      ipcService.runtime
-        .getServices()
+      fetchServiceUrls()
         .then(update)
         .catch(() => update({}));
     void load();

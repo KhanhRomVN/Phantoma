@@ -13,6 +13,18 @@ function gatewayUrl(): string | null {
   }
 }
 
+export async function isAlreadyRunning(service: string): Promise<boolean> {
+  const url = gatewayUrl();
+  if (!url) return false;
+  try {
+    const res = await fetch(`${url}/api/v1/gateway/services`, { signal: AbortSignal.timeout(3000) });
+    const body = (await res.json()) as { data: { service: string }[] };
+    return body.data.some((s) => s.service === service);
+  } catch {
+    return false;
+  }
+}
+
 export function registerToGateway(port: number, intervalMs = 5000): void {
   const register = async (): Promise<void> => {
     const url = gatewayUrl();

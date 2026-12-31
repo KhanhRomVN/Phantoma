@@ -7,14 +7,13 @@ import { getConfig } from './config/server.config';
 import { init as initDb, close as closeDb } from './database/connection';
 import { migrateLegacyServiceEmails } from './repositories/service_email.repository';
 import { browserRunService } from './services/browser-run.service';
-import { browserUpdateService } from './services/browser-update.service';
 import { sourceService, syncSource } from './services/source.service';
 import { registerRoutes } from './routes/routes';
 import { errorHandler } from './utils/http';
 import { createLogger } from './utils/logger';
 import { printBanner, printStarted } from './utils/welcome';
 import { printPortInUseGuide } from './utils/port-guide';
-import { registerToGateway } from './utils/gateway-register';
+import { isAlreadyRunning, registerToGateway } from './utils/gateway-register';
 
 dotenv.config();
 
@@ -48,6 +47,8 @@ app.get('/health', (_req, res) => {
 
 async function bootstrap(): Promise<void> {
   try {
+    // phải kiểm tra trước initDb và sweepTempDirs để không đụng dữ liệu của instance đang chạy
+    if (await isAlreadyRunning('phantoma-profile-server')) process.exit(0);
     printBanner();
     const cfg = getConfig();
     initDb(cfg.dbPath);
@@ -74,9 +75,6 @@ async function bootstrap(): Promise<void> {
       const { port } = server.address() as import('net').AddressInfo;
       printStarted(port, cfg.dataDir);
       registerToGateway(port);
-      browserUpdateService
-        .autoInstallIfMissing()
-        .catch((err) => logger.warn('Auto-install browser failed', err));
     });
 
     server.on('error', (err: NodeJS.ErrnoException) => {

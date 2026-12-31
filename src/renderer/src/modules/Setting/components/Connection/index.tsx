@@ -1,4 +1,5 @@
 import { ipcService } from '@renderer/services/ipc.service';
+import { fetchServiceUrls } from '@renderer/utils/resolve-service-base-url';
 import { cn } from '@renderer/utils/cn';
 import React, { useCallback, useEffect, useState } from 'react';
 import { BookOpen, Bot, Check, Code, Copy, Crosshair, Globe, Loader2, Play, Radio, Server, UserRound } from 'lucide-react';
@@ -18,12 +19,12 @@ interface Node {
 const HUB: Node = { id: 'gateway', name: 'Gateway', description: 'Required. Service registry', tone: 'blue', Icon: Server, x: 50, y: 50 };
 
 const NODES: Node[] = [
-  { id: 'code', name: 'Code', description: 'Editor and projects', tone: 'info', Icon: Code, x: 50, y: 11, start: () => ipcService.runtime.startCode() },
-  { id: 'emulate', name: 'Emulate', description: 'Device emulation', tone: 'teal', Icon: Radio, x: 81, y: 26, start: () => ipcService.runtime.startEmulate() },
-  { id: 'kitsu', name: 'Kitsu', description: 'Projects and chapters', tone: 'violet', Icon: BookOpen, x: 88, y: 59, start: () => ipcService.runtime.startKitsu() },
-  { id: 'proxy', name: 'Proxy', description: 'Proxy and VPN', tone: 'warn', Icon: Globe, x: 67, y: 85, start: () => ipcService.runtime.startProxy() },
-  { id: 'profile', name: 'Profile', description: 'Browser profiles', tone: 'pink', Icon: UserRound, x: 33, y: 85, start: () => ipcService.runtime.startProfile() },
-  { id: 'recon', name: 'Recon', description: 'Target scanning', tone: 'purple', Icon: Crosshair, x: 12, y: 59, start: () => ipcService.runtime.startRecon() },
+  { id: 'code', name: 'Code', description: 'Editor and projects', tone: 'info', Icon: Code, x: 50, y: 11, start: () => ipcService.runtime.startService('code') },
+  { id: 'emulate', name: 'Emulate', description: 'Device emulation', tone: 'teal', Icon: Radio, x: 81, y: 26, start: () => ipcService.runtime.startService('emulate') },
+  { id: 'kitsu', name: 'Kitsu', description: 'Projects and chapters', tone: 'violet', Icon: BookOpen, x: 88, y: 59, start: () => ipcService.runtime.startService('kitsu') },
+  { id: 'proxy', name: 'Proxy', description: 'Proxy and VPN', tone: 'warn', Icon: Globe, x: 67, y: 85, start: () => ipcService.runtime.startService('proxy') },
+  { id: 'profile', name: 'Profile', description: 'Browser profiles', tone: 'pink', Icon: UserRound, x: 33, y: 85, start: () => ipcService.runtime.startService('profile') },
+  { id: 'recon', name: 'Recon', description: 'Target scanning', tone: 'purple', Icon: Crosshair, x: 12, y: 59, start: () => ipcService.runtime.startService('recon') },
   { id: 'aiweb2api', name: 'AIWeb2API', description: 'AI provider backend (run manually)', tone: 'success', Icon: Bot, x: 19, y: 26 },
 ];
 
@@ -40,8 +41,7 @@ const Connection: React.FC = () => {
 
   const load = useCallback(
     () =>
-      ipcService.runtime
-        .getServices()
+      fetchServiceUrls()
         .then(setUrls)
         .catch(() => setUrls({})),
     [],

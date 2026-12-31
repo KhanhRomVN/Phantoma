@@ -5,13 +5,7 @@ import { serviceEmailCache } from '../cache/service_email.cache';
 import { getDb } from '../database/connection';
 import { requireFields, type Input } from '../database/sql';
 import { emailRepository } from '../repositories/email.repository';
-import {
-  browsingEntryRepository,
-  deviceActivityRepository,
-  footprintRepository,
-  scriptRunRepository,
-  sourceRepository,
-} from '../repositories/service.repository';
+import { sourceRepository } from '../repositories/service.repository';
 import { serviceEmailRepository } from '../repositories/service_email.repository';
 import { sessionRepository } from '../repositories/session.repository';
 import {
@@ -96,43 +90,6 @@ function requireEmail(emailId: string): void {
 
 // ─── email children (footprints, scripts, devices, browsing entries) ──
 
-interface ChildRepository<T> {
-  list: (emailId: string) => T[];
-  get: (id: string) => T | null;
-  create: (emailId: string, input: Input) => T | null;
-  update: (id: string, input: Input) => T | null;
-  remove: (id: string) => boolean;
-}
-
-function makeChildService<T>(label: string, repo: ChildRepository<T>) {
-  return {
-    list: async (emailId: string): Promise<T[]> => {
-      requireEmail(emailId);
-      return repo.list(emailId);
-    },
-    get: async (id: string): Promise<T> => found(repo.get(id), label),
-    create: async (emailId: string, input: Input): Promise<T | null> => {
-      requireEmail(emailId);
-      return repo.create(emailId, input);
-    },
-    update: async (id: string, input: Input): Promise<T> => found(repo.update(id, input), label),
-    remove: async (id: string): Promise<void> => {
-      if (!repo.remove(id)) throw new AppError(`${label} not found`, 404);
-    },
-  };
-}
-
-export const footprintService = makeChildService('footprint', footprintRepository);
-export const scriptRunService = makeChildService('script run', scriptRunRepository);
-export const deviceActivityService = makeChildService('device activity', deviceActivityRepository);
-
-export const browsingEntryService = {
-  ...makeChildService('browsing entry', browsingEntryRepository),
-  listInRange: async (emailId: string, from?: number, to?: number) =>
-    browsingEntryRepository.listInRange(emailId, from, to),
-  clear: async (emailId: string): Promise<number> => browsingEntryRepository.clear(emailId),
-};
-
 // ─── emails ─────────────────────────────────────────────────────────────
 
 async function dropCaches(): Promise<void> {
@@ -140,16 +97,7 @@ async function dropCaches(): Promise<void> {
 }
 
 async function browsingOf(emailId: string) {
-  let stored: ReturnType<typeof readRecentHistory> = [];
-  try {
-    stored = browsingEntryRepository.list(emailId) as unknown as ReturnType<typeof readRecentHistory>;
-  } catch {
-    // ASSUMED: browsing_entries is a legacy table dropped in schema v7, so a missing table is expected and not worth logging
-  }
-  const seen = new Set(stored.map((b) => b.url));
-  const recent = readRecentHistory(emailId);
-  const fromBrowser = recent.filter((b) => !seen.has(b.url));
-  const merged = [...stored, ...fromBrowser].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  const merged = readRecentHistory(emailId).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   // ASSUMED: Chrome history has no footprint, so a visit belongs to the session whose [startedAt, endedAt] contains its last visit time; visits outside any session (browser opened outside the app) keep an empty footprintId
   let sessions: ReturnType<typeof sessionRepository.list> = [];
   try {

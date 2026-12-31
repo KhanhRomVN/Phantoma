@@ -22,7 +22,7 @@ import { printStarted } from '../startup/welcome.screen';
 import { printPortInUseGuide } from '../startup/port-guide';
 
 import { createLogger } from '../utils/logger.util';
-import { registerToGateway } from '../utils/gateway-register';
+import { isAlreadyRunning, registerToGateway } from '../utils/gateway-register';
 
 const startupLogger = createLogger('Startup');
 
@@ -63,6 +63,8 @@ function registerShutdownHandlers(server: Server, container: Container): void {
 
 export async function startServer(): Promise<void> {
   try {
+    if (await isAlreadyRunning('phantoma-code-server')) process.exit(0);
+
     // 1. Show welcome UI and get user-selected address
     const cfg = getConfig();
     const host = cfg.host;

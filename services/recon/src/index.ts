@@ -9,13 +9,14 @@ import browserRoutes from './routes/browser.routes';
 import targetRoutes from './routes/target.routes';
 import { browserManager } from './services/browser-manager.service';
 import { printStarted } from './utils/welcome';
-import { registerToGateway } from './utils/gateway-register';
+import { isAlreadyRunning, registerToGateway } from './utils/gateway-register';
 
 dotenv.config();
 
 const DEFAULT_HOST = process.env.RECON_HOST || '127.0.0.1';
 
 async function main() {
+  if (await isAlreadyRunning('phantoma-recon-service')) process.exit(0);
   const host = DEFAULT_HOST;
 
   const app = express();

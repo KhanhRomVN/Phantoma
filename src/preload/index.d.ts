@@ -9,17 +9,11 @@ interface API {
   on(channel: string, func: (...args: any[]) => void): (...args: any[]) => void;
   off(channel: string, func: (...args: any[]) => void): void;
   runtime: {
-    getPorts(): Promise<{ server: number; emulate: number; profile: number }>;
     startService(name: string): Promise<string>;
-    getServices(): Promise<Record<string, string>>;
-    startProxy(): Promise<{ server: number; emulate: number; profile: number; proxy?: number }>;
-    startEmulate(): Promise<{ server: number; emulate: number; profile: number }>;
-    startProfile(): Promise<{ server: number; emulate: number; profile: number }>;
-    startCode(): Promise<{ server: number; emulate: number; profile: number; code?: number }>;
-    startKitsu(): Promise<{ baseUrl: string; token: string }>;
-    startRecon(): Promise<{ server: number; emulate: number; profile: number; recon?: number }>;
+  };
+  fs: {
+    validateFolder(target: string): Promise<{ valid: boolean; reason?: string }>;
     getChromeDefaultDir(): Promise<string>;
-
   };
 
 }
