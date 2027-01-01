@@ -155,9 +155,9 @@ export const useToolActions = ({
         return;
       }
 
-      const actionIdBase = `${message.id}-action-`;
-      const actionId = `${actionIdBase}${actionIndex}`;
 
+
+      const actionIdBase = `${message.id}-action-`;
 
       if (Array.isArray(actionOrActions)) {
         // 🔧 FIX: When user clicks on a merged action group, only send the SINGLE action at actionIndex

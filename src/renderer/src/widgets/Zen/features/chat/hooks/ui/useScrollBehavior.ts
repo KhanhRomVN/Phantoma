@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef, RefObject, useCallback } from 'react';
 
 export const useScrollBehavior = (
-  messagesEndRef: RefObject<HTMLDivElement>,
-  scrollContainerRef: RefObject<HTMLDivElement>,
+  messagesEndRef: RefObject<HTMLDivElement | null>,
+  scrollContainerRef: RefObject<HTMLDivElement | null>,
   messages: any,
   isProcessing: boolean,
 ) => {

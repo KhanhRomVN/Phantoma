@@ -41,11 +41,8 @@ const BRIDGE_CLIENT_ID_KEY = "zen-mcp-bridge-client-id";
 
 let source: EventSource | null = null;
 let bridgeApiUrl: string | null = null;
-let conversationScope: string | null = null;
 
-export const setMcpConversationScope = (scope: string | null): void => {
-  conversationScope = scope;
-};
+export const setMcpConversationScope = (_scope: string | null): void => {};
 
 const getBridgeClientId = (): string => {
   try {

@@ -17,10 +17,13 @@
 // ── Electron ──
 import { ipcMain, shell } from 'electron';
 
+import { isSafeToOpen } from '../../utils/safe-path.util';
+
 // ─── Setup ───────────────────────────────────────────────────────────────────
 
 export function setupShellHandlers() {
   ipcMain.handle('shell:open-path', async (_, targetPath: string) => {
+    if (!isSafeToOpen(targetPath)) return 'Opening this path is not allowed';
     return shell.openPath(targetPath);
   });
 

@@ -108,6 +108,11 @@ export interface BaseRendererProps {
 
 export interface MergedRendererProps extends BaseRendererProps {
   mergedItems?: { action: ToolAction; index: number }[];
+  rejectedActions?: Set<string>;
+  firstUnclickedActionIndex?: number;
+  singleLineReviewActions?: Set<string>;
+  onConfirmSingleLineAction?: (actionId: string) => void;
+  onRejectSingleLineAction?: (actionId: string) => void;
 }
 
 /**

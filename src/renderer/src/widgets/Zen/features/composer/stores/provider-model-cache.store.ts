@@ -1,4 +1,6 @@
 // in-memory only (lost on webview reload) — upgrade path: persist to localStorage
+import { aiweb2apiFetch } from '@renderer/api/aiweb2api.api';
+
 type Listener = () => void;
 
 const store = new Map<string, unknown>();
@@ -17,10 +19,10 @@ export const cacheSet = (key: string, value: unknown) => {
   listeners.forEach((listener) => listener());
 };
 
-export const prefetchAccounts = async (apiUrl: string, scope: string, providerId: string) => {
+export const prefetchAccounts = async (scope: string, providerId: string) => {
   try {
-    const res = await fetch(
-      `${apiUrl}/v1/accounts?page=1&limit=50&provider_id=${encodeURIComponent(providerId)}`,
+    const res = await aiweb2apiFetch(
+      `/v1/accounts?page=1&limit=50&provider_id=${encodeURIComponent(providerId)}`,
     );
     const result = await res.json();
     if (result.success && result.data?.accounts) {

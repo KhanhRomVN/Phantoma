@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import './shared/services/unsaved.service';
 import { UnsavedProvider } from './shared/providers/UnsavedProvider';
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 // ── Stores ──
 import { useCodeStore, type FileNode } from './shared/stores/code.store';

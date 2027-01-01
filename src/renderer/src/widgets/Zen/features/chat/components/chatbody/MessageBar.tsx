@@ -1,112 +1,101 @@
 import React from 'react';
 import { requestRevertPreview } from '../../services/revert_preview.service';
 import { createPortal } from 'react-dom';
-import {
-  Braces,
-  Download,
-  Loader2,
-  RotateCw,
-  Undo2,
-  Upload,
-  X,
-} from 'lucide-react';
+import { Braces, Download, Loader2, RotateCw, Undo2, Upload, X } from 'lucide-react';
 import { Message } from '../../types/chat/message.types';
-
 import CodeBlock from '@renderer/components/block/CodeBlock';
 import RevertConfirmDrawer from '../RevertConfirmDrawer';
+import { useAgentRoot } from '../../../../context/AgentRootContext';
 import { formatCompactCount } from '@renderer/widgets/Zen/shared/utils/tokenizer.util';
 
-type ParseDebugInfo = NonNullable<Message["parseDebugInfo"]>;
+type ParseDebugInfo = NonNullable<Message['parseDebugInfo']>;
 
 const buildParseDebugLog = (info: ParseDebugInfo): string => {
   const lines: string[] = [];
-  lines.push("=".repeat(60));
-  lines.push("RESPONSE PARSE DEBUG LOG");
-  lines.push("=".repeat(60));
-  lines.push("");
-  lines.push("📊 SUMMARY");
-  lines.push("-".repeat(60));
+  lines.push('='.repeat(60));
+  lines.push('RESPONSE PARSE DEBUG LOG');
+  lines.push('='.repeat(60));
+  lines.push('');
+  lines.push('📊 SUMMARY');
+  lines.push('-'.repeat(60));
   lines.push(`Total Tool Actions: ${info.totalActions}`);
   lines.push(`Successful: ${info.successfulActions}`);
   lines.push(`Failed: ${info.failedActions}`);
 
   if (info.contentBlocks && info.contentBlocks.length > 0) {
-    lines.push("");
+    lines.push('');
     lines.push(`Total Content Blocks: ${info.contentBlocks.length}`);
     if (info.contentBlockStats) {
-      lines.push("Block Types:");
+      lines.push('Block Types:');
       Object.entries(info.contentBlockStats).forEach(([type, count]) => {
         lines.push(`  - ${type}: ${count}`);
       });
     }
   }
-  lines.push("");
+  lines.push('');
 
   if (info.parseError) {
-    lines.push("❌ PARSE ERROR");
-    lines.push("-".repeat(60));
+    lines.push('❌ PARSE ERROR');
+    lines.push('-'.repeat(60));
     lines.push(`Message: ${info.parseError.message}`);
-    lines.push("");
-    lines.push("Raw Content (first 500 chars):");
+    lines.push('');
+    lines.push('Raw Content (first 500 chars):');
     lines.push(info.parseError.rawContent);
-    lines.push("");
+    lines.push('');
   }
 
   if (info.contentBlocks && info.contentBlocks.length > 0) {
-    lines.push("📄 CONTENT BLOCKS");
-    lines.push("-".repeat(60));
+    lines.push('📄 CONTENT BLOCKS');
+    lines.push('-'.repeat(60));
     info.contentBlocks.forEach((block) => {
       const typeIcon =
-        block.type === "thinking"
-          ? "💭"
-          : block.type === "markdown"
-            ? "📝"
-          : block.type === "tool"
-            ? "🔧"
-            : block.type === "question"
-              ? "❓"
-              : "📦";
-      lines.push("");
-      lines.push(
-        `[${block.index + 1}] ${typeIcon} ${block.type.toUpperCase()}`,
-      );
+        block.type === 'thinking'
+          ? '💭'
+          : block.type === 'markdown'
+            ? '📝'
+            : block.type === 'tool'
+              ? '🔧'
+              : block.type === 'question'
+                ? '❓'
+                : '📦';
+      lines.push('');
+      lines.push(`[${block.index + 1}] ${typeIcon} ${block.type.toUpperCase()}`);
       lines.push(`    Content Length: ${block.contentLength} chars`);
       if (block.language) lines.push(`    Language: ${block.language}`);
       if (block.actionIndex !== undefined) {
         lines.push(`    Linked to Action: #${block.actionIndex + 1}`);
       }
     });
-    lines.push("");
+    lines.push('');
   }
 
   if (info.actions.length > 0) {
-    lines.push("🔧 TOOL ACTION DETAILS");
-    lines.push("-".repeat(60));
+    lines.push('🔧 TOOL ACTION DETAILS');
+    lines.push('-'.repeat(60));
     info.actions.forEach((action, idx) => {
-      const statusIcon = action.status === "success" ? "✅" : "❌";
-      lines.push("");
+      const statusIcon = action.status === 'success' ? '✅' : '❌';
+      lines.push('');
       lines.push(`[${idx + 1}] ${statusIcon} ${action.type.toUpperCase()}`);
       lines.push(`    Status: ${action.status}`);
       if (action.errorMessage) lines.push(`    Error: ${action.errorMessage}`);
       if (action.errorCode) lines.push(`    Error Code: ${action.errorCode}`);
 
       if (action.extractedParams && action.extractedParams.length > 0) {
-        lines.push("    Parameters:");
+        lines.push('    Parameters:');
         action.extractedParams.forEach((param) => {
-          const paramIcon = param.found ? "✓" : "✗";
-          const lengthInfo =
-            param.length !== undefined ? ` (${param.length} chars)` : "";
+          const paramIcon = param.found ? '✓' : '✗';
+          const lengthInfo = param.length !== undefined ? ` (${param.length} chars)` : '';
           lines.push(`      ${paramIcon} ${param.name}${lengthInfo}`);
         });
       }
 
       const paramEntries = Object.entries(action.params);
       if (paramEntries.length > 0) {
-        lines.push("    Values:");
+        lines.push('    Values:');
         paramEntries.forEach(([key, value]) => {
-          if (value === null || value === undefined || value === "") {
+          if (value === null || value === undefined || value === '') {
             lines.push(`      ${key}: <empty>`);
-          } else if (typeof value === "string") {
+          } else if (typeof value === 'string') {
             const preview =
               value.length > 100
                 ? `${value.substring(0, 100)}... (${value.length} chars total)`
@@ -120,11 +109,11 @@ const buildParseDebugLog = (info: ParseDebugInfo): string => {
     });
   }
 
-  lines.push("");
-  lines.push("=".repeat(60));
+  lines.push('');
+  lines.push('='.repeat(60));
   lines.push(`Generated at: ${new Date().toISOString()}`);
-  lines.push("=".repeat(60));
-  return lines.join("\n");
+  lines.push('='.repeat(60));
+  return lines.join('\n');
 };
 
 // ── Icon Button ──
@@ -138,25 +127,25 @@ const IconBtn: React.FC<{
   return (
     <button
       className="zen-hover-label"
-      data-label={title.split(" ")[0]}
+      data-label={title.split(' ')[0]}
       aria-label={title}
       onClick={disabled ? undefined : onClick}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
       style={{
-        minWidth: "22px",
-        height: "22px",
-        padding: "0 4px",
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "transparent",
-        border: "none",
-        borderRadius: "4px",
-        color: "var(--secondary-text)",
-        cursor: disabled ? "not-allowed" : "pointer",
+        minWidth: '22px',
+        height: '22px',
+        padding: '0 4px',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'transparent',
+        border: 'none',
+        borderRadius: '4px',
+        color: 'rgb(var(--text-secondary))',
+        cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.4 : hov ? 1 : 0.7,
-        transition: "opacity 0.15s ease",
+        transition: 'opacity 0.15s ease',
       }}
     >
       {children}
@@ -164,36 +153,73 @@ const IconBtn: React.FC<{
   );
 };
 
-// ── Raw Drawer ──
-type RawTab = "request" | "response" | "debug";
+// ── Raw Modal ──
+type RawTab = 'request' | 'response' | 'debug';
 
-const RawDrawer: React.FC<{
+const RawModal: React.FC<{
   isOpen: boolean;
   onClose: () => void;
   responseNumber: number;
   message: Message;
   previousUserMessage: Message | null;
 }> = ({ isOpen, onClose, responseNumber, message, previousUserMessage }) => {
-  const [tab, setTab] = React.useState<RawTab>("request");
+  const [tab, setTab] = React.useState<RawTab>('request');
   React.useEffect(() => {
-    if (isOpen) setTab("request");
+    if (isOpen) setTab('request');
   }, [isOpen]);
+
+  const agentRoot = useAgentRoot();
+  const [containerSize, setContainerSize] = React.useState({ width: 0, height: 0 });
+  React.useLayoutEffect(() => {
+    if (!isOpen) return;
+    const el = agentRoot ?? document.body;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      setContainerSize({ width: r.width, height: r.height });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isOpen, agentRoot]);
 
   if (!isOpen) return null;
 
+  const isWide = containerSize.width > 640;
+  // ASSUMED: modal xem raw rộng tối đa 900px (picker dùng 560px) vì nội dung là log dài
+  const modalWidth = Math.min(900, containerSize.width - 32);
+  const panelLayoutStyle: React.CSSProperties = isWide
+    ? {
+        inset: 0,
+        margin: 'auto',
+        width: modalWidth,
+        height: containerSize.height * 0.85,
+        border: '1px solid rgb(var(--border))',
+        borderRadius: '12px',
+        boxShadow: '0 12px 40px rgba(0,0,0,0.35)',
+        animation: 'mbScaleIn 0.2s ease-out',
+      }
+    : {
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: '70%',
+        borderTop: '1px solid rgb(var(--border))',
+        boxShadow: '0 -8px 24px rgba(0,0,0,0.2)',
+        animation: 'mbSlideUp 0.25s ease-out',
+      };
+
   // ASSUMED: giữ Parse Debug Log cũ thành tab thứ 3, chỉ hiện khi có parseDebugInfo
   const tabs: { key: RawTab; label: string }[] = [
-    { key: "request", label: "Request" },
-    { key: "response", label: "Response" },
-    ...(message.parseDebugInfo
-      ? [{ key: "debug" as RawTab, label: "Debug" }]
-      : []),
+    { key: 'request', label: 'Request' },
+    { key: 'response', label: 'Response' },
+    ...(message.parseDebugInfo ? [{ key: 'debug' as RawTab, label: 'Debug' }] : []),
   ];
 
   const content =
-    tab === "request"
+    tab === 'request'
       ? previousUserMessage?.rawRequest
-      : tab === "response"
+      : tab === 'response'
         ? message.rawResponse
         : message.parseDebugInfo
           ? buildParseDebugLog(message.parseDebugInfo)
@@ -204,46 +230,44 @@ const RawDrawer: React.FC<{
       <div
         onClick={onClose}
         style={{
-          position: "fixed",
+          position: 'absolute',
           inset: 0,
-          backgroundColor: "rgba(0,0,0,0.55)",
-          backdropFilter: "blur(3px)",
-          zIndex: 9998,
-          animation: "mbFadeIn 0.18s ease",
+          backgroundColor: 'rgba(0,0,0,0.6)',
+          backdropFilter: 'blur(2px)',
+          zIndex: 10000,
+          animation: 'mbFadeIn 0.18s ease',
         }}
       />
       <div
         style={{
-          position: "fixed",
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: "60%",
-          backgroundColor:
-            "var(--tertiary-bg, var(--vscode-editorWidget-background, #15171D))",
-          borderTop:
-            "1px solid var(--border-color, var(--vscode-widget-border))",
-          boxShadow: "0 -8px 32px rgba(0,0,0,0.28)",
-          zIndex: 9999,
-          animation: "mbSlideUp 0.22s ease",
-          display: "flex",
-          flexDirection: "column",
+          position: 'absolute',
+          ...panelLayoutStyle,
+          backgroundColor: 'var(--tertiary-bg, rgb(var(--card-background)))',
+          zIndex: 10001,
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
         }}
       >
+        <style>
+          {
+            '@keyframes mbScaleIn { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }'
+          }
+        </style>
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "14px",
-            padding: "12px 16px",
+            display: 'flex',
+            alignItems: 'center',
+            gap: '14px',
+            padding: '12px 16px',
             flexShrink: 0,
           }}
         >
           <span
             style={{
-              fontSize: "13px",
+              fontSize: '13px',
               fontWeight: 600,
-              color: "var(--primary-text)",
+              color: 'rgb(var(--text-primary))',
             }}
           >
             Message {responseNumber}
@@ -255,18 +279,15 @@ const RawDrawer: React.FC<{
               style={{
                 background:
                   tab === t.key
-                    ? "color-mix(in srgb, var(--vscode-foreground) 16%, transparent)"
-                    : "color-mix(in srgb, var(--vscode-foreground) 6%, transparent)",
-                border: "none",
-                borderRadius: "4px",
-                padding: "3px 10px",
-                cursor: "pointer",
-                fontSize: "12px",
-                transition: "background 0.15s ease",
-                color:
-                  tab === t.key
-                    ? "var(--primary-text)"
-                    : "var(--secondary-text)",
+                    ? 'color-mix(in srgb, rgb(var(--text-primary)) 16%, transparent)'
+                    : 'color-mix(in srgb, rgb(var(--text-primary)) 6%, transparent)',
+                border: 'none',
+                borderRadius: '4px',
+                padding: '3px 10px',
+                cursor: 'pointer',
+                fontSize: '12px',
+                transition: 'background 0.15s ease',
+                color: tab === t.key ? 'rgb(var(--text-primary))' : 'rgb(var(--text-secondary))',
               }}
             >
               {t.label}
@@ -281,33 +302,29 @@ const RawDrawer: React.FC<{
           style={{
             flex: 1,
             minHeight: 0,
-            overflowY: "auto",
-            padding: "0 16px 16px",
+            overflowY: 'auto',
+            padding: '0 16px 16px',
           }}
         >
           {content ? (
-            <CodeBlock
-              code={content}
-              language={tab === "debug" ? "log" : "text"}
-              maxHeight="none"
-            />
+            <CodeBlock code={content} language={tab === 'debug' ? 'log' : 'text'} />
           ) : (
             <div
               style={{
-                fontSize: "11px",
-                fontStyle: "italic",
-                color: "var(--secondary-text)",
-                padding: "8px 0",
+                fontSize: '11px',
+                fontStyle: 'italic',
+                color: 'rgb(var(--text-secondary))',
+                padding: '8px 0',
               }}
             >
-              Raw data not available for this message (may have been loaded from
-              history before this feature was added).
+              Raw data not available for this message (may have been loaded from history before this
+              feature was added).
             </div>
           )}
         </div>
       </div>
     </>,
-    document.body,
+    agentRoot ?? document.body,
   );
 };
 
@@ -341,14 +358,14 @@ const MessageBar: React.FC<MessageBarProps> = ({
   const [showRevertModal, setShowRevertModal] = React.useState(false);
   const [checkingRevert, setCheckingRevert] = React.useState(false);
 
-  const resTokens =
-    message.usage?.completion_tokens ?? message.token_usage ?? 0;
-
+  const resTokens = message.usage?.completion_tokens ?? message.token_usage ?? 0;
 
   const reqTokens =
-    previousUserMessage?.token_usage ??
-    previousUserMessage?.usage?.prompt_tokens ??
-    0;
+    previousUserMessage?.token_usage ?? previousUserMessage?.usage?.prompt_tokens ?? 0;
+
+  React.useEffect(() => {
+    if (isStreaming || resTokens) return;
+  }, [isStreaming, resTokens, message.id]);
 
   const handleRevertClick = () => {
     const targetId = previousUserMessage?.id ?? message.id;
@@ -364,10 +381,7 @@ const MessageBar: React.FC<MessageBarProps> = ({
       if (!files || files.length > 0) {
         setShowRevertModal(true);
       } else if (onRevertConversation) {
-        onRevertConversation(
-          targetId,
-          previousUserMessage?.timestamp ?? message.timestamp,
-        );
+        onRevertConversation(targetId, previousUserMessage?.timestamp ?? message.timestamp);
       }
     });
   };
@@ -380,27 +394,27 @@ const MessageBar: React.FC<MessageBarProps> = ({
   };
 
   const stat: React.CSSProperties = {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "4px",
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '4px',
   };
 
   return (
     <div>
       <div
         style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "12px",
-          padding: "6px 0",
-          fontSize: "11px",
-          fontFamily: "var(--vscode-editor-font-family, monospace)",
-          color: "var(--secondary-text)",
-          userSelect: "none",
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '12px',
+          padding: '6px 0',
+          fontSize: '11px',
+          fontFamily: 'monospace',
+          color: 'rgb(var(--text-secondary))',
+          userSelect: 'none',
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <span>{range?.label ?? `[${responseNumber}]`}</span>
           <span style={stat} title="Request tokens">
             <Upload size={13} />
@@ -421,8 +435,8 @@ const MessageBar: React.FC<MessageBarProps> = ({
           style={{
             flex: 1,
             minWidth: 0,
-            overflow: "hidden",
-            whiteSpace: "nowrap",
+            overflow: 'hidden',
+            whiteSpace: 'nowrap',
             opacity: 0.4,
           }}
         >
@@ -430,7 +444,7 @@ const MessageBar: React.FC<MessageBarProps> = ({
         </span>
 
         {!range && (
-          <div style={{ display: "flex", alignItems: "center", gap: "2px" }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
             <IconBtn title="Raw" onClick={() => setRawOpen(true)}>
               <Braces size={14} />
             </IconBtn>
@@ -441,21 +455,14 @@ const MessageBar: React.FC<MessageBarProps> = ({
                 disabled={checkingRevert}
               >
                 {checkingRevert ? (
-                  <Loader2
-                    size={14}
-                    style={{ animation: "mbSpin 0.7s linear infinite" }}
-                  />
+                  <Loader2 size={14} style={{ animation: 'mbSpin 0.7s linear infinite' }} />
                 ) : (
                   <Undo2 size={14} />
                 )}
               </IconBtn>
             )}
             {onRetryRequest && canRegenerate && (
-              <IconBtn
-                title="Retry"
-                onClick={onRetryRequest}
-                disabled={isStreaming}
-              >
+              <IconBtn title="Retry" onClick={onRetryRequest} disabled={isStreaming}>
                 <RotateCw size={14} />
               </IconBtn>
             )}
@@ -463,7 +470,7 @@ const MessageBar: React.FC<MessageBarProps> = ({
         )}
       </div>
 
-      <RawDrawer
+      <RawModal
         isOpen={rawOpen}
         onClose={() => setRawOpen(false)}
         responseNumber={responseNumber}

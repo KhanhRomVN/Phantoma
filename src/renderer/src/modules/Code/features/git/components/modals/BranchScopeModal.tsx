@@ -9,7 +9,7 @@ import { ModalHeader } from '@renderer/components/ui/Modal/ModalHeader';
 import { Button } from '@renderer/components/ui/Button/Button';
 
 // ── Services ──
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';

@@ -15,6 +15,7 @@
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── React ──
 import { useEffect, useMemo, useState } from 'react';
+import { aiweb2apiFetch } from '@renderer/api/aiweb2api.api';
 
 // ── Context ──
 import { useSettings } from '../../../context/SettingsContext';
@@ -50,7 +51,7 @@ export const useTokenCounts = (texts: string[]): number[] => {
     let cancelled = false;
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`${apiUrl}/v1/tokens/count`, {
+        const res = await aiweb2apiFetch('/v1/tokens/count', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ texts: missing }),

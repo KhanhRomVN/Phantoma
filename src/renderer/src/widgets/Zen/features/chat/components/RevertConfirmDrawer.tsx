@@ -142,8 +142,8 @@ const FileRow: React.FC<{
   query: string;
   borderTop: boolean;
   conversationId?: string;
-}> = ({ entry, groupKey, accentColor, query, borderTop, conversationId }) => {
-  const { filePath, additions, deletions, actionType } = entry;
+}> = ({ entry, groupKey, query, borderTop, conversationId }) => {
+  const { filePath, additions, deletions } = entry;
   const slashIdx = filePath.lastIndexOf("/");
   const dirPart  = slashIdx >= 0 ? filePath.slice(0, slashIdx + 1) : "";
   const namePart = slashIdx >= 0 ? filePath.slice(slashIdx + 1) : filePath;
@@ -187,7 +187,7 @@ const FileRow: React.FC<{
         alignItems: "center",
         gap: "10px",
         padding: "8px 14px 8px 48px",
-        borderTop: borderTop ? "1px solid var(--border-color, rgba(255,255,255,0.06))" : "none",
+        borderTop: borderTop ? "1px solid rgb(var(--border))" : "none",
         cursor: "pointer",
         backgroundColor: hovered ? "rgba(255,255,255,0.04)" : "transparent",
         transition: "background 0.1s",
@@ -207,21 +207,21 @@ const FileRow: React.FC<{
       <div style={{ flex: 1, minWidth: 0 }}>
         <div
           style={{
-            fontFamily: "var(--vscode-editor-font-family, monospace)",
+            fontFamily: "monospace",
             fontSize: "11.5px",
-            color: "var(--primary-text, var(--vscode-foreground))",
+            color: "rgb(var(--text-primary))",
             whiteSpace: "nowrap",
             overflow: "hidden",
             textOverflow: "ellipsis",
           }}
         >
-          <span style={{ color: "var(--secondary-text, var(--vscode-descriptionForeground))", opacity: 0.6 }}>
+          <span style={{ color: "rgb(var(--text-secondary))", opacity: 0.6 }}>
             {highlight(dirPart)}
           </span>
           {highlight(namePart)}
         </div>
         {isUndo && (additions > 0 || deletions > 0) && (
-          <div style={{ fontSize: "10.5px", color: "var(--secondary-text, var(--vscode-descriptionForeground))", marginTop: "1px" }}>
+          <div style={{ fontSize: "10.5px", color: "rgb(var(--text-secondary))", marginTop: "1px" }}>
             {additions > 0 && <span style={{ color: "#4FD1C0" }}>+{additions} </span>}
             {deletions > 0 && <span style={{ color: "#F0687A" }}>−{deletions} lines</span>}
           </div>
@@ -233,7 +233,7 @@ const FileRow: React.FC<{
         style={{
           opacity: hovered ? 0.5 : 0,
           transition: "opacity 0.1s",
-          color: "var(--secondary-text, var(--vscode-descriptionForeground))",
+          color: "rgb(var(--text-secondary))",
           flexShrink: 0,
         }}
       >
@@ -307,16 +307,16 @@ const FileGroup: React.FC<{
 
         {/* Label */}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: "12.5px", fontWeight: 500, color: "var(--primary-text, var(--vscode-foreground))" }}>
+          <div style={{ fontSize: "12.5px", fontWeight: 500, color: "rgb(var(--text-primary))" }}>
             {def.name}
           </div>
-          <div style={{ fontSize: "11px", color: "var(--secondary-text, var(--vscode-descriptionForeground))", opacity: 0.7, marginTop: "1px" }}>
+          <div style={{ fontSize: "11px", color: "rgb(var(--text-secondary))", opacity: 0.7, marginTop: "1px" }}>
             {def.desc}
           </div>
         </div>
 
         {/* Chevron */}
-        <div style={{ color: "var(--secondary-text, var(--vscode-descriptionForeground))", opacity: 0.5 }}>
+        <div style={{ color: "rgb(var(--text-secondary))", opacity: 0.5 }}>
           <ChevronIcon open={open} />
         </div>
       </div>
@@ -429,8 +429,8 @@ const RevertConfirmDrawer: React.FC<RevertConfirmDrawerProps> = ({
           left: 0,
           right: 0,
           height: "50%",
-          backgroundColor: "var(--tertiary-bg, var(--vscode-editorWidget-background, #15171D))",
-          borderTop: "1px solid var(--border-color, var(--vscode-widget-border))",
+          backgroundColor: "var(--tertiary-bg, rgb(var(--card-background)))",
+          borderTop: "1px solid rgb(var(--border))",
           borderTopLeftRadius: "0",
           borderTopRightRadius: "0",
           boxShadow: "0 -8px 32px rgba(0,0,0,0.28)",
@@ -442,7 +442,7 @@ const RevertConfirmDrawer: React.FC<RevertConfirmDrawerProps> = ({
       >
         {/* Drag handle */}
         <div style={{ display: "flex", justifyContent: "center", padding: "10px 0 4px", flexShrink: 0 }}>
-          <div style={{ width: "36px", height: "4px", borderRadius: "99px", backgroundColor: "var(--border-color, rgba(255,255,255,0.15))" }} />
+          <div style={{ width: "36px", height: "4px", borderRadius: "99px", backgroundColor: "rgb(var(--border))" }} />
         </div>
 
         {/* Scrollable body */}
@@ -458,19 +458,19 @@ const RevertConfirmDrawer: React.FC<RevertConfirmDrawerProps> = ({
                 height: "44px",
                 borderRadius: "10px",
                 marginBottom: "12px",
-                backgroundColor: "color-mix(in srgb, var(--vscode-button-background) 12%, transparent)",
+                backgroundColor: "color-mix(in srgb, rgb(var(--primary)) 12%, transparent)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                color: "var(--vscode-button-background)",
+                color: "rgb(var(--primary))",
               }}
             >
               <RotateCcw size={20} />
             </div>
-            <div style={{ fontSize: "16px", fontWeight: 600, color: "var(--primary-text, var(--vscode-foreground))", letterSpacing: "-0.01em", marginBottom: "6px" }}>
+            <div style={{ fontSize: "16px", fontWeight: 600, color: "rgb(var(--text-primary))", letterSpacing: "-0.01em", marginBottom: "6px" }}>
               Revert to this point?
             </div>
-            <div style={{ fontSize: "12.5px", color: "var(--secondary-text, var(--vscode-descriptionForeground))", lineHeight: 1.55, maxWidth: "320px", opacity: 0.85 }}>
+            <div style={{ fontSize: "12.5px", color: "rgb(var(--text-secondary))", lineHeight: 1.55, maxWidth: "320px", opacity: 0.85 }}>
               The conversation will return to the state before this message. Messages and changes after this point cannot be recovered.
             </div>
           </div>
@@ -486,13 +486,13 @@ const RevertConfirmDrawer: React.FC<RevertConfirmDrawerProps> = ({
               }}
             >
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
-                <div style={{ fontSize: "12px", fontWeight: 600, color: "var(--primary-text, var(--vscode-foreground))" }}>
+                <div style={{ fontSize: "12px", fontWeight: 600, color: "rgb(var(--text-primary))" }}>
                   {totalAll} file{totalAll !== 1 ? "s" : ""} affected{" "}
-                  <span style={{ fontWeight: 400, color: "var(--secondary-text, var(--vscode-descriptionForeground))", opacity: 0.6 }}>· since this message</span>
+                  <span style={{ fontWeight: 400, color: "rgb(var(--text-secondary))", opacity: 0.6 }}>· since this message</span>
                 </div>
               </div>
               {/* Bar */}
-              <div style={{ display: "flex", height: "5px", borderRadius: "99px", overflow: "hidden", backgroundColor: "var(--border-color, rgba(255,255,255,0.08))", marginBottom: "10px" }}>
+              <div style={{ display: "flex", height: "5px", borderRadius: "99px", overflow: "hidden", backgroundColor: "rgb(var(--border))", marginBottom: "10px" }}>
                 <div style={{ width: pct(counts.restore), background: ACCENT_RESTORE, transition: "width 0.3s ease" }} />
                 <div style={{ width: pct(counts.undo),    background: ACCENT_UNDO,    transition: "width 0.3s ease" }} />
                 <div style={{ width: pct(counts.remove),  background: ACCENT_REMOVE,  transition: "width 0.3s ease" }} />
@@ -504,7 +504,7 @@ const RevertConfirmDrawer: React.FC<RevertConfirmDrawerProps> = ({
                   { label: "undo",    count: counts.undo,    color: ACCENT_UNDO },
                   { label: "remove",  count: counts.remove,  color: ACCENT_REMOVE },
                 ].map(l => l.count > 0 && (
-                  <div key={l.label} style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "11px", color: "var(--secondary-text, var(--vscode-descriptionForeground))" }}>
+                  <div key={l.label} style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "11px", color: "rgb(var(--text-secondary))" }}>
                     <div style={{ width: "7px", height: "7px", borderRadius: "99px", background: l.color, flexShrink: 0 }} />
                     {l.count} {l.label}
                   </div>
@@ -516,7 +516,7 @@ const RevertConfirmDrawer: React.FC<RevertConfirmDrawerProps> = ({
           {/* Search */}
           {!loading && totalAll > 3 && (
             <div style={{ position: "relative", marginBottom: "10px" }}>
-              <div style={{ position: "absolute", left: "11px", top: "50%", transform: "translateY(-50%)", color: "var(--secondary-text, var(--vscode-descriptionForeground))", opacity: 0.5, pointerEvents: "none" }}>
+              <div style={{ position: "absolute", left: "11px", top: "50%", transform: "translateY(-50%)", color: "rgb(var(--text-secondary))", opacity: 0.5, pointerEvents: "none" }}>
                 <SearchIcon />
               </div>
               <input
@@ -530,7 +530,7 @@ const RevertConfirmDrawer: React.FC<RevertConfirmDrawerProps> = ({
                   background: "var(--input-bg)",
                   border: "none",
                   borderRadius: "8px",
-                  color: "var(--primary-text, var(--vscode-foreground))",
+                  color: "rgb(var(--text-primary))",
                   fontFamily: "inherit",
                   fontSize: "12px",
                   padding: "0 32px 0 32px",
@@ -544,7 +544,7 @@ const RevertConfirmDrawer: React.FC<RevertConfirmDrawerProps> = ({
                   style={{
                     position: "absolute", right: "7px", top: "50%", transform: "translateY(-50%)",
                     width: "18px", height: "18px", border: "none", background: "none",
-                    color: "var(--secondary-text, var(--vscode-descriptionForeground))",
+                    color: "rgb(var(--text-secondary))",
                     cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
                     borderRadius: "4px", padding: 0,
                   }}
@@ -557,16 +557,16 @@ const RevertConfirmDrawer: React.FC<RevertConfirmDrawerProps> = ({
 
           {/* File groups */}
           {loading ? (
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", padding: "28px 0", color: "var(--secondary-text, var(--vscode-descriptionForeground))", fontSize: "12px", opacity: 0.6 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", padding: "28px 0", color: "rgb(var(--text-secondary))", fontSize: "12px", opacity: 0.6 }}>
               <Loader2 size={14} style={{ animation: "rcSpin 1s linear infinite" }} />
               Loading affected files…
             </div>
           ) : totalAll === 0 ? (
-            <div style={{ textAlign: "center", fontSize: "12px", color: "var(--secondary-text, var(--vscode-descriptionForeground))", opacity: 0.45, padding: "24px 8px" }}>
+            <div style={{ textAlign: "center", fontSize: "12px", color: "rgb(var(--text-secondary))", opacity: 0.45, padding: "24px 8px" }}>
               {timedOut ? "Could not load affected files (timed out)" : "No file changes to revert"}
             </div>
           ) : totalFiltered === 0 ? (
-            <div style={{ textAlign: "center", fontSize: "12px", color: "var(--secondary-text, var(--vscode-descriptionForeground))", opacity: 0.45, padding: "16px 8px" }}>
+            <div style={{ textAlign: "center", fontSize: "12px", color: "rgb(var(--text-secondary))", opacity: 0.45, padding: "16px 8px" }}>
               No files match "{query}"
             </div>
           ) : (
@@ -600,16 +600,16 @@ const RevertConfirmDrawer: React.FC<RevertConfirmDrawerProps> = ({
               flex: 1,
               padding: "9px",
               borderRadius: "9px",
-              backgroundColor: "color-mix(in srgb, var(--vscode-foreground) 8%, transparent)",
+              backgroundColor: "color-mix(in srgb, rgb(var(--text-primary)) 8%, transparent)",
               border: "none",
-              color: "var(--secondary-text, var(--vscode-descriptionForeground))",
+              color: "rgb(var(--text-secondary))",
               fontSize: "12px",
               fontWeight: 500,
               cursor: "pointer",
               transition: "background 0.12s",
             }}
-            onMouseEnter={e => (e.currentTarget.style.backgroundColor = "color-mix(in srgb, var(--vscode-foreground) 13%, transparent)")}
-            onMouseLeave={e => (e.currentTarget.style.backgroundColor = "color-mix(in srgb, var(--vscode-foreground) 8%, transparent)")}
+            onMouseEnter={e => (e.currentTarget.style.backgroundColor = "color-mix(in srgb, rgb(var(--text-primary)) 13%, transparent)")}
+            onMouseLeave={e => (e.currentTarget.style.backgroundColor = "color-mix(in srgb, rgb(var(--text-primary)) 8%, transparent)")}
           >
             Cancel
           </button>
@@ -621,12 +621,12 @@ const RevertConfirmDrawer: React.FC<RevertConfirmDrawerProps> = ({
               padding: "9px",
               borderRadius: "9px",
               backgroundColor: reverting
-                ? "color-mix(in srgb, var(--vscode-button-background) 14%, transparent)"
-                : "color-mix(in srgb, var(--vscode-button-background) 22%, transparent)",
+                ? "color-mix(in srgb, rgb(var(--primary)) 14%, transparent)"
+                : "color-mix(in srgb, rgb(var(--primary)) 22%, transparent)",
               border: "none",
               color: reverting
-                ? "color-mix(in srgb, var(--vscode-button-background) 50%, transparent)"
-                : "var(--vscode-button-background)",
+                ? "color-mix(in srgb, rgb(var(--primary)) 50%, transparent)"
+                : "rgb(var(--primary))",
               fontSize: "12px",
               fontWeight: 600,
               cursor: reverting ? "not-allowed" : "pointer",
@@ -636,8 +636,8 @@ const RevertConfirmDrawer: React.FC<RevertConfirmDrawerProps> = ({
               gap: "6px",
               transition: "background 0.12s",
             }}
-            onMouseEnter={e => { if (!reverting) (e.currentTarget.style.backgroundColor = "color-mix(in srgb, var(--vscode-button-background) 30%, transparent)"); }}
-            onMouseLeave={e => { if (!reverting) (e.currentTarget.style.backgroundColor = "color-mix(in srgb, var(--vscode-button-background) 22%, transparent)"); }}
+            onMouseEnter={e => { if (!reverting) (e.currentTarget.style.backgroundColor = "color-mix(in srgb, rgb(var(--primary)) 30%, transparent)"); }}
+            onMouseLeave={e => { if (!reverting) (e.currentTarget.style.backgroundColor = "color-mix(in srgb, rgb(var(--primary)) 22%, transparent)"); }}
           >
             {reverting
               ? <Loader2 size={13} style={{ animation: "rcSpin 0.7s linear infinite" }} />

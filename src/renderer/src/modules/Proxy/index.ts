@@ -11,7 +11,7 @@
  */
 // Public API of the Proxy module.
 export { ProxyPage, ProxyPage as Proxy } from './app/ProxyPage';
-export { proxyApi } from '@renderer/modules/Proxy/proxy.api';
+export { proxyApi } from '@renderer/api/proxy.api';
 export type {
   Proxy as ProxyRecord,
   ProxyCheck,

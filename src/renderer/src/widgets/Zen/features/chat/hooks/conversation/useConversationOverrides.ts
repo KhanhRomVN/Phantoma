@@ -1,7 +1,7 @@
 import { normalizeAgentId } from '../../registries/agent.registry';
 import type { ToolFormat } from '@renderer/widgets/Zen/features/chat/types/tool/tool_format.types';
 import { useEffect, useRef, useState } from 'react';
-import { getConversationKey } from '../../services/conversation_storage.service';
+import { getConversationKey } from '@renderer/widgets/Zen/shared/conversations/conversation-storage.service';
 import { extensionService } from '@renderer/widgets/Zen/shared/platform/extension.service';
 import type { ChatSession } from '../../types/chat/chat.types';
 

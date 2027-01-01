@@ -19,7 +19,7 @@ import {
 import { cn } from '@renderer/utils/cn';
 import { Tooltip } from '@renderer/components/ui/Tooltip';
 import { useCodeStore } from '../../shared/stores/code.store';
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 import { gitSnapshots } from '../../shared/services/git-snapshot.service';
 import { useDebugStore } from '../../features/debug/stores/debug.store';
 import { SCOPE_DIFF_DOT, useScopeStats } from '../../shared/stores/scope-stats.store';

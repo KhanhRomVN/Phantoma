@@ -15,7 +15,7 @@ import { DiffBlock } from '@renderer/components/ui/Diff';
 
 // ── Services ──
 
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 // ── Stores ──
 import {

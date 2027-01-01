@@ -15,3 +15,4 @@
 export * from './get-https-detail.executor';
 export * from './get-https-detail.parser';
 export * from './get-https-detail.renderer';
+export type { GetHttpsDetailParams } from './get-https-detail.executor';

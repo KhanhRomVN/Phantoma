@@ -14,7 +14,7 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Services ──
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 // ── Utils ──
 import { SecurityValidator } from '../../../shared/utils/security.util';

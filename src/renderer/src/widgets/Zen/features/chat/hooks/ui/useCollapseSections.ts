@@ -12,7 +12,7 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── React ──
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback } from 'react';
 
 // ─── Hook ───────────────────────────────────────────────────────────────
 export const useCollapseSections = () => {

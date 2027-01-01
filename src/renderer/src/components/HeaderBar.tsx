@@ -41,7 +41,7 @@ import {
 } from '@renderer/components/ui/Dropdown';
 import { Button } from '@renderer/components/ui/Button';
 import { ForkUpdateInfo } from '@renderer/modules/Profile/shared/types';
-import { profileApi } from '@renderer/modules/Profile/shared/profile.api';
+import { profileApi } from '@renderer/api/profile.api';
 import SyncConfirmModal from '@renderer/modules/Setting/components/Backup/SyncConfirmModal';
 import { ToastContainer } from '@renderer/components/ui/Toast';
 import { COMMIT_MESSAGE, useBackup } from '@renderer/modules/Setting/components/Backup/useBackup';

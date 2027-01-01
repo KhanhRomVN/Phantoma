@@ -19,7 +19,6 @@
 // ── React ─
 import React, { useMemo, useState } from 'react';
 import DeleteAgentConfirmDrawer from './DeleteAgentConfirmDrawer';
-import { useAccountStats } from '@renderer/widgets/Zen/shared/hooks/useAccountStats';
 import { useContextUsage } from '../hooks/messages/useContextUsage';
 import { useConversationTokenPeak } from '../hooks/messages/useConversationTokenPeak';
 import { useConversationTokenStats } from '../hooks/messages/useConversationTokenStats';
@@ -69,17 +68,14 @@ interface ChatHeaderProps {
 const ChatHeaderView: React.FC<ChatHeaderProps> = ({
   displayedModel,
   currentAccount,
-  setCurrentAccount,
   conversationTitle,
   agentBadge,
-  currentConversationId,
   currentTaskName,
   contextUsage,
   chatTokens,
   chatRequests,
   isSearchOpen,
   setIsSearchOpen,
-  searchQuery,
   setSearchQuery,
   onCopyAsMarkdown,
   onCopyAsJson,
@@ -89,13 +85,6 @@ const ChatHeaderView: React.FC<ChatHeaderProps> = ({
   messages,
 }) => {
   // ── Hooks ──
-  useAccountStats({
-    accountId: currentAccount?.id,
-    onStats: (freshAccount) => {
-      setCurrentAccount((prev: any) => ({ ...prev, ...freshAccount }));
-    },
-  });
-
   // ── Derived ──
   const providerId = displayedModel?.providerId || "";
   const { currentTotalTokenConv, maxTotalTokenConv } = useConversationTokenPeak(
@@ -113,12 +102,12 @@ const ChatHeaderView: React.FC<ChatHeaderProps> = ({
     currentAccount?.usage != null ? Number(currentAccount.usage) : null;
   const usageColor =
     usageNum == null
-      ? "var(--vscode-charts-purple, #a855f7)"
+      ? "rgb(var(--purple))"
       : usageNum >= 90
-        ? "var(--vscode-editorError-foreground, #ef4444)"
+        ? "rgb(var(--error))"
         : usageNum >= 70
-          ? "var(--vscode-editorWarning-foreground, #f97316)"
-          : "var(--vscode-charts-purple, #a855f7)";
+          ? "rgb(var(--warn))"
+          : "rgb(var(--purple))";
 
   const dayRequests = currentAccount?.period_requests ?? null;
   const dayTokens = currentAccount?.period_tokens ?? null;
@@ -188,7 +177,7 @@ const ChatHeaderView: React.FC<ChatHeaderProps> = ({
                   flex: agentBadge ? "0 1 auto" : 1,
                   fontSize: "13px",
                   fontWeight: 600,
-                  color: "var(--primary-text)",
+                  color: "rgb(var(--text-primary))",
                   whiteSpace: "nowrap",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
@@ -225,7 +214,7 @@ const ChatHeaderView: React.FC<ChatHeaderProps> = ({
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
                 fontSize: "11px",
-                color: "var(--secondary-text)",
+                color: "rgb(var(--text-secondary))",
               }}
             >
               <span>

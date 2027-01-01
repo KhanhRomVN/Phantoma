@@ -23,7 +23,7 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 import { Settings as SettingsIcon } from 'lucide-react';
 // ── Hooks & Store ──
 import { useCodeStore } from '../../../../shared/stores/code.store';

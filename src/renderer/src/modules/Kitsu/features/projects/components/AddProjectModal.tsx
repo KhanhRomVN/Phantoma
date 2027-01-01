@@ -3,7 +3,7 @@ import type { KitsuApp } from '../../../shared/types/kitsu.types';
 import { useState } from 'react';
 import { Modal } from '@renderer/components/ui/Modal';
 import { getFileIconPath, getFolderIconPath } from '../../../../../utils/file-icon';
-import { kitsuApi } from '@renderer/modules/Kitsu/kitsu.api';
+import { kitsuApi } from '@renderer/api/kitsu.api';
 import { loadProjects } from '../infrastructure/project.loader';
 import { Btn } from '../../../shared/components/buttons/Btn';
 import { Icon } from '../../../shared/components/icons/Icon';

@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from 'react';
 import { toastService } from '@renderer/components/ui/Toast';
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 import { getFileIconPath, getFolderIconPath } from '@renderer/utils/file-icon';
 
 // ─── InlineNewInput ─────────────────────────────────────────────────────────

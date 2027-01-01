@@ -15,3 +15,4 @@
 export * from './list-https.executor';
 export * from './list-https.parser';
 export * from './list-https.renderer';
+export type { ListHttpsParams } from './list-https.executor';

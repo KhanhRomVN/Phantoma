@@ -25,7 +25,7 @@
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Types ──
 import { LogEntry, LogLevel } from '../../features/network/types/log.types';
-import { runtimeApi } from '@renderer/modules/Emulate/emulate.api';
+import { runtimeApi } from '@renderer/api/emulate.api';
 import { wsBus } from './runtime-ws-bridge';
 
 // ─── Class ──────────────────────────────────────────────────────────────

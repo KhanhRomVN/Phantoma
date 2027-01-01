@@ -1,4 +1,4 @@
-import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
+import { emulateApi } from '@renderer/api/emulate.api';
 import { runTool } from '../shared/tool-result.util';
 
 /** Execute list_reports tool — gọi emulateApi trực tiếp */

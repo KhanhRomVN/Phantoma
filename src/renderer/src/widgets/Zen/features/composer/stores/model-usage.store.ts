@@ -1,8 +1,8 @@
-import type { DbFetch } from '@renderer/widgets/Zen/shared/hooks/useDbFetch';
+import type { aiweb2apiFetch } from '@renderer/api/aiweb2api.api';
 
 export type ModelUsage = Record<string, number>;
 
-export const fetchModelUsage = async (dbFetch: DbFetch): Promise<ModelUsage> => {
+export const fetchModelUsage = async (dbFetch: typeof aiweb2apiFetch): Promise<ModelUsage> => {
   const res = await dbFetch('/v1/stats/most-used');
   const result = await res.json();
   if (!result.success) throw new Error(result.error ?? `HTTP ${res.status}`);

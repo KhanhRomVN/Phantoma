@@ -1,19 +1,46 @@
-/**
- * HTTP access cho dashboard: /v1/stats, /v1/accounts, /v1/providers.
- * Mỗi hàm độc lập; trả null khi lỗi/không thành công (chỉ throw khi bị abort).
- */
-
+import { useEffect, useState } from 'react';
+import { resolveServiceBaseUrl } from '@renderer/utils/resolve-service-base-url';
 import { getFaviconUrl } from '@renderer/utils/favicon';
 import type {
   ModelDistributionEntry,
   StatsPeriod,
   StatsSnapshot,
   UsageEntry,
-} from './dashboard.types';
+} from '@renderer/widgets/Zen/features/home/data/dashboard.types';
 
+export async function aiweb2apiFetch(path: string, init?: RequestInit): Promise<Response> {
+  const base = await resolveServiceBaseUrl('aiweb2api');
+  if (!base) throw new Error('AIWeb2API is not available');
+  const headers = new Headers(init?.headers);
+  if (!headers.has('Content-Type') && typeof init?.body === 'string') {
+    headers.set('Content-Type', 'application/json');
+  }
+  return fetch(`${base}${path}`, { ...init, headers });
+}
+
+/** URL của AIWeb2API; rỗng khi backend chưa đăng ký. Hỏi lại mỗi 5s để theo kịp port mới. */
+export const useAiweb2apiUrl = (): string => {
+  const [url, setUrl] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      resolveServiceBaseUrl('aiweb2api')
+        .then((next) => alive && setUrl(next))
+        .catch(() => alive && setUrl(''));
+    void load();
+    const timer = setInterval(() => void load(), 5000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, []);
+
+  return url;
+};
 async function getJson(url: string, signal?: AbortSignal): Promise<any | null> {
   try {
-    const res = await fetch(url, { signal });
+    const res = await aiweb2apiFetch(url, { signal });
     if (!res.ok) return null;
     const body = await res.json();
     return body?.success && body.data ? body.data : null;
@@ -25,7 +52,6 @@ async function getJson(url: string, signal?: AbortSignal): Promise<any | null> {
 }
 
 export async function fetchUsageStats(
-  apiUrl: string,
   period: StatsPeriod,
   offset: number,
   signal?: AbortSignal,
@@ -33,7 +59,7 @@ export async function fetchUsageStats(
   // 'all' dùng dữ liệu year/offset 0 (giữ nguyên hành vi cũ)
   const p = period === 'all' ? 'year' : period;
   const o = period === 'all' ? 0 : offset;
-  const data = await getJson(`${apiUrl}/v1/stats?period=${p}&offset=${o}`, signal);
+  const data = await getJson(`/v1/stats?period=${p}&offset=${o}`, signal);
   if (!data) return null;
 
   const usage: UsageEntry[] = Array.isArray(data.usage) ? data.usage : [];
@@ -52,20 +78,16 @@ export async function fetchUsageStats(
   };
 }
 
-export async function fetchAccountCount(
-  apiUrl: string,
-  signal?: AbortSignal,
-): Promise<number | null> {
-  const data = await getJson(`${apiUrl}/v1/accounts?page=1&limit=1000`, signal);
+export async function fetchAccountCount(signal?: AbortSignal): Promise<number | null> {
+  const data = await getJson('/v1/accounts?page=1&limit=1000', signal);
   if (!data) return null;
   return data.total ?? data.accounts?.length ?? 0;
 }
 
 export async function fetchProviderFavicons(
-  apiUrl: string,
   signal?: AbortSignal,
 ): Promise<Record<string, string> | null> {
-  const data = await getJson(`${apiUrl}/v1/providers`, signal);
+  const data = await getJson('/v1/providers', signal);
   if (!Array.isArray(data)) return null;
   const favicons: Record<string, string> = {};
   for (const p of data) {

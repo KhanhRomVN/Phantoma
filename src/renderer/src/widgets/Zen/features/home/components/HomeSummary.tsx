@@ -29,9 +29,9 @@ const SLOGANS = [
   'Let’s write some code.',
 ];
 
-const muted = 'var(--vscode-descriptionForeground, #888)';
-const green = 'var(--vscode-testing-iconPassed, #3fb950)';
-const divider = '1px solid var(--vscode-widget-border, rgba(128,128,128,.2))';
+const muted = 'rgb(var(--text-secondary))';
+const green = 'rgb(var(--success))';
+const divider = '1px solid rgb(var(--border))';
 
 const linkStyle: React.CSSProperties = {
   background: 'none',
@@ -133,7 +133,7 @@ const HomeSummary: React.FC<HomeSummaryProps> = ({
           background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer;
         }
         .zen-latest-card:hover, .zen-latest-card:focus-visible {
-          background: var(--vscode-list-hoverBackground, rgba(128,128,128,.14));
+          background: rgb(var(--dropdown-item-hover));
         }
       `}</style>
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -184,7 +184,7 @@ const HomeSummary: React.FC<HomeSummaryProps> = ({
               </button>
             )}
             {error && (
-              <span style={{ color: 'var(--vscode-errorForeground, #f85149)' }}>{error}</span>
+              <span style={{ color: 'rgb(var(--error))' }}>{error}</span>
             )}
           </div>
         </div>

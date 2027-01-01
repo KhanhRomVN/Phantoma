@@ -7,9 +7,6 @@ export const calculateTokens = (text: string): number => {
   return encoder.encode(text, [], []).length;
 };
 
-/**
- * Alias giữ tương thích API với Zen VSCode (bên kia tên là countTokens).
- */
 export const countTokens = calculateTokens;
 
 export const applyInputTokenLimit = (content: string, max: number | null): string => {
@@ -20,18 +17,13 @@ export const applyInputTokenLimit = (content: string, max: number | null): strin
 };
 
 export interface CompactCountOptions {
-  kSuffix?: "K" | "k";
+  kSuffix?: 'K' | 'k';
   trimZeroDecimal?: boolean;
 }
 
-/**
- * Compact count with 1 decimal for K/M (e.g. 1500 → "1.5K").
- * Unlike formatTokenCount it does not round and has no B suffix.
- * trimZeroDecimal drops the decimal only when the scaled value is an exact integer.
- */
 export const formatCompactCount = (
   count: number,
-  { kSuffix = "K", trimZeroDecimal = false }: CompactCountOptions = {},
+  { kSuffix = 'K', trimZeroDecimal = false }: CompactCountOptions = {},
 ): string => {
   const scaled = (value: number) =>
     trimZeroDecimal && value % 1 === 0 ? value.toFixed(0) : value.toFixed(1);

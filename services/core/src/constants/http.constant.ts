@@ -1,4 +1,4 @@
-export const SERVICE_NAME = 'phantoma-server';
+export const SERVICE_NAME = 'phantoma-core';
 export const API_PREFIX = '/api/v1';
 export const HEALTH_PATH = '/health';
 

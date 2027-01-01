@@ -16,7 +16,7 @@
 import { registerUnsavedProvider, type UnsavedItem } from '../providers/UnsavedProvider';
 
 // ── Services ──
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../stores/code.store';

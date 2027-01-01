@@ -1,7 +1,7 @@
 import { FileMutationTool } from '../../chat/registries/tag.registry';
 import { WorkflowAgentId } from '../../chat/types/agent/workflow_agent.types';
 
-import type { UploadedFile } from '../../../shared/files/file.types';
+import type { UploadedFile } from '@renderer/widgets/Zen/shared/types/file.types';
 
 export type { UploadedFile };
 
@@ -18,7 +18,7 @@ export interface MessageInputProps {
   isHistoryMode?: boolean;
   uploadedFiles: UploadedFile[];
   attachedItems?: AttachedItem[]; // Text snippets, external files, and rules
-  textareaRef: React.RefObject<HTMLTextAreaElement>;
+  textareaRef: React.RefObject<HTMLTextAreaElement | null>;
   handleTextareaChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   handleKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
   handlePaste: (e: React.ClipboardEvent<HTMLTextAreaElement>) => void;
@@ -26,7 +26,7 @@ export interface MessageInputProps {
   handleDrop: (e: React.DragEvent) => void;
   setShowAtMenu?: (show: boolean) => void;
   handleFileSelect: (accept?: string, textOnly?: boolean) => void;
-  fileInputRef?: React.RefObject<HTMLInputElement>;
+  fileInputRef?: React.RefObject<HTMLInputElement | null>;
   onOpenProjectStructure: () => void;
   showChangesDropdown: boolean;
   setShowChangesDropdown: (show: boolean) => void;

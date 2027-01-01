@@ -18,7 +18,6 @@
 // ── React ──
 import React from 'react';
 import { motion } from 'framer-motion';
-import { MESSAGE_ENTER } from '@renderer/widgets/Zen/shared/motion/motion.presets';
 
 // ── Types & Constants ──
 import { Message } from '../../../types/chat/message.types';
@@ -29,6 +28,12 @@ import { ParsedResponse } from '../../../processing/parsers/response/response.pa
 // ── Components ──
 import UserMessageBox from './usermessagebox/UserMessageBox';
 import AIMessageBox from './aimessagebox/AIMessageBox';
+
+const MESSAGE_ENTER = {
+  initial: { opacity: 0, y: 28, scale: 0.94, filter: 'blur(6px)' },
+  animate: { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' },
+  transition: { type: 'spring' as const, stiffness: 220, damping: 20 },
+};
 
 // ─── Interfaces ─────────────────────────────────────────────────────────
 export interface MessageBoxProps {
@@ -107,7 +112,7 @@ class MessageBoxErrorBoundary extends React.Component<
 
   render() {
     if (this.state.hasError) {
-      const errorColor = "var(--vscode-errorForeground, #f44336)";
+      const errorColor = "rgb(var(--error))";
 
       return (
         <div
@@ -191,13 +196,13 @@ class MessageBoxErrorBoundary extends React.Component<
               <pre
                 style={{
                   fontSize: "11px",
-                  color: "var(--vscode-descriptionForeground)",
+                  color: "rgb(var(--text-secondary))",
                   margin: 0,
                   whiteSpace: "pre-wrap",
                   wordBreak: "break-word",
                   maxHeight: "120px",
                   overflowY: "auto",
-                  fontFamily: "var(--vscode-editor-font-family, monospace)",
+                  fontFamily: "monospace",
                 }}
               >
                 {this.state.error.message}

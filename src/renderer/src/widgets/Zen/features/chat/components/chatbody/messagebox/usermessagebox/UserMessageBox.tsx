@@ -1,11 +1,11 @@
 import { extensionService } from '@renderer/widgets/Zen/shared/platform/extension.service';
 document.head.appendChild(
-  Object.assign(document.createElement("style"), {
+  Object.assign(document.createElement('style'), {
     textContent: `
 .user-message-container { position: relative; }
-.user-message-undo-btn { position: absolute; top: 8px; right: 8px; opacity: 0; pointer-events: none; background: color-mix(in srgb, var(--input-bg) 60%, var(--vscode-editor-background)); border: 1px solid color-mix(in srgb, var(--input-bg) 40%, var(--vscode-editor-background)); border-radius: 4px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: color-mix(in srgb, var(--primary-text) 90%, var(--vscode-editor-foreground)); cursor: pointer; transition: opacity 0.15s ease; z-index: 10; }
+.user-message-undo-btn { position: absolute; top: 8px; right: 8px; opacity: 0; pointer-events: none; background: color-mix(in srgb, var(--input-bg) 60%, rgb(var(--background))); border: 1px solid color-mix(in srgb, var(--input-bg) 40%, rgb(var(--background))); border-radius: 4px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: color-mix(in srgb, rgb(var(--text-primary)) 90%, rgb(var(--text-primary))); cursor: pointer; transition: opacity 0.15s ease; z-index: 10; }
 .user-message-container:hover .user-message-undo-btn { opacity: 1; pointer-events: auto; }
-.user-message-undo-btn:hover { background: color-mix(in srgb, var(--input-bg) 40%, var(--vscode-editor-background)); color: var(--vscode-terminal-foreground); }
+.user-message-undo-btn:hover { background: color-mix(in srgb, var(--input-bg) 40%, rgb(var(--background))); color: rgb(var(--text-primary)); }
 .user-message-undo-btn svg { width: 14px; height: 14px; stroke-width: 2px; }
 `,
   }),
@@ -44,7 +44,7 @@ import RevertConfirmDrawer from '../../../RevertConfirmDrawer';
 import { parseAgentMessage } from '../../../../utils/agent_message.util';
 
 // ── Types ──
-import { Message, QuestionAnswer } from '../../../../types/chat/message.types';
+import { Message } from '../../../../types/chat/message.types';
 
 interface UserMessageBoxProps {
   message: Message;
@@ -374,16 +374,16 @@ const UserMessageBox: React.FC<UserMessageBoxProps> = ({
                 padding: 'var(--spacing-sm)',
                 borderRadius: '4px',
                 backgroundColor:
-                  'color-mix(in srgb, var(--vscode-button-background) 10%, transparent)',
+                  'color-mix(in srgb, rgb(var(--primary)) 10%, transparent)',
                 border:
-                  '1px solid color-mix(in srgb, var(--vscode-button-background) 20%, transparent)',
+                  '1px solid color-mix(in srgb, rgb(var(--primary)) 20%, transparent)',
               }}
             >
               <div
                 style={{
                   fontSize: '11px',
                   fontWeight: 600,
-                  color: 'var(--vscode-descriptionForeground)',
+                  color: 'rgb(var(--text-secondary))',
                   marginBottom: '8px',
                   textTransform: 'uppercase',
                   letterSpacing: '0.5px',
@@ -399,13 +399,13 @@ const UserMessageBox: React.FC<UserMessageBoxProps> = ({
                       key={qId}
                       style={{
                         fontSize: '12px',
-                        color: 'var(--vscode-foreground)',
+                        color: 'rgb(var(--text-primary))',
                         lineHeight: 1.5,
                       }}
                     >
                       <span
                         style={{
-                          color: 'var(--vscode-button-background)',
+                          color: 'rgb(var(--primary))',
                           fontWeight: 600,
                           marginRight: '6px',
                         }}
@@ -431,7 +431,7 @@ const UserMessageBox: React.FC<UserMessageBoxProps> = ({
           <div
             style={{
               fontSize: 'var(--font-size-sm)',
-              color: 'var(--primary-text)',
+              color: 'rgb(var(--text-primary))',
               lineHeight: 1.6,
               whiteSpace: 'pre-wrap',
               wordBreak: 'break-word',
@@ -454,7 +454,7 @@ const UserMessageBox: React.FC<UserMessageBoxProps> = ({
             borderRadius: '8px',
             backgroundColor: 'rgb(var(--input-background))',
             border: 'none',
-            backgroundImage: `repeating-linear-gradient(0deg, var(--vscode-descriptionForeground), var(--vscode-descriptionForeground) 5px, transparent 5px, transparent 9px), repeating-linear-gradient(90deg, var(--vscode-descriptionForeground), var(--vscode-descriptionForeground) 5px, transparent 5px, transparent 9px), repeating-linear-gradient(180deg, var(--vscode-descriptionForeground), var(--vscode-descriptionForeground) 5px, transparent 5px, transparent 9px), repeating-linear-gradient(270deg, var(--vscode-descriptionForeground), var(--vscode-descriptionForeground) 5px, transparent 5px, transparent 9px)`,
+            backgroundImage: `repeating-linear-gradient(0deg, rgb(var(--text-secondary)), rgb(var(--text-secondary)) 5px, transparent 5px, transparent 9px), repeating-linear-gradient(90deg, rgb(var(--text-secondary)), rgb(var(--text-secondary)) 5px, transparent 5px, transparent 9px), repeating-linear-gradient(180deg, rgb(var(--text-secondary)), rgb(var(--text-secondary)) 5px, transparent 5px, transparent 9px), repeating-linear-gradient(270deg, rgb(var(--text-secondary)), rgb(var(--text-secondary)) 5px, transparent 5px, transparent 9px)`,
             backgroundSize: `1.5px 100%, 100% 1.5px, 1.5px 100%, 100% 1.5px`,
             backgroundPosition: `0 0, 0 0, 100% 0, 0 100%`,
             backgroundRepeat: `no-repeat`,
@@ -502,7 +502,7 @@ const UserMessageBox: React.FC<UserMessageBoxProps> = ({
               background: 'transparent',
               border: 'none',
               outline: 'none',
-              color: 'var(--vscode-editor-foreground)',
+              color: 'rgb(var(--text-primary))',
               fontFamily: 'inherit',
               fontSize: 'var(--font-size-sm)',
               lineHeight: 1.6,
@@ -529,18 +529,18 @@ const UserMessageBox: React.FC<UserMessageBoxProps> = ({
                 borderRadius: '4px',
                 fontSize: '12px',
                 cursor: 'pointer',
-                background: 'color-mix(in srgb, var(--vscode-foreground) 8%, transparent)',
+                background: 'color-mix(in srgb, rgb(var(--text-primary)) 8%, transparent)',
                 border: 'none',
-                color: 'var(--vscode-foreground)',
+                color: 'rgb(var(--text-primary))',
                 transition: 'background 0.15s',
               }}
               onMouseEnter={(e) =>
                 (e.currentTarget.style.background =
-                  'color-mix(in srgb, var(--vscode-foreground) 14%, transparent)')
+                  'color-mix(in srgb, rgb(var(--text-primary)) 14%, transparent)')
               }
               onMouseLeave={(e) =>
                 (e.currentTarget.style.background =
-                  'color-mix(in srgb, var(--vscode-foreground) 8%, transparent)')
+                  'color-mix(in srgb, rgb(var(--text-primary)) 8%, transparent)')
               }
             >
               Cancel
@@ -557,13 +557,13 @@ const UserMessageBox: React.FC<UserMessageBoxProps> = ({
                 cursor: editValue.trim() && !checkingRevert ? 'pointer' : 'not-allowed',
                 background:
                   editValue.trim() && !checkingRevert
-                    ? 'color-mix(in srgb, var(--vscode-button-background) 22%, transparent)'
-                    : 'color-mix(in srgb, var(--vscode-button-background) 10%, transparent)',
+                    ? 'color-mix(in srgb, rgb(var(--primary)) 22%, transparent)'
+                    : 'color-mix(in srgb, rgb(var(--primary)) 10%, transparent)',
                 border: 'none',
                 color:
                   editValue.trim() && !checkingRevert
-                    ? 'var(--vscode-button-background)'
-                    : 'color-mix(in srgb, var(--vscode-button-background) 40%, transparent)',
+                    ? 'rgb(var(--primary))'
+                    : 'color-mix(in srgb, rgb(var(--primary)) 40%, transparent)',
                 fontWeight: 600,
                 opacity: editValue.trim() && !checkingRevert ? 1 : 0.6,
                 transition: 'all 0.15s',
@@ -574,12 +574,12 @@ const UserMessageBox: React.FC<UserMessageBoxProps> = ({
               onMouseEnter={(e) => {
                 if (editValue.trim() && !checkingRevert)
                   e.currentTarget.style.background =
-                    'color-mix(in srgb, var(--vscode-button-background) 30%, transparent)';
+                    'color-mix(in srgb, rgb(var(--primary)) 30%, transparent)';
               }}
               onMouseLeave={(e) => {
                 if (editValue.trim() && !checkingRevert)
                   e.currentTarget.style.background =
-                    'color-mix(in srgb, var(--vscode-button-background) 22%, transparent)';
+                    'color-mix(in srgb, rgb(var(--primary)) 22%, transparent)';
               }}
             >
               {checkingRevert ? (
@@ -635,8 +635,8 @@ const UserMessageBox: React.FC<UserMessageBoxProps> = ({
               alignItems: 'center',
               justifyContent: 'center',
               color: isCopied
-                ? 'var(--vscode-gitDecoration-addedResourceForeground, #3fb950)'
-                : 'var(--vscode-descriptionForeground)',
+                ? 'rgb(var(--success))'
+                : 'rgb(var(--text-secondary))',
               borderRadius: '4px',
               opacity: 0.7,
               transition: 'opacity 0.2s, color 0.2s',
@@ -662,7 +662,7 @@ const UserMessageBox: React.FC<UserMessageBoxProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: 'var(--vscode-descriptionForeground)',
+                color: 'rgb(var(--text-secondary))',
                 borderRadius: '4px',
                 opacity: 0.7,
                 transition: 'opacity 0.2s',
@@ -690,7 +690,7 @@ const UserMessageBox: React.FC<UserMessageBoxProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: 'var(--vscode-descriptionForeground)',
+                color: 'rgb(var(--text-secondary))',
                 borderRadius: '4px',
                 opacity: checkingRevertIcon ? 0.4 : 0.7,
                 transition: 'opacity 0.2s',
@@ -741,7 +741,7 @@ const UserMessageBox: React.FC<UserMessageBoxProps> = ({
               minWidth: 0,
               overflow: 'hidden',
               whiteSpace: 'nowrap',
-              color: 'var(--vscode-descriptionForeground)',
+              color: 'rgb(var(--text-secondary))',
               opacity: 0.4,
               userSelect: 'none',
             }}

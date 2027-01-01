@@ -13,14 +13,13 @@
  * ------------------------------------------------------------------
  */
 
-import './zen-theme.css';
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 
 // ── Components ──
 
 // CONTEXT
 import { ProjectProvider } from './context/ProjectContext';
-import { useAgentFeature, type AgentFeature } from './context/FeatureContext';
+import { useAgentFeature, AgentFeatureScope, type AgentFeature } from './context/FeatureContext';
 import {
   getProjectById,
   getWorkspaceRoot,
@@ -279,7 +278,6 @@ function AgentViewBody({
             key={currentChat.sessionId} // Force remount when sessionId changes
             currentChat={currentChat}
             onBack={handleBack}
-            feature={feature}
             onLoadConversation={handleLoadConversation}
             initialMessageData={initialMessageData}
             onClearInitialData={() => setInitialMessageData(null)}
@@ -440,20 +438,21 @@ export function AgentPanel({
                   : 'code';
               if (firstViewKeyRef.current === null) firstViewKeyRef.current = key;
               return (
-                <AgentView
-                  key={key}
-                  feature={feature}
-                  storageKey={`zen-current-conv:${key}`}
-                  isVisible={key === activeKey}
-                  initialConversationId={
-                    persistByHost
-                      ? initialConversationId
-                      : ((key === firstViewKeyRef.current ? initialConversationId : undefined) ??
-                        localStorage.getItem(`zen-current-conv:${key}`))
-                  }
-                  onConversationChange={onConversationChange}
-                  onTitleChange={onTitleChange}
-                />
+                <AgentFeatureScope key={key} feature={feature}>
+                  <AgentView
+                    feature={feature}
+                    storageKey={`zen-current-conv:${key}`}
+                    isVisible={key === activeKey}
+                    initialConversationId={
+                      persistByHost
+                        ? initialConversationId
+                        : ((key === firstViewKeyRef.current ? initialConversationId : undefined) ??
+                          localStorage.getItem(`zen-current-conv:${key}`))
+                    }
+                    onConversationChange={onConversationChange}
+                    onTitleChange={onTitleChange}
+                  />
+                </AgentFeatureScope>
               );
             })}
           </div>

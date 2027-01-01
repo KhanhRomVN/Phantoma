@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { Message } from '../../types/chat/message.types';
 import { ChatSession } from '../../types/chat/chat.types';
-import { saveConversation } from '../../services/conversation_storage.service';
+import { saveConversation } from '@renderer/widgets/Zen/shared/conversations/conversation-storage.service';
 
 interface UseConversationPersistenceProps {
   currentConversationId: string | null;

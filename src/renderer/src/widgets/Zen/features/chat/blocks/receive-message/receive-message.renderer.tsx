@@ -62,7 +62,7 @@ export const ReceiveMessageRow: React.FC<{
     .join(" · ");
   const typeColor =
     AGENT_REGISTRY[sender?.type as AgentType]?.color ??
-    "var(--vscode-descriptionForeground)";
+    "rgb(var(--text-secondary))";
 
   const [isCollapsed, setIsCollapsed] = React.useState(true);
   const canToggle = body.length > 0;
@@ -83,8 +83,8 @@ export const ReceiveMessageRow: React.FC<{
         name={getToolLabel('receive_message')}
         value={
           <>
-            <span style={{ color: "var(--secondary-text)" }}>from </span>
-            <span style={{ color: "var(--primary-text)", fontWeight: 600 }}>{senderName}</span>
+            <span style={{ color: "rgb(var(--text-secondary))" }}>from </span>
+            <span style={{ color: "rgb(var(--text-primary))", fontWeight: 600 }}>{senderName}</span>
             {sender?.type && (
               <span
                 style={{
@@ -141,7 +141,7 @@ export const ReceiveMessageRow: React.FC<{
               lineHeight: 1.55,
               whiteSpace: "pre-wrap",
               wordBreak: "break-word",
-              color: "var(--primary-text)",
+              color: "rgb(var(--text-primary))",
             }}
           >
             {body}

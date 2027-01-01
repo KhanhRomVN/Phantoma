@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { ServiceLink, ServiceTemplate } from '../../../shared/types';
 
-import { profileApi } from '@renderer/modules/Profile/profile.api';
+import { profileApi } from '@renderer/api/profile.api';
 
 interface ServiceState {
   templates: ServiceTemplate[];

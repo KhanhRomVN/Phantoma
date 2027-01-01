@@ -24,7 +24,9 @@ const WaitingIndicator: React.FC<WaitingIndicatorProps> = ({ startTime, isGenera
       setSeconds(elapsed);
     }, 500);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+    };
   }, [startTime]);
 
   return (
@@ -42,10 +44,10 @@ const WaitingIndicator: React.FC<WaitingIndicatorProps> = ({ startTime, isGenera
         style={{
           fontSize: '14px',
           fontWeight: 500,
-          color: 'var(--vscode-descriptionForeground)',
+          color: 'rgb(var(--text-secondary))',
           // Hiệu ứng sweep gradient
           background:
-            'linear-gradient(90deg, var(--vscode-descriptionForeground) 0%, var(--vscode-editor-foreground) 50%, var(--vscode-descriptionForeground) 100%)',
+            'linear-gradient(90deg, rgb(var(--text-secondary)) 0%, rgb(var(--text-primary)) 50%, rgb(var(--text-secondary)) 100%)',
           backgroundSize: '200% auto',
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',

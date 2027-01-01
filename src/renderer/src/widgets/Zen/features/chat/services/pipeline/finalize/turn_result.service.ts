@@ -12,7 +12,10 @@
 
 import type React from 'react';
 import { type Message } from '../../../types/chat/message.types';
-import { DEFAULT_TOOL_FORMAT, type ToolFormat } from '@renderer/widgets/Zen/features/chat/types/tool/tool_format.types';
+import {
+  DEFAULT_TOOL_FORMAT,
+  type ToolFormat,
+} from '@renderer/widgets/Zen/features/chat/types/tool/tool_format.types';
 import { extractConversationTitle } from '../../../blocks/conversation-title/conversation-title.parser';
 import { persistTurn } from './turn_persist.service';
 import { MAX_NO_TAG_RETRY } from '../../../constants/chat-retry.constants';
@@ -49,16 +52,17 @@ export const mergeParsedResult = (
 ): Message[] =>
   messages.map((m) => {
     if (m.id !== assistantMessageId) return m;
-    const { parseDebugInfo } = assistantMessage;
+    const { parseDebugInfo, usage, token_usage, rawResponse } = assistantMessage;
+    const merged = { ...m, parseDebugInfo, usage, token_usage, rawResponse };
     return hasParsingError
-      ? { ...m, content: assistantMessage.content, isError: true, parseDebugInfo }
-      : { ...m, parsed: assistantMessage.parsed, parseDebugInfo };
+      ? { ...merged, content: assistantMessage.content, isError: true }
+      : { ...merged, parsed: assistantMessage.parsed };
   });
 
 interface ApplyStreamResultParams {
   assistantMessage: Message;
   assistantMessageId: string;
-  mcpToolCalls: NonNullable<Message["mcpToolCalls"]>;
+  mcpToolCalls: NonNullable<Message['mcpToolCalls']>;
   parsedContent: string;
   backendConversationId: string | null | undefined;
   chatUuid: string;
@@ -91,10 +95,7 @@ export const applyStreamResult = ({
   if (backendConversationId) {
     backendConversationIdRef.current = backendConversationId;
     try {
-      sessionStorage.setItem(
-        `zen-backend-conv:${chatUuid}`,
-        backendConversationId,
-      );
+      sessionStorage.setItem(`zen-backend-conv:${chatUuid}`, backendConversationId);
     } catch {}
   }
 };
@@ -125,12 +126,7 @@ export const saveAndParseTurn = ({
     toolFormat ?? DEFAULT_TOOL_FORMAT,
   );
   setMessages((prev) =>
-    mergeParsedResult(
-      prev,
-      assistantMessage.id,
-      assistantMessage,
-      hasParsingError,
-    ),
+    mergeParsedResult(prev, assistantMessage.id, assistantMessage, hasParsingError),
   );
 
   const conversationTitle = extractConversationTitle(parsed);
@@ -143,8 +139,7 @@ export const saveAndParseTurn = ({
   void firstSave.then(() =>
     persistTurn({
       ...turn,
-      backendConversationId:
-        backendConversationId || backendConversationIdRef.current,
+      backendConversationId: backendConversationId || backendConversationIdRef.current,
       title: conversationTitle,
     }),
   );
@@ -222,8 +217,6 @@ export const parseAssistantMessage = (
     // Parse rawResponse (includes thinking) instead of content
     const contentToParse = assistantMessage.rawResponse || assistantMessage.content;
     parsed = parseAIResponse(contentToParse, toolFormat);
-    // Bạn có thể xóa dòng này nếu chắc chắn không còn cần nữa
-    console.log('[ZenToolParse] turn', { toolFormat, actions: parsed.actions.map((a: any) => a.type), blocks: parsed.contentBlocks.map((b: any) => b.type), head: contentToParse?.slice(0, 60) });
     assistantMessage.parsed = parsed;
     assistantMessage.parseDebugInfo = buildParseDebugInfo(parsed);
     return { parsed, hasParsingError: false };
@@ -254,14 +247,12 @@ export const parseAssistantMessage = (
 export const buildParseDebugInfo = (parsed: any) => {
   const actions = parsed.actions.map((action: ToolAction, index: number) => {
     const hasError = action.isError || action.errorMessage;
-    const status = hasError ? "error" : "success";
-    const extractedParams = Object.entries(action.params).map(
-      ([name, value]) => ({
-        name,
-        found: value !== undefined && value !== null && value !== "",
-        length: typeof value === "string" ? value.length : undefined,
-      }),
-    );
+    const status = hasError ? 'error' : 'success';
+    const extractedParams = Object.entries(action.params).map(([name, value]) => ({
+      name,
+      found: value !== undefined && value !== null && value !== '',
+      length: typeof value === 'string' ? value.length : undefined,
+    }));
     return {
       index,
       type: action.type,
@@ -273,18 +264,15 @@ export const buildParseDebugInfo = (parsed: any) => {
     };
   });
 
-  const contentBlockStats = parsed.contentBlocks.reduce(
-    (acc: any, block: any) => {
-      acc[block.type] = (acc[block.type] || 0) + 1;
-      return acc;
-    },
-    {},
-  );
+  const contentBlockStats = parsed.contentBlocks.reduce((acc: any, block: any) => {
+    acc[block.type] = (acc[block.type] || 0) + 1;
+    return acc;
+  }, {});
 
   return {
     totalActions: parsed.actions.length,
-    successfulActions: actions.filter((a: any) => a.status === "success").length,
-    failedActions: actions.filter((a: any) => a.status === "error").length,
+    successfulActions: actions.filter((a: any) => a.status === 'success').length,
+    failedActions: actions.filter((a: any) => a.status === 'error').length,
     actions,
     contentBlocks: parsed.contentBlocks.map((block: any, index: number) => ({
       index,

@@ -11,7 +11,7 @@
 
 import { useCallback, useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { Question, QuestionAnswer } from '../../types/chat/message.types';
-import { saveConversation } from '../../services/conversation_storage.service';
+import { saveConversation } from '@renderer/widgets/Zen/shared/conversations/conversation-storage.service';
 import { formatQuestionAnswerPrompt } from '../../blocks/question/question-answer-formatter';
 
 interface UseQuestionAnswerParams {

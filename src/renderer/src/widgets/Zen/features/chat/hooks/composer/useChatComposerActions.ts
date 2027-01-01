@@ -1,8 +1,8 @@
-import React, { useRef, useCallback, useEffect, useState } from 'react';
+import React, { useRef, useCallback, useEffect } from 'react';
 import { Message } from '../../types/chat/message.types';
 import { ChatSession } from '../../types/chat/chat.types';
 import { extensionService } from '@renderer/widgets/Zen/shared/platform/extension.service';
-import { saveConversation } from '../../services/conversation_storage.service';
+import { saveConversation } from '@renderer/widgets/Zen/shared/conversations/conversation-storage.service';
 
 interface UseChatComposerActionsProps {
   message: string;
@@ -12,7 +12,7 @@ interface UseChatComposerActionsProps {
   invalidExternalFiles: any[];
   currentModelRef: React.MutableRefObject<any>;
   currentAccountRef: React.MutableRefObject<any>;
-  textareaRef: React.RefObject<HTMLTextAreaElement>;
+  textareaRef: React.RefObject<HTMLTextAreaElement | null>;
   clearDraft: () => void;
   clearFiles: () => void;
   clearAttachedItems: () => void;

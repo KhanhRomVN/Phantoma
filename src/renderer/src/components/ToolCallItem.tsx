@@ -37,7 +37,7 @@ const TOOL_ROW_CSS = `
 .tr-name { flex-shrink: 0; font-weight: 500; color: inherit; }
 .tr-val { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
 .tr-val img { width: 14px; height: 14px; flex-shrink: 0; }
-.tr-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--vscode-editor-font-family, monospace); font-size: 11px; opacity: .9; color: inherit; }
+.tr-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: monospace; font-size: 11px; opacity: .9; color: inherit; }
 .tr-value.link { cursor: pointer; }
 .tr-value.link:hover { text-decoration: underline; }
 .tr-trail { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; }

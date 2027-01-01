@@ -170,7 +170,7 @@ const TargetCard = memo(function TargetCard({
             isCardDisabled
               ? 'opacity-50 cursor-not-allowed'
               : isSelected
-                ? 'bg-card-background cursor-pointer'
+                ? 'bg-primary/15 ring-1 ring-inset ring-primary/50 cursor-pointer before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-primary'
                 : 'hover:bg-card-background cursor-pointer',
           )}
         >

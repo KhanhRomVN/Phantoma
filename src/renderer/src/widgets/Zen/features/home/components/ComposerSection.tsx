@@ -10,7 +10,7 @@ import { useWorkflowAgentSync } from '@renderer/widgets/Zen/features/chat/hooks/
 import { useSettings } from '@renderer/widgets/Zen/context/SettingsContext';
 import { useModelAccount } from '@renderer/widgets/Zen/shared/hooks/useModelAccount';
 import { useToolFormatSettings } from '@renderer/widgets/Zen/shared/hooks/useToolFormatSettings';
-import { useFileHandling } from '@renderer/widgets/Zen/shared/files/useFileHandling';
+import { useFileHandling } from '@renderer/widgets/Zen/shared/hooks/useFileHandling';
 import FilesPreviews from '../../composer/components/FilesPreviews';
 import Composer from '../../composer/Composer';
 import { useMcpHeartbeat } from '../hooks/useMcpHeartbeat';
@@ -205,8 +205,7 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
     email: currentAccount?.email,
     enabled: shouldRunHeartbeat,
     onLost: () => {
-      console.warn('[ComposerSection] MCP session lost, clearing account');
-      setCurrentAccount(null);
+      console.warn('[ComposerSection] MCP session lost');
     },
   });
 
@@ -327,7 +326,7 @@ const ComposerSection: React.FC<ComposerSectionProps> = ({ folderPath, onSendMes
           isHistoryMode={false}
           uploadedFiles={uploadedFiles}
           attachedItems={attachedItems}
-          textareaRef={textareaRef as React.RefObject<HTMLTextAreaElement>}
+          textareaRef={textareaRef as React.RefObject<HTMLTextAreaElement | null>}
           handleTextareaChange={handleTextareaChange}
           handleKeyDown={noop}
           handlePaste={handlePaste}

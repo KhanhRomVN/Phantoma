@@ -5,7 +5,7 @@
  * Quản lý cấu hình API của chat: URL backend và danh sách provider.
  *
  * Main features:
- * - Lấy URL AIWeb2API từ Gateway (useBackendUrl)
+ * - Lấy URL AIWeb2API từ Gateway (useAiweb2apiUrl)
  * - Tải danh sách provider từ /v1/providers và đồng bộ connection type
  * - Trả về apiUrl, isApiUrlReady, providers cùng các setter
  * ------------------------------------------------------------------
@@ -16,7 +16,7 @@
 import { useState, useEffect } from 'react';
 
 // ── Hooks ──
-import { useBackendUrl } from '@renderer/widgets/Zen/shared/hooks/useBackendUrl';
+import { useAiweb2apiUrl } from '@renderer/api/aiweb2api.api';
 
 // ── Stores ──
 import { ProviderConnectionTypeStore } from '../../stores/provider_connection_type.store';
@@ -24,7 +24,7 @@ import { ProviderConnectionTypeStore } from '../../stores/provider_connection_ty
 // ─── Hook ───────────────────────────────────────────────────────────────
 export const useApiConfiguration = () => {
   // ── State ──
-  const apiUrl = useBackendUrl();
+  const apiUrl = useAiweb2apiUrl();
   const isApiUrlReady = Boolean(apiUrl);
   const [providers, setProviders] = useState<any[]>([]);
 

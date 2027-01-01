@@ -11,7 +11,7 @@ import { BaseRendererProps } from '@renderer/widgets/Zen/features/chat/types/too
 import { getFileIconPath } from '@renderer/utils/file-icon';
 
 // ── Components ──
-import { ToolRow } from '@renderer/modules/Code/agent/tools/shared/tool-row';
+import { ToolRow } from '@renderer/components/ToolCallItem';
 import ErrorBlock from '@renderer/widgets/Zen/features/chat/blocks/error/ErrorBlock';
 
 export const GetSourceDetailRenderer: React.FC<BaseRendererProps> = ({

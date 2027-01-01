@@ -118,7 +118,7 @@ export function getPanelMeta(
 }
 
 /** Panel types offered by the "+" dropdown. */
-const ADD_MENU_TYPES: PanelType[] = ['terminal', 'website', 'agent'];
+const ADD_MENU_TYPES: PanelType[] = ['terminal', 'agent'];
 
 // ─── Tab ──────────────────────────────────────────────────────────────
 

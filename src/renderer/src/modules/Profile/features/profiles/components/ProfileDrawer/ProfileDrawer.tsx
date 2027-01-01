@@ -31,7 +31,7 @@ import { ProfileStatusBadge } from '../ProfileStatusBadge';
 import { SyncBadge } from '../../../../shared/components/SyncBadge';
 import { TONE_CLASS } from '../../../../shared/constants/tone.constants';
 import { PROFILE_STATUS, PROFILE_STATUS_ORDER } from '../../constants/profile-status.constants';
-import { profileApi } from '@renderer/modules/Profile/profile.api';
+import { profileApi } from '@renderer/api/profile.api';
 import { toastService } from '@renderer/components/ui/Toast';
 import type { Tone } from '../../../../shared/types/ui.types';
 

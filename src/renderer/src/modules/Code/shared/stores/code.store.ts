@@ -36,7 +36,7 @@ import type { MCP, MCPInput } from '../types/mcp.types';
 // ─── Interfaces ────────────────────────────────────────────────────────
 import type { BranchInfo } from '../../features/projects/types/session.types';
 import { useBranchScopeStore } from './branch-scope.store';
-import { codeApi, type CodeProject } from '@renderer/modules/Code/code.api';
+import { codeApi, type CodeProject } from '@renderer/api/code.api';
 import type { PanelType } from '../utils/workspace-layout.util';
 
 // ─── Workspace Panel Types (Persisted) ────────────────────────────────

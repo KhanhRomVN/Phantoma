@@ -30,8 +30,8 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 
-import { codeApi } from '@renderer/modules/Code/code.api';
-import { getCodeServiceUrl } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
+import { getCodeServiceUrl } from '@renderer/api/code.api';
 
 // ─── Interfaces ─────────────────────────────────────────────────────────
 interface WatchedFile {

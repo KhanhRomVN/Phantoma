@@ -82,7 +82,6 @@ export const parseAIResponseXml = (content: string): ParsedResponse => {
     // 1. Try to find complete (closed) tags first using backtick-aware search
     for (const toolName of toolPatterns) {
       // Find opening tag
-      const openTag = `<${toolName}`;
       const openRegex = new RegExp(`<${toolName}(?:\\s+[^>]*)?>`, "i");
       const openMatch = openRegex.exec(str);
 
@@ -218,7 +217,7 @@ export const parseAIResponseXml = (content: string): ParsedResponse => {
               pushTextOrCodeBlocks("markdown", parseMarkdown(preText));
             }
 
-            const qBlock = TOOL_REGISTRY.question.fromXml(
+            const qBlock = TOOL_REGISTRY.question.fromXml!(
               questionMatch[1],
               questionRaw,
             );

@@ -9,7 +9,7 @@ import { ModalHeader } from '@renderer/components/ui/Modal/ModalHeader';
 import { ModalBody } from '@renderer/components/ui/Modal/ModalBody';
 import { ModalFooter } from '@renderer/components/ui/Modal/ModalFooter';
 import { TONE_CLASS } from '../../../../shared/constants/tone.constants';
-import { profileApi } from '@renderer/modules/Profile/profile.api';
+import { profileApi } from '@renderer/api/profile.api';
 import { type SourcePreview } from '../../../../shared/types';
 import { CANCEL_BTN, CONFIRM_BTN, Field, InputField } from '../../../../shared/components/FormBits';
 import { SourceMode, View, StatusTone, SourceModalProps } from './source-modal.types';

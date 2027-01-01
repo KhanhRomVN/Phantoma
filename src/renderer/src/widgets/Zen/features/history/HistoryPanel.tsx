@@ -21,8 +21,8 @@ import { useConversationHistory } from './hooks/useConversationHistory';
 import { getDateLabel } from './utils/history.utils';
 import { Drawer, DrawerBody } from '@renderer/components/ui/Drawer';
 import { $ } from '@renderer/utils/color';
-import { type NavTarget } from '../../shared/components/NavPanelHeader';
-import NavPanelHeader from '../../shared/components/NavPanelHeader';
+import { type NavTarget } from '../../shared/components/PanelNavBar';
+import PanelNavBar from '../../shared/components/PanelNavBar';
 
 export interface HistoryPanelProps {
   isOpen: boolean;
@@ -72,7 +72,7 @@ const HistoryPanel: React.FC<HistoryPanelProps> = ({
 
   return (
     <Drawer isOpen={isOpen} onClose={onClose} height="100%" strategy="absolute" showHandle={false}>
-      <NavPanelHeader
+      <PanelNavBar
         title="History"
         description="Browse and manage your conversation history"
         maxWidth={680}

@@ -38,11 +38,9 @@ export class PromptBuilder {
       isReq1,
       skipFirstRequestLogic,
       aiLanguage,
-      treeView,
       files,
       systemPromptMode,
       promptLengthMode,
-      useSkillEnabled,
       providerId,
       toolFormat,
       workflowAgentId,
@@ -100,6 +98,26 @@ export class PromptBuilder {
     return promptPayload.trim();
   }
 
+  static async buildSystemPromptText(
+    options: Pick<
+      PromptBuilderOptions,
+      | "aiLanguage"
+      | "systemPromptMode"
+      | "promptLengthMode"
+      | "toolFormat"
+      | "providerId"
+      | "workflowAgentId"
+    >,
+  ): Promise<string> {
+    const prompt = await this.buildPrompt({
+      ...options,
+      content: "",
+      isReq1: true,
+      skipFirstRequestLogic: true,
+    } as PromptBuilderOptions);
+    return prompt;
+  }
+
   private static async buildSystemPrompt(
     aiLanguage: string,
     systemPromptMode?: SystemPromptMode,
@@ -150,7 +168,7 @@ export class PromptBuilder {
       });
       if (!agentPrompt || AGENT_REGISTRY[workflowAgentId].skipSkills)
         return agentPrompt;
-      return `${agentPrompt}${await this.buildSkillsSection(systemInfo.homeDir)}`;
+      return `${agentPrompt}${await this.buildSkillsSection()}`;
     }
 
     if (promptLengthMode === "none") return "";
@@ -172,7 +190,7 @@ export class PromptBuilder {
 
     if (!systemPrompt) return systemPrompt;
 
-    const skillsSection = await this.buildSkillsSection(systemInfo.homeDir);
+    const skillsSection = await this.buildSkillsSection();
     return `${systemPrompt}${skillsSection}`;
   }
 
@@ -180,7 +198,7 @@ export class PromptBuilder {
    * Tạo section "Available Skills" từ các skill đã cài trong ~/.khanhromvn-zen/skills.
    * Trả về chuỗi rỗng nếu chưa cài skill nào hoặc đọc danh sách thất bại.
    */
-  private static async buildSkillsSection(homeDir: string): Promise<string> {
+  private static async buildSkillsSection(): Promise<string> {
     try {
       const skills = (await listInstalledSkills()).filter((s) => !!s.slug);
       if (skills.length === 0) return "";

@@ -33,7 +33,7 @@ import { createElement, lazy, Suspense, type ComponentProps } from "react";
 import { getZenModules } from "./module.registry";
 
 // ── Types ──
-import type { AgentType, WorkflowAgent } from "../types/agent/agents.types";
+import type { AgentType } from "../types/agent/agents.types";
 import { ORCHESTRATOR_AGENT } from "../types/agent/agents.types";
 import type {
   SystemPromptMode,

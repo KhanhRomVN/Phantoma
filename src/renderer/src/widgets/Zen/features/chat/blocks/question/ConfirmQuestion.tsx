@@ -42,9 +42,9 @@ const ConfirmQuestion: React.FC<ConfirmQuestionProps> = ({
   const isDisabled = disabled || isAllAnswered;
   const selected = selectedValue;
   const greenColor =
-    "var(--vscode-gitDecoration-addedResourceForeground, #3fb950)";
+    "rgb(var(--success))";
   const redColor =
-    "var(--vscode-gitDecoration-deletedResourceForeground, #f85149)";
+    "rgb(var(--error))";
 
   const renderOptionBar = (
     value: boolean,
@@ -54,7 +54,7 @@ const ConfirmQuestion: React.FC<ConfirmQuestionProps> = ({
   ) => {
     const borderColor = isSelected
       ? color
-      : "var(--vscode-descriptionForeground)";
+      : "rgb(var(--text-secondary))";
     const bgColor = isSelected
       ? `color-mix(in srgb, ${color} 20%, transparent)`
       : "transparent";
@@ -76,7 +76,7 @@ const ConfirmQuestion: React.FC<ConfirmQuestionProps> = ({
           cursor: isDisabled ? "default" : "pointer",
           fontSize: "13px",
           fontWeight: isSelected ? 600 : 400,
-          color: isSelected ? color : "var(--vscode-foreground)",
+          color: isSelected ? color : "rgb(var(--text-primary))",
           transition: "all 0.15s ease",
           opacity: 1,
           width: "100%",
@@ -84,17 +84,17 @@ const ConfirmQuestion: React.FC<ConfirmQuestionProps> = ({
         onMouseEnter={(e) => {
           if (!isDisabled && !isSelected) {
             e.currentTarget.style.borderLeftColor =
-              "var(--vscode-descriptionForeground)";
-            e.currentTarget.style.color = "var(--vscode-foreground)";
+              "rgb(var(--text-secondary))";
+            e.currentTarget.style.color = "rgb(var(--text-primary))";
             e.currentTarget.style.backgroundColor =
-              "color-mix(in srgb, var(--vscode-descriptionForeground) 10%, transparent)";
+              "color-mix(in srgb, rgb(var(--text-secondary)) 10%, transparent)";
           }
         }}
         onMouseLeave={(e) => {
           if (!isDisabled && !isSelected) {
             e.currentTarget.style.borderLeftColor =
-              "var(--vscode-descriptionForeground)";
-            e.currentTarget.style.color = "var(--vscode-foreground)";
+              "rgb(var(--text-secondary))";
+            e.currentTarget.style.color = "rgb(var(--text-primary))";
             e.currentTarget.style.backgroundColor = "transparent";
           }
         }}
@@ -125,9 +125,9 @@ const ConfirmQuestion: React.FC<ConfirmQuestionProps> = ({
           display: "flex",
           alignItems: "center",
           padding: "8px 16px",
-          borderLeft: `3px solid ${customValue.trim() ? "var(--vscode-button-background)" : "var(--vscode-descriptionForeground)"}`,
+          borderLeft: `3px solid ${customValue.trim() ? "rgb(var(--primary))" : "rgb(var(--text-secondary))"}`,
           backgroundColor: customValue.trim()
-            ? "color-mix(in srgb, var(--vscode-button-background) 20%, transparent)"
+            ? "color-mix(in srgb, rgb(var(--primary)) 20%, transparent)"
             : "transparent",
           transition: "all 0.15s ease",
           cursor: "pointer",
@@ -135,15 +135,15 @@ const ConfirmQuestion: React.FC<ConfirmQuestionProps> = ({
         onMouseEnter={(e) => {
           if (!isDisabled && !customValue.trim()) {
             e.currentTarget.style.borderLeftColor =
-              "var(--vscode-descriptionForeground)";
+              "rgb(var(--text-secondary))";
             e.currentTarget.style.backgroundColor =
-              "color-mix(in srgb, var(--vscode-descriptionForeground) 10%, transparent)";
+              "color-mix(in srgb, rgb(var(--text-secondary)) 10%, transparent)";
           }
         }}
         onMouseLeave={(e) => {
           if (!isDisabled && !customValue.trim()) {
             e.currentTarget.style.borderLeftColor =
-              "var(--vscode-descriptionForeground)";
+              "rgb(var(--text-secondary))";
             e.currentTarget.style.backgroundColor = "transparent";
           }
         }}
@@ -164,7 +164,7 @@ const ConfirmQuestion: React.FC<ConfirmQuestionProps> = ({
             flex: 1,
             padding: "0px",
             backgroundColor: "transparent",
-            color: "var(--vscode-foreground)",
+            color: "rgb(var(--text-primary))",
             border: "none",
             outline: "none",
             fontSize: "13px",

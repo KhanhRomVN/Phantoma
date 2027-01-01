@@ -46,6 +46,18 @@ const FeatureContext = createContext<FeatureContextValue>({
 // ── Hooks ──
 export const useAgentFeature = () => useContext(FeatureContext);
 
+export const AgentFeatureScope: React.FC<{ feature: AgentFeature; children: React.ReactNode }> = ({
+  feature,
+  children,
+}) => {
+  const value = useContext(FeatureContext);
+  return (
+    <FeatureContext.Provider value={{ ...value, activeFeature: feature }}>
+      {children}
+    </FeatureContext.Provider>
+  );
+};
+
 // ── Components ──
 export const FeatureProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [activeFeature, setActiveFeature] = useState<AgentFeature>(null);

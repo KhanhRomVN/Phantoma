@@ -11,11 +11,11 @@
 import { app, utilityProcess, UtilityProcess } from 'electron';
 import crypto from 'crypto';
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
+import { findCore } from '../utils/gateway-register';
 
 const DEV_GRANT_SECRET = 'phantoma-dev-grant-secret-3f9a1c7e5b2d4086';
-const DISCOVERY_FILE = path.join(os.homedir(), '.phantoma', 'gateway.json');
+
 
 // ASSUMED: Lazy initialization để tránh lỗi khi app chưa ready
 let grantSecret: string | null = null;
@@ -24,7 +24,7 @@ export const getGrantSecret = (): string =>
     process.env.CODE_GRANT_SECRET || (app.isPackaged ? crypto.randomBytes(32).toString('hex') : DEV_GRANT_SECRET));
 
 const children = new Map<string, UtilityProcess>();
-let gatewayUrl: string | null = null;
+let coreUrl: string | null = null;
 
 const servicesRoot = (): string => path.join(process.resourcesPath, 'services');
 
@@ -70,29 +70,41 @@ export async function startShellServer(timeoutMs = 15000): Promise<void> {
   if (app.isPackaged) spawnService('core');
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    try {
-      const url: string = JSON.parse(fs.readFileSync(DISCOVERY_FILE, 'utf8')).url;
-      const res = await fetch(`${url}/health`, { signal: AbortSignal.timeout(1000) });
-      if (res.ok) {
-        gatewayUrl = url;
-        process.env.GATEWAY_URL = url;
-        spawnAllServices();
-        return;
-      }
-    } catch {
-      // core chưa sẵn sàng
+    const url = await findCore();
+    if (url) {
+      coreUrl = url;
+      process.env.GATEWAY_URL = url;
+      spawnAllServices();
+      return;
     }
     await new Promise((r) => setTimeout(r, 300));
   }
-  throw new Error('[ServerSpawner] Gateway health check failed');
+  throw new Error('[ServerSpawner] phantoma-core health check failed');
+}
+
+/** Tìm gateway liên tục, kể cả khi core bật muộn hoặc khởi động lại. */
+export async function watchCore(intervalMs = 3000): Promise<void> {
+  let warned = false;
+  for (;;) {
+    if (!coreUrl || (await findCore()) !== coreUrl) {
+      try {
+        await startShellServer();
+        warned = false;
+      } catch (error) {
+        if (!warned) console.warn('[ServerSpawner] phantoma-core not found, retrying', error);
+        warned = true;
+      }
+    }
+    await new Promise((r) => setTimeout(r, intervalMs));
+  }
 }
 
 export async function getServiceUrls(): Promise<Record<string, string>> {
-  if (!gatewayUrl) return {};
+  if (!coreUrl) return {};
   try {
-    const res = await fetch(`${gatewayUrl}/api/v1/gateway/services`, { signal: AbortSignal.timeout(3000) });
+    const res = await fetch(`${coreUrl}/api/v1/gateway/services`, { signal: AbortSignal.timeout(3000) });
     const body = (await res.json()) as { data: { service: string; port: number }[] };
-    const urls: Record<string, string> = { gateway: gatewayUrl };
+    const urls: Record<string, string> = { gateway: coreUrl };
     for (const { service, port } of body.data) {
       const name = service === 'aiweb2api' ? service : /^phantoma-(code|emulate|kitsu|profile|proxy|recon)/.exec(service)?.[1];
       if (name) urls[name] = `http://127.0.0.1:${port}`;
@@ -107,7 +119,7 @@ export async function getServiceUrls(): Promise<Record<string, string>> {
 export async function startService(name: string, timeoutMs = 15000): Promise<string> {
   let url = (await getServiceUrls())[name];
   if (url) return url;
-  if (gatewayUrl) spawnAllServices();
+  if (coreUrl) spawnAllServices();
   const deadline = Date.now() + (app.isPackaged ? timeoutMs : 0);
   while (!url && Date.now() < deadline) {
     await new Promise((r) => setTimeout(r, 300));

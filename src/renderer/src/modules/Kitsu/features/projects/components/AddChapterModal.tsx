@@ -14,9 +14,8 @@ import { Fld } from '../../../shared/components/inputs/Field';
 import { RawImageGrid, fileName, type RawImage } from './RawImageGrid';
 import { ChapterDialogDock, ChapterDialogHead } from './ChapterDialogChrome';
 import { ImageProcessPanel } from './ImageProcessPanel';
-import { pad } from '../../../shared/utils/format';
 import { uid } from '../../../shared/utils/ids';
-import { kitsuApi } from '../../../kitsu.api';
+import { kitsuApi } from '@renderer/api/kitsu.api';
 
 type Props = {
   app: KitsuApp;

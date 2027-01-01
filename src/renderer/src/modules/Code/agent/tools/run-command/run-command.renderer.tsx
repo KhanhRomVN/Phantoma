@@ -23,7 +23,7 @@ import { getToolLabel } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { getFolderIconPath } from '@renderer/utils/file-icon';
 
 // ── Components ──
-import { ToolRow } from '../shared/tool-row';
+import { ToolRow } from '@renderer/components/ToolCallItem';
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { ToolAction } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import {

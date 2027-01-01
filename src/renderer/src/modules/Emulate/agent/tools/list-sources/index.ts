@@ -15,3 +15,4 @@
 export * from './list-sources.executor';
 export * from './list-sources.parser';
 export * from './list-sources.renderer';
+export type { ListSourcesParams } from './list-sources.executor';

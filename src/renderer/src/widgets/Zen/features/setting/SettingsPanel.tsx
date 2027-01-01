@@ -18,8 +18,8 @@ import { $ } from '@renderer/utils/color';
 import GeneralSettings from './components/GeneralSettings';
 import FeatureSettings from './components/FeatureSettings';
 import AboutSettings from './components/AboutSettings';
-import { type NavTarget } from '../../shared/components/NavPanelHeader';
-import NavPanelHeader from '../../shared/components/NavPanelHeader';
+import { type NavTarget } from '../../shared/components/PanelNavBar';
+import PanelNavBar from '../../shared/components/PanelNavBar';
 
 const TABS = [
   { id: 'General', label: 'General', icon: SlidersHorizontal, colorVar: '--blue' },
@@ -62,7 +62,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose, onNaviga
 
   return (
     <Drawer isOpen={isOpen} onClose={onClose} height="100%" strategy="absolute" showHandle={false}>
-      <NavPanelHeader
+      <PanelNavBar
         title="Zen Settings"
         description="Configure Zen extension settings"
         maxWidth={680}

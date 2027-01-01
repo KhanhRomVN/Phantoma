@@ -108,7 +108,7 @@ const MultiChoiceQuestion: React.FC<MultiChoiceQuestionProps> = ({
             flex: 1,
             padding: "2px 8px",
             backgroundColor: "transparent",
-            color: "var(--vscode-foreground)",
+            color: "rgb(var(--text-primary))",
             border: "none",
             fontSize: "13px",
             fontFamily: "inherit",

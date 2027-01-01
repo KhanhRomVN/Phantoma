@@ -17,7 +17,7 @@ import {
   type StatusInfo,
 } from '../types/pull-request.types';
 import { BTN } from '../utils/pull-request.util';
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 interface PullRequestPanelProps {
   projectPath: string;

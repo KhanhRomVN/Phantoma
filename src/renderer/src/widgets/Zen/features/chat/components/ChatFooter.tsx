@@ -43,14 +43,14 @@ interface ChatFooterProps {
   isHistoryMode: boolean;
   uploadedFiles: any[];
   attachedItems: any[];
-  textareaRef: React.RefObject<HTMLTextAreaElement>;
+  textareaRef: React.RefObject<HTMLTextAreaElement | null>;
   handleTextareaChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   handleKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
   handlePaste: (e: React.ClipboardEvent<HTMLTextAreaElement>) => void;
   handleDragOver: (e: React.DragEvent) => void;
   handleDrop: (e: React.DragEvent) => void;
   handleFileSelect: (accept?: string, textOnly?: boolean) => void;
-  fileInputRef: React.RefObject<HTMLInputElement>;
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
   onOpenProjectStructure: () => void;
   showChangesDropdown: boolean;
   setShowChangesDropdown: (value: boolean) => void;
@@ -74,7 +74,7 @@ interface ChatFooterProps {
   removeAttachedItem: (id: string) => void;
   onOpenImage: (file: any) => void;
   removeFile: (id: string) => void;
-  externalFileInputRef: React.RefObject<HTMLInputElement>;
+  externalFileInputRef: React.RefObject<HTMLInputElement | null>;
   handleExternalFileInputChange: (
     e: React.ChangeEvent<HTMLInputElement>,
   ) => void;
@@ -145,17 +145,6 @@ const ChatFooterView: React.FC<ChatFooterProps> = ({
   queuedSlot,
 }) => {
   // ── Refs ──
-
-  // ── Derived ─
-  const responseRange = React.useMemo(() => {
-    // Count all assistant responses
-    const assistantResponses = messages.filter((m) => m.role === "assistant");
-    const totalResponses = assistantResponses.length;
-
-    if (totalResponses === 0) return null;
-
-    return { start: 1, end: totalResponses };
-  }, [messages]);
 
   // ── Render ──
   return (

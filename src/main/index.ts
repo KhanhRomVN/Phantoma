@@ -13,7 +13,7 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Electron ──
-import { app, dialog } from 'electron';
+import { app } from 'electron';
 
 // ── External ──
 // Removed @electron-toolkit/utils due to initialization error in dev mode
@@ -28,7 +28,7 @@ setupLogger();
 
 // Import core modules
 import { windowManager } from './core/window/WindowManager';
-import { startShellServer, stopServers } from './services/server-spawner';
+import { watchCore, stopServers } from './services/server-spawner';
 
 // Import IPC handlers
 import { setupDialogHandlers } from './ipc/app/dialog.handlers';
@@ -88,13 +88,8 @@ setupAIWeb2APIHandlers();
 
 
   // Packaged build: spawn shell server (emulate starts on-demand)
-  startShellServer()
-    .then(() => windowManager.createMainWindow())
-    .catch((err) => {
-      logger.error('[Main] startShellServer failed:', err);
-      dialog.showErrorBox('Phantoma', 'Gateway health check failed. The application will close.');
-      app.quit();
-    });
+  windowManager.createMainWindow();
+  void watchCore();
 
   let cleanedUp = false;
   app.on('before-quit', (event) => {

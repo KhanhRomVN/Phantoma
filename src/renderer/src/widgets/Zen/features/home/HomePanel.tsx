@@ -15,7 +15,7 @@ import ComposerSection, { type SendOverrides } from './components/ComposerSectio
 import { useDashboardData } from './hooks/useDashboardData';
 import { useRecentConversations } from './hooks/useRecentConversations';
 import { useZenUpdate } from './hooks/useZenUpdate';
-import { AgentNavBadge, type NavTarget } from '../../shared/components/NavPanelHeader';
+import { AgentNavBadge, type NavTarget } from '../../shared/components/PanelNavBar';
 import { useSettings } from '../../context/SettingsContext';
 
 interface HomePanelProps {

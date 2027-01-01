@@ -42,8 +42,8 @@ const LegacyOptionsQuestion: React.FC<LegacyOptionsQuestionProps> = ({
   const legacySelected = selectedOption || null;
   const legacyAnswered = !!selectedOption;
   const statusColor = legacyAnswered
-    ? "var(--vscode-gitDecoration-addedResourceForeground, #3fb950)"
-    : "var(--vscode-descriptionForeground)";
+    ? "rgb(var(--success))"
+    : "rgb(var(--text-secondary))";
 
   return (
     <div style={wrapperStyle}>
@@ -143,7 +143,7 @@ const LegacyOptionsQuestion: React.FC<LegacyOptionsQuestionProps> = ({
             style={{
               fontSize: "13px",
               fontWeight: 500,
-              color: "var(--vscode-foreground)",
+              color: "rgb(var(--text-primary))",
               marginBottom: "8px",
             }}
           >
@@ -160,14 +160,14 @@ const LegacyOptionsQuestion: React.FC<LegacyOptionsQuestionProps> = ({
                 padding: "6px 12px",
                 backgroundColor:
                   legacySelected === option
-                    ? "var(--vscode-button-background)"
+                    ? "rgb(var(--primary))"
                     : "transparent",
                 color:
                   legacySelected === option
-                    ? "var(--vscode-button-foreground)"
-                    : "var(--vscode-foreground)",
+                    ? "#fff"
+                    : "rgb(var(--text-primary))",
                 border: "none",
-                borderLeft: `3px solid ${legacySelected === option ? "var(--vscode-button-background)" : "var(--vscode-descriptionForeground)"}`,
+                borderLeft: `3px solid ${legacySelected === option ? "rgb(var(--primary))" : "rgb(var(--text-secondary))"}`,
                 borderRadius: "0",
                 cursor: disabled || legacyAnswered ? "default" : "pointer",
                 fontSize: "13px",

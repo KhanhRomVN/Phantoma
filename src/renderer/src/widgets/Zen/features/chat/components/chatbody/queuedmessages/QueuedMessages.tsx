@@ -47,7 +47,7 @@ const QueuedMessages: React.FC<QueuedMessagesProps> = ({ agentId }) => {
           fontWeight: 600,
           textTransform: 'uppercase',
           letterSpacing: '.08em',
-          color: 'var(--secondary-text)',
+          color: 'rgb(var(--text-secondary))',
           opacity: 0.75,
         }}
       >

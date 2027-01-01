@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, GitBranch, Loader2, Plus, Undo2 } from 'lucide-react';
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 import CodeBlock from '@renderer/components/block/CodeBlock';
 import { cn } from '@renderer/utils/cn';
 import { getFileIconPath } from '@renderer/utils/file-icon';

@@ -58,5 +58,3 @@ temp
 # AIWeb2API
 
 # Tauri
-src-tauri/target/
-src-tauri/gen/

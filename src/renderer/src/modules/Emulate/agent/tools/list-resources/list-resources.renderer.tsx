@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '@renderer/utils/cn';
 import { getToolLabel } from '@renderer/widgets/Zen/features/chat/registries/tag.registry';
-import { ToolRow } from '@renderer/modules/Code/agent/tools/shared/tool-row';
+import { ToolRow } from '@renderer/components/ToolCallItem';
 import { BaseRendererProps } from '@renderer/widgets/Zen/features/chat/types/tool/renderer.types';
 import TreeBlock, { parseResourceTable } from '@renderer/components/ui/Explore';
 import ErrorBlock from '@renderer/widgets/Zen/features/chat/blocks/error/ErrorBlock';

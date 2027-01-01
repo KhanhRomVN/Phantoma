@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@renderer/components/ui/Modal';
 import { ipcService } from '@renderer/services/ipc.service';
-import { kitsuApi, type ApiCover } from '@renderer/modules/Kitsu/kitsu.api';
+import { kitsuApi, type ApiCover } from '@renderer/api/kitsu.api';
 import type { Cover, KitsuApp, Project } from '../../../shared/types/kitsu.types';
 import { Btn } from '../../../shared/components/buttons/Btn';
 import { Fld } from '../../../shared/components/inputs/Field';

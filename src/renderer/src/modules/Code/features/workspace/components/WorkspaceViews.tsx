@@ -6,7 +6,7 @@ import { claimPendingPanel } from '@renderer/widgets/Zen/shared/pending-home-sen
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useCodeStore, type StoredWorkspacePanel } from '../../../shared/stores/code.store';
 import { useDebugStore } from '../../debug';
-import { codeApi, type CodeWorkspacePanel } from '@renderer/modules/Code/code.api';
+import { codeApi, type CodeWorkspacePanel } from '@renderer/api/code.api';
 import {
   attachAgentToProject,
   removeAgentFromProject,
@@ -289,10 +289,6 @@ export const WorkspaceViews = memo(function WorkspaceViews({
         agentTitle: p.agentTitle ?? null,
         pinned: !!p.pinned,
       }));
-      console.log(
-        '[DEBUG][WorkspaceViews] saveWorkspace agentConversationIds',
-        body.map((b) => ({ id: b.id, agentConversationId: b.agentConversationId })),
-      );
       codeApi.sessions
         .saveWorkspace(sessionId, {
           panels: body,
@@ -691,21 +687,18 @@ export const WorkspaceViews = memo(function WorkspaceViews({
     [occupied, sizes, panels, currentProjectPath],
   );
 
-  const closePanel = useCallback(
-    (id: string) => {
-      terminalClient.history.remove(id);
-      useCodeStore.getState().discardFileState(id);
-      const closing = panelsRef.current.find((p) => p.id === id);
-      if (
-        closing?.type === 'terminal' &&
-        (closing.reuseKey === 'debug:launch' || closing.reuseKey === 'debug:task')
-      ) {
-        void useDebugStore.getState().stop();
-      }
-      dispatch({ type: 'close', id });
-    },
-    [],
-  );
+  const closePanel = useCallback((id: string) => {
+    terminalClient.history.remove(id);
+    useCodeStore.getState().discardFileState(id);
+    const closing = panelsRef.current.find((p) => p.id === id);
+    if (
+      closing?.type === 'terminal' &&
+      (closing.reuseKey === 'debug:launch' || closing.reuseKey === 'debug:task')
+    ) {
+      void useDebugStore.getState().stop();
+    }
+    dispatch({ type: 'close', id });
+  }, []);
 
   const [pendingCloseId, setPendingCloseId] = useState<string | null>(null);
   const pendingClosePanel = pendingCloseId
@@ -772,11 +765,6 @@ export const WorkspaceViews = memo(function WorkspaceViews({
   const updatePanelAgentConversation = useCallback(
     (id: string, conversationId: string | null) => {
       const panel = panelsRef.current.find((p) => p.id === id);
-      console.log('[DEBUG][WorkspaceViews] updatePanelAgentConversation', {
-        id,
-        conversationId,
-        prev: panel?.agentConversationId,
-      });
       dispatch({ type: 'updatePanel', id, patch: { agentConversationId: conversationId } });
     },
     [sessionId],

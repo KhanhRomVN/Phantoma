@@ -90,7 +90,7 @@ export const createMessageRenderers = ({
       !actionFilter &&
       isProcessing &&
       message.role === "assistant" &&
-      index === visibleMessages.length - 1
+      message.id === messages[messages.length - 1]?.id
     )
       return null;
 
@@ -128,7 +128,7 @@ export const createMessageRenderers = ({
         }
         nextUserMessage={nextUserMessage}
         responseNumber={skipResponseNumber ? null : currentResponseNumber}
-        isGenerating={isProcessing && index === visibleMessages.length - 1}
+        isGenerating={isProcessing && message.id === messages[messages.length - 1]?.id}
         isCollapsed={
           message.role === "user"
             ? collapsedSections.has(`prompt-${message.id}`)

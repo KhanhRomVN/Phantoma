@@ -312,7 +312,7 @@ const AIMessageBoxInternal: React.FC<AIMessageBoxProps> = ({
               messageId={message.id}
               dispatchedActionIds={dispatchedActionIds}
               rejectedActions={rejectedActions}
-              onToolClick={(action, msgId, actionIndex) =>
+              onToolClick={(action, _msgId, actionIndex) =>
                 onToolClick(action, message, actionIndex)
               }
               isLastMessage={isLastMessage}

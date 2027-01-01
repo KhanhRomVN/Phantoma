@@ -14,7 +14,7 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── React ──
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 
 // ─── Hook ───────────────────────────────────────────────────────────────
 export const useChatUIState = () => {

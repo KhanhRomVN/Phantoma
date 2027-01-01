@@ -1,13 +1,13 @@
 import * as React from "react";
 import { getClientId } from "../utils/client_id.util";
-import type { useDbFetch } from "@renderer/widgets/Zen/shared/hooks/useDbFetch";
+import type { aiweb2apiFetch } from '@renderer/api/aiweb2api.api';
 import type { ComposerProps } from "../types/composer.types";
 
 type Args = {
   currentAccount: ComposerProps["currentAccount"];
   folderPath: ComposerProps["folderPath"];
   apiUrl: unknown;
-  dbFetch: ReturnType<typeof useDbFetch>;
+  dbFetch: typeof aiweb2apiFetch;
 };
 
 export const useAccountPresence = ({

@@ -17,7 +17,7 @@ import { getToolLabel } from '@renderer/modules/Code/shared/zen/zen-bridge';
 // ── Types ──
 
 // ── Components ──
-import { ToolRow } from '../shared/tool-row';
+import { ToolRow } from '@renderer/components/ToolCallItem';
 
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import CodeBlock from '@renderer/components/block/CodeBlock';

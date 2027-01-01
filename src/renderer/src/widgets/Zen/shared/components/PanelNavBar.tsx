@@ -1,6 +1,6 @@
 /**
  * ------------------------------------------------------------------
- * NavPanelHeader
+ * PanelNavBar
  * ------------------------------------------------------------------
  * Header tùy biến dùng chung cho các panel Account / History / Setting
  * (thay cho DrawerHeader): tiêu đề, mô tả, nút đóng và hàng badge điều hướng.
@@ -67,7 +67,7 @@ export const AgentNavBadge: React.FC<AgentNavBadgeProps> = ({ onSelect, current,
   </div>
 );
 
-interface NavPanelHeaderProps {
+interface PanelNavBarProps {
   title: string;
   description: string;
   current: NavTarget;
@@ -76,7 +76,7 @@ interface NavPanelHeaderProps {
   maxWidth?: number;
 }
 
-const NavPanelHeader: React.FC<NavPanelHeaderProps> = ({
+const PanelNavBar: React.FC<PanelNavBarProps> = ({
   title,
   description,
   current,
@@ -105,4 +105,4 @@ const NavPanelHeader: React.FC<NavPanelHeaderProps> = ({
   </div>
 );
 
-export default NavPanelHeader;
+export default PanelNavBar;

@@ -28,9 +28,9 @@ const setOpen = (open: boolean) => useAgentListOpen.setState({ open });
 const SUB_AGENT_ROW_HEIGHT = 40;
 const SUB_AGENT_MAX_VISIBLE = 5;
 const SECTION_BORDER_TOP =
-  "1px dashed color-mix(in srgb, var(--vscode-icon-foreground, var(--secondary-text)) 40%, transparent)";
+  "1px dashed color-mix(in srgb, rgb(var(--text-secondary)) 40%, transparent)";
 const FOCUS_OUTLINE =
-  "1px dashed var(--vscode-button-background, var(--vscode-textLink-foreground))";
+  "1px dashed rgb(var(--primary))";
 
 export const StatsRow: React.FC<StatsBadgeProps> = (props) => {
   const { currentTotalTokenConv = 0, maxTotalTokenConv = 0 } = props;
@@ -172,7 +172,7 @@ export const StatsRow: React.FC<StatsBadgeProps> = (props) => {
             gap: "6px",
             height: "20px",
             fontSize: "12px",
-            color: "var(--secondary-text)",
+            color: "rgb(var(--text-secondary))",
             whiteSpace: "nowrap",
             flexShrink: 0,
           }}
@@ -183,10 +183,10 @@ export const StatsRow: React.FC<StatsBadgeProps> = (props) => {
                 ? (currentTotalTokenConv / maxTotalTokenConv) * 100
                 : 0
             }
-            color="var(--vscode-charts-blue, #3b82f6)"
+            color="rgb(var(--blue))"
           />
           <span>
-            <span style={{ color: "var(--primary-text)" }}>
+            <span style={{ color: "rgb(var(--text-primary))" }}>
               {formatCompactCount(currentTotalTokenConv, { kSuffix: 'k' })}
             </span>{" "}
             / {formatCompactCount(maxTotalTokenConv, { kSuffix: 'k' })}
@@ -219,19 +219,19 @@ export const StatsRow: React.FC<StatsBadgeProps> = (props) => {
                   "background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease",
                 color:
                   open || badgeHov
-                    ? "var(--vscode-button-background, var(--vscode-textLink-foreground))"
-                    : "var(--secondary-text)",
+                    ? "rgb(var(--primary))"
+                    : "rgb(var(--text-secondary))",
                 backgroundColor: open
-                  ? "color-mix(in srgb, var(--vscode-button-background, var(--vscode-textLink-foreground)) 16%, transparent)"
+                  ? "color-mix(in srgb, rgb(var(--primary)) 16%, transparent)"
                   : badgeHov
-                    ? "color-mix(in srgb, var(--vscode-button-background, var(--vscode-textLink-foreground)) 10%, transparent)"
-                    : "color-mix(in srgb, var(--vscode-icon-foreground, var(--secondary-text)) 8%, transparent)",
+                    ? "color-mix(in srgb, rgb(var(--primary)) 10%, transparent)"
+                    : "color-mix(in srgb, rgb(var(--text-secondary)) 8%, transparent)",
                 border:
                   open || badgeFocused
                     ? FOCUS_OUTLINE
                     : badgeHov
-                      ? "1px dashed color-mix(in srgb, var(--vscode-button-background, var(--vscode-textLink-foreground)) 55%, transparent)"
-                      : "1px dashed color-mix(in srgb, var(--vscode-icon-foreground, var(--secondary-text)) 35%, transparent)",
+                      ? "1px dashed color-mix(in srgb, rgb(var(--primary)) 55%, transparent)"
+                      : "1px dashed color-mix(in srgb, rgb(var(--text-secondary)) 35%, transparent)",
               }}
             >
               <svg
@@ -265,9 +265,9 @@ export const StatsRow: React.FC<StatsBadgeProps> = (props) => {
                   fontSize: "10px",
                   fontWeight: 700,
                   color:
-                    "var(--vscode-button-background, var(--vscode-textLink-foreground))",
+                    "rgb(var(--primary))",
                   backgroundColor:
-                    "color-mix(in srgb, var(--vscode-button-background, var(--vscode-textLink-foreground)) 18%, transparent)",
+                    "color-mix(in srgb, rgb(var(--primary)) 18%, transparent)",
                 }}
               >
                 {subAgents.length}
@@ -330,10 +330,10 @@ export const StatsRow: React.FC<StatsBadgeProps> = (props) => {
                   fontSize: "12px",
                   whiteSpace: "nowrap",
                   color: active
-                    ? "var(--primary-text)"
-                    : "var(--secondary-text)",
+                    ? "rgb(var(--text-primary))"
+                    : "rgb(var(--text-secondary))",
                   backgroundColor: active
-                    ? "var(--vscode-menu-selectionBackground, rgba(255,255,255,0.06))"
+                    ? "rgb(var(--dropdown-item-hover))"
                     : "transparent",
                 }}
               >
@@ -361,7 +361,7 @@ export const StatsRow: React.FC<StatsBadgeProps> = (props) => {
                         overflow: "hidden",
                         textOverflow: "ellipsis",
                         fontWeight: 600,
-                        color: "var(--primary-text)",
+                        color: "rgb(var(--text-primary))",
                       }}
                     >
                       {row.name}
@@ -425,11 +425,11 @@ export const StatsRow: React.FC<StatsBadgeProps> = (props) => {
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.backgroundColor =
-                        "color-mix(in srgb, var(--vscode-button-background) 28%, transparent)";
+                        "color-mix(in srgb, rgb(var(--primary)) 28%, transparent)";
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.backgroundColor =
-                        "color-mix(in srgb, var(--vscode-button-background) 14%, transparent)";
+                        "color-mix(in srgb, rgb(var(--primary)) 14%, transparent)";
                     }}
                     style={{
                       flexShrink: 0,
@@ -442,9 +442,9 @@ export const StatsRow: React.FC<StatsBadgeProps> = (props) => {
                       border: "none",
                       borderRadius: "4px",
                       cursor: "pointer",
-                      color: "var(--vscode-button-background)",
+                      color: "rgb(var(--primary))",
                       backgroundColor:
-                        "color-mix(in srgb, var(--vscode-button-background) 14%, transparent)",
+                        "color-mix(in srgb, rgb(var(--primary)) 14%, transparent)",
                     }}
                   >
                     <X size={12} />

@@ -11,7 +11,7 @@ import { RequestList } from './RequestList';
 import type { NetworkRequest } from '../../network/components/Home/FilterPanel';
 
 // Services
-import { emulateApi, FuzzerRequest } from '@renderer/modules/Emulate/emulate.api';
+import { emulateApi, FuzzerRequest } from '@renderer/api/emulate.api';
 
 /**
  * Add request to fuzzer by creating a DB record.

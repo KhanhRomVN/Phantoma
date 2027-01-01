@@ -1,5 +1,5 @@
 import { sendViaServer } from '@renderer/modules/Emulate/shared/services/send-request.service';
-import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
+import { emulateApi } from '@renderer/api/emulate.api';
 import { resolveFuzzer } from '../../../features/fuzzer/utils/fuzzer-resolver.util';
 import { runTool } from '../shared/tool-result.util';
 

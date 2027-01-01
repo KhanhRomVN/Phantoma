@@ -40,7 +40,7 @@ import { Checkbox, Counts } from './SyncBranch/SyncBranchControls';
 
 // ── Services ──
 
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 // ── Stores ──
 import {

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { toastService } from '@renderer/components/ui/Toast';
 import type { ProxySource } from '../../../shared/types/source-domain.types';
 import { errorMessage } from '../../../shared/utils/error';
-import { vpnApi } from '@renderer/modules/Proxy/proxy.api';
+import { vpnApi } from '@renderer/api/proxy.api';
 import type { FoxholeCreateInput, FoxholeProfileGateway } from '../providers/foxhole/foxhole.types';
 import type { ProtonCredentials } from '../providers/proton/proton.types';
 

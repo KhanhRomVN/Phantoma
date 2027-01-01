@@ -11,7 +11,8 @@
  * ------------------------------------------------------------------
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { ORCHESTRATOR_AGENT } from '@renderer/widgets/Zen/features/chat/types/agent/agents.types';
 import { useWorkflowAgentSync } from '@renderer/widgets/Zen/features/chat/hooks/workflow/useWorkflowAgentSync';
 
 function getKey(base: string, folderPath: string | null | undefined): string {
@@ -19,11 +20,8 @@ function getKey(base: string, folderPath: string | null | undefined): string {
 }
 
 interface UseModelAccountOptions {
-  /** Initial model value (e.g. from initialMessageData) — takes priority over cache */
   initialModel?: any;
-  /** Initial account value (e.g. from initialMessageData) — takes priority over cache */
   initialAccount?: any;
-  /** Do not read or write the workspace cache (sub-agents). */
   disableCache?: boolean;
 }
 
@@ -34,14 +32,6 @@ interface UseModelAccountReturn {
   setCurrentAccount: (account: any) => void;
 }
 
-/**
- * Centralized hook for model+account selection state with localStorage persistence.
- * Keys are workspace-scoped via folderPath to keep selections independent per workspace.
- *
- * Usage:
- *   const { currentModel, setCurrentModel, currentAccount, setCurrentAccount }
- *     = useModelAccount(folderPath, { initialModel, initialAccount });
- */
 export function useModelAccount(
   folderPath: string | null | undefined,
   options: UseModelAccountOptions = {},
@@ -50,8 +40,6 @@ export function useModelAccount(
   const sync = useWorkflowAgentSync();
   const isSynced = !!sync;
 
-  // Keep a ref to the latest initial values so the initializer can access them
-  // without needing them in the dependency array (they only matter on first mount).
   const initialRef = useRef({ initialModel, initialAccount });
   initialRef.current = { initialModel, initialAccount };
 
@@ -98,12 +86,38 @@ export function useModelAccount(
     localStorage.setItem(key, JSON.stringify(currentAccount));
   }, [currentAccount, folderPath, isSynced, disableCache]);
 
+  const syncSetModel = sync?.setModel;
+  const syncSetAccount = sync?.setAccount;
+
+  const setModelBoth = useCallback(
+    (model: any) => {
+      setCurrentModel(model);
+      syncSetModel?.(model);
+    },
+    [syncSetModel],
+  );
+  const setAccountBoth = useCallback(
+    (account: any) => {
+      setCurrentAccount(account);
+      syncSetAccount?.(account);
+    },
+    [syncSetAccount],
+  );
+
+  // Orchestrator có thể được bật sau khi model/account đã nằm ở state cục bộ
+  const needsSeed = sync?.agentId === ORCHESTRATOR_AGENT.id && (!sync.model || !sync.account?.id);
+  useEffect(() => {
+    if (!needsSeed || !currentModel || !currentAccount?.id) return;
+    syncSetModel?.(currentModel);
+    syncSetAccount?.(currentAccount);
+  }, [needsSeed, currentModel, currentAccount, syncSetModel, syncSetAccount]);
+
   if (sync) {
     return {
       currentModel: sync.model,
-      setCurrentModel: sync.setModel,
+      setCurrentModel: setModelBoth,
       currentAccount: sync.account,
-      setCurrentAccount: sync.setAccount,
+      setCurrentAccount: setAccountBoth,
     };
   }
 

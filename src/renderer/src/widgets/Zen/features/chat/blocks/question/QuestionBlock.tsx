@@ -107,7 +107,7 @@ const QuestionAnswerBlock: React.FC<QuestionAnswerBlockProps> = ({
         style={{
           fontSize: "14px",
           fontWeight: 500,
-          color: "var(--vscode-foreground)",
+          color: "rgb(var(--text-primary))",
           padding: "4px 0 8px 0",
           display: "flex",
           alignItems: "baseline",
@@ -124,9 +124,9 @@ const QuestionAnswerBlock: React.FC<QuestionAnswerBlockProps> = ({
             padding: "0 6px",
             fontSize: "11px",
             fontWeight: 600,
-            color: "var(--vscode-descriptionForeground)",
+            color: "rgb(var(--text-secondary))",
             backgroundColor:
-              "color-mix(in srgb, var(--vscode-descriptionForeground) 15%, transparent)",
+              "color-mix(in srgb, rgb(var(--text-secondary)) 15%, transparent)",
             borderRadius: "4px",
           }}
         >

@@ -22,7 +22,7 @@ import { ModalBody } from '@renderer/components/ui/Modal/ModalBody';
 import { ModalFooter } from '@renderer/components/ui/Modal/ModalFooter';
 import type { SyncState, TransferPlanItem, TransferJob } from '../../../../shared/types';
 import { TONE_CLASS } from '../../../../shared/constants/tone.constants';
-import { profileApi } from '@renderer/modules/Profile/profile.api';
+import { profileApi } from '@renderer/api/profile.api';
 import { Pill } from '../../../../shared/components/Pill';
 import { SyncBadge } from '../../../../shared/components/SyncBadge';
 import {

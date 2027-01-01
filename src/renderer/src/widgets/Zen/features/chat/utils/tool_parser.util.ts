@@ -85,7 +85,6 @@ export const extractParamValue = (
 
     // Find the matching closing tag by counting nested tags (balanced matching)
     const closingTag = `</${paramName}>`;
-    const openingTagPattern = new RegExp(`<${paramName}(?:\\s+[^>]*)?>`, "gi");
 
     let depth = 1; // We already found one opening tag
     let searchIndex = startIndex;

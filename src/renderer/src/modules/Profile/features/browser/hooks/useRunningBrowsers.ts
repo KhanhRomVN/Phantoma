@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { profileApi } from '@renderer/modules/Profile/profile.api';
+import { profileApi } from '@renderer/api/profile.api';
 import type { RunningBrowser } from '../../../shared/types';
 
 export const BROWSER_CHANGED_EVENT = 'profile:browser-changed';

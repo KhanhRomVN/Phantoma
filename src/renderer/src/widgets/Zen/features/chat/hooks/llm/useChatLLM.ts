@@ -15,25 +15,16 @@ import {
 import { prepareHistory } from '../../services/pipeline/prepare/chat_request.service';
 import { DEFAULT_TOOL_FORMAT } from '@renderer/widgets/Zen/features/chat/types/tool/tool_format.types';
 import type { ToolFormat } from '@renderer/widgets/Zen/features/chat/types/tool/tool_format.types';
-import { countTokens } from '@renderer/widgets/Zen/shared/utils/tokenizer.util';
-import {
-  useState,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-} from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Message } from '../../types/chat/message.types';
 import type { ToolAction } from '../../types/chat/response.types';
 import { useSettings } from '../../../../context/SettingsContext';
 import { useProject } from '../../../../context/ProjectContext';
-import { extensionService } from '@renderer/widgets/Zen/shared/platform/extension.service';
 import { createFileUploader } from '../../services/file_upload.service';
 import { ChatSession } from '../../types/chat/chat.types';
 import { useStreamingState } from './useStreamingState';
 import { useConversationRefs } from './useConversationRefs';
 import { useMessageActionEvents } from '../events/useMessageActionEvents';
-
 
 import { StreamingService } from '../../services/pipeline/stream/stream_transport.service';
 import { attachQuestionAnswers } from '../../blocks/question/question_continuation.service';
@@ -80,12 +71,8 @@ export const useChatLLM = ({
 }: UseChatLLMProps) => {
   const onRequestErrorRef = useRef(onRequestError);
   onRequestErrorRef.current = onRequestError;
-  const conversationOverridesRef = useRef<ConversationOverrides | undefined>(
-    conversationOverrides,
-  );
-  const prevSelectedTabIdRef = useRef<string | number | undefined>(
-    selectedTab?.sessionId,
-  );
+  const conversationOverridesRef = useRef<ConversationOverrides | undefined>(conversationOverrides);
+  const prevSelectedTabIdRef = useRef<string | number | undefined>(selectedTab?.sessionId);
   useEffect(() => {
     const currentTabId = selectedTab?.sessionId;
     const tabChanged = currentTabId !== prevSelectedTabIdRef.current;
@@ -127,15 +114,13 @@ export const useChatLLM = ({
   } = useConversationRefs();
 
   // Get context values
-  const { aiLanguage, systemPromptMode, promptLengthMode, useSkillEnabled } =
-    useSettings();
-  const { treeView, rootPath } = useProject();
+  const { aiLanguage, systemPromptMode, promptLengthMode, useSkillEnabled } = useSettings();
+  const { treeView } = useProject();
   const uploadFiles = useMemo(() => createFileUploader(apiUrl), [apiUrl]);
 
   // Local state
   const [messages, setMessages] = useState<Message[]>([]);
-  const [currentConversationId, setCurrentConversationId] =
-    useState<string>("");
+  const [currentConversationId, setCurrentConversationId] = useState<string>('');
 
   // Sync messages to ref
   useEffect(() => {
@@ -161,8 +146,7 @@ export const useChatLLM = ({
     backendConversationIdRef,
     saveConversation: saveActionConversation,
   });
-  const { resetSession, stopGeneration, setBackendConversationId } =
-    useSessionControls({
+  const { resetSession, stopGeneration, setBackendConversationId } = useSessionControls({
     messagesRef,
     currentConversationIdRef,
     backendConversationIdRef,
@@ -209,14 +193,12 @@ export const useChatLLM = ({
       const sessionId = selectedTab?.sessionId || -1;
       const folderPath = selectedTab?.folderPath || null;
 
-      const { history: filteredMessages, trimmed } = prepareHistory(
-        messagesRef.current,
-        {
-          skipFirstRequestLogic,
-          userAction: extraOptions?.user_action,
-          editMessageId: extraOptions?.edit_message_id,
-        },
-      );
+      const { history: filteredMessages, trimmed } = prepareHistory(messagesRef.current, {
+        skipFirstRequestLogic,
+        userAction: extraOptions?.user_action,
+        editMessageId: extraOptions?.edit_message_id,
+      });
+
       if (trimmed) {
         messagesRef.current = filteredMessages;
         setMessages(filteredMessages);
@@ -227,7 +209,7 @@ export const useChatLLM = ({
 
       // Guard: tool results must never create new session
       if (skipFirstRequestLogic && isNewSession) {
-        console.warn("[Zen] Tool request on new session - aborting");
+        console.warn('[Zen] Tool request on new session - aborting');
         return;
       }
 
@@ -235,7 +217,7 @@ export const useChatLLM = ({
         effectiveChatUuid = crypto.randomUUID?.() || Date.now().toString();
         currentConversationIdRef.current = effectiveChatUuid;
         setCurrentConversationId(effectiveChatUuid);
-        backendConversationIdRef.current = "";
+        backendConversationIdRef.current = '';
 
         if (model) lastUsedModelRef.current = model;
         if (account) lastUsedAccountRef.current = account;
@@ -270,8 +252,7 @@ export const useChatLLM = ({
           : useSkillEnabled;
       const effectiveToolFormat =
         conversationOverridesRef.current?.toolFormat ?? DEFAULT_TOOL_FORMAT;
-      const effectiveWorkflowAgentId =
-        conversationOverridesRef.current?.workflowAgentId ?? null;
+      const effectiveWorkflowAgentId = conversationOverridesRef.current?.workflowAgentId ?? null;
       const userMessage = await buildUserMessage({
         content,
         files,
@@ -302,7 +283,7 @@ export const useChatLLM = ({
       // When promptLengthMode is "none", system prompt is not sent so
       // skill is effectively disabled regardless of toggles.
       const effectiveConversationOverrides: typeof conversationOverridesRef.current =
-        promptLengthMode === "none"
+        promptLengthMode === 'none'
           ? {
               useSkillEnabled: false,
               toolFormat: conversationOverridesRef.current?.toolFormat,
@@ -343,10 +324,8 @@ export const useChatLLM = ({
           finalAccount,
         })
       ) {
-        console.warn(
-          `[Zen] Model/account switched — resetting backend conversationId`,
-        );
-        backendConversationIdRef.current = "";
+        console.warn(`[Zen] Model/account switched — resetting backend conversationId`);
+        backendConversationIdRef.current = '';
         qwenParentIdRef.current = undefined;
         try {
           sessionStorage.removeItem(`zen-backend-conv:${effectiveChatUuid}`);
@@ -368,53 +347,44 @@ export const useChatLLM = ({
         });
 
         // Effective parent message ID
-        const effectiveParentMessageId =
-          qwenParentIdRef.current ?? parentMessageId;
+        const effectiveParentMessageId = qwenParentIdRef.current ?? parentMessageId;
 
         // Setup abort controller
         const abortController = new AbortController();
         abortControllerRef.current = abortController;
-        dispatchStreaming({ type: "SET_STREAMING", payload: true });
+        dispatchStreaming({ type: 'SET_STREAMING', payload: true });
 
         // Save raw request
-        updatedMessages[updatedMessages.length - 1].rawRequest =
-          userMessage.content;
+        updatedMessages[updatedMessages.length - 1].rawRequest = userMessage.content;
         setMessages((prev) =>
           prev.map((m) =>
-            m.id === userMessage.id
-              ? { ...m, rawRequest: userMessage.content }
-              : m,
+            m.id === userMessage.id ? { ...m, rawRequest: userMessage.content } : m,
           ),
         );
 
-        const {
-          streamResult,
-          assistantMessageId,
-          mcpResultsRef,
-          claudeParsedContentRef,
-        } = await runStreamTurn({
-          userMessage,
-          skipFirstRequestLogic,
-          extraOptions,
-          effectiveParentMessageId,
-          apiUrl,
-          finalModel,
-          finalAccount,
-          payloadMessages,
-          convIdToSend,
-          refFileIds: ref_file_ids,
-          abortController,
-          qwenParentIdRef,
-          lastUsedModelRef,
-          lastUsedAccountRef,
-          conversationOverridesRef,
-          dsmlConvertFailedRef,
-          setMessages,
-          setIsContinuingSync,
-        });
+        const { streamResult, assistantMessageId, mcpResultsRef, claudeParsedContentRef } =
+          await runStreamTurn({
+            userMessage,
+            skipFirstRequestLogic,
+            extraOptions,
+            effectiveParentMessageId,
+            apiUrl,
+            finalModel,
+            finalAccount,
+            payloadMessages,
+            convIdToSend,
+            refFileIds: ref_file_ids,
+            abortController,
+            qwenParentIdRef,
+            lastUsedModelRef,
+            lastUsedAccountRef,
+            conversationOverridesRef,
+            dsmlConvertFailedRef,
+            setMessages,
+            setIsContinuingSync,
+          });
 
-        const { message: assistantMessage, backendConversationId } =
-          streamResult;
+        const { message: assistantMessage, backendConversationId } = streamResult;
 
         applyStreamResult({
           assistantMessage,
@@ -437,7 +407,7 @@ export const useChatLLM = ({
         messagesRef.current = [...updatedMessages, assistantMessage];
         setMessages(messagesRef.current);
         setIsProcessingSync(false);
-        dispatchStreaming({ type: "RESET_STREAMING" });
+        dispatchStreaming({ type: 'RESET_STREAMING' });
         abortControllerRef.current = null;
 
         // ─────────────────────────────────────────────────────────────────
@@ -470,7 +440,7 @@ export const useChatLLM = ({
         if (next.consumedDsmlFlag) dsmlConvertFailedRef.current = false;
         noTagRetryCountRef.current = next.noTagRetryCount;
 
-        if (next.type === "retry") {
+        if (next.type === 'retry') {
           if (!skipFirstRequestLogic) userRequestCountRef.current -= 1;
 
           const messagesBeforeRetry = updatedMessages.slice(0, -1);
@@ -489,21 +459,19 @@ export const useChatLLM = ({
           );
         }
 
-        if (next.type === "tools") {
+        if (next.type === 'tools') {
           onToolRequest?.(next.actions, assistantMessage, true);
         } else {
           onTurnCompleteRef.current?.();
         }
 
         if (hasParsingError) {
-          console.warn(
-            `[Zen][sendMessage] Parsing error occurred but turn complete notified`,
-          );
+          console.warn(`[Zen][sendMessage] Parsing error occurred but turn complete notified`);
           // Electron: desktop notification cho lỗi parse (parity với bản electron cũ)
           notifyDesktop('Phantoma', 'Failed to parse AI response.');
         }
       } catch (error) {
-        dispatchStreaming({ type: "RESET_STREAMING" });
+        dispatchStreaming({ type: 'RESET_STREAMING' });
         abortControllerRef.current = null;
         noTagRetryCountRef.current = 0;
         handleTurnError(error, {

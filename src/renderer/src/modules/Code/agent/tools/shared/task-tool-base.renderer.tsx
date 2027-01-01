@@ -6,7 +6,7 @@ import React from 'react';
 import { cn } from '@renderer/utils/cn';
 import { getToolLabel } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { getNextUserMessage } from '@renderer/modules/Code/shared/zen/zen-bridge';
-import { ToolRow } from './tool-row';
+import { ToolRow } from '@renderer/components/ToolCallItem';
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { BaseRendererProps } from '@renderer/modules/Code/shared/zen/zen-bridge';
 

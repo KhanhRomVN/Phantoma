@@ -1,4 +1,4 @@
-import { kitsuApi } from '@renderer/modules/Kitsu/kitsu.api';
+import { kitsuApi } from '@renderer/api/kitsu.api';
 import type { KitsuApp, Project } from '../../../shared/types/kitsu.types';
 import { Icon } from '../../../shared/components/icons/Icon';
 import { TabHeader } from '../../../shared/components/layout/TabHeader';

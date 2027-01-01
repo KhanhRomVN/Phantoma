@@ -15,7 +15,7 @@ import type {
   ReadDir,
   SourceLang,
   StageKey,
-} from './shared/types/kitsu.types';
+} from '@renderer/modules/Kitsu/shared/types/kitsu.types';
 
 const client = new ApiService(
   async () => `${await resolveServiceBaseUrl('kitsu')}/api/v1`,

@@ -14,7 +14,7 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Constants ──
-import { ALLOWED_FILE_EXTENSIONS } from '../../../shared/files/file_utils.util';
+import { ALLOWED_FILE_EXTENSIONS } from '@renderer/widgets/Zen/shared/utils/file_utils.util';
 
 // ─── Functions ──────────────────────────────────────────────────────────
 /** Returns true if the file extension is in the allowed list. */

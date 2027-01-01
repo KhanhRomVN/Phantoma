@@ -14,7 +14,7 @@ import { ConfirmProjectPanel } from './ConfirmProjectPanel';
 import { OpenProjectView, type ProjectItem } from './OpenProjectView';
 
 // ── Services ──
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 // ── Stores ──
 import { useCodeStore } from '../../../../../shared/stores/code.store';
@@ -194,13 +194,13 @@ export function OpenProjectModal({ isOpen, onClose, onProjectAdded }: OpenProjec
     return out.reverse();
   }, [projects]);
 
-  const [nameChoice, setNameChoice] = useState<Record<string, string>>({});
+  const [nameChoice] = useState<Record<string, string>>({});
 
   // ASSUMED: folder dạng '<project>-<branch>' (dấu '/' trong branch thành '-') → tên mặc định bỏ hậu tố branch
   const defaultProjectName = useCallback(
     (path: string) => {
       const folder = path.split('/').pop() || 'Untitled';
-      const branch = stackCache.get(path)?.branches.find((b) => b.isCurrent)?.name;
+      const branch = stackCache.get(path)?.branches?.find((b) => b.isCurrent)?.name;
       if (!branch) return folder;
       const suffix = `-${branch.replace(/\//g, '-')}`.toLowerCase();
       return folder.toLowerCase().endsWith(suffix)

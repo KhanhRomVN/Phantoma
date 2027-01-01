@@ -1,5 +1,5 @@
 import { toastService } from '@renderer/components/ui/Toast';
-import { profileApi } from '@renderer/modules/Profile/profile.api';
+import { profileApi } from '@renderer/api/profile.api';
 import { notifyBrowserChanged } from '../../features/browser';
 
 interface ActionDeps {

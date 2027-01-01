@@ -43,7 +43,7 @@ export const StatsBadge: React.FC<StatsBadgeProps> = ({
   dayTokens,
   dayRequests,
   usageNum,
-  usageColor = 'var(--vscode-charts-purple, #a855f7)',
+  usageColor = 'rgb(var(--purple))',
 }) => {
   const hasChatStats = chatTokens != null || chatRequests != null;
   const hasDayStats = dayTokens != null || dayRequests != null || usageNum != null;
@@ -63,20 +63,20 @@ export const StatsBadge: React.FC<StatsBadgeProps> = ({
           boxSizing: 'border-box',
           cursor: 'default',
           fontSize: '12px',
-          color: 'var(--secondary-text)',
+          color: 'rgb(var(--text-secondary))',
           whiteSpace: 'nowrap',
         }}
       >
         {/* tokens */}
         {chatTokens != null && (
           <span>
-            <span style={{ color: 'var(--primary-text)' }}>{formatCompactCount(chatTokens)}</span> tok
+            <span style={{ color: 'rgb(var(--text-primary))' }}>{formatCompactCount(chatTokens)}</span> tok
           </span>
         )}
         {/* messages */}
         {chatRequests != null && (
           <span>
-            <span style={{ color: 'var(--primary-text)' }}>{formatCompactCount(chatRequests)}</span> msg
+            <span style={{ color: 'rgb(var(--text-primary))' }}>{formatCompactCount(chatRequests)}</span> msg
           </span>
         )}
         {/* usage circle + percent */}
@@ -105,9 +105,9 @@ export const BadgeIcon: React.FC<{ src: string }> = ({ src }) => (
       boxSizing: 'border-box',
       borderRadius: '4px',
       backgroundColor:
-        'color-mix(in srgb, var(--vscode-icon-foreground, var(--secondary-text)) 8%, transparent)',
+        'color-mix(in srgb, rgb(var(--text-secondary)) 8%, transparent)',
       border:
-        '1px solid color-mix(in srgb, var(--vscode-icon-foreground, var(--secondary-text)) 14%, transparent)',
+        '1px solid color-mix(in srgb, rgb(var(--text-secondary)) 14%, transparent)',
     }}
   >
     <img

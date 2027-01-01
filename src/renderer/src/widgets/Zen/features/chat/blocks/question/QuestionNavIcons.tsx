@@ -23,7 +23,7 @@ const QuestionNavIcons: React.FC<QuestionNavIconsProps> = ({
   draft,
 }) => {
   if (totalQuestions <= 1) return null;
-  const iconColor = "var(--vscode-foreground)";
+  const iconColor = "rgb(var(--text-primary))";
   const bgColor = `color-mix(in srgb, ${iconColor} 10%, transparent)`;
   return (
     <div style={{ display: "flex", gap: "2px", alignItems: "center" }}>

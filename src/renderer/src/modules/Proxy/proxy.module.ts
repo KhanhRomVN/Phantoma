@@ -12,7 +12,7 @@
 
 // ─── Imports ────
 import type { ZenModule } from '@renderer/widgets/Zen/features/chat/types/agent/zen_module.types';
-import { proxyApi } from './proxy.api';
+import { proxyApi } from '@renderer/api/proxy.api';
 
 // ─── Constants ────
 export const proxyModule: ZenModule = {

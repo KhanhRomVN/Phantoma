@@ -219,7 +219,7 @@ export const codeModule: ZenModule = {
     },
 
     list_files: async (a, c, o) => executeListFiles(a.params, bypass(o), c.folderPath),
-    find_files: async (a) => (await executeFindFiles(a.params))?.output || null,
+    find_files: async (a) => (await executeFindFiles((a.params) as Parameters<typeof executeFindFiles>[0]))?.output || null,
     delete_file: async (a, c) => {
       await checkpoint(a.params, c.conversationIdRef?.current);
       return executeDeleteFile(a.params);
@@ -234,11 +234,11 @@ export const codeModule: ZenModule = {
         const destination = `${String(target_folder_path).replace(/[\\/]$/, '')}/${fileName}`;
         await checkpoint({ file_path: destination }, conversationId, false);
       }
-      return executeMoveFile(a.params);
+      return executeMoveFile((a.params) as Parameters<typeof executeMoveFile>[0]);
     },
     run_command: async (a, ctx) => executeRunCommand(a, ctx),
 
-    read_skill: async (a) => executeReadSkill(a.params || {}),
+    read_skill: async (a) => executeReadSkill((a.params || {}) as Parameters<typeof executeReadSkill>[0]),
     ...workflowToolkit.executors,
     list_tasks: async (a) => executeListTasks(a.params),
     get_task: async (a) => executeGetTask(a.params),

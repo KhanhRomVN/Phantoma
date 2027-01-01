@@ -285,6 +285,15 @@ export class StreamingService {
     );
     if (providerError) throw new Error(providerError[1].trim());
 
+    // Bạn có thể xóa dòng này nếu chắc chắn không còn cần nữa
+    console.debug("[EmptyReply]", {
+      contentLength: assistantMessage.content.length,
+      thinkingLength: assistantMessage.thinking?.length ?? 0,
+      completionTokens: assistantMessage.usage?.completion_tokens,
+      sseLength: rawSse.length,
+      sseKeys: [...new Set([...rawSse.matchAll(/"(\w+)":/g)].map((m) => m[1]))].join(","),
+    });
+
     // Send all accumulated content for parsing NOW (after buffer processed)
     if (assistantMessage.content) {
       callbacks.onContent?.(assistantMessage.content);
@@ -300,6 +309,17 @@ export class StreamingService {
     assistantMessage.rawResponse = assistantMessage.thinking
       ? `${assistantMessage.thinking}\n\n${assistantMessage.content}`
       : assistantMessage.content;
+
+    if (
+      assistantMessage.usage &&
+      !assistantMessage.usage.completion_tokens &&
+      assistantMessage.rawResponse
+    ) {
+      assistantMessage.usage = {
+        ...assistantMessage.usage,
+        completion_tokens: countTokens(assistantMessage.rawResponse),
+      };
+    }
 
     return { message: assistantMessage, backendConversationId };
   }

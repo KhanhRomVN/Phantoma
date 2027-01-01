@@ -1,4 +1,4 @@
-import { getEmulateServiceUrl } from '../emulate.api';
+import { getEmulateServiceUrl } from '@renderer/api/emulate.api';
 import type { NetworkRequest } from '../../features/network/types/inspector.types';
 
 let activeTargetId = '';

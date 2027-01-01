@@ -44,7 +44,7 @@ import { toLaunchPlatform } from '../../shared/constants/launch-platforms';
 import { AppPlatform, PLATFORMS } from '../../shared/constants/platforms';
 
 // ── Services ──
-import { runtimeApi } from '@renderer/modules/Emulate/emulate.api';
+import { runtimeApi } from '@renderer/api/emulate.api';
 import { logcatService } from '../../shared/services/logcat.service';
 
 // ── Types ──

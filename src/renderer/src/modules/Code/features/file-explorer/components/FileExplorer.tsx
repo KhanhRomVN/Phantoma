@@ -15,7 +15,7 @@ import {
   useBranchScopeStore,
   isInScope,
 } from '../../../shared/stores/branch-scope.store';
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 // ── Utils ──
 

@@ -6,7 +6,7 @@ import { useCallback, useState } from 'react';
 import { toastService, type ToastVariant } from '@renderer/components/ui/Toast';
 
 // ── Services ──
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 // ── Utils ──
 import type { Commit } from '../utils/graph.util';

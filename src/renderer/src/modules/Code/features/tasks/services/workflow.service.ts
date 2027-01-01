@@ -20,7 +20,7 @@
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
 import { notifyChanged } from '../../../features/tasks/services/task.service';
-import { codeApi, type CodeWorkflow } from '@renderer/modules/Code/code.api';
+import { codeApi, type CodeWorkflow } from '@renderer/api/code.api';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 export interface WorkflowInfo {

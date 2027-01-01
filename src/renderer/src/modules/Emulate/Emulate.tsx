@@ -29,8 +29,8 @@ import useNetworkEvents from './features/network/hooks/useNetworkEvents';
 import useHealthCheck from './features/network/hooks/useHealthCheck';
 
 // ── Services ──
-import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
-import { runtimeApi } from '@renderer/modules/Emulate/emulate.api';
+import { emulateApi } from '@renderer/api/emulate.api';
+import { runtimeApi } from '@renderer/api/emulate.api';
 import { toastService } from '@renderer/components/ui/Toast';
 import { installRuntimeWsBridge, wsBus } from './shared/services/runtime-ws-bridge';
 import { useFilterStore } from './features/network/stores/filter.store';

@@ -15,7 +15,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Utils ──
-import { getCodeServiceUrl } from '@renderer/modules/Code/code.api';
+import { getCodeServiceUrl } from '@renderer/api/code.api';
 import { readEvents, wait } from './code-events.service';
 
 // ─── Types ───────────────────────────────────────────────────────────────────

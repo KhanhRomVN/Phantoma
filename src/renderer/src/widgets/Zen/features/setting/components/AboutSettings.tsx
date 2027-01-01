@@ -152,7 +152,7 @@ const LinkCard: React.FC<{
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex-1 min-w-[150px] flex items-center gap-2.5 p-2.5 rounded-lg no-underline box-border transition-colors duration-140 ease-linear bg-[var(--input-bg)] hover:bg-[color-mix(in_srgb,var(--primary-text)_8%,var(--input-bg))]"
+      className="flex-1 min-w-[150px] flex items-center gap-2.5 p-2.5 rounded-lg no-underline box-border transition-colors duration-140 ease-linear bg-[var(--input-bg)] hover:bg-[color-mix(in_srgb,rgb(var(--text-primary))_8%,var(--input-bg))]"
     >
       <div
         className="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center"

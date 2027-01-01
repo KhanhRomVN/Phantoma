@@ -10,7 +10,7 @@ import { Check, FolderOpen, Link2, Loader2, Trash2 } from 'lucide-react';
 import { ProjectLogoImage } from '../../../ProjectLogo';
 
 // ── Services ──
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';

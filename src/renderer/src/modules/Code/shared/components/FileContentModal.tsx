@@ -1,7 +1,7 @@
 import React from 'react';
 import { CodeBlock } from '@renderer/components/block/CodeBlock';
 import { Modal, ModalBody } from '@renderer/components/ui/Modal';
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 import { getFileIconPath } from '@renderer/utils/file-icon';
 import { X } from 'lucide-react';
 

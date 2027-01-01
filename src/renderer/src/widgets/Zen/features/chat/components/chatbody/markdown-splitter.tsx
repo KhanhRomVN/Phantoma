@@ -24,7 +24,7 @@ type ChatLayout = ReturnType<typeof buildChatLayout>;
 
 interface MarkdownSplitterDeps {
   messages: ChatBodyProps["messages"];
-  visibleMessages: ChatBodyProps["messages"];
+
   isProcessing: boolean | undefined;
   messageById: ChatLayout["messageById"];
   previousUserById: ChatLayout["previousUserById"];
@@ -38,7 +38,6 @@ interface MarkdownSplitterDeps {
 
 export const createMarkdownSplitter = ({
   messages,
-  visibleMessages,
   isProcessing,
   messageById,
   previousUserById,
@@ -54,7 +53,7 @@ export const createMarkdownSplitter = ({
     index: number,
   ): React.ReactNode[] | null => {
     if (m.role !== "assistant") return null;
-    if (isProcessing && index === visibleMessages.length - 1) return null;
+    if (isProcessing && m.id === messages[messages.length - 1]?.id) return null;
     const parsed = messageById.get(m.id)?.parsed;
     if (!parsed?.actions?.length) return null;
     const blocks: any[] = parsed.contentBlocks ?? [];

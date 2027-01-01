@@ -4,10 +4,10 @@ import {
   cacheSet,
   providersKey,
 } from "../stores/provider-model-cache.store";
-import type { useDbFetch } from "@renderer/widgets/Zen/shared/hooks/useDbFetch";
+import type { aiweb2apiFetch } from '@renderer/api/aiweb2api.api';
 
 type Args = {
-  dbFetch: ReturnType<typeof useDbFetch>;
+  dbFetch: typeof aiweb2apiFetch;
   showModelDrawer: boolean;
 };
 

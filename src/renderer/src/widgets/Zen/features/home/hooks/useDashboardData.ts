@@ -11,7 +11,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useStatsPeriod } from './useStatsPeriod';
-import { fetchAccountCount, fetchProviderFavicons, fetchUsageStats } from '../data/dashboard.api';
+import { fetchAccountCount, fetchProviderFavicons, fetchUsageStats } from '@renderer/api/aiweb2api.api';
 import {
   readGlobalSnapshot,
   readStatsSnapshot,
@@ -50,7 +50,7 @@ export function useDashboardData(apiUrl: string) {
   // Fetch stats
   useEffect(() => {
     const ctrl = new AbortController();
-    fetchUsageStats(apiUrl, period, offset, ctrl.signal)
+    fetchUsageStats(period, offset, ctrl.signal)
       .then((snap) => {
         if (ctrl.signal.aborted || !snap) return;
         setFetched({ key: periodKey, snap });
@@ -66,7 +66,7 @@ export function useDashboardData(apiUrl: string) {
   // Fetch accounts + providers (không phụ thuộc period)
   useEffect(() => {
     const ctrl = new AbortController();
-    fetchAccountCount(apiUrl, ctrl.signal)
+    fetchAccountCount(ctrl.signal)
       .then((count) => {
         if (ctrl.signal.aborted) return;
         if (count !== null) {
@@ -75,7 +75,7 @@ export function useDashboardData(apiUrl: string) {
         }
       })
       .catch(() => {});
-    fetchProviderFavicons(apiUrl, ctrl.signal)
+    fetchProviderFavicons(ctrl.signal)
       .then((favicons) => {
         if (!ctrl.signal.aborted && favicons) setProviderFavicons(favicons);
       })

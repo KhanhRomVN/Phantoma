@@ -96,7 +96,7 @@ export const buildGroupNodes = ({
     if (message.role !== "assistant") return false;
 
     if (isAnsweredQuestion(message)) return true;
-    if (isProcessing && index === visibleMessages.length - 1) return false;
+    if (isProcessing && visibleMessages[index]?.id === messages[messages.length - 1]?.id) return false;
     const parsed = messageById.get(message.id)?.parsed;
     if (!parsed) return false;
 
@@ -174,7 +174,7 @@ export const buildGroupNodes = ({
       const tailCandidate = visibleMessages[tailIdx];
       const tailParsed =
         tailCandidate?.role === "assistant" &&
-        !(isProcessing && tailIdx === visibleMessages.length - 1) &&
+        !(isProcessing && tailCandidate.id === messages[messages.length - 1]?.id) &&
         !tailCandidate.thinking?.trim()
           ? messageById.get(tailCandidate.id)?.parsed
           : undefined;

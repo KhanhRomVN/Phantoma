@@ -18,15 +18,15 @@ document.head.appendChild(
     textContent: `
 .error-block { border: none; background: transparent; overflow: visible; }
 .error-block.terminal-block .terminal-block-header { border-bottom: none; }
-.error-block-content { padding: 8px 12px 12px 12px; font-family: var(--vscode-editor-font-family, monospace); font-size: 12px; line-height: 1.6; color: var(--vscode-editor-foreground); white-space: pre-wrap; word-break: break-word; overflow-wrap: break-word; max-height: 400px; overflow-y: auto; border: 1px solid color-mix(in srgb, var(--vscode-errorForeground, #f44336) 40%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--vscode-errorForeground, #f44336) 6%, transparent); margin: 4px 12px 8px 0; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--vscode-errorForeground, #f44336) 50%, transparent) transparent; }
+.error-block-content { padding: 8px 12px 12px 12px; font-family: monospace; font-size: 12px; line-height: 1.6; color: rgb(var(--text-primary)); white-space: pre-wrap; word-break: break-word; overflow-wrap: break-word; max-height: 400px; overflow-y: auto; border: 1px solid color-mix(in srgb, rgb(var(--error)) 40%, transparent); border-radius: 6px; background: color-mix(in srgb, rgb(var(--error)) 6%, transparent); margin: 4px 12px 8px 0; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, rgb(var(--error)) 50%, transparent) transparent; }
 .error-block-content::-webkit-scrollbar { width: 1px; }
 .error-block-content::-webkit-scrollbar-track { background: transparent; }
-.error-block-content::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--vscode-errorForeground, #f44336) 50%, transparent); border-radius: 2px; }
-.error-block-content::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--vscode-errorForeground, #f44336) 80%, transparent); }
+.error-block-content::-webkit-scrollbar-thumb { background: color-mix(in srgb, rgb(var(--error)) 50%, transparent); border-radius: 2px; }
+.error-block-content::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, rgb(var(--error)) 80%, transparent); }
 .error-scrollbar::-webkit-scrollbar { width: 8px; }
 .error-scrollbar::-webkit-scrollbar-track { background: transparent; }
-.error-scrollbar::-webkit-scrollbar-thumb { background: var(--vscode-errorForeground, #f44336); border-radius: 4px; }
-.error-scrollbar::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--vscode-errorForeground, #f44336) 120%, black); }
+.error-scrollbar::-webkit-scrollbar-thumb { background: rgb(var(--error)); border-radius: 4px; }
+.error-scrollbar::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, rgb(var(--error)) 120%, black); }
 `,
   }),
 );
@@ -91,7 +91,7 @@ const ErrorBlock: React.FC<ErrorBlockProps> = ({
   compact = false,
   maxHeight,
 }) => {
-  const errorColor = "var(--vscode-errorForeground, #f44336)";
+  const errorColor = "rgb(var(--error))";
 
   // Extract the actual error message (remove "Error:" prefix if present)
   const cleanContent = content.replace(/^Error:\s*/i, "");
@@ -113,9 +113,9 @@ const ErrorBlock: React.FC<ErrorBlockProps> = ({
           gap: "6px",
           padding: "5px 8px",
           backgroundColor:
-            "color-mix(in srgb, var(--vscode-errorForeground) 4%, transparent)",
+            "color-mix(in srgb, rgb(var(--error)) 4%, transparent)",
           border:
-            "1px solid color-mix(in srgb, var(--vscode-errorForeground) 20%, transparent)",
+            "1px solid color-mix(in srgb, rgb(var(--error)) 20%, transparent)",
           borderRadius: "4px",
           maxHeight: maxHeight,
           overflowY: maxHeight ? "auto" : "visible",
@@ -125,13 +125,13 @@ const ErrorBlock: React.FC<ErrorBlockProps> = ({
         }}
         className="error-scrollbar"
       >
-        <AlertCircle size={11} style={{ color: "var(--vscode-errorForeground)", opacity: 0.7, marginTop: "1px", flexShrink: 0 }} />
+        <AlertCircle size={11} style={{ color: "rgb(var(--error))", opacity: 0.7, marginTop: "1px", flexShrink: 0 }} />
         <span
           style={{
             fontSize: "11px",
-            color: "var(--vscode-errorForeground)",
+            color: "rgb(var(--error))",
             opacity: 0.85,
-            fontFamily: "var(--vscode-editor-font-family, monospace)",
+            fontFamily: "monospace",
             wordBreak: "break-word",
           }}
         >
@@ -178,19 +178,19 @@ const ErrorBlock: React.FC<ErrorBlockProps> = ({
               gap: "6px",
               padding: "5px 8px",
               backgroundColor:
-                "color-mix(in srgb, var(--vscode-errorForeground) 4%, transparent)",
+                "color-mix(in srgb, rgb(var(--error)) 4%, transparent)",
               border:
-                "1px solid color-mix(in srgb, var(--vscode-errorForeground) 20%, transparent)",
+                "1px solid color-mix(in srgb, rgb(var(--error)) 20%, transparent)",
               borderRadius: "4px",
             }}
           >
-            <AlertCircle size={11} style={{ color: "var(--vscode-errorForeground)", opacity: 0.7, marginTop: "1px", flexShrink: 0 }} />
+            <AlertCircle size={11} style={{ color: "rgb(var(--error))", opacity: 0.7, marginTop: "1px", flexShrink: 0 }} />
             <span
               style={{
                 fontSize: "11px",
-                color: "var(--vscode-errorForeground)",
+                color: "rgb(var(--error))",
                 opacity: 0.85,
-                fontFamily: "var(--vscode-editor-font-family, monospace)",
+                fontFamily: "monospace",
                 wordBreak: "break-word",
               }}
             >

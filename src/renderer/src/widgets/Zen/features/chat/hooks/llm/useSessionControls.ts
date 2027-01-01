@@ -12,7 +12,7 @@
 import type React from 'react';
 import { useCallback, useEffect } from 'react';
 import { extensionService } from '@renderer/widgets/Zen/shared/platform/extension.service';
-import { deleteConversation } from '../../services/conversation_storage.service';
+import { deleteConversation } from '@renderer/widgets/Zen/shared/conversations/conversation-storage.service';
 import type { Message } from '../../types/chat/message.types';
 import type { useConversationRefs } from './useConversationRefs';
 import type { useStreamingState } from './useStreamingState';
@@ -22,18 +22,18 @@ type Streaming = ReturnType<typeof useStreamingState>;
 
 interface SessionControlsParams extends Pick<
   Refs,
-  | "messagesRef"
-  | "currentConversationIdRef"
-  | "backendConversationIdRef"
-  | "lastUsedModelRef"
-  | "lastUsedAccountRef"
-  | "qwenParentIdRef"
-  | "userRequestCountRef"
-  | "abortControllerRef"
+  | 'messagesRef'
+  | 'currentConversationIdRef'
+  | 'backendConversationIdRef'
+  | 'lastUsedModelRef'
+  | 'lastUsedAccountRef'
+  | 'qwenParentIdRef'
+  | 'userRequestCountRef'
+  | 'abortControllerRef'
 > {
-  isProcessingRef: Streaming["isProcessingRef"];
-  setIsProcessingSync: Streaming["setIsProcessingSync"];
-  dispatchStreaming: Streaming["dispatchStreaming"];
+  isProcessingRef: Streaming['isProcessingRef'];
+  setIsProcessingSync: Streaming['setIsProcessingSync'];
+  dispatchStreaming: Streaming['dispatchStreaming'];
   setCurrentConversationId: (id: string) => void;
   setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
 }
@@ -53,28 +53,22 @@ export const useSessionControls = ({
   setIsProcessingSync,
   dispatchStreaming,
 }: SessionControlsParams) => {
-  /**
-   * Reset all session state
-   */
   const resetSession = useCallback(() => {
-    currentConversationIdRef.current = "";
-    backendConversationIdRef.current = "";
+    currentConversationIdRef.current = '';
+    backendConversationIdRef.current = '';
     messagesRef.current = [];
     lastUsedModelRef.current = null;
     lastUsedAccountRef.current = null;
     qwenParentIdRef.current = undefined;
     userRequestCountRef.current = 0;
-    setCurrentConversationId("");
+    setCurrentConversationId('');
     setMessages([]);
     setIsProcessingSync(false);
-    dispatchStreaming({ type: "STOP_ALL" });
+    dispatchStreaming({ type: 'STOP_ALL' });
   }, [setIsProcessingSync, dispatchStreaming]);
 
   useEffect(() => () => abortControllerRef.current?.abort(), []);
 
-  /**
-   * Stop generation
-   */
   const stopGeneration = useCallback(() => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
@@ -88,20 +82,20 @@ export const useSessionControls = ({
       if (chatId) {
         discarded = true;
         deleteConversation(chatId);
-        currentConversationIdRef.current = "";
-        backendConversationIdRef.current = "";
+        currentConversationIdRef.current = '';
+        backendConversationIdRef.current = '';
         messagesRef.current = [];
-        setCurrentConversationId("");
+        setCurrentConversationId('');
         setMessages([]);
         userRequestCountRef.current = 0;
       }
     }
 
-    dispatchStreaming({ type: "STOP_ALL" });
+    dispatchStreaming({ type: 'STOP_ALL' });
 
     extensionService.postMessage({
-      command: "stopCommand",
-      actionId: "all",
+      command: 'stopCommand',
+      actionId: 'all',
       kill: true,
     });
 
@@ -109,10 +103,7 @@ export const useSessionControls = ({
   }, [dispatchStreaming]);
 
   const setBackendConversationId = useCallback(
-    (
-      id: string,
-      meta?: { providerId?: string; modelId?: string; accountId?: string },
-    ) => {
+    (id: string, meta?: { providerId?: string; modelId?: string; accountId?: string }) => {
       backendConversationIdRef.current = id;
       if (meta) {
         if (meta.providerId && meta.modelId) {

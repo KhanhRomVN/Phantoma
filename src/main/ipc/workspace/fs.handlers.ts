@@ -26,6 +26,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { homedir } from 'os';
 
+import { isWritablePath } from '../../utils/safe-path.util';
+
 function chromeDefaultDir(): string {
   if (process.platform === 'win32') {
     return path.join(process.env.LOCALAPPDATA ?? path.join(homedir(), 'AppData', 'Local'), 'Google', 'Chrome', 'User Data');
@@ -92,6 +94,7 @@ export function setupFSHandlers() {
   });
 
   ipcMain.handle('fs:write-file', async (_, filePath: string, content: string) => {
+    if (!isWritablePath(filePath)) throw new Error('Write not allowed: ' + filePath);
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
     fs.writeFileSync(filePath, content, 'utf-8');
     return true;

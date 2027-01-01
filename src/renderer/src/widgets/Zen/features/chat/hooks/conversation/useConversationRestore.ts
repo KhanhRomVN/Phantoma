@@ -15,9 +15,7 @@ import { getFileMutationToolNames } from '../../registries/tool_catalog';
 import { Message } from '../../types/chat/message.types';
 import { ChatSession } from '../../types/chat/chat.types';
 import { ConversationCache } from '../../stores/conversation_cache.store';
-import { deleteConversation } from '../../services/conversation_storage.service';
-// Electron: đọc hội thoại qua IPC theo moduleId (ConversationService) —
-// VSCode postMessage getConversation rồi chờ host trả conversationResult.
+import { deleteConversation } from '@renderer/widgets/Zen/shared/conversations/conversation-storage.service';
 import {
   ConversationService,
   type ConversationData,
@@ -42,9 +40,7 @@ interface UseConversationRestoreProps {
   setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
   setIsProcessing: (val: boolean) => void;
   setToolOutputs: React.Dispatch<
-    React.SetStateAction<
-      Record<string, { output: string; isError: boolean; terminalId?: string }>
-    >
+    React.SetStateAction<Record<string, { output: string; isError: boolean; terminalId?: string }>>
   >;
   setBackendConversationId: (id: string, meta?: any) => void;
   setCurrentConversationId: (id: string) => void;
@@ -52,9 +48,7 @@ interface UseConversationRestoreProps {
   setCurrentAccount: (account: any) => void;
   onBack: (contentToReturn?: string) => void;
   revertParentMessageIdRef: React.MutableRefObject<string | null>;
-  setRevertInput: React.Dispatch<
-    React.SetStateAction<{ value: string; nonce: number } | null>
-  >;
+  setRevertInput: React.Dispatch<React.SetStateAction<{ value: string; nonce: number } | null>>;
 }
 
 export const useConversationRestore = ({
@@ -73,8 +67,7 @@ export const useConversationRestore = ({
   revertParentMessageIdRef,
   setRevertInput,
 }: UseConversationRestoreProps) => {
-  const [isLoadingConversation, setIsLoadingConversation] =
-    useState<boolean>(true);
+  const [isLoadingConversation, setIsLoadingConversation] = useState<boolean>(true);
   const [isRestored, setIsRestored] = useState<boolean>(false);
   const revertMessageIdRef = useRef<string | null>(null);
   const loadRequestIdRef = useRef<string | null>(null);
@@ -100,10 +93,7 @@ export const useConversationRestore = ({
         const cached = ConversationCache.get(convId);
         if (cached) {
           setMessages(cached.messages);
-          if (
-            cached.toolOutputs &&
-            Object.keys(cached.toolOutputs).length > 0
-          ) {
+          if (cached.toolOutputs && Object.keys(cached.toolOutputs).length > 0) {
             setToolOutputs(cached.toolOutputs);
           }
 
@@ -129,10 +119,7 @@ export const useConversationRestore = ({
 
         // Electron: đọc trực tiếp qua IPC theo moduleId; VSCode postMessage
         // getConversation rồi host trả kết quả qua window message.
-        const moduleId = getModuleIdFromContext(
-          currentChat.sessionId,
-          currentChat.folderPath,
-        );
+        const moduleId = getModuleIdFromContext(currentChat.sessionId, currentChat.folderPath);
         try {
           const stored = (await ConversationService.get(
             moduleId,
@@ -150,7 +137,7 @@ export const useConversationRestore = ({
         }
       } else {
         setMessages([]);
-        setCurrentConversationId("");
+        setCurrentConversationId('');
         setIsLoadingConversation(false);
       }
     };
@@ -163,48 +150,47 @@ export const useConversationRestore = ({
     const data = payload;
 
     if (data.data?.messages) {
-        const restoredMessages = mapRestoredMessages(data.data.messages);
-        setMessages(restoredMessages);
+      const restoredMessages = mapRestoredMessages(data.data.messages);
+      setMessages(restoredMessages);
 
-        if (
-          data.data.toolOutputs &&
-          Object.keys(data.data.toolOutputs).length > 0
-        ) {
-          setToolOutputs(data.data.toolOutputs);
-        }
-
-        const pendingParent = readRevertParent(data.data?.conversationId);
-        if (pendingParent) {
-          revertParentMessageIdRef.current = pendingParent;
-        }
-
-        if (data.data.messages.length > 0) {
-          setIsRestored(true);
-        }
-        if (data.data.conversationId) {
-          currentConversationIdRef.current = data.data.conversationId;
-          setCurrentConversationId(data.data.conversationId);
-
-          const { backendId, restoredMeta, model, account } =
-            deriveRestoredSession(restoredMessages, data.data);
-
-          setBackendConversationId(backendId, restoredMeta);
-          if (model) {
-            setCurrentModel({ ...model, _restored: true });
-            if (account) setCurrentAccount({ ...account, _restored: true });
-          }
-
-          ConversationCache.set(data.data.conversationId, {
-            messages: restoredMessages,
-            conversationId: data.data.conversationId,
-            backendConversationId: backendId,
-            currentModel: model,
-            currentAccount: account,
-            toolOutputs: data.data.toolOutputs,
-            conversationFileStats: data.data.conversationFileStats,
-          });
-        }
+      if (data.data.toolOutputs && Object.keys(data.data.toolOutputs).length > 0) {
+        setToolOutputs(data.data.toolOutputs);
       }
+
+      const pendingParent = readRevertParent(data.data?.conversationId);
+      if (pendingParent) {
+        revertParentMessageIdRef.current = pendingParent;
+      }
+
+      if (data.data.messages.length > 0) {
+        setIsRestored(true);
+      }
+      if (data.data.conversationId) {
+        currentConversationIdRef.current = data.data.conversationId;
+        setCurrentConversationId(data.data.conversationId);
+
+        const { backendId, restoredMeta, model, account } = deriveRestoredSession(
+          restoredMessages,
+          data.data,
+        );
+
+        setBackendConversationId(backendId, restoredMeta);
+        if (model) {
+          setCurrentModel({ ...model, _restored: true });
+          if (account) setCurrentAccount({ ...account, _restored: true });
+        }
+
+        ConversationCache.set(data.data.conversationId, {
+          messages: restoredMessages,
+          conversationId: data.data.conversationId,
+          backendConversationId: backendId,
+          currentModel: model,
+          currentAccount: account,
+          toolOutputs: data.data.toolOutputs,
+          conversationFileStats: data.data.conversationFileStats,
+        });
+      }
+    }
     setIsLoadingConversation(false);
     setIsProcessing(false);
   };
@@ -213,7 +199,7 @@ export const useConversationRestore = ({
   useEffect(() => {
     const handler = (event: MessageEvent) => {
       const data = event.data ?? {};
-      if (data.command !== "conversationResult") return;
+      if (data.command !== 'conversationResult') return;
 
       // P0-07 FIX: Guard stale responses with loadRequestIdRef
       if (data.requestId !== loadRequestIdRef.current) {
@@ -235,13 +221,13 @@ export const useConversationRestore = ({
   useEffect(() => {
     const handler = (event: MessageEvent) => {
       const data = event.data ?? {};
-      if (data.command !== "commitError") return;
+      if (data.command !== 'commitError') return;
 
-      const errorMsg = data.error || "Unknown git error";
+      const errorMsg = data.error || 'Unknown git error';
       setMessages((prev) => [...prev, buildCommitErrorMessage(errorMsg)]);
       extensionService.postMessage({
-        command: "showError",
-        message: `Lỗi commit/push: ${errorMsg.substring(0, 200)}${errorMsg.length > 200 ? "..." : ""}`,
+        command: 'showError',
+        message: `Lỗi commit/push: ${errorMsg.substring(0, 200)}${errorMsg.length > 200 ? '...' : ''}`,
       });
     };
     extensionService.addMessageListener(handler);
@@ -254,9 +240,9 @@ export const useConversationRestore = ({
       const data = event.data ?? {};
       if (data.conversationId !== currentConversationId) return;
 
-      if (data.command === "conversationRevertedError") {
+      if (data.command === 'conversationRevertedError') {
         console.error(
-          "[REVERT-DEBUG] Received conversationRevertedError from extension:",
+          '[REVERT-DEBUG] Received conversationRevertedError from extension:',
           data.error,
         );
         setIsLoadingConversation(false);
@@ -264,12 +250,12 @@ export const useConversationRestore = ({
         return;
       }
 
-      if (data.command !== "conversationReverted") return;
+      if (data.command !== 'conversationReverted') return;
 
       const targetId = revertMessageIdRef.current;
       revertMessageIdRef.current = null;
 
-      if (targetId === "__first__") {
+      if (targetId === '__first__') {
         const content = getFirstUserContent(messagesRef.current);
         deleteConversation(currentConversationId);
         setMessages([]);
@@ -306,25 +292,21 @@ export const useConversationRestore = ({
     return () => extensionService.removeMessageListener(handler);
   }, [currentConversationId]);
 
-
   const handleRevertConversation = useCallback(
     (messageId: string, timestamp: number) => {
       if (!currentConversationId) {
-        console.warn(
-          "[REVERT-DEBUG] handleRevertConversation: no currentConversationId, aborting",
-        );
+        console.warn('[REVERT-DEBUG] handleRevertConversation: no currentConversationId, aborting');
         return;
       }
       const visibleUserMessages = messagesRef.current.filter(
-        (m) => !m.uiHidden && !m.isCancelled && m.role === "user",
+        (m) => !m.uiHidden && !m.isCancelled && m.role === 'user',
       );
       const isFirstMessage =
-        visibleUserMessages.length > 0 &&
-        visibleUserMessages[0].id === messageId;
-      revertMessageIdRef.current = isFirstMessage ? "__first__" : messageId;
+        visibleUserMessages.length > 0 && visibleUserMessages[0].id === messageId;
+      revertMessageIdRef.current = isFirstMessage ? '__first__' : messageId;
       setIsLoadingConversation(true);
       extensionService.postMessage({
-        command: "revertConversation",
+        command: 'revertConversation',
         conversationId: currentConversationId,
         messageId,
         timestamp,
@@ -337,9 +319,7 @@ export const useConversationRestore = ({
   return {
     isLoadingConversation,
     isRestored,
-    setIsRestored: setIsRestored as React.Dispatch<
-      React.SetStateAction<boolean>
-    >,
+    setIsRestored: setIsRestored as React.Dispatch<React.SetStateAction<boolean>>,
     setIsLoadingConversation: setIsLoadingConversation as React.Dispatch<
       React.SetStateAction<boolean>
     >,

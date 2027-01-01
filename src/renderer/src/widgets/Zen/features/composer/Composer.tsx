@@ -30,6 +30,7 @@ import {
 } from './stores/provider-model-cache.store';
 import SkillPickerModal, { type PickedSkill } from './components/SkillPickerModal';
 import { getFaviconUrl } from '@renderer/utils/favicon';
+import { aiweb2apiFetch } from '@renderer/api/aiweb2api.api';
 
 import type { MessageInputProps, UploadedFile } from './types/composer.types';
 
@@ -62,7 +63,6 @@ import {
 } from '../chat/services/module_prompt.service';
 
 import { useTokenCounts } from './hooks/useTokenCounts';
-import { useAccountStats } from '../../shared/hooks/useAccountStats';
 
 export type { UploadedFile };
 
@@ -112,7 +112,7 @@ const useToggleState = (key: string, defaultValue: boolean = false) => {
 };
 
 const useTextareaAutoResize = (
-  textareaRef: React.RefObject<HTMLTextAreaElement>,
+  textareaRef: React.RefObject<HTMLTextAreaElement | null>,
   message: string,
 ) => {
   const rafIdRef = React.useRef<number | null>(null);
@@ -707,9 +707,6 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
       try {
         const text = await PromptBuilder.buildSystemPromptText({
           aiLanguage: preferredLanguage,
-          workspace: folderPath ?? '',
-          feature: activeFeature ?? 'code',
-          useSkillEnabled: conversationUseSkillEnabled,
           toolFormat: conversationToolFormat,
           providerId: currentModel?.providerId,
           promptLengthMode,
@@ -777,7 +774,7 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
       let cancelled = false;
       const beat = () => {
         if (cancelled) return;
-        fetch(`${apiUrl}/v1/accounts/${accountId}/presence`, {
+        aiweb2apiFetch(`/v1/accounts/${accountId}/presence`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ clientId, projectName }),
@@ -793,8 +790,8 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
       return () => {
         cancelled = true;
         clearInterval(intervalId);
-        fetch(
-          `${apiUrl}/v1/accounts/${accountId}/presence?clientId=${encodeURIComponent(clientId)}`,
+        aiweb2apiFetch(
+          `/v1/accounts/${accountId}/presence?clientId=${encodeURIComponent(clientId)}`,
           { method: 'DELETE' },
         ).catch(() => {});
       };
@@ -939,15 +936,6 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
 
     useTextareaAutoResize(textareaRef, message);
 
-    // ─── Live account stats (30s refresh) ───────────────────────────
-    useAccountStats({
-      accountId: currentAccount?.id,
-      onStats: (freshAccount) => {
-        setCurrentAccount((prev: any) => ({ ...prev, ...freshAccount }));
-      },
-      refreshInterval: 30_000,
-    });
-
     const displayModel = React.useMemo(() => {
       return currentModel || null;
     }, [currentModel]);
@@ -955,6 +943,15 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
     const displayAccount = React.useMemo(() => {
       return currentAccount || null;
     }, [currentAccount]);
+
+    const isLocked = (!currentModel || !currentAccount?.id) && !isStreaming && !isProcessing;
+
+    React.useEffect(() => {
+      if (isLoadingCache || !currentModel || currentAccount?.id || pendingAccountIdRef.current)
+        return;
+      setCurrentModel(null);
+      setCurrentAccount(null);
+    }, [isLoadingCache, currentModel, currentAccount, setCurrentModel, setCurrentAccount]);
 
     // Dynamic placeholder text
     const placeholderText = React.useMemo(() => {
@@ -1076,13 +1073,13 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
         if (cached) setProviders(cached);
         try {
           if (!cached || force === true) setIsLoadingProviders(true);
-          const response = await fetch(`${apiUrl}/v1/providers`);
+          const response = await aiweb2apiFetch('/v1/providers');
           const result = await response.json();
           if (result.success) {
             const enabled = result.data.filter((p: any) => p.is_enabled);
             cacheSet(cacheKey, enabled);
             setProviders(enabled);
-            enabled.forEach((p: any) => prefetchAccounts(apiUrl, providersScope, p.provider_id));
+            enabled.forEach((p: any) => prefetchAccounts(providersScope, p.provider_id));
           }
         } catch (error) {
           console.error('Failed to fetch providers:', error);
@@ -1249,9 +1246,12 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
               const acc = result.data.accounts.find(
                 (a: any) => a.id === pendingAccountIdRef.current,
               );
+              pendingAccountIdRef.current = null;
               if (acc) {
                 setCurrentAccount(acc);
-                pendingAccountIdRef.current = null;
+              } else {
+                setCurrentModel(null);
+                setCurrentAccount(null);
               }
             }
           } catch (error) {
@@ -1280,6 +1280,10 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
         }}
         onDropCapture={() => setIsDropActive(false)}
         onDrop={(e) => {
+          if (isLocked) {
+            e.preventDefault();
+            return;
+          }
           mention.handleDropMention(e);
         }}
         style={{
@@ -1386,7 +1390,7 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
               />
             )}
             {/* HOME PANEL BADGE (Stuck to Border) - Only when !isConversationStarted */}
-            {!isConversationStarted && !mention.isOpen && !isDropActive && (
+            {(!isConversationStarted || isLocked) && !mention.isOpen && !isDropActive && (
               <ModelAccountBadge
                 displayModel={displayModel}
                 displayAccount={displayAccount}
@@ -1799,7 +1803,18 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
               `}</style>
               <div
                 ref={editorRef}
-                contentEditable="plaintext-only"
+                contentEditable={isLocked ? false : 'plaintext-only'}
+                aria-disabled={isLocked}
+                onDropCapture={(e) => {
+                  if (!isLocked) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onKeyDownCapture={(e) => {
+                  if (!isLocked) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
                 suppressContentEditableWarning
                 role="textbox"
                 aria-multiline="true"
@@ -1880,6 +1895,10 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
             </div>
 
             {/* Bottom Part: Toolbar */}
+            <div
+              {...({ inert: isLocked ? '' : undefined } as any)}
+              style={isLocked ? { opacity: 0.4, pointerEvents: 'none' } : undefined}
+            >
             <ComposerToolbar
               message={message}
               uploadedFiles={uploadedFiles}
@@ -1932,6 +1951,7 @@ const MessageInput: React.FC<MessageInputProps> = React.memo(
               setSystemPromptMode={setSystemPromptMode}
               setPromptLengthMode={setPromptLengthMode}
             />
+            </div>
           </div>
 
           {/* ─── Bậc 3: ZenCLI hint bar (ngoài border, chỉ HomePanel) ─── */}

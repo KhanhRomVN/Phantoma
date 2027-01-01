@@ -77,13 +77,13 @@ export { getNextUserMessage } from '@renderer/widgets/Zen/features/chat/utils/re
 
 export { electronWidgetBridge } from '@renderer/widgets/Zen/shared/platform/electron-widget-bridge.service';
 import './code-bridge-handlers';
-export { ZEN_INSERT_TEXT_EVENT } from '@renderer/widgets/Zen/shared/constants/events';
+export { ZEN_INSERT_TEXT_EVENT } from '@renderer/widgets/Zen/features/composer/utils/mention-editor.utils';
 export {
   TERMINAL_STATUS,
   TOOL_ACTION_TYPES,
 } from '@renderer/widgets/Zen/shared/types/tool-constants';
 export type { TerminalStatus } from '@renderer/widgets/Zen/shared/types/tool-constants';
-export type { Message } from '@renderer/widgets/Zen/shared/types';
+export type { Message } from '@renderer/widgets/Zen/shared/types/message.types';
 export type {
   DiffCalculator,
   FilePathExtractor,

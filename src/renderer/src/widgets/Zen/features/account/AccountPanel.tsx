@@ -55,8 +55,8 @@ import { $ } from '@renderer/utils/color';
 import { getFaviconUrl } from '@renderer/utils/favicon';
 import type { FlatAccount } from './types/account.types';
 
-import NavPanelHeader from '../../shared/components/NavPanelHeader';
-import { type NavTarget } from '../../shared/components/NavPanelHeader';
+import PanelNavBar from '../../shared/components/PanelNavBar';
+import { type NavTarget } from '../../shared/components/PanelNavBar';
 
 interface AccountPanelProps {
   isOpen: boolean;
@@ -266,7 +266,7 @@ const AccountPanel: React.FC<AccountPanelProps> = ({
   return (
     <Shell {...shellProps}>
       {!embedded && (
-        <NavPanelHeader
+        <PanelNavBar
           title="Accounts"
           description="Manage your API accounts"
           maxWidth={680}

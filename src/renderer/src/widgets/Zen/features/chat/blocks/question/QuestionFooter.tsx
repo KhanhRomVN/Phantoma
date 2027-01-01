@@ -39,7 +39,7 @@ const QuestionFooter: React.FC<QuestionFooterProps> = ({
     <span
       style={{
         fontSize: "11px",
-        color: "var(--vscode-descriptionForeground)",
+        color: "rgb(var(--text-secondary))",
         opacity: 0.6,
       }}
     >
@@ -62,7 +62,7 @@ const QuestionFooter: React.FC<QuestionFooterProps> = ({
           gap: "4px",
           padding: "6px 12px",
           backgroundColor: "transparent",
-          color: "var(--vscode-descriptionForeground)",
+          color: "rgb(var(--text-secondary))",
           border: "none",
           borderRadius: "4px",
           fontSize: "11px",
@@ -95,8 +95,8 @@ const QuestionFooter: React.FC<QuestionFooterProps> = ({
           backgroundColor:
             currentIndex === 0
               ? "transparent"
-              : "color-mix(in srgb, var(--vscode-descriptionForeground) 15%, transparent)",
-          color: "var(--vscode-descriptionForeground)",
+              : "color-mix(in srgb, rgb(var(--text-secondary)) 15%, transparent)",
+          color: "rgb(var(--text-secondary))",
           border: "none",
           borderRadius: "4px",
           fontSize: "11px",
@@ -109,13 +109,13 @@ const QuestionFooter: React.FC<QuestionFooterProps> = ({
         onMouseEnter={(e) => {
           if (currentIndex !== 0) {
             e.currentTarget.style.backgroundColor =
-              "color-mix(in srgb, var(--vscode-descriptionForeground) 25%, transparent)";
+              "color-mix(in srgb, rgb(var(--text-secondary)) 25%, transparent)";
           }
         }}
         onMouseLeave={(e) => {
           if (currentIndex !== 0) {
             e.currentTarget.style.backgroundColor =
-              "color-mix(in srgb, var(--vscode-descriptionForeground) 15%, transparent)";
+              "color-mix(in srgb, rgb(var(--text-secondary)) 15%, transparent)";
           }
         }}
       >
@@ -139,11 +139,11 @@ const QuestionFooter: React.FC<QuestionFooterProps> = ({
           gap: "4px",
           padding: "6px 14px",
           backgroundColor: isLastQuestion
-            ? "color-mix(in srgb, var(--vscode-button-background) 20%, transparent)"
-            : "color-mix(in srgb, var(--vscode-descriptionForeground) 15%, transparent)",
+            ? "color-mix(in srgb, rgb(var(--primary)) 20%, transparent)"
+            : "color-mix(in srgb, rgb(var(--text-secondary)) 15%, transparent)",
           color: isLastQuestion
-            ? "var(--vscode-button-background)"
-            : "var(--vscode-descriptionForeground)",
+            ? "rgb(var(--primary))"
+            : "rgb(var(--text-secondary))",
           border: "none",
           borderRadius: "4px",
           fontSize: "11px",
@@ -157,21 +157,21 @@ const QuestionFooter: React.FC<QuestionFooterProps> = ({
         onMouseEnter={(e) => {
           if (isLastQuestion) {
             e.currentTarget.style.backgroundColor =
-              "var(--vscode-button-background)";
-            e.currentTarget.style.color = "var(--vscode-button-foreground)";
+              "rgb(var(--primary))";
+            e.currentTarget.style.color = "#fff";
           } else {
             e.currentTarget.style.backgroundColor =
-              "color-mix(in srgb, var(--vscode-descriptionForeground) 25%, transparent)";
+              "color-mix(in srgb, rgb(var(--text-secondary)) 25%, transparent)";
           }
         }}
         onMouseLeave={(e) => {
           if (isLastQuestion) {
             e.currentTarget.style.backgroundColor =
-              "color-mix(in srgb, var(--vscode-button-background) 20%, transparent)";
-            e.currentTarget.style.color = "var(--vscode-button-background)";
+              "color-mix(in srgb, rgb(var(--primary)) 20%, transparent)";
+            e.currentTarget.style.color = "rgb(var(--primary))";
           } else {
             e.currentTarget.style.backgroundColor =
-              "color-mix(in srgb, var(--vscode-descriptionForeground) 15%, transparent)";
+              "color-mix(in srgb, rgb(var(--text-secondary)) 15%, transparent)";
           }
         }}
       >

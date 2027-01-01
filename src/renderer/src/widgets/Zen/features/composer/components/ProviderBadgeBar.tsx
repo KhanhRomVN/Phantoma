@@ -29,13 +29,13 @@ const badgeStyle: React.CSSProperties = {
   border: 'none',
   borderRadius: '6px',
   backgroundColor: 'rgba(128, 128, 128, 0.12)',
-  color: 'var(--primary-text)',
+  color: 'rgb(var(--text-primary))',
   cursor: 'pointer',
 };
 
 const activeBadgeStyle: React.CSSProperties = {
   ...badgeStyle,
-  outline: '1px dashed var(--vscode-button-background, #0e639c)',
+  outline: '1px dashed rgb(var(--primary))',
   outlineOffset: '-1px',
 };
 

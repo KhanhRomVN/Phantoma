@@ -77,11 +77,7 @@ export function PairDeviceModal({ isOpen, onClose, onPaired }: PairDeviceModalPr
   useEffect(() => {
     if (!isOpen) return;
     void start();
-    // Bạn có thể xóa dòng này nếu chắc chắn không còn cần nữa
-    console.log('[PairDebug] modal listening devices:paired');
     const off = ipcService.on('devices:paired', (_event: unknown, device: PairedMobile) => {
-      // Bạn có thể xóa dòng này nếu chắc chắn không còn cần nữa
-      console.log('[PairDebug] modal received devices:paired', device.ip);
       callbacks.current.onPaired(device);
       callbacks.current.onClose();
     });
@@ -131,7 +127,6 @@ export function PairDeviceModal({ isOpen, onClose, onPaired }: PairDeviceModalPr
         />
       )}
       <ModalBody className={'relative overflow-hidden p-5'}>
-
         {error && (
           <div
             className={

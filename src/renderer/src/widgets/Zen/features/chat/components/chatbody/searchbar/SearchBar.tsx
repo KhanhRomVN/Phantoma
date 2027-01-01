@@ -23,7 +23,7 @@ export interface SearchBarProps {
   searchQuery: string;
   onSearchQueryChange?: (q: string) => void;
   onCloseSearch?: () => void;
-  bodyRef: React.RefObject<HTMLDivElement>;
+  bodyRef: React.RefObject<HTMLDivElement | null>;
 }
 
 type SearchFlag = "matchCase" | "wholeWord" | "regex";
@@ -143,7 +143,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
         mark.dataset.matchIdx = String(total++);
         mark.textContent = m[0];
         mark.style.cssText =
-          "background:var(--vscode-editor-findMatchHighlightBackground,rgba(255,255,0,0.35));color:inherit;border-radius:2px;padding:0 1px;";
+          "background:rgb(var(--warn)/0.2);color:inherit;border-radius:2px;padding:0 1px;";
         frag.appendChild(mark);
         last = m.index + m[0].length;
         if (m[0].length === 0) regex.lastIndex++;
@@ -164,7 +164,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
     const marks = root.querySelectorAll("mark.zen-search-hl");
     marks.forEach((m) => {
       (m as HTMLElement).style.background =
-        "var(--vscode-editor-findMatchHighlightBackground,rgba(255,255,0,0.35))";
+        "rgb(var(--warn)/0.2)";
       (m as HTMLElement).style.outline = "";
     });
     const next = ((currentIdx - 1 + dir + matchCount) % matchCount) + 1;
@@ -172,9 +172,9 @@ const SearchBar: React.FC<SearchBarProps> = ({
     const target = marks[next - 1] as HTMLElement | undefined;
     if (target) {
       target.style.background =
-        "var(--vscode-editor-findMatchBackground,rgba(255,165,0,0.6))";
+        "rgb(var(--warn)/0.4)";
       target.style.outline =
-        "1px solid var(--vscode-editor-findMatchBorder,orange)";
+        "1px solid rgb(var(--warn))";
       target.scrollIntoView({ block: "center", behavior: "smooth" });
     }
   };
@@ -190,14 +190,14 @@ const SearchBar: React.FC<SearchBarProps> = ({
       onClick={onClick}
       style={{
         background: active
-          ? "color-mix(in srgb, var(--vscode-button-background) 20%, transparent)"
+          ? "color-mix(in srgb, rgb(var(--primary)) 20%, transparent)"
           : "transparent",
         border: active
-          ? "1px solid color-mix(in srgb, var(--vscode-button-background) 45%, transparent)"
+          ? "1px solid color-mix(in srgb, rgb(var(--primary)) 45%, transparent)"
           : "1px solid transparent",
         color: active
-          ? "var(--vscode-button-background)"
-          : "var(--vscode-icon-foreground)",
+          ? "rgb(var(--primary))"
+          : "rgb(var(--text-secondary))",
         cursor: "pointer",
         padding: "2px 4px",
         borderRadius: "3px",
@@ -220,8 +220,8 @@ const SearchBar: React.FC<SearchBarProps> = ({
   );
 
   const inputBorderStyle =
-    "1px solid var(--vscode-input-border, var(--border-color))";
-  const inputBg = "var(--vscode-input-background, var(--primary-bg))";
+    "1px solid rgb(var(--border))";
+  const inputBg = "rgb(var(--input-background))";
 
   return (
     <div
@@ -236,9 +236,9 @@ const SearchBar: React.FC<SearchBarProps> = ({
         boxShadow: "0 2px 10px rgba(0,0,0,0.32)",
         marginBottom: "6px",
         backgroundColor:
-          "var(--vscode-editorWidget-background, var(--vscode-input-background, var(--primary-bg)))",
+          "rgb(var(--card-background))",
         border:
-          "1px solid var(--vscode-editorWidget-border, var(--vscode-input-border, var(--border-color)))",
+          "1px solid rgb(var(--border))",
         borderRadius: "6px",
         padding: "3px 4px",
       }}
@@ -269,11 +269,11 @@ const SearchBar: React.FC<SearchBarProps> = ({
             background: inputBg,
             border: "none",
             outline: "none",
-            color: "var(--vscode-input-foreground)",
+            color: "rgb(var(--text-primary))",
             fontSize: "12px",
             padding: "4px 6px",
             width: "180px",
-            fontFamily: "var(--vscode-font-family, sans-serif)",
+            fontFamily: "inherit",
           }}
         />
         <div
@@ -338,7 +338,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
       <span
         style={{
           fontSize: "11px",
-          color: "var(--vscode-descriptionForeground)",
+          color: "rgb(var(--text-secondary))",
           whiteSpace: "nowrap",
           minWidth: "72px",
           textAlign: "center",
@@ -360,7 +360,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
           background: "transparent",
           border: "none",
           cursor: matchCount > 0 ? "pointer" : "default",
-          color: "var(--vscode-icon-foreground)",
+          color: "rgb(var(--text-secondary))",
           padding: "2px 3px",
           opacity: matchCount > 0 ? 0.7 : 0.3,
           display: "flex",
@@ -396,7 +396,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
           background: "transparent",
           border: "none",
           cursor: matchCount > 0 ? "pointer" : "default",
-          color: "var(--vscode-icon-foreground)",
+          color: "rgb(var(--text-secondary))",
           padding: "2px 3px",
           opacity: matchCount > 0 ? 0.7 : 0.3,
           display: "flex",
@@ -434,7 +434,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
           background: "transparent",
           border: "none",
           cursor: "pointer",
-          color: "var(--vscode-icon-foreground)",
+          color: "rgb(var(--text-secondary))",
           padding: "2px 3px",
           opacity: 0.55,
           display: "flex",

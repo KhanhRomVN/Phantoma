@@ -89,7 +89,7 @@ const ToolGroupSection: React.FC<ToolGroupSectionProps> = ({
           marginBottom: showMetadataBar && isCollapsed && !tail ? '6px' : 0,
           cursor: 'pointer',
           userSelect: 'none',
-          color: 'var(--secondary-text)',
+          color: 'rgb(var(--text-secondary))',
         }}
       >
         {isCollapsed ? <ChevronRight size={13} /> : <ChevronDown size={13} />}

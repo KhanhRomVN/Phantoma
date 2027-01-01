@@ -9,7 +9,7 @@
  * - handleCopyAsMarkdown()    : Copy hội thoại dạng Markdown
  * - handleCopyAsJson()        : Copy hội thoại dạng JSON
  * - handleExportAsJson()      : Tải hội thoại về file JSON
- * - handleDeleteConversation(): Xoá conversation qua extension host
+ * - handleDeleteConversation(): Xoá conversation
  * ------------------------------------------------------------------
  */
 
@@ -18,7 +18,7 @@
 import { useCallback } from 'react';
 
 // ── Services ──
-import { extensionService } from '@renderer/widgets/Zen/shared/platform/extension.service';
+import { deleteConversation } from '@renderer/widgets/Zen/shared/conversations/conversation-storage.service';
 
 // ─── Interfaces ─────────────────────────────────────────────────────────
 interface UseConversationMenuActionsOptions {
@@ -83,37 +83,9 @@ export const useConversationMenuActions = ({
     URL.revokeObjectURL(url);
   }, [messages, currentConversationId, conversationTitle]);
 
-  const handleDeleteConversation = useCallback(() => {
+  const handleDeleteConversation = useCallback(async () => {
     if (!currentConversationId) return;
-
-    const requestId = `delete-conv-${Date.now()}`;
-    const targetConvId = currentConversationId;
-
-    const handler = (event: MessageEvent) => {
-      const data = event.data ?? {};
-      if (
-        data?.command === "deleteConversationResult" &&
-        data?.requestId === requestId
-      ) {
-        extensionService.removeMessageListener(handler);
-        clearTimeout(timeoutId);
-        if (data?.success) {
-          onBack();
-        }
-      }
-    };
-
-    extensionService.addMessageListener(handler);
-    extensionService.postMessage({
-      command: "deleteConversation",
-      conversationId: targetConvId,
-      requestId,
-    });
-
-    const timeoutId = setTimeout(() => {
-      extensionService.removeMessageListener(handler);
-      onBack();
-    }, 3000);
+    if (await deleteConversation(currentConversationId)) onBack();
   }, [currentConversationId, onBack]);
 
   return {

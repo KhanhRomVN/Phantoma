@@ -11,7 +11,12 @@ import { cn } from '@renderer/utils/cn';
 
 // ── Local ──
 import { useDevicesStore } from '../stores/devices.store';
-import { PROVIDERS, PROVIDER_IDS, type HostEndpoint, type VpnProvider } from '../data/devices.types';
+import {
+  PROVIDERS,
+  PROVIDER_IDS,
+  type HostEndpoint,
+  type VpnProvider,
+} from '../data/devices.types';
 import type { NetworkDevice, DeviceStatus } from '../data/network-devices.types';
 import { EmptyState, IconButton } from './parts';
 import { RowContextMenu } from './RowContextMenu';
@@ -45,16 +50,9 @@ export function Devices() {
   }, [needsSudo]);
 
   useEffect(() => {
-    // Bạn có thể xóa dòng này nếu chắc chắn không còn cần nữa
-    console.log('[PairDebug] panel networkDevices', networkDevices.length);
-  }, [networkDevices.length]);
-
-  useEffect(() => {
     const off = ipcService.on(
       'devices:client-seen',
       (_event: unknown, client: { ip: string; deviceId: string; name: string }) => {
-        // Bạn có thể xóa dòng này nếu chắc chắn không còn cần nữa
-        console.log('[PairDebug] client-seen', client.ip);
         useDevicesStore.getState().markClientSeen(client.ip);
       },
     );
@@ -82,16 +80,25 @@ export function Devices() {
     if (!useDevicesStore.getState().needsSudo) setSudoOpen(false);
   };
 
-  const [endpointDrawer, setEndpointDrawer] = useState<{ open: boolean; editing: HostEndpoint | null; provider?: VpnProvider }>({ open: false, editing: null });
+  const [endpointDrawer, setEndpointDrawer] = useState<{
+    open: boolean;
+    editing: HostEndpoint | null;
+    provider?: VpnProvider;
+  }>({ open: false, editing: null });
   const [confirm, setConfirm] = useState<HostEndpoint | NetworkDevice | null>(null);
-  const [menu, setMenu] = useState<{ device: NetworkDevice; pos: { top: number; left: number } } | null>(null);
+  const [menu, setMenu] = useState<{
+    device: NetworkDevice;
+    pos: { top: number; left: number };
+  } | null>(null);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | VpnProvider | DeviceStatus>('all');
 
   const handlePaired = (d: PairedMobile) => {
-    const exists = useDevicesStore.getState().networkDevices.some((n) => n.connections.some((c) => c.kind === 'lan' && c.address === d.ip));
-    // Bạn có thể xóa dòng này nếu chắc chắn không còn cần nữa
-    console.log('[PairDebug] handlePaired', { ip: d.ip, exists });
+    const exists = useDevicesStore
+      .getState()
+      .networkDevices.some((n) =>
+        n.connections.some((c) => c.kind === 'lan' && c.address === d.ip),
+      );
     if (exists) return;
     addNetworkDevice({
       id: `pair-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
@@ -105,12 +112,29 @@ export function Devices() {
     });
   };
 
-  const deviceChips: FilterChip<'all' | DeviceStatus>[] = ([
-    { id: 'all' as const, label: 'All', count: networkDevices.length },
-    { id: 'online' as const, label: 'Online', count: networkDevices.filter((d) => d.status === 'online').length, dot: 'bg-emerald-400' },
-    { id: 'idle' as const, label: 'Idle', count: networkDevices.filter((d) => d.status === 'idle').length, dot: 'bg-amber-400' },
-    { id: 'offline' as const, label: 'Offline', count: networkDevices.filter((d) => d.status === 'offline').length, dot: 'bg-text-secondary/40' },
-  ] as FilterChip<'all' | DeviceStatus>[]).filter((c) => c.count > 0);
+  const deviceChips: FilterChip<'all' | DeviceStatus>[] = (
+    [
+      { id: 'all' as const, label: 'All', count: networkDevices.length },
+      {
+        id: 'online' as const,
+        label: 'Online',
+        count: networkDevices.filter((d) => d.status === 'online').length,
+        dot: 'bg-emerald-400',
+      },
+      {
+        id: 'idle' as const,
+        label: 'Idle',
+        count: networkDevices.filter((d) => d.status === 'idle').length,
+        dot: 'bg-amber-400',
+      },
+      {
+        id: 'offline' as const,
+        label: 'Offline',
+        count: networkDevices.filter((d) => d.status === 'offline').length,
+        dot: 'bg-text-secondary/40',
+      },
+    ] as FilterChip<'all' | DeviceStatus>[]
+  ).filter((c) => c.count > 0);
 
   const vpnChips: FilterChip<'all' | VpnProvider>[] = [
     { id: 'all', label: 'All', count: endpoints.length },
@@ -128,14 +152,18 @@ export function Devices() {
       .filter((d) => filter === 'all' || d.status === filter)
       .filter((d) => {
         if (!q) return true;
-        return [d.name, d.vendor, ...d.connections.map((c) => c.address)].some((v) => v.toLowerCase().includes(q));
+        return [d.name, d.vendor, ...d.connections.map((c) => c.address)].some((v) =>
+          v.toLowerCase().includes(q),
+        );
       });
   }, [networkDevices, query, filter]);
 
   return (
     <div className={'flex min-h-0 flex-1 flex-col text-xs text-text-primary'}>
       <div className={'flex h-9 shrink-0 items-center justify-between border-b border-border px-3'}>
-        <span className={'text-[11px] font-semibold uppercase tracking-wide text-text-secondary'}>Devices</span>
+        <span className={'text-[11px] font-semibold uppercase tracking-wide text-text-secondary'}>
+          Devices
+        </span>
         <div className={'flex items-center'}>
           {view === 'devices' ? (
             <IconButton title={'Pair device'} onClick={() => setScanLanOpen(true)}>
@@ -144,9 +172,14 @@ export function Devices() {
           ) : (
             <>
               <IconButton title={'Scan networks'} onClick={() => void refresh()}>
-                <RefreshCw className={cn('h-3.5 w-3.5', scanStatus === 'loading' && 'animate-spin')} />
+                <RefreshCw
+                  className={cn('h-3.5 w-3.5', scanStatus === 'loading' && 'animate-spin')}
+                />
               </IconButton>
-              <IconButton title={'Add endpoint'} onClick={() => setEndpointDrawer({ open: true, editing: null })}>
+              <IconButton
+                title={'Add endpoint'}
+                onClick={() => setEndpointDrawer({ open: true, editing: null })}
+              >
                 <Plus className={'h-3.5 w-3.5'} />
               </IconButton>
             </>
@@ -156,7 +189,12 @@ export function Devices() {
 
       <div className={'flex shrink-0 flex-col gap-2 px-3 pt-3'}>
         <div className={'grid grid-cols-2 gap-0.5 rounded-lg bg-input-background p-0.5'}>
-          {([['devices', 'Devices'], ['vpn', 'VPN Providers']] as const).map(([id, label]) => (
+          {(
+            [
+              ['devices', 'Devices'],
+              ['vpn', 'VPN Providers'],
+            ] as const
+          ).map(([id, label]) => (
             <button
               key={id}
               onClick={() => {
@@ -166,7 +204,9 @@ export function Devices() {
               }}
               className={cn(
                 'h-6 rounded-md text-[11px] font-semibold uppercase tracking-wide transition-colors',
-                view === id ? 'bg-primary/10 text-primary' : 'text-text-secondary hover:text-text-primary',
+                view === id
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-text-secondary hover:text-text-primary',
               )}
             >
               {label}
@@ -189,7 +229,11 @@ export function Devices() {
             <EmptyState
               kind={'devices'}
               title={networkDevices.length === 0 ? 'No devices yet' : 'No devices found'}
-              hint={networkDevices.length === 0 ? 'Press + to pair a phone over the local network' : 'Try a different search or filter'}
+              hint={
+                networkDevices.length === 0
+                  ? 'Press + to pair a phone over the local network'
+                  : 'Try a different search or filter'
+              }
             />
           ) : (
             visibleDevices.map((d) => (
@@ -220,7 +264,9 @@ export function Devices() {
         defaultProvider={endpointDrawer.provider}
         onClose={() => setEndpointDrawer((s) => ({ ...s, open: false }))}
         onSave={(draft) =>
-          endpointDrawer.editing ? updateEndpoint(endpointDrawer.editing.id, draft) : addEndpoint(draft)
+          endpointDrawer.editing
+            ? updateEndpoint(endpointDrawer.editing.id, draft)
+            : addEndpoint(draft)
         }
       />
       <ConfirmDeleteModal
@@ -252,13 +298,19 @@ export function Devices() {
           onClose={() => setMenu(null)}
         />
       )}
-      <PairDeviceModal isOpen={scanLanOpen} onClose={() => setScanLanOpen(false)} onPaired={handlePaired} />
+      <PairDeviceModal
+        isOpen={scanLanOpen}
+        onClose={() => setScanLanOpen(false)}
+        onPaired={handlePaired}
+      />
 
       <SudoPasswordModal
         isOpen={sudoOpen}
         onClose={() => setSudoOpen(false)}
         onSubmit={handleSudoSubmit}
-        reason={'ZeroTier keeps its access token in a root-only file. Enter your password once to see every network this laptop is connected to.'}
+        reason={
+          'ZeroTier keeps its access token in a root-only file. Enter your password once to see every network this laptop is connected to.'
+        }
         error={sudoMessage === 'Incorrect sudo password' ? sudoMessage : undefined}
       />
     </div>

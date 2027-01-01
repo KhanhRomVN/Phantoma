@@ -6,7 +6,6 @@ import { useState } from 'react';
 import { GitBranch } from 'lucide-react';
 
 // ── Components ──
-import { SessionHoverTooltip } from '../SessionCard/SessionHoverTooltip';
 import { AgentAvatar, ProcessPill } from '../SessionCard/SessionBadges';
 import { BranchScopeButton } from './BranchScopeButton';
 import { BranchBlock } from './BranchBlock';

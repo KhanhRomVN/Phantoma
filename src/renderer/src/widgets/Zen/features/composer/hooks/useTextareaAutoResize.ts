@@ -1,6 +1,6 @@
 import * as React from "react";
 export const useTextareaAutoResize = (
-  textareaRef: React.RefObject<HTMLTextAreaElement>,
+  textareaRef: React.RefObject<HTMLTextAreaElement | null>,
   message: string,
 ) => {
   const rafIdRef = React.useRef<number | null>(null);

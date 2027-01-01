@@ -12,7 +12,7 @@ import { KebabButton } from './KebabButton';
 import { BranchScopeButton } from './BranchScopeButton';
 
 // ── Services ──
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 import { taskService, type StoredTask } from '../../../../features/tasks/services/task.service';
 
 // ── Stores ──

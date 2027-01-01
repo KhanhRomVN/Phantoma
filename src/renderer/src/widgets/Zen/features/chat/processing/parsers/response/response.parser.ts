@@ -19,7 +19,7 @@ import { parseAIResponseJson } from './formats/json-format.parser';
 import { parseAIResponseXml } from './formats/xml-format.parser';
 
 // ── Types ──
-import type { ParsedResponse, ToolAction } from '../../../types/chat/response.types';
+import type { ParsedResponse } from '../../../types/chat/response.types';
 
 // ─── Types ──────────────────────────────────────────────────────────────
 export type { ParsedResponse, ToolAction } from '../../../types/chat/response.types';

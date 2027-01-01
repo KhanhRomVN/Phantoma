@@ -172,8 +172,8 @@ export const ConversationMenu: React.FC<ConversationMenuProps> = ({
           cursor: 'pointer',
           background: 'transparent',
           color: open
-            ? 'var(--vscode-button-background, var(--vscode-textLink-foreground))'
-            : 'var(--vscode-icon-foreground, var(--secondary-text))',
+            ? 'rgb(var(--primary))'
+            : 'rgb(var(--text-secondary))',
           opacity: open || hov ? 1 : 0.6,
           transition: 'opacity 0.15s ease',
         }}

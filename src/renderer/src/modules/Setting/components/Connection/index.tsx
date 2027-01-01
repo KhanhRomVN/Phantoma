@@ -16,7 +16,7 @@ interface Node {
   start?: () => Promise<unknown>;
 }
 
-const HUB: Node = { id: 'gateway', name: 'Gateway', description: 'Required. Service registry', tone: 'blue', Icon: Server, x: 50, y: 50 };
+const HUB: Node = { id: 'gateway', name: 'Core', description: 'Required. Service registry', tone: 'blue', Icon: Server, x: 50, y: 50 };
 
 const NODES: Node[] = [
   { id: 'code', name: 'Code', description: 'Editor and projects', tone: 'info', Icon: Code, x: 50, y: 11, start: () => ipcService.runtime.startService('code') },
@@ -114,7 +114,7 @@ const Connection: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader title="Connection" description={`${online}/${ALL.length} services connected through Gateway.`} />
+      <PageHeader title="Connection" description={`${online}/${ALL.length} services connected through Core.`} />
 
       <div className="relative h-[600px] overflow-hidden rounded-2xl border border-border bg-panel-background">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">

@@ -10,7 +10,7 @@
  */
 
 import React from 'react';
-import { Server, Languages } from 'lucide-react';
+import { Languages } from 'lucide-react';
 import { useSettings } from '../../../context/SettingsContext';
 import {
   Dropdown,

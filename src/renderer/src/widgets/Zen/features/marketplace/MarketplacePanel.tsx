@@ -12,7 +12,7 @@ import { X } from 'lucide-react';
 import { SkillPanel } from './components/SkillPanel';
 import { MCPPanel } from './components/MCPPanel';
 import { $ } from '@renderer/utils/color';
-import { AgentNavBadge, type NavTarget } from '../../shared/components/NavPanelHeader';
+import { AgentNavBadge, type NavTarget } from '../../shared/components/PanelNavBar';
 
 interface MarketplacePanelProps {
   isOpen: boolean;

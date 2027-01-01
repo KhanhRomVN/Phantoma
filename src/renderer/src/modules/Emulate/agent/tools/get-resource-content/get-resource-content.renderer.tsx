@@ -12,7 +12,7 @@ import { getNextUserMessage } from '@renderer/widgets/Zen/features/chat/utils/re
 import { getFileIconPath } from '@renderer/utils/file-icon';
 
 // ── Components ──
-import { ToolRow } from '@renderer/modules/Code/agent/tools/shared/tool-row';
+import { ToolRow } from '@renderer/components/ToolCallItem';
 import ErrorBlock from '@renderer/widgets/Zen/features/chat/blocks/error/ErrorBlock';
 
 export const GetResourceContentRenderer: React.FC<BaseRendererProps> = ({

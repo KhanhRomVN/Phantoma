@@ -17,7 +17,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 // ── Hooks ──
-import { useDbFetch } from '../../../../shared/hooks/useDbFetch';
+import { aiweb2apiFetch } from '@renderer/api/aiweb2api.api';
 
 // ── Utils ──
 import { formatCompactCount } from '@renderer/widgets/Zen/shared/utils/tokenizer.util';
@@ -43,7 +43,6 @@ export const useConversationTokenPeak = (
   currentTotal: number,
 ): ConversationTokenPeak => {
   // ── State ──
-  const dbFetch = useDbFetch();
   const [storedPeak, setStoredPeak] = useState(0);
 
   // ── Refs ──
@@ -58,7 +57,7 @@ export const useConversationTokenPeak = (
     }
     let cancelled = false;
     const qs = `provider_id=${encodeURIComponent(providerId)}&model_id=${encodeURIComponent(modelId)}`;
-    dbFetch(`/v1/tokens/conversation-peak?${qs}`)
+    aiweb2apiFetch(`/v1/tokens/conversation-peak?${qs}`)
       .then((res) => res.json())
       .then((result) => {
         if (cancelled) return;
@@ -70,12 +69,12 @@ export const useConversationTokenPeak = (
     return () => {
       cancelled = true;
     };
-  }, [providerId, modelId, dbFetch]);
+  }, [providerId, modelId]);
 
   useEffect(() => {
     if (!providerId || !modelId || currentTotal <= storedPeakRef.current) return;
     setStoredPeak(currentTotal);
-    dbFetch("/v1/tokens/conversation-peak", {
+    aiweb2apiFetch("/v1/tokens/conversation-peak", {
       method: "POST",
       body: JSON.stringify({
         provider_id: providerId,
@@ -83,7 +82,7 @@ export const useConversationTokenPeak = (
         total_tokens: currentTotal,
       }),
     }).catch(() => {});
-  }, [providerId, modelId, currentTotal, dbFetch]);
+  }, [providerId, modelId, currentTotal]);
 
   return {
     currentTotalTokenConv: currentTotal,

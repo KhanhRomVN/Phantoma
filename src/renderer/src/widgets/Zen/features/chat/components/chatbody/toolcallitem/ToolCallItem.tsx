@@ -19,12 +19,12 @@ import { getToolDef } from '../../../registries/tool_catalog';
 document.head.appendChild(
   Object.assign(document.createElement("style"), {
     textContent: `
-.terminal-name { font-size: 13px; font-weight: 600; color: var(--vscode-editor-foreground); font-family: var(--vscode-editor-font-family, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; }
+.terminal-name { font-size: 13px; font-weight: 600; color: rgb(var(--text-primary)); font-family: monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; }
 .terminal-block-header { display: flex; align-items: center; justify-content: space-between; padding: 2px 12px 0px 0; background-color: transparent; border-bottom: none; user-select: none; cursor: pointer; position: relative; }
-.terminal-block .terminal-block-header { background-color: var(--vscode-editorGroupHeader-tabsBackground, var(--vscode-sideBarSectionHeader-background, rgba(0, 0, 0, 0.1))); border-bottom: 1px solid var(--vscode-panel-border, rgba(128, 128, 128, 0.12)); }
+.terminal-block .terminal-block-header { background-color: rgb(var(--card-background)); border-bottom: 1px solid rgb(var(--border)); }
 .terminal-info { display: flex; flex-direction: column; gap: 2px; }
 .terminal-header-top { display: flex; align-items: center; gap: 10px; }
-.terminal-name > div > span:hover, .terminal-name > div > img:hover { text-decoration: underline; text-decoration-color: var(--vscode-focusBorder, rgba(0, 122, 204, 0.6)); text-underline-offset: 2px; }
+.terminal-name > div > span:hover, .terminal-name > div > img:hover { text-decoration: underline; text-decoration-color: rgb(var(--primary)); text-underline-offset: 2px; }
 .tr-row { display: flex; align-items: flex-start; gap: 8px; min-width: 0; padding: 4px 8px; }
 .tr-wrap { border-left: 2px solid var(--tr-color); animation: tr-in .2s ease-out both; }
 .tr-wrap[data-tone="pending"] { border-left-color: transparent; }
@@ -32,7 +32,7 @@ document.head.appendChild(
 @keyframes tr-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tr-wrap, .tr-row.partial { animation: none; } }
 .tr-body { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 2px 36px; }
-.tr-wrap .tr-body > * { margin-top: 0 !important; border-radius: 6px; background-color: var(--vscode-editor-background, var(--vscode-textCodeBlock-background)); }
+.tr-wrap .tr-body > * { margin-top: 0 !important; border-radius: 6px; background-color: rgb(var(--background)); }
 .tr-wrap .tr-body > *, .tr-wrap .tr-body > * > * { border-color: transparent !important; outline: none !important; }
 .tr-wrap .tr-body > .tr-flat { background: transparent; }
 .tr-body:empty { display: none; }
@@ -41,16 +41,16 @@ document.head.appendChild(
 .tr-badge { width: 20px; height: 20px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; }
 .tr-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .tr-l1 { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; min-height: 20px; }
-.tr-name { flex-shrink: 0; font-weight: 500; color: var(--secondary-text, var(--vscode-descriptionForeground)); }
+.tr-name { flex-shrink: 0; font-weight: 500; color: rgb(var(--text-secondary)); }
 .tr-val { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
 .tr-val img { width: 14px; height: 14px; flex-shrink: 0; }
-.tr-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--vscode-editor-font-family, monospace); font-size: 11px; opacity: .9; color: var(--vscode-editor-foreground); }
+.tr-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: monospace; font-size: 11px; opacity: .9; color: rgb(var(--text-primary)); }
 .tr-value.link { cursor: pointer; }
 .tr-value.link:hover { text-decoration: underline; }
 .tr-trail { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; }
 .tr-path.link { cursor: pointer; }
 .tr-path.link:hover { text-decoration: underline; }
-.tr-l2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--vscode-descriptionForeground); }
+.tr-l2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: rgb(var(--text-secondary)); }
 @keyframes tr-pulse { 50% { opacity: .55; } }
 `,
   }),
@@ -63,7 +63,7 @@ const TONE_COLOR: Record<ToolCallItemTone, string> = {
   error: "var(--error-color)",
   // xóa thành công vẫn là success; viền kép phân biệt thao tác xóa
   danger: "var(--success-color)",
-  pending: "var(--secondary-text)",
+  pending: "rgb(var(--text-secondary))",
 };
 
 const TONE_BORDER: Record<ToolCallItemTone, React.CSSProperties["borderLeftStyle"]> =

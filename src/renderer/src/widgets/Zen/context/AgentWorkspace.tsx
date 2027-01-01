@@ -35,7 +35,11 @@ interface AgentPanelEntry {
 }
 
 // Workflow store là global nên mỗi thời điểm chỉ một workspace được làm orchestrator
-let owner: { conversationId: string | null; agentIds: string[] } | null = null;
+let owner: {
+  conversationId: string | null;
+  agentIds: string[];
+  busy: boolean;
+} | null = null;
 
 export const getOpenAgentIds = (): string[] => owner?.agentIds ?? [];
 
@@ -58,7 +62,11 @@ interface AgentWorkspaceProps {
 }
 
 export function AgentWorkspace({ conversationId, hasChat, onBack, children }: AgentWorkspaceProps) {
-  const self = useRef({ conversationId: null as string | null, agentIds: [] as string[] });
+  const self = useRef<NonNullable<typeof owner>>({
+    conversationId: null,
+    agentIds: [],
+    busy: false,
+  });
   const [enabled, setEnabled] = useState(false);
   const [panels, setPanels] = useState<AgentPanelEntry[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -66,10 +74,14 @@ export function AgentWorkspace({ conversationId, hasChat, onBack, children }: Ag
   const previousIdRef = useRef<string | null>(null);
 
   const claim = useCallback((): boolean => {
-    if (owner && owner !== self.current) return false;
+    if (owner && owner !== self.current && owner.busy) return false;
     owner = self.current;
     return true;
   }, []);
+
+  useEffect(() => {
+    self.current.busy = hasChat || !!conversationId;
+  }, [hasChat, conversationId]);
 
   const reset = useCallback(() => {
     if (owner === self.current) owner = null;
@@ -79,6 +91,11 @@ export function AgentWorkspace({ conversationId, hasChat, onBack, children }: Ag
   }, []);
 
   useEffect(() => () => void (owner === self.current && (owner = null)), []);
+
+  // Tab trống chỉ giữ lựa chọn mode; quyền orchestrator được giành lại khi tab bắt đầu chat
+  useEffect(() => {
+    if (enabled && (hasChat || conversationId) && !claim()) reset();
+  }, [enabled, hasChat, conversationId, claim, reset]);
 
   useEffect(() => {
     if (hadChatRef.current && !hasChat) {
@@ -160,7 +177,9 @@ export function AgentWorkspace({ conversationId, hasChat, onBack, children }: Ag
   const multiAgent = useMemo(
     () => ({
       enabled,
-      blocked: !!owner && owner !== self.current,
+      get blocked() {
+        return !!owner && owner !== self.current && owner.busy;
+      },
       toggle: () => {
         if (enabled) {
           localStorage.setItem('zen-workflow-mode', 'standard');

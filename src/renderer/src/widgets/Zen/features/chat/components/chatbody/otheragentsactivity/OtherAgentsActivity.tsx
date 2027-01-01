@@ -14,10 +14,10 @@ import { FOCUS_AGENT_PANEL_EVENT } from '../../../constants/agents.constants';
 const MAX_VISIBLE = 4;
 
 const STATE_COLOR: Record<string, string> = {
-  waiting: "var(--vscode-editorWarning-foreground, #f97316)",
-  generating: "var(--vscode-charts-blue, #3b82f6)",
-  tool: "var(--vscode-charts-purple, #a855f7)",
-  approval: "var(--vscode-editorWarning-foreground, #f97316)",
+  waiting: "rgb(var(--warn))",
+  generating: "rgb(var(--blue))",
+  tool: "rgb(var(--purple))",
+  approval: "rgb(var(--warn))",
 };
 
 const CSS = `
@@ -27,7 +27,7 @@ const CSS = `
 .oa-row { animation: oa-in .22s ease-out both; }
 .oa-ping { animation: oa-ping 1.6s ease-out infinite; }
 .oa-sweep {
-  background: linear-gradient(90deg, var(--vscode-descriptionForeground) 0%, var(--vscode-editor-foreground) 50%, var(--vscode-descriptionForeground) 100%);
+  background: linear-gradient(90deg, rgb(var(--text-secondary)) 0%, rgb(var(--text-primary)) 50%, rgb(var(--text-secondary)) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -60,8 +60,8 @@ const ActivityRow = memo(({ row, now }: { row: RowData; now: number }) => {
   const secs = Math.max(0, Math.floor((now - sinceRef.current.at) / 1000));
   const typeColor =
     (AGENT_REGISTRY as Record<string, { color: string }>)[row.type]?.color ??
-    "var(--secondary-text)";
-  const stateColor = STATE_COLOR[row.act.state] ?? "var(--secondary-text)";
+    "rgb(var(--text-secondary))";
+  const stateColor = STATE_COLOR[row.act.state] ?? "rgb(var(--text-secondary))";
   const sweeping =
     row.act.state === "waiting" || row.act.state === "generating";
   const focusTab = () => {
@@ -149,10 +149,10 @@ const ActivityRow = memo(({ row, now }: { row: RowData; now: number }) => {
           overflow: "hidden",
           textOverflow: "ellipsis",
           whiteSpace: "nowrap",
-          color: "var(--vscode-descriptionForeground)",
+          color: "rgb(var(--text-secondary))",
           fontFamily:
             row.act.state === "tool"
-              ? "var(--vscode-editor-font-family, monospace)"
+              ? "monospace"
               : undefined,
         }}
       >
@@ -163,7 +163,7 @@ const ActivityRow = memo(({ row, now }: { row: RowData; now: number }) => {
           flexShrink: 0,
           fontSize: "11px",
           fontVariantNumeric: "tabular-nums",
-          color: "var(--secondary-text)",
+          color: "rgb(var(--text-secondary))",
           opacity: 0.8,
         }}
       >
@@ -252,7 +252,7 @@ const OtherAgentsActivity: React.FC<OtherAgentsActivityProps> = ({
           fontWeight: 600,
           textTransform: "uppercase",
           letterSpacing: ".08em",
-          color: "var(--secondary-text)",
+          color: "rgb(var(--text-secondary))",
           opacity: 0.75,
         }}
       >
@@ -269,7 +269,7 @@ const OtherAgentsActivity: React.FC<OtherAgentsActivityProps> = ({
           style={{
             padding: "0 2px",
             fontSize: "11px",
-            color: "var(--secondary-text)",
+            color: "rgb(var(--text-secondary))",
             opacity: 0.7,
           }}
         >

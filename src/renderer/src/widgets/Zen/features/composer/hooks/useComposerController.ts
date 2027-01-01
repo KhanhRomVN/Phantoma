@@ -3,8 +3,7 @@ import * as React from "react";
 
 import { useSettings } from "@renderer/widgets/Zen/context/SettingsContext";
 import { useModelPromptSettings } from "@renderer/widgets/Zen/features/composer/hooks/useModelPromptSettings";
-import { useDbFetch } from "@renderer/widgets/Zen/shared/hooks/useDbFetch";
-import { useAccountStats } from "@renderer/widgets/Zen/shared/hooks/useAccountStats";
+import { aiweb2apiFetch } from '@renderer/api/aiweb2api.api';
 import type { ComposerProps } from "../types/composer.types";
 import { useModelAccountSync } from "./useModelAccountSync";
 import { useCapabilityToggleSync } from "./useCapabilityToggleSync";
@@ -73,7 +72,7 @@ export const useComposerController = (props: ComposerProps) => {
       setPromptLengthMode,
     } = useModelPromptSettings(currentModel?.providerId, currentModel?.id);
 
-    const dbFetch = useDbFetch();
+    const dbFetch = aiweb2apiFetch;
     const [showModelDrawer, setShowModelDrawer] = React.useState(false);
     const {
       providers,
@@ -154,16 +153,6 @@ export const useComposerController = (props: ComposerProps) => {
       providers,
       currentModel,
       setCurrentModel,
-    });
-
-    // Fetch live stats từ /v1/accounts/:id để triggerUI luôn có usage mới nhất
-    // refreshInterval=30000: cập nhật mỗi 30s khi drawer mở (bug fix: triggerUI dùng data cũ)
-    useAccountStats({
-      accountId: currentAccount?.id,
-      onStats: (freshAccount) => {
-        setCurrentAccount((prev: any) => ({ ...prev, ...freshAccount }));
-      },
-      refreshInterval: 30_000,
     });
 
     // Dynamic placeholder text

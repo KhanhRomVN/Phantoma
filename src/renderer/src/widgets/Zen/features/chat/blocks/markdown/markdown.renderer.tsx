@@ -40,7 +40,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     <div
       style={{
         fontSize: 'var(--font-size-sm)',
-        color: 'var(--primary-text)',
+        color: 'rgb(var(--text-primary))',
       }}
     >
       <MarkdownBlock content={content} knownFilePaths={knownFilePaths} className={className} />

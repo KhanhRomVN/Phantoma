@@ -11,7 +11,7 @@
  */
 
 import type { ZenModule } from '@renderer/widgets/Zen/features/chat/types/agent/zen_module.types';
-import { profileApi } from '@renderer/modules/Profile/profile.api';
+import { profileApi } from '@renderer/api/profile.api';
 
 export const profileModule: ZenModule = {
   id: 'profile',

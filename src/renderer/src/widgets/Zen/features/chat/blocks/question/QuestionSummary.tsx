@@ -113,7 +113,7 @@ const QuestionSummary: React.FC<QuestionSummaryProps> = ({
             style={{
               fontSize: "13px",
               fontWeight: 500,
-              color: "var(--vscode-foreground)",
+              color: "rgb(var(--text-primary))",
               marginBottom: "12px",
               padding: "4px 0",
             }}
@@ -143,7 +143,7 @@ const QuestionSummary: React.FC<QuestionSummaryProps> = ({
                     display: "block",
                     fontSize: "13px",
                     fontWeight: 500,
-                    color: "var(--vscode-foreground)",
+                    color: "rgb(var(--text-primary))",
                   }}
                 >
                   <span
@@ -159,11 +159,11 @@ const QuestionSummary: React.FC<QuestionSummaryProps> = ({
                       fontSize: "11px",
                       fontWeight: 600,
                       color: isAnswered
-                        ? "var(--vscode-button-background)"
-                        : "var(--vscode-descriptionForeground)",
+                        ? "rgb(var(--primary))"
+                        : "rgb(var(--text-secondary))",
                       backgroundColor: isAnswered
-                        ? "color-mix(in srgb, var(--vscode-button-background) 15%, transparent)"
-                        : "color-mix(in srgb, var(--vscode-descriptionForeground) 15%, transparent)",
+                        ? "color-mix(in srgb, rgb(var(--primary)) 15%, transparent)"
+                        : "color-mix(in srgb, rgb(var(--text-secondary)) 15%, transparent)",
                       borderRadius: "4px",
                     }}
                   >
@@ -175,7 +175,7 @@ const QuestionSummary: React.FC<QuestionSummaryProps> = ({
                   style={{
                     fontSize: "13px",
 
-                    color: "var(--vscode-descriptionForeground)",
+                    color: "rgb(var(--text-secondary))",
                     fontWeight: 400,
                     opacity: isAnswered ? 0.8 : 0.5,
                   }}

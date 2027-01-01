@@ -14,7 +14,7 @@ import { electronWidgetBridge } from '@renderer/modules/Code/shared/zen/zen-brid
 import { getNextUserMessage } from '@renderer/modules/Code/shared/zen/zen-bridge';
 
 // ── Components ──
-import { ToolRow } from '../shared/tool-row';
+import { ToolRow } from '@renderer/components/ToolCallItem';
 import { Reveal } from '../shared/reveal';
 import { BaseRendererProps } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { getFolderIconPath } from '@renderer/utils/file-icon';

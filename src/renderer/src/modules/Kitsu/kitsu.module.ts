@@ -12,7 +12,7 @@
 
 // ─── Imports ────
 import type { ZenModule } from '@renderer/widgets/Zen/features/chat/types/agent/zen_module.types';
-import { kitsuApi } from './kitsu.api';
+import { kitsuApi } from '@renderer/api/kitsu.api';
 
 // ─── Constants ────
 export const kitsuModule: ZenModule = {

@@ -67,10 +67,10 @@ const buttonStyle = (primary: boolean, disabled = false): React.CSSProperties =>
   border: 'none',
   cursor: disabled ? 'not-allowed' : 'pointer',
   opacity: disabled ? 0.5 : 1,
-  color: primary ? 'var(--vscode-button-foreground)' : 'var(--vscode-foreground)',
+  color: primary ? '#fff' : 'rgb(var(--text-primary))',
   background: primary
-    ? 'var(--vscode-button-background)'
-    : 'color-mix(in srgb, var(--vscode-foreground) 10%, transparent)',
+    ? 'rgb(var(--primary))'
+    : 'color-mix(in srgb, rgb(var(--text-primary)) 10%, transparent)',
 });
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -307,9 +307,9 @@ export const CreateAgentRenderer: React.FC<BaseRendererProps> = ({
             type='button'
             style={{
               ...buttonStyle(false, !effective || !canConfirm),
-              color: 'var(--vscode-button-background)',
+              color: 'rgb(var(--primary))',
               background:
-                'color-mix(in srgb, var(--vscode-button-background) 18%, transparent)',
+                'color-mix(in srgb, rgb(var(--primary)) 18%, transparent)',
             }}
             disabled={!effective || !canConfirm}
             onClick={handleConfirm}

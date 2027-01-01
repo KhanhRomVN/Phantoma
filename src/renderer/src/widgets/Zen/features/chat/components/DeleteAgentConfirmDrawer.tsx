@@ -14,15 +14,15 @@ interface DeleteAgentConfirmDrawerProps {
 
 const STYLES = `
 .cd-btn{flex:1;padding:9px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;transition:background-color .15s ease,color .15s ease}
-.cd-cancel{color:var(--secondary-text);background:color-mix(in srgb,var(--secondary-text) 12%,transparent)}
-.cd-cancel:hover{color:var(--primary-text);background:color-mix(in srgb,var(--secondary-text) 22%,transparent)}
+.cd-cancel{color:rgb(var(--text-secondary));background:color-mix(in srgb,rgb(var(--text-secondary)) 12%,transparent)}
+.cd-cancel:hover{color:rgb(var(--text-primary));background:color-mix(in srgb,rgb(var(--text-secondary)) 22%,transparent)}
 .cd-confirm{color:var(--cd-color);background:color-mix(in srgb,var(--cd-color) 16%,transparent)}
 .cd-confirm:hover{background:color-mix(in srgb,var(--cd-color) 28%,transparent)}
 `;
 
 const TONE_COLOR = {
-  primary: "var(--vscode-button-background)",
-  danger: "var(--vscode-errorForeground, #f44336)",
+  primary: "rgb(var(--primary))",
+  danger: "rgb(var(--error))",
 } as const;
 
 const DeleteAgentConfirmDrawer: React.FC<DeleteAgentConfirmDrawerProps> = ({
@@ -74,13 +74,13 @@ const DeleteAgentConfirmDrawer: React.FC<DeleteAgentConfirmDrawerProps> = ({
           >
             {icon}
           </div>
-          <div style={{ fontSize: "15px", fontWeight: 600, color: "var(--primary-text)" }}>{title}</div>
+          <div style={{ fontSize: "15px", fontWeight: 600, color: "rgb(var(--text-primary))" }}>{title}</div>
           <div
             style={{
               maxWidth: "340px",
               fontSize: "12px",
               lineHeight: 1.5,
-              color: "var(--secondary-text)",
+              color: "rgb(var(--text-secondary))",
             }}
           >
             {description}

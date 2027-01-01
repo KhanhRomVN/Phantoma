@@ -27,7 +27,7 @@ import {
 import { useAccentColors } from '@renderer/hooks/useAccentColors';
 
 import { useSessionTasks } from '../../features/projects/hooks/useSessionTasks';
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 import { getTempSessionName } from '../../features/projects/utils/session.util';
 import {
   useProjectIdentity,

@@ -15,7 +15,7 @@ import { TONE_CLASS } from '../../../../shared/constants/tone.constants';
 import type { ProxySource, VpnProviderInfo } from '../../../../shared/types/source-domain.types';
 import { toastService } from '@renderer/components/ui/Toast';
 import { errorMessage } from '../../../../shared/utils/error';
-import { vpnApi } from '@renderer/modules/Proxy/proxy.api';
+import { vpnApi } from '@renderer/api/proxy.api';
 
 interface VpnSourceModalProps {
   isOpen: boolean;

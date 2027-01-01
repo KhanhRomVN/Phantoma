@@ -1,4 +1,4 @@
-import { getEmulateServiceUrl } from '../emulate.api';
+import { getEmulateServiceUrl } from '@renderer/api/emulate.api';
 
 export async function sendViaServer(
   url: string,

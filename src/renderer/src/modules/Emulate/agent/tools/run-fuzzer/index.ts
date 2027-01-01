@@ -15,3 +15,4 @@
 export * from './run-fuzzer.executor';
 export * from './run-fuzzer.parser';
 export * from './run-fuzzer.renderer';
+export type { RunFuzzerParams } from './run-fuzzer.executor';

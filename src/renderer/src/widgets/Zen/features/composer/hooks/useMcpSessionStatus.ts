@@ -29,7 +29,7 @@ interface UseMcpSessionStatusOptions {
   enabled: boolean;
 }
 
-interface McpSessionStatus {
+export interface McpSessionStatus {
   isVerified: boolean;
   isClosed: boolean;
 }

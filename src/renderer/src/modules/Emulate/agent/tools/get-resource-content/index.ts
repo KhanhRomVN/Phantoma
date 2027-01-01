@@ -15,3 +15,4 @@
 export * from './get-resource-content.executor';
 export * from './get-resource-content.parser';
 export * from './get-resource-content.renderer';
+export type { GetResourceContentParams } from './get-resource-content.executor';

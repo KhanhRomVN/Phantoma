@@ -18,7 +18,6 @@
 import { useEffect, useRef } from 'react';
 
 // ── Services ──
-import { saveConversation } from '../../services/conversation_storage.service';
 import { extensionService } from '@renderer/widgets/Zen/shared/platform/extension.service';
 
 // ── Types ──
@@ -52,11 +51,25 @@ interface UseMessageActionEventsProps {
 export const useMessageActionEvents = ({
   selectedTab,
   messages,
-  setMessages,
+  setMessages: setMessagesState,
   currentConversationIdRef,
   backendConversationIdRef,
   saveConversation,
 }: UseMessageActionEventsProps) => {
+  // `updated` can be older than the state (a new send is not rendered yet), so merge only the action flags
+  const setMessages = (updated: Message[]) =>
+    setMessagesState((prev) => {
+      const updatedById = new Map(updated.map((m) => [m.id, m]));
+      return prev.map((m) => {
+        const next = updatedById.get(m.id);
+        if (
+          !next ||
+          (next.clickedActions === m.clickedActions && next.rejectedActions === m.rejectedActions)
+        )
+          return m;
+        return { ...m, clickedActions: next.clickedActions, rejectedActions: next.rejectedActions };
+      });
+    });
   // Event dồn dập trước khi re-render phải tính từ mảng mới nhất
   const messagesRef = useRef(messages);
   useEffect(() => {

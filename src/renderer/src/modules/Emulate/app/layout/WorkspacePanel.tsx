@@ -38,7 +38,7 @@ import { detectResourceType } from '../../shared/constants/resource';
 import { useNetworkStore } from '../../features/network/stores/network.store';
 
 // ── Services ──
-import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
+import { emulateApi } from '@renderer/api/emulate.api';
 
 // ── Hooks ──
 import { CdpScriptUnpackedData } from '../../features/network/types/network.types';

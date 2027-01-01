@@ -14,7 +14,7 @@
  */
 
 import type React from 'react';
-import { saveConversation } from '../../conversation_storage.service';
+import { saveConversation } from '@renderer/widgets/Zen/shared/conversations/conversation-storage.service';
 import type { Message } from '../../../types/chat/message.types';
 
 type SaveArgs = Parameters<typeof saveConversation>;

@@ -18,7 +18,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Utils ──
-import { getCodeServiceUrl } from '@renderer/modules/Code/code.api';
+import { getCodeServiceUrl } from '@renderer/api/code.api';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 export interface FsChangeEvent {

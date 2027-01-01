@@ -16,6 +16,7 @@
  */
 
 // ─── Imports ────────────────────────────────────────────────────────────
+import { allowWriteRoot } from '../../utils/safe-path.util';
 import { ipcMain, BrowserWindow, dialog, shell, Notification } from 'electron';
 import { spawn, execSync } from 'child_process';
 import * as fs from 'fs';
@@ -210,6 +211,7 @@ export function setupDialogHandlers(): void {
         const result = await dialog.showOpenDialog(win, { properties, filters: options.filters });
 
         if (result.canceled) return { success: false, canceled: true, paths: [] };
+        if (options.kind === 'folder') result.filePaths.forEach(allowWriteRoot);
         return { success: true, paths: result.filePaths };
       } catch (e: any) {
         logger.error('[dialog:select-paths] Error:', e);

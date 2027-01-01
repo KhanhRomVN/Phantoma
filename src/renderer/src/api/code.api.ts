@@ -560,6 +560,12 @@ const gitApi = {
         files,
       },
     ),
+  discard: (root: string, files: string[], opts?: { staged?: boolean; untracked?: boolean }) =>
+    codeHttp.send<{ success?: boolean; error?: string }>('POST', '/git/discard', {
+      root,
+      files,
+      ...opts,
+    }),
   stageAll: (root: string) =>
     codeHttp.send<{ success?: boolean; error?: string }>('POST', '/git/stage-all', { root }),
   unstage: (root: string, files: string[]) =>

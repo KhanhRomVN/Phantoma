@@ -15,7 +15,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 // Services
 
-import { useBackendUrl } from '../shared/hooks/useBackendUrl';
+import { useAiweb2apiUrl } from '@renderer/api/aiweb2api.api';
 
 export type SystemPromptMode = 'fast' | 'balanced' | 'thorough';
 export type PromptLengthMode = 'none' | 'short' | 'medium' | 'long';
@@ -52,7 +52,7 @@ interface SettingsContextType {
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const apiUrl = useBackendUrl();
+  const apiUrl = useAiweb2apiUrl();
   const [isSimpleMode, setIsSimpleModeState] = useState<boolean>(true);
   const [liveWritePreview, setLiveWritePreviewState] = useState<boolean>(true);
   const [commitMessageLanguage, setCommitMessageLanguageState] = useState<'en' | 'vi'>('en');

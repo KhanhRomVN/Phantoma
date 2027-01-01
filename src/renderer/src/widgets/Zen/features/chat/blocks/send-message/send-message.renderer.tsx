@@ -81,7 +81,7 @@ export const SendMessageRenderer: React.FC<BaseRendererProps> = ({
     .join(" · ");
   const typeColor =
     AGENT_REGISTRY[target?.type as AgentType]?.color ??
-    "var(--vscode-descriptionForeground)";
+    "rgb(var(--text-secondary))";
 
   const tone = isError ? "error" : isCompleted ? "success" : "pending";
   const [isCollapsed, setIsCollapsed] = React.useState(true);
@@ -102,8 +102,8 @@ export const SendMessageRenderer: React.FC<BaseRendererProps> = ({
         name={getToolLabel('send_message')}
         value={
           <>
-            <span style={{ color: "var(--secondary-text)" }}>to </span>
-            <span style={{ color: "var(--primary-text)", fontWeight: 600 }}>{targetName}</span>
+            <span style={{ color: "rgb(var(--text-secondary))" }}>to </span>
+            <span style={{ color: "rgb(var(--text-primary))", fontWeight: 600 }}>{targetName}</span>
             {target?.type && (
               <span
                 style={{
@@ -122,7 +122,7 @@ export const SendMessageRenderer: React.FC<BaseRendererProps> = ({
               </span>
             )}
             {Number(delaySeconds) > 0 && (
-              <span style={{ marginLeft: 8, fontSize: 11, color: "var(--secondary-text)" }}>
+              <span style={{ marginLeft: 8, fontSize: 11, color: "rgb(var(--text-secondary))" }}>
                 in {delaySeconds}s
               </span>
             )}
@@ -174,7 +174,7 @@ export const SendMessageRenderer: React.FC<BaseRendererProps> = ({
               lineHeight: 1.55,
               whiteSpace: "pre-wrap",
               wordBreak: "break-word",
-              color: "var(--primary-text)",
+              color: "rgb(var(--text-primary))",
             }}
           >
             {message}

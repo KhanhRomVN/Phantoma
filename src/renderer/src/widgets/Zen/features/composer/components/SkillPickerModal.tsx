@@ -15,10 +15,9 @@ import {
   getGroupIcon,
   resolveGroupColor,
 } from '../../marketplace/components/groups/group-appearance';
-import {
-  TOOLTIP_MAX_WIDTH,
-  TOOLTIP_MAX_HEIGHT,
-} from '@renderer/widgets/Zen/shared/constants/tooltip.constants';
+
+const TOOLTIP_MAX_WIDTH = 340;
+const TOOLTIP_MAX_HEIGHT = 320;
 
 export interface PickedSkill {
   slug: string;

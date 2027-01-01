@@ -1,5 +1,5 @@
 import type { SendToFuzzerParams } from './send-to-fuzzer.parser';
-import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
+import { emulateApi } from '@renderer/api/emulate.api';
 import { useNetworkStore } from '../../../features/network/stores/network.store';
 import { runTool } from '../shared/tool-result.util';
 

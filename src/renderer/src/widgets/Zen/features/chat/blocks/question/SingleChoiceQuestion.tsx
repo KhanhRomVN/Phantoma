@@ -60,9 +60,9 @@ const SingleChoiceQuestion: React.FC<SingleChoiceQuestionProps> = ({
           display: "flex",
           alignItems: "center",
           padding: "8px 16px",
-          borderLeft: `3px solid ${isSelected ? "var(--vscode-button-background)" : "var(--vscode-descriptionForeground)"}`,
+          borderLeft: `3px solid ${isSelected ? "rgb(var(--primary))" : "rgb(var(--text-secondary))"}`,
           backgroundColor: isSelected
-            ? "color-mix(in srgb, var(--vscode-button-background) 20%, transparent)"
+            ? "color-mix(in srgb, rgb(var(--primary)) 20%, transparent)"
             : "transparent",
           transition: "all 0.15s ease",
           cursor: "pointer",
@@ -70,15 +70,15 @@ const SingleChoiceQuestion: React.FC<SingleChoiceQuestionProps> = ({
         onMouseEnter={(e) => {
           if (!isDisabled && !isSelected) {
             e.currentTarget.style.borderLeftColor =
-              "var(--vscode-descriptionForeground)";
+              "rgb(var(--text-secondary))";
             e.currentTarget.style.backgroundColor =
-              "color-mix(in srgb, var(--vscode-descriptionForeground) 10%, transparent)";
+              "color-mix(in srgb, rgb(var(--text-secondary)) 10%, transparent)";
           }
         }}
         onMouseLeave={(e) => {
           if (!isDisabled && !isSelected) {
             e.currentTarget.style.borderLeftColor =
-              "var(--vscode-descriptionForeground)";
+              "rgb(var(--text-secondary))";
             e.currentTarget.style.backgroundColor = "transparent";
           }
         }}
@@ -108,7 +108,7 @@ const SingleChoiceQuestion: React.FC<SingleChoiceQuestionProps> = ({
             flex: 1,
             padding: "0px",
             backgroundColor: "transparent",
-            color: "var(--vscode-foreground)",
+            color: "rgb(var(--text-primary))",
             border: "none",
             outline: "none",
             fontSize: "13px",
@@ -147,13 +147,13 @@ const SingleChoiceQuestion: React.FC<SingleChoiceQuestionProps> = ({
         style={{
           padding: "8px 16px",
           backgroundColor: isSelected
-            ? "color-mix(in srgb, var(--vscode-button-background) 20%, transparent)"
+            ? "color-mix(in srgb, rgb(var(--primary)) 20%, transparent)"
             : "transparent",
           color: isSelected
-            ? "var(--vscode-button-background)"
-            : "var(--vscode-foreground)",
+            ? "rgb(var(--primary))"
+            : "rgb(var(--text-primary))",
           border: "none",
-          borderLeft: `3px solid ${isSelected ? "var(--vscode-button-background)" : "var(--vscode-descriptionForeground)"}`,
+          borderLeft: `3px solid ${isSelected ? "rgb(var(--primary))" : "rgb(var(--text-secondary))"}`,
           borderRadius: "0",
           cursor: isDisabled ? "default" : "pointer",
           fontSize: "13px",
@@ -167,17 +167,17 @@ const SingleChoiceQuestion: React.FC<SingleChoiceQuestionProps> = ({
         onMouseEnter={(e) => {
           if (!isDisabled && !isSelected) {
             e.currentTarget.style.borderLeftColor =
-              "var(--vscode-descriptionForeground)";
-            e.currentTarget.style.color = "var(--vscode-foreground)";
+              "rgb(var(--text-secondary))";
+            e.currentTarget.style.color = "rgb(var(--text-primary))";
             e.currentTarget.style.background =
-              "color-mix(in srgb, var(--vscode-descriptionForeground) 10%, transparent)";
+              "color-mix(in srgb, rgb(var(--text-secondary)) 10%, transparent)";
           }
         }}
         onMouseLeave={(e) => {
           if (!isDisabled && !isSelected) {
             e.currentTarget.style.borderLeftColor =
-              "var(--vscode-descriptionForeground)";
-            e.currentTarget.style.color = "var(--vscode-foreground)";
+              "rgb(var(--text-secondary))";
+            e.currentTarget.style.color = "rgb(var(--text-primary))";
             e.currentTarget.style.background = "transparent";
           }
         }}

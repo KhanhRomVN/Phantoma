@@ -30,7 +30,6 @@ import React, { useCallback, useEffect } from "react";
 
 // ── UI ──
 import { motion } from "framer-motion";
-import { FADE_UP, PANEL_ENTER, TRANSITION_BASE } from "@renderer/widgets/Zen/shared/motion/motion.presets";
 import ChatHeader from "./components/ChatHeader";
 import ChatBody from "./components/chatbody/ChatBody";
 import ChatFooter from "./components/ChatFooter";
@@ -50,6 +49,19 @@ import { ProviderConnectionTypeStore } from "./stores/provider_connection_type.s
 // ── Types ──
 import { ChatSession } from "./types/chat/chat.types";
 
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+const TRANSITION_BASE = { duration: 0.35, ease: EASE_OUT };
+const PANEL_ENTER = {
+  initial: { opacity: 0, y: 16, scale: 0.98 },
+  animate: { opacity: 1, y: 0, scale: 1 },
+  transition: { duration: 0.6, ease: EASE_OUT },
+};
+const FADE_UP = {
+  initial: { opacity: 0, y: 14 },
+  animate: { opacity: 1, y: 0 },
+  transition: TRANSITION_BASE,
+};
+
 // ─── Interfaces ─────────────────────────────────────────────────────────
 interface ChatPanelProps {
   currentChat: ChatSession | null;
@@ -62,13 +74,18 @@ interface ChatPanelProps {
   initialMessageData?: InitialMessageData | null;
   onClearInitialData?: () => void;
   workflowAgentId?: string | null;
+  onConversationChange?: (conversationId: string) => void;
+  onTitleChange?: (title: string) => void;
+  onOpenSubView?: (view: any) => void;
+  isActive?: boolean;
 }
 
 // ─── Component ──────────────────────────────────────────────────────────
 const ChatPanel: React.FC<ChatPanelProps> = ({
   currentChat,
   onBack,
-  onLoadConversation,
+  onConversationChange,
+  onTitleChange,
   initialMessageData,
   onClearInitialData,
   workflowAgentId: workflowAgentIdProp,
@@ -99,8 +116,13 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   // ── Electron: view-only mode (mở từ history, connectionType = mcp) ──
   const isViewOnly = !!currentChat?.viewOnly;
 
-  // ── Derived ──
-  const { messages } = session;
+  useEffect(() => {
+    if (session.currentConversationId) onConversationChange?.(session.currentConversationId);
+  }, [session.currentConversationId, onConversationChange]);
+
+  useEffect(() => {
+    if (session.conversationTitle) onTitleChange?.(session.conversationTitle);
+  }, [session.conversationTitle, onTitleChange]);
 
   // ── Electron: mirror tin nhắn user gõ vào workflow conversation ──
   // Tool/inbox sends bypass wrapper này (đi thẳng wrappedSendMessage).
@@ -154,7 +176,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
         flexDirection: "column",
         height: "100%",
         backgroundColor: "var(--secondary-bg)",
-        color: "var(--vscode-editor-foreground)",
+        color: "rgb(var(--text-primary))",
       }}
     >
       <motion.div

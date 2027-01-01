@@ -304,8 +304,7 @@ export const insertBadgeAt = (context: MentionContext, item: MentionItem): void 
 
 export const MENTION_DRAG_TYPE = 'application/x-phantoma-mention';
 export const ZEN_MENTION_DROP_EVENT = 'zen-mention-drop';
-import { ZEN_INSERT_TEXT_EVENT } from '@renderer/widgets/Zen/shared/constants/events';
-export { ZEN_INSERT_TEXT_EVENT };
+export const ZEN_INSERT_TEXT_EVENT = 'zen-insert-text';
 
 export const readDraggedItems = (dataTransfer: DataTransfer): MentionItem[] => {
   try {

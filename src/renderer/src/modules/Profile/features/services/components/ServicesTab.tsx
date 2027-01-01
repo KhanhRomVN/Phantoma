@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import type { Profile, ServiceLink, ServiceLinkInput } from '../../../shared/types';
 import type { ServicePreset } from '../constants/service.constants';
 import { useServiceStore } from '../stores/service.store';
-import { profileApi } from '@renderer/modules/Profile/profile.api';
+import { profileApi } from '@renderer/api/profile.api';
 import { toastService } from '@renderer/components/ui/Toast';
 import { findTemplate } from '../utils/service.util';
 import { ServiceList } from './ServiceList';

@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useRef, useCallback } from 'react';
-import { runtimeApi } from '@renderer/modules/Emulate/emulate.api';
+import { runtimeApi } from '@renderer/api/emulate.api';
 
 interface HealthCheckOptions {
   /** Interval in milliseconds between polls (default: 5000). */

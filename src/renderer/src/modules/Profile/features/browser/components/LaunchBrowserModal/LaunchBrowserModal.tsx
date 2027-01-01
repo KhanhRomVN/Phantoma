@@ -9,7 +9,7 @@ import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useLaunchConfig } from '../../hooks/useLaunchConfig';
 import { lookupIp } from '@renderer/services/ip-lookup.service';
 import { notifyBrowserChanged } from '../../hooks/useRunningBrowsers';
-import { profileApi } from '@renderer/modules/Profile/profile.api';
+import { profileApi } from '@renderer/api/profile.api';
 import type { Profile, ProfileSource, SessionFootprint } from '../../../../shared/types';
 import { buildFullReport } from '@renderer/services/fingerprint-generator.service';
 import type { FootprintPreset } from '@renderer/services/fingerprint-generator.service';

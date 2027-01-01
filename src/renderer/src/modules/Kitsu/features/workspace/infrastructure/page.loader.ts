@@ -1,4 +1,4 @@
-import { kitsuApi } from '../../../kitsu.api';
+import { kitsuApi } from '@renderer/api/kitsu.api';
 import type { Chapter, Page, Project } from '../../../shared/types/kitsu.types';
 
 const imageSize = (src: string) =>

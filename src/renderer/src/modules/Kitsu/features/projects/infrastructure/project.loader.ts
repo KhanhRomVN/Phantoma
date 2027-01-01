@@ -10,7 +10,7 @@ import {
   type ApiChapter,
   type ApiProject,
   type ApiVolume,
-} from '@renderer/modules/Kitsu/kitsu.api';
+} from '@renderer/api/kitsu.api';
 import { defaultPrompts } from '../../translation-context';
 import { toCovers } from '../components/CoverUpload';
 

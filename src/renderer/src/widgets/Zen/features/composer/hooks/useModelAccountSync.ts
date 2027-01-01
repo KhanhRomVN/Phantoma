@@ -1,5 +1,5 @@
 import * as React from 'react';
-import type { useDbFetch } from '@renderer/widgets/Zen/shared/hooks/useDbFetch';
+import type { aiweb2apiFetch } from '@renderer/api/aiweb2api.api';
 
 type Args = {
   providers: any[];
@@ -8,7 +8,7 @@ type Args = {
   currentAccount: any;
   setCurrentModel: (model: any) => void;
   setCurrentAccount: (account: any) => void;
-  dbFetch: ReturnType<typeof useDbFetch>;
+  dbFetch: typeof aiweb2apiFetch;
   pendingAccountIdRef: React.MutableRefObject<string | null>;
 };
 

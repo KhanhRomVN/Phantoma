@@ -1,7 +1,6 @@
 import React from 'react';
 
 import { motion } from 'framer-motion';
-import { toolEnter } from '@renderer/widgets/Zen/shared/motion/motion.presets';
 
 // HOOKS
 import { useProject } from '../../../../../../context/ProjectContext';
@@ -18,6 +17,17 @@ import { GroupType } from '../../../../types/tool/renderer.types';
 // COMPONENTS
 import { ErrorRenderer } from '../../../../blocks/error/error.renderer';
 import { getToolDef, getToolRenderer, isContentTool } from '../../../../services/tool_loader.service';
+
+const toolEnter = (index: number) => ({
+  initial: { opacity: 0, x: -32, scale: 0.92 },
+  animate: { opacity: 1, x: 0, scale: 1 },
+  transition: {
+    type: 'spring' as const,
+    stiffness: 320,
+    damping: 22,
+    delay: Math.min(index, 10) * 0.08,
+  },
+});
 
 
 

@@ -7,6 +7,7 @@ export default {
   shortDesc: 'One agent handles the whole task',
   color: '#4fc1ff',
   icon: User,
+  order: 0,
   entryAgentId: 'emulate',
   agents: {
     emulate: {

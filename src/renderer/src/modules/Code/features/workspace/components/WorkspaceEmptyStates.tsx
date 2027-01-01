@@ -8,7 +8,7 @@ import { memo, useState, type ReactNode } from 'react';
 import {
   Plus,
   Terminal as TerminalIcon,
-  Globe,
+
   FolderOpen,
   GitBranch,
   LayoutGrid,
@@ -300,18 +300,12 @@ export const WorkspaceEmptyState = memo(function WorkspaceEmptyState({
 
       <h1 className="text-[17px] font-semibold text-text-primary mb-1.5">Workspace is empty</h1>
       <p className="text-sub text-[12.5px] max-w-[420px] text-text-secondary leading-relaxed">
-        Open browser, terminal, agent, or markdown and drag tabs to split the workspace into up to 4
+        Open terminal, agent, or markdown and drag tabs to split the workspace into up to 4
         panes.
       </p>
 
       <div className="grid grid-cols-2 gap-2.5 mt-6 w-full">
-        <ActionCard
-          accent="primary"
-          icon={<Globe className="w-4 h-4" />}
-          title="Browser"
-          subtitle="Preview localhost:5173"
-          onClick={() => handleAction('browser')}
-        />
+
         <ActionCard
           accent="success"
           icon={<TerminalIcon className="w-4 h-4" />}

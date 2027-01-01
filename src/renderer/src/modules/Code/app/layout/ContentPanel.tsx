@@ -34,7 +34,7 @@ import { SettingsView } from '../../features/settings';
 
 // ── Services ─
 import { fileWatcherService } from '../../shared/services/file-watcher.service';
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -144,7 +144,7 @@ function AudioPreview({ path, name }: { path: string; name: string }) {
 function BinaryPreview({ name, path }: { name: string; path: string }) {
   const handleOpenExternal = async () => {
     try {
-      await ipcService.shell.openFolder({ path });
+      await ipcService.shell.openPath(path);
     } catch (err) {
       console.error('[BinaryPreview] Failed to open:', err);
     }

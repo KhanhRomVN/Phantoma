@@ -28,7 +28,7 @@ import type {
 import { useFuzzerPersistence } from '../../hooks/useFuzzerPersistence';
 
 // ── Services ──
-import { emulateApi } from '@renderer/modules/Emulate/emulate.api';
+import { emulateApi } from '@renderer/api/emulate.api';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';

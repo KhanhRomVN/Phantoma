@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-import { getEmulateServiceUrl } from '../../../shared/emulate.api';
+import { getEmulateServiceUrl } from '@renderer/api/emulate.api';
 import { setActiveNetworkTarget } from '../../../shared/services/network-query.service';
 import { useNetworkStore } from '../stores/network.store';
 import type { NetworkRequest } from '../types/inspector.types';

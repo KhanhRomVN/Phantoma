@@ -27,7 +27,7 @@ import type { AppPlatform, AppMode, DiscoveredApp } from '../types/apps.types';
 import { PLATFORMS } from '../../../shared/constants/platforms';
 import { cn } from '@renderer/utils/cn';
 import { useAccentColors } from '@renderer/hooks/useAccentColors';
-import { runtimeApi } from '@renderer/modules/Emulate/emulate.api';
+import { runtimeApi } from '@renderer/api/emulate.api';
 import { User } from 'lucide-react';
 import {
   listChromiumProfiles,

@@ -1,5 +1,5 @@
-export { vpnApi, listVpnAccounts } from '@renderer/modules/Proxy/proxy.api';
-export { warpApi } from '@renderer/modules/Proxy/proxy.api';
+export { vpnApi, listVpnAccounts } from '@renderer/api/proxy.api';
+export { warpApi } from '@renderer/api/proxy.api';
 export { useVpnLifecycle } from './hooks/useVpnLifecycle';
 export { VpnStatusAction } from './components/VpnStatusAction';
 export { VpnSourceModal } from './modals/VpnSourceModal/VpnSourceModal';

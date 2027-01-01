@@ -17,13 +17,11 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── React ─
-import { ReceiveMessageRow } from '../../registries/agent.registry';
 import React, { useRef, useEffect, useMemo, useState } from 'react';
 
 // ── Services & Contexts ──
 
 import { useSettings } from '@renderer/widgets/Zen/context/SettingsContext';
-import MessageBar from './MessageBar';
 
 // ── Hooks ──
 import { useCollapseSections } from '../../hooks/ui/useCollapseSections';
@@ -59,15 +57,15 @@ const ChatBodySkeleton: React.FC = () => {
       className="chat-body-skeleton-scroll"
       style={{
         flex: 1,
-        overflowY: "hidden",
-        overflowX: "hidden",
-        padding: "16px",
-        backgroundColor: "var(--secondary-bg)",
-        paddingBottom: "200px",
-        display: "flex",
-        flexDirection: "column",
-        gap: "var(--spacing-md)",
-        fontSize: "14px",
+        overflowY: 'hidden',
+        overflowX: 'hidden',
+        padding: '16px',
+        backgroundColor: 'var(--secondary-bg)',
+        paddingBottom: '200px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 'var(--spacing-md)',
+        fontSize: '14px',
       }}
     >
       {/* User Message Skeleton */}
@@ -76,21 +74,19 @@ const ChatBodySkeleton: React.FC = () => {
           {/* User Message */}
           <div
             style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "8px",
-              animation: "skeleton-pulse 1.5s ease-in-out infinite",
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+              animation: 'skeleton-pulse 1.5s ease-in-out infinite',
               animationDelay: `${i * 0.1}s`,
             }}
           >
             <div
               style={{
-                height: "60px",
-                backgroundColor:
-                  "var(--vscode-input-background, rgba(255,255,255,0.05))",
-                borderRadius: "8px",
-                border:
-                  "1px solid var(--vscode-widget-border, rgba(128,128,128,0.2))",
+                height: '60px',
+                backgroundColor: 'rgb(var(--input-background))',
+                borderRadius: '8px',
+                border: '1px solid rgb(var(--border))',
               }}
             />
           </div>
@@ -98,37 +94,35 @@ const ChatBodySkeleton: React.FC = () => {
           {/* Assistant Message */}
           <div
             style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "8px",
-              animation: "skeleton-pulse 1.5s ease-in-out infinite",
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+              animation: 'skeleton-pulse 1.5s ease-in-out infinite',
               animationDelay: `${i * 0.1 + 0.15}s`,
             }}
           >
             {/* Message Header */}
             <div
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
               }}
             >
               <div
                 style={{
-                  width: "80px",
-                  height: "16px",
-                  backgroundColor:
-                    "var(--vscode-input-background, rgba(255,255,255,0.05))",
-                  borderRadius: "4px",
+                  width: '80px',
+                  height: '16px',
+                  backgroundColor: 'rgb(var(--input-background))',
+                  borderRadius: '4px',
                 }}
               />
               <div
                 style={{
-                  width: "120px",
-                  height: "16px",
-                  backgroundColor:
-                    "var(--vscode-input-background, rgba(255,255,255,0.05))",
-                  borderRadius: "4px",
+                  width: '120px',
+                  height: '16px',
+                  backgroundColor: 'rgb(var(--input-background))',
+                  borderRadius: '4px',
                 }}
               />
             </div>
@@ -136,51 +130,45 @@ const ChatBodySkeleton: React.FC = () => {
             {/* Message Content Lines */}
             <div
               style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "6px",
-                padding: "12px",
-                backgroundColor:
-                  "var(--vscode-editor-background, rgba(0,0,0,0.2))",
-                borderRadius: "8px",
-                border:
-                  "1px solid var(--vscode-widget-border, rgba(128,128,128,0.15))",
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '6px',
+                padding: '12px',
+                backgroundColor: 'rgb(var(--background))',
+                borderRadius: '8px',
+                border: '1px solid rgb(var(--border))',
               }}
             >
               <div
                 style={{
-                  width: "100%",
-                  height: "14px",
-                  backgroundColor:
-                    "var(--vscode-input-background, rgba(255,255,255,0.05))",
-                  borderRadius: "4px",
+                  width: '100%',
+                  height: '14px',
+                  backgroundColor: 'rgb(var(--input-background))',
+                  borderRadius: '4px',
                 }}
               />
               <div
                 style={{
-                  width: "95%",
-                  height: "14px",
-                  backgroundColor:
-                    "var(--vscode-input-background, rgba(255,255,255,0.05))",
-                  borderRadius: "4px",
+                  width: '95%',
+                  height: '14px',
+                  backgroundColor: 'rgb(var(--input-background))',
+                  borderRadius: '4px',
                 }}
               />
               <div
                 style={{
-                  width: "85%",
-                  height: "14px",
-                  backgroundColor:
-                    "var(--vscode-input-background, rgba(255,255,255,0.05))",
-                  borderRadius: "4px",
+                  width: '85%',
+                  height: '14px',
+                  backgroundColor: 'rgb(var(--input-background))',
+                  borderRadius: '4px',
                 }}
               />
               <div
                 style={{
-                  width: "90%",
-                  height: "14px",
-                  backgroundColor:
-                    "var(--vscode-input-background, rgba(255,255,255,0.05))",
-                  borderRadius: "4px",
+                  width: '90%',
+                  height: '14px',
+                  backgroundColor: 'rgb(var(--input-background))',
+                  borderRadius: '4px',
                 }}
               />
             </div>
@@ -189,49 +177,44 @@ const ChatBodySkeleton: React.FC = () => {
             {i === 2 && (
               <div
                 style={{
-                  display: "flex",
-                  gap: "8px",
-                  padding: "12px",
-                  backgroundColor:
-                    "var(--vscode-editor-background, rgba(0,0,0,0.2))",
-                  borderRadius: "8px",
-                  border:
-                    "1px solid var(--vscode-widget-border, rgba(128,128,128,0.15))",
+                  display: 'flex',
+                  gap: '8px',
+                  padding: '12px',
+                  backgroundColor: 'rgb(var(--background))',
+                  borderRadius: '8px',
+                  border: '1px solid rgb(var(--border))',
                 }}
               >
                 <div
                   style={{
-                    width: "24px",
-                    height: "24px",
-                    backgroundColor:
-                      "var(--vscode-input-background, rgba(255,255,255,0.05))",
-                    borderRadius: "4px",
+                    width: '24px',
+                    height: '24px',
+                    backgroundColor: 'rgb(var(--input-background))',
+                    borderRadius: '4px',
                   }}
                 />
                 <div
                   style={{
                     flex: 1,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "6px",
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '6px',
                   }}
                 >
                   <div
                     style={{
-                      width: "150px",
-                      height: "14px",
-                      backgroundColor:
-                        "var(--vscode-input-background, rgba(255,255,255,0.05))",
-                      borderRadius: "4px",
+                      width: '150px',
+                      height: '14px',
+                      backgroundColor: 'rgb(var(--input-background))',
+                      borderRadius: '4px',
                     }}
                   />
                   <div
                     style={{
-                      width: "80%",
-                      height: "12px",
-                      backgroundColor:
-                        "var(--vscode-input-background, rgba(255,255,255,0.05))",
-                      borderRadius: "4px",
+                      width: '80%',
+                      height: '12px',
+                      backgroundColor: 'rgb(var(--input-background))',
+                      borderRadius: '4px',
                     }}
                   />
                 </div>
@@ -268,7 +251,7 @@ const ChatBodyInternal: React.FC<ChatBodyProps> = ({
   onAutoScrollPausedChange,
   scrollToBottomRef,
   isSearchOpen = false,
-  searchQuery = "",
+  searchQuery = '',
   onSearchQueryChange,
   onCloseSearch,
   onBackToHome,
@@ -276,8 +259,7 @@ const ChatBodyInternal: React.FC<ChatBodyProps> = ({
   canRegenerate = true,
   workflowAgentId,
 }: ChatBodyProps) => {
-  const hasStreamingContent =
-    !!messages[messages.length - 1]?.hasReceivedContent;
+  const hasStreamingContent = !!messages[messages.length - 1]?.hasReceivedContent;
   const { showMetadataBar } = useSettings();
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -298,12 +280,7 @@ const ChatBodyInternal: React.FC<ChatBodyProps> = ({
   const parsedMessages = messages;
 
   const { collapsedSections, toggleCollapse } = useCollapseSections();
-  const {
-    dispatchedActionIds,
-    handleToolClick,
-    failedActions,
-    rejectedActions,
-  } = useToolActions({
+  const { dispatchedActionIds, handleToolClick, failedActions, rejectedActions } = useToolActions({
     onSendToolRequest,
     parsedMessages,
     isProcessing,
@@ -350,17 +327,15 @@ const ChatBodyInternal: React.FC<ChatBodyProps> = ({
     () =>
       messages.filter(
         (msg) =>
-          (!msg.uiHidden ||
-            (msg.role === "user" && !!parseAgentMessage(msg.content))) &&
+          (!msg.uiHidden || (msg.role === 'user' && !!parseAgentMessage(msg.content))) &&
           !msg.isCancelled,
       ),
     [messages],
   );
 
-
   const lastAssistantIndex = useMemo(() => {
     for (let i = visibleMessages.length - 1; i >= 0; i--) {
-      if (visibleMessages[i].role === "assistant") return i;
+      if (visibleMessages[i].role === 'assistant') return i;
     }
     return -1;
   }, [visibleMessages]);
@@ -371,17 +346,16 @@ const ChatBodyInternal: React.FC<ChatBodyProps> = ({
       className="chat-body-scroll"
       style={{
         flex: 1,
-        overflowY: "auto",
-        overflowX: "hidden",
-        padding: "16px",
-        backgroundColor: "var(--secondary-bg)",
-        paddingBottom:
-          visibleMessages.length > 0 ? "200px" : "16px",
-        display: "flex",
-        flexDirection: "column",
-        gap: "var(--spacing-md)",
-        fontSize: "14px",
-        position: "relative",
+        overflowY: 'auto',
+        overflowX: 'hidden',
+        padding: '16px',
+        backgroundColor: 'var(--secondary-bg)',
+        paddingBottom: visibleMessages.length > 0 ? '200px' : '16px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 'var(--spacing-md)',
+        fontSize: '14px',
+        position: 'relative',
       }}
     >
       {isLoadingConversation ? (
@@ -390,12 +364,12 @@ const ChatBodyInternal: React.FC<ChatBodyProps> = ({
         <div
           className="chat-body-inner"
           style={{
-            display: "flex",
-            flexDirection: "column",
+            display: 'flex',
+            flexDirection: 'column',
             gap: 0,
-            width: "100%",
+            width: '100%',
             maxWidth: 900,
-            margin: "0 auto",
+            margin: '0 auto',
           }}
         >
           {isSearchOpen && (
@@ -419,35 +393,34 @@ const ChatBodyInternal: React.FC<ChatBodyProps> = ({
               isIncoming,
             } = buildChatLayout(messages);
 
-            const { renderOne, renderQuestionRow, renderIncoming } =
-              createMessageRenderers({
-                messages,
-                visibleMessages,
-                isProcessing,
-                messageById,
-                messageToResponseNumber,
-                previousUserById,
-                nextUserById,
-                getAnswers,
-                collapsedSections,
-                toggleCollapse,
-                dispatchedActionIds,
-                rejectedActions,
-                handleToolClick,
-                lastAssistantIndex,
-                toolOutputs,
-                conversationId,
-                isRestored,
-                onSendMessage,
-                onSelectOption,
-                onRevertConversation,
-                handleRegenerateRequest,
-                handleEditRequest,
-                onBackToHome,
-                handleRetryRequest,
-                canRegenerate,
-                showMetadataBar,
-              });
+            const { renderOne, renderQuestionRow, renderIncoming } = createMessageRenderers({
+              messages,
+              visibleMessages,
+              isProcessing,
+              messageById,
+              messageToResponseNumber,
+              previousUserById,
+              nextUserById,
+              getAnswers,
+              collapsedSections,
+              toggleCollapse,
+              dispatchedActionIds,
+              rejectedActions,
+              handleToolClick,
+              lastAssistantIndex,
+              toolOutputs,
+              conversationId,
+              isRestored,
+              onSendMessage,
+              onSelectOption,
+              onRevertConversation,
+              handleRegenerateRequest,
+              handleEditRequest,
+              onBackToHome,
+              handleRetryRequest,
+              canRegenerate,
+              showMetadataBar,
+            });
             // tool đã ghim bên ngoài thì không render lại trong ToolGroupSection
             const renderInGroup: typeof renderOne = (message, index, inSection, filter, skip) => {
               if (
@@ -468,7 +441,6 @@ const ChatBodyInternal: React.FC<ChatBodyProps> = ({
             };
             const splitByMarkdown = createMarkdownSplitter({
               messages,
-              visibleMessages,
               isProcessing,
               messageById,
               previousUserById,
@@ -521,8 +493,8 @@ const ChatBodyInternal: React.FC<ChatBodyProps> = ({
               const b = node.props.barProps;
               let barProps = b ?? a;
               if (a?.range && b?.range) {
-                const first = a.range.label.split(" -> ")[0];
-                const last = b.range.label.split(" -> ").pop()!;
+                const first = a.range.label.split(' -> ')[0];
+                const last = b.range.label.split(' -> ').pop()!;
                 barProps = {
                   ...b,
                   range: {
@@ -539,19 +511,14 @@ const ChatBodyInternal: React.FC<ChatBodyProps> = ({
                 children: (
                   <>
                     {prev.props.children}
-                    <React.Fragment key={node.key}>
-                      {node.props.children}
-                    </React.Fragment>
+                    <React.Fragment key={node.key}>{node.props.children}</React.Fragment>
                   </>
                 ),
               });
             });
             const lastVisibleIndex = visibleMessages.length - 1;
             const lastVisible = visibleMessages[lastVisibleIndex];
-            if (
-              slowToolIndexes.size &&
-              lastVisible?.id === messages[messages.length - 1]?.id
-            ) {
+            if (slowToolIndexes.size && lastVisible?.id === messages[messages.length - 1]?.id) {
               merged.push(
                 <div key="slow-tools">
                   {renderOne(
@@ -595,11 +562,11 @@ const ChatBodyInternal: React.FC<ChatBodyProps> = ({
         .chat-body-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
         .chat-body-scroll::-webkit-scrollbar-track { background: transparent; }
         .chat-body-scroll::-webkit-scrollbar-thumb {
-          background: var(--vscode-scrollbarSlider-background, rgba(128, 128, 128, 0.4));
+          background: rgb(var(--border));
           border-radius: 4px;
         }
         .chat-body-scroll::-webkit-scrollbar-thumb:hover {
-          background: var(--vscode-scrollbarSlider-hoverBackground, rgba(128, 128, 128, 0.6));
+          background: rgb(var(--text-secondary));
         }
         .chat-body-scroll { scrollbar-width: thin; }
       `}</style>

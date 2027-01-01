@@ -17,7 +17,7 @@ import { $ } from '@renderer/utils/color';
 import { getFileIconPath } from '@renderer/utils/file-icon';
 
 // ── Components ──
-import { ToolRow } from '../shared/tool-row';
+import { ToolRow } from '@renderer/components/ToolCallItem';
 import { BaseRendererProps } from '@renderer/modules/Code/shared/zen/zen-bridge';
 import { ErrorBlock } from '@renderer/modules/Code/shared/zen/zen-bridge';
 

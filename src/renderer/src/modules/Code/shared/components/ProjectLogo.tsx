@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 
 // ── Services ──
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 const MAX_CACHE = 200;

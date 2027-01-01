@@ -15,7 +15,7 @@ import {
   type ZeroTierScan,
 } from '../data/devices.types';
 
-import { getCodeServiceUrl } from '@renderer/modules/Code/code.api';
+import { getCodeServiceUrl } from '@renderer/api/code.api';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 import type { NetworkDevice } from '../data/network-devices.types';
@@ -166,13 +166,7 @@ export const useDevicesStore = create<DevicesState>()((set) => ({
       const saved = (await ipcService.invoke('app:get-sudo-password')) as string | null;
       if (saved) zt = await scanZeroTier(saved);
     }
-    // Bạn có thể xóa dòng này nếu chắc chắn không còn cần nữa
-    console.log('[PairDebug] refresh result', {
-      ts: scan.state,
-      peers: scan.peers.length,
-      mobilePeers: scan.peers.filter(isMobile).length,
-      zt: zt.state,
-    });
+
     set((s) => ({
       needsSudo: zt.state === 'needs-sudo',
       sudoMessage: zt.state === 'needs-sudo' ? zt.message : undefined,

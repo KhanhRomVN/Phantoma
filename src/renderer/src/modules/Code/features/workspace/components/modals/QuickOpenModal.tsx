@@ -13,7 +13,7 @@ import { getPanelMeta } from '../WorkspacePanes';
 import { useGitFileStatus } from '../../hooks/useGitFileStatus';
 
 // ── Services ──
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 // ── Stores ──
 import { useCodeStore, type StoredWorkspacePanel } from '../../../../shared/stores/code.store';

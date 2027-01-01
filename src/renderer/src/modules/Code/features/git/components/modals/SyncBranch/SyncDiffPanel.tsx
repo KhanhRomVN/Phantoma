@@ -11,7 +11,7 @@ import { DiffBlock } from '@renderer/components/ui/Diff';
 import { Counts } from './SyncBranchControls';
 
 // ── Services ──
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 // ── Utils ──
 import { cn } from '@renderer/utils/cn';

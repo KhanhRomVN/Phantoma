@@ -9,7 +9,7 @@ import { Button } from '@renderer/components/ui/Button';
 import { toastService } from '@renderer/components/ui/Toast';
 
 // ── Services ──
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 // ── Utils ──
 import { FIELD } from '../utils/pull-request.util';

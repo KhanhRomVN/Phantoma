@@ -9,7 +9,7 @@ import { $ } from '@renderer/utils/color';
 import { getToolLabel } from '@renderer/modules/Code/shared/zen/zen-bridge';
 
 // ── Components ──
-import { ToolRow } from '../shared/tool-row';
+import { ToolRow } from '@renderer/components/ToolCallItem';
 import { Reveal } from '../shared/reveal';
 
 // ─── Types ──────────────────────────────────────────────────────────────

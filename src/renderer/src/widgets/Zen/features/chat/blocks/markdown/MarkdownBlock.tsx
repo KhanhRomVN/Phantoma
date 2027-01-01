@@ -73,8 +73,8 @@ const isLikelyFolder = (path: string): boolean => {
   return !(segmentsOf(path).pop() || "").includes(".");
 };
 
-const BADGE_BG = "color-mix(in srgb, var(--primary-text) 10%, transparent)";
-const BADGE_HOVER_BG = "color-mix(in srgb, var(--vscode-textLink-foreground) 28%, transparent)";
+const BADGE_BG = "color-mix(in srgb, rgb(var(--text-primary)) 10%, transparent)";
+const BADGE_HOVER_BG = "color-mix(in srgb, rgb(var(--primary)) 28%, transparent)";
 
 const PathChip: React.FC<{ displayText: string; resolvedPath: string }> = ({
   displayText,
@@ -105,7 +105,7 @@ const PathChip: React.FC<{ displayText: string; resolvedPath: string }> = ({
         padding: "1px 6px",
         borderRadius: "4px",
         background: BADGE_BG,
-        color: "var(--primary-text)",
+        color: "rgb(var(--text-primary))",
         cursor: "pointer",
         verticalAlign: "middle",
         userSelect: "none",
@@ -127,8 +127,8 @@ const PathChip: React.FC<{ displayText: string; resolvedPath: string }> = ({
 document.head.appendChild(
   Object.assign(document.createElement("style"), {
     textContent: `
-.markdown-content-inline, .markdown-content { line-height: 1.6; font-size: var(--font-size-sm); color: var(--primary-text); }
-.markdown-content-inline h1, .markdown-content-inline h2, .markdown-content-inline h3 { margin-top: 12px; margin-bottom: 8px; font-weight: 600; color: var(--vscode-foreground); }
+.markdown-content-inline, .markdown-content { line-height: 1.6; font-size: var(--font-size-sm); color: rgb(var(--text-primary)); }
+.markdown-content-inline h1, .markdown-content-inline h2, .markdown-content-inline h3 { margin-top: 12px; margin-bottom: 8px; font-weight: 600; color: rgb(var(--text-primary)); }
 .markdown-content-inline h1 { font-size: 1.25em; }
 .markdown-content-inline h2 { font-size: 1.1em; }
 .markdown-content-inline h3 { font-size: 1.05em; }
@@ -144,17 +144,17 @@ document.head.appendChild(
 .markdown-content-inline table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.9em; display: table; table-layout: fixed; overflow-x: auto; max-width: 100%; }
 .markdown-content-inline thead, .markdown-content-inline tbody { display: table-row-group; width: 100%; }
 .markdown-content-inline tr { display: table-row; width: 100%; }
-.markdown-content-inline th, .markdown-content-inline td { border: 1px solid var(--vscode-panel-border); padding: 6px 10px; text-align: left; word-wrap: break-word; overflow-wrap: break-word; }
+.markdown-content-inline th, .markdown-content-inline td { border: 1px solid rgb(var(--border)); padding: 6px 10px; text-align: left; word-wrap: break-word; overflow-wrap: break-word; }
 .markdown-content-inline td[data-file-path] { white-space: normal; }
 .markdown-content-inline .file-link { display: inline-flex; align-items: center; gap: 4px; color: inherit; cursor: pointer; text-decoration: none; transition: opacity 0.15s; }
 .markdown-content-inline .file-link:hover { opacity: 0.7; }
-.markdown-content-inline th { background-color: var(--vscode-editor-lineHighlightBackground); font-weight: 600; }
-.markdown-content-inline :not(pre) > code { background-color: var(--vscode-editor-lineHighlightBackground); padding: 2px 4px; border-radius: 4px; font-family: var(--vscode-editor-font-family, monospace); font-size: 0.9em; }
+.markdown-content-inline th { background-color: rgb(var(--card-background-hover)); font-weight: 600; }
+.markdown-content-inline :not(pre) > code { background-color: rgb(var(--card-background-hover)); padding: 2px 4px; border-radius: 4px; font-family: monospace; font-size: 0.9em; }
 .markdown-content-inline pre > code { background: none !important; padding: 0; }
-.markdown-content-inline pre { background-color: var(--vscode-textCodeBlock-background, var(--vscode-editor-background, #1e1e1e)); border-radius: 4px; padding: 10px 12px; overflow-x: auto; margin: 8px 0; font-family: var(--vscode-editor-font-family, monospace); font-size: 0.9em; line-height: 1.5; }
-.markdown-content-inline a { color: var(--vscode-textLink-foreground); text-decoration: none; }
+.markdown-content-inline pre { background-color: rgb(var(--card-background)); border-radius: 4px; padding: 10px 12px; overflow-x: auto; margin: 8px 0; font-family: monospace; font-size: 0.9em; line-height: 1.5; }
+.markdown-content-inline a { color: rgb(var(--primary)); text-decoration: none; }
 .markdown-content-inline a:hover { text-decoration: underline; }
-.markdown-content-inline blockquote { border-left: 4px solid var(--vscode-panel-border); padding-left: 12px; color: var(--vscode-descriptionForeground); margin: 12px 0; }
+.markdown-content-inline blockquote { border-left: 4px solid rgb(var(--border)); padding-left: 12px; color: rgb(var(--text-secondary)); margin: 12px 0; }
 `,
   }),
 );

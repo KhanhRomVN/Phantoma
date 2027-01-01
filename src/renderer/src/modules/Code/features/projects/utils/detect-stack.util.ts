@@ -17,7 +17,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 export interface ContributorInfo {

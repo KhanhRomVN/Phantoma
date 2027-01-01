@@ -15,3 +15,4 @@
 export * from './get-source-detail.executor';
 export * from './get-source-detail.parser';
 export * from './get-source-detail.renderer';
+export type { GetSourceDetailParams } from './get-source-detail.executor';

@@ -12,7 +12,7 @@ import { DiffView } from './DiffView';
 import { ConfirmFileChangeModal } from './modals/ConfirmFileChangeModal';
 import { ConfirmDeleteRemoteBranchModal } from './modals/ConfirmDeleteRemoteBranchModal';
 import { RemoteBranchContextMenu } from './RemoteBranchContextMenu';
-import { codeApi } from '@renderer/modules/Code/code.api';
+import { codeApi } from '@renderer/api/code.api';
 import type { Commit } from '../utils/graph.util';
 import { VIRTUAL_PREFIX } from '../constants/git-view.constants';
 import { VirtualRow } from './graph/VirtualRow';

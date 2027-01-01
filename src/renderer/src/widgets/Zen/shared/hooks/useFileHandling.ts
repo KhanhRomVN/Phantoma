@@ -16,13 +16,13 @@
 import React, { useState, useRef } from 'react';
 
 // CONTEXT
-import { useSettings } from '../../context/SettingsContext';
+import { useSettings } from '@renderer/widgets/Zen/context/SettingsContext';
 
 // TYPES
-import { UploadedFile, ExternalFile, AttachedItem } from './file.types';
-import { uploadFileToBackend } from './file-upload.service';
-import { isFileAllowed, readFileAsText } from '../../features/chat/utils/file_operations';
-import { ALLOWED_FILE_EXTENSIONS } from './file_utils.util';
+import { UploadedFile, ExternalFile, AttachedItem } from '@renderer/widgets/Zen/shared/types/file.types';
+import { uploadFileToBackend } from '@renderer/widgets/Zen/shared/services/file-upload.service';
+import { isFileAllowed, readFileAsText } from '@renderer/widgets/Zen/features/chat/utils/file_operations';
+import { ALLOWED_FILE_EXTENSIONS } from '@renderer/widgets/Zen/shared/utils/file_utils.util';
 
 // UTILS
 

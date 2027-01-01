@@ -14,8 +14,8 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────────
 // ── Services ──
-import { codeHttp } from '@renderer/modules/Code/code.api';
-import { createCodeSocket } from '@renderer/modules/Code/code.api';
+import { codeHttp } from '@renderer/api/code.api';
+import { createCodeSocket } from '@renderer/api/code.api';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 export interface DebugResult {

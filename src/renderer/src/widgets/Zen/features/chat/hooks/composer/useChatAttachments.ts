@@ -17,7 +17,7 @@
 import { useCallback, useState } from 'react';
 
 // ── Hooks ──
-import { useFileHandling } from '@renderer/widgets/Zen/shared/files/useFileHandling';
+import { useFileHandling } from '@renderer/widgets/Zen/shared/hooks/useFileHandling';
 
 // ─── Interfaces ─────────────────────────────────────────────────────────
 interface UseChatAttachmentsOptions {

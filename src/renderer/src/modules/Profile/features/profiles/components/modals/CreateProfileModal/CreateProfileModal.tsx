@@ -18,7 +18,7 @@ import { Modal } from '@renderer/components/ui/Modal/Modal';
 import { ModalBody } from '@renderer/components/ui/Modal/ModalBody';
 import { ModalFooter } from '@renderer/components/ui/Modal/ModalFooter';
 import { TONE_CLASS } from '../../../../../shared/constants/tone.constants';
-import { profileApi } from '@renderer/modules/Profile/profile.api';
+import { profileApi } from '@renderer/api/profile.api';
 import {
   CANCEL_BTN,
   CONFIRM_BTN,
